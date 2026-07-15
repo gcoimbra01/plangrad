@@ -1,0 +1,284 @@
+// Teste da sugestão inteligente de matérias (src/sugestao.js).
+// Lógica pura: roda direto no node, sem jsdom/React. O módulo é ESM (export),
+// então carregamos o fonte num contexto vm trocando `export` por declaração
+// normal — sem build e sem depender do bundle.
+// Uso: node scripts/teste_sugestao.js [caminho/para/sugestao.js]
+const fs = require("fs");
+const path = require("path");
+const vm = require("vm");
+
+const arquivo =
+  process.argv[2] || path.join(__dirname, "..", "src", "sugestao.js");
+const codigo = fs
+  .readFileSync(arquivo, "utf8")
+  .replace(/^export const /gm, "const ")
+  .replace(/^export function /gm, "function ");
+
+const ctx = {};
+vm.createContext(ctx);
+vm.runInContext(
+  codigo +
+    "\n;__exports = { PESO_DESTRAVA_DIRETO, PESO_DESTRAVA_INDIRETO, PESO_ATRASO_FASE, PESO_OBRIGATORIA," +
+    " espCredDoCurso, parseHorarioCelulas, extrairTurmas, turmasCompativeis, faseEstimada, pontuar," +
+    " ranquearDisponiveis, selecionarSugestoes, montarMotivo, inferirSemestreCampus };",
+  ctx
+);
+const S = ctx.__exports;
+
+let falhas = 0;
+const ok = (cond, msg) => {
+  console.log((cond ? "PASS" : "FAIL") + " - " + msg);
+  if (!cond) falhas++;
+};
+
+// --- FIXTURE: mini-currículo (mesmo formato do database.js) ---
+// Cadeia A1 -> B1 -> C1; A1 -> OPT1 (optativa); A2/B2 soltas nas fases 1/2.
+const db = [
+  { id: "AAA1001", nome: "A1", cred: 4, req: [], fase: 1, tipo: "obrigatoria" },
+  { id: "AAA1002", nome: "A2", cred: 6, req: [], fase: 1, tipo: "obrigatoria" },
+  { id: "BBB2001", nome: "B1", cred: 4, req: [["AAA1001"]], fase: 2, tipo: "obrigatoria" },
+  { id: "BBB2002", nome: "B2", cred: 6, req: [], fase: 2, tipo: "obrigatoria" },
+  { id: "CCC3001", nome: "C1", cred: 4, req: [["BBB2001"]], fase: 3, tipo: "obrigatoria" },
+  { id: "OPT0001", nome: "Opt", cred: 4, req: [["AAA1001"]], fase: 0, tipo: "optativa" },
+];
+// Grafo igual ao memo `grafo` do App.js: tree[r] = quem cita r no req
+const tree = {};
+db.forEach((m) =>
+  new Set(m.req.flat()).forEach((r) => (tree[r] = [...(tree[r] || []), m.id]))
+);
+const byId = Object.fromEntries(db.map((m) => [m.id, m]));
+
+// --- 1) faseEstimada ---
+ok(S.faseEstimada(db, new Set()) === 1, "faseEstimada: sem histórico = 1 (calouro)");
+// Fase 2 tem B1 e B2: só B1 feita = 50%, que NÃO é maioria (>50% é estrito)
+ok(
+  S.faseEstimada(db, new Set(["AAA1001", "AAA1002", "BBB2001"])) === 1,
+  "faseEstimada: 50% da fase 2 não é maioria — continua 1"
+);
+ok(
+  S.faseEstimada(db, new Set(["AAA1001", "AAA1002", "BBB2001", "BBB2002"])) === 2,
+  "faseEstimada: fases 1 e 2 com maioria concluída = 2"
+);
+
+// --- 2) score (pesos exatos) ---
+{
+  // A1 destrava B1 (direto, +3), C1 e OPT... OPT0001 é filho direto de A1 (+3),
+  // C1 é indireto (+1); obrigatória (+2); sem atraso com faseEst 1.
+  const p = S.pontuar(byId.AAA1001, tree, new Set(), 1);
+  ok(
+    p.score === 2 * S.PESO_DESTRAVA_DIRETO + 1 * S.PESO_DESTRAVA_INDIRETO + S.PESO_OBRIGATORIA &&
+      p.destravaDiretos === 2 &&
+      p.destravaIndiretos === 1,
+    `score: A1 = 2 diretos (B1, OPT) + 1 indireto (C1) + obrigatória = ${p.score}`
+  );
+}
+{
+  // Atraso de fase: faseEstimada 3, A1 é da fase 1 -> +2*(3-1)=4
+  const semAtraso = S.pontuar(byId.AAA1001, tree, new Set(), 1).score;
+  const comAtraso = S.pontuar(byId.AAA1001, tree, new Set(), 3).score;
+  ok(
+    comAtraso - semAtraso === 2 * S.PESO_ATRASO_FASE,
+    "score: atraso de fase soma PESO_ATRASO_FASE por fase de diferença"
+  );
+}
+{
+  // Filho já concluído não conta; optativa (fase 0) não ganha atraso nem bônus
+  const p = S.pontuar(byId.AAA1001, tree, new Set(["BBB2001", "CCC3001"]), 1);
+  ok(
+    p.destravaDiretos === 1 && p.destravaIndiretos === 0,
+    "score: matérias já concluídas não contam como destravadas"
+  );
+  const opt = S.pontuar(byId.OPT0001, tree, new Set(), 5);
+  ok(
+    opt.score === 0 && opt.atraso === 0,
+    "score: optativa folha = 0 (sem bônus de obrigatória, fase 0 sem atraso)"
+  );
+}
+
+// --- 3) incompatibilidade de horário ---
+const T = (cel) => ({ id: "x", celulas: cel });
+{
+  const a = [T(["2-0730", "2-0820"])];
+  const b = [T(["2-0820"])];
+  ok(!S.turmasCompativeis(a, b), "horário: única turma de cada, com choque = 100% incompatíveis");
+  const b2 = [T(["2-0820"]), T(["3-0730"])];
+  ok(S.turmasCompativeis(a, b2), "horário: basta UM par de turmas livre para serem compatíveis");
+  ok(S.turmasCompativeis(a, [T([])]), "horário: turma sem horário (EAD) é compatível com tudo");
+}
+ok(
+  JSON.stringify(S.parseHorarioCelulas("3.1010-2 / EF1-101")) ===
+    JSON.stringify(["3-1010", "3-1100"]),
+  "horário: parse '3.1010-2 / SALA' -> células 3-1010, 3-1100"
+);
+
+// --- 4) greedy com limite de créditos ---
+{
+  const ranq = [
+    { id: "X", cred: 6, score: 10, destravaDiretos: 2, destravaIndiretos: 0, atraso: 0, fase: 1 },
+    { id: "Y", cred: 6, score: 8, destravaDiretos: 1, destravaIndiretos: 0, atraso: 0, fase: 1 },
+    { id: "Z", cred: 6, score: 6, destravaDiretos: 0, destravaIndiretos: 0, atraso: 0, fase: 2 },
+  ];
+  const r = S.selecionarSugestoes({ ranqueadas: ranq, credPlan: 8, espCred: 18, planIds: [] });
+  ok(
+    r.sugeridas.map((s) => s.id).join(",") === "X,Y" && r.credSugeridos === 12,
+    "greedy: complementa credPlan=8 até >= 18 e para na primeira que atinge (X,Y; Z fora)"
+  );
+  const cheio = S.selecionarSugestoes({ ranqueadas: ranq, credPlan: 18, espCred: 18, planIds: [] });
+  ok(
+    cheio.sugeridas.length === 0 && cheio.jaCompleto,
+    "greedy: plano já nos créditos esperados = nenhuma sugestão (jaCompleto)"
+  );
+}
+
+// --- 5) corte por incompatibilidade (com aviso) e fallback sem turmas ---
+{
+  const ranq = [
+    { id: "X", cred: 6, score: 10, destravaDiretos: 0, destravaIndiretos: 0, atraso: 0, fase: 1 },
+    { id: "Y", cred: 6, score: 8, destravaDiretos: 0, destravaIndiretos: 0, atraso: 0, fase: 1 },
+    { id: "W", cred: 6, score: 7, destravaDiretos: 0, destravaIndiretos: 0, atraso: 0, fase: 1 },
+  ];
+  const turmas = {
+    PLAN1: [T(["2-0730"])],
+    X: [T(["2-0730"])], // choca com TODAS as turmas do plano -> cortada
+    Y: [T(["3-0730"])], // livre -> sugerida
+    // W: sem turmas neste semestre -> avisada, não sugerida
+  };
+  const r = S.selecionarSugestoes({
+    ranqueadas: ranq,
+    credPlan: 0,
+    espCred: 12,
+    planIds: ["PLAN1"],
+    turmasPorCodigo: turmas,
+  });
+  ok(
+    r.cortadas.length === 1 && r.cortadas[0].id === "X" && r.cortadas[0].conflitaCom === "PLAN1",
+    "corte: 100% incompatível com o plano sai da lista COM o motivo (conflitaCom)"
+  );
+  ok(
+    r.semTurmas.includes("W") && !r.sugeridas.some((s) => s.id === "W"),
+    "corte: matéria sem turmas no semestre não é sugerida e fica marcada"
+  );
+  ok(
+    r.sugeridas.some((s) => s.id === "Y"),
+    "corte: a próxima compatível entra no lugar da cortada"
+  );
+  // Fallback: fetch falhou (turmasPorCodigo null) -> sugere só pelo score
+  const off = S.selecionarSugestoes({
+    ranqueadas: ranq,
+    credPlan: 0,
+    espCred: 18,
+    planIds: ["PLAN1"],
+    turmasPorCodigo: null,
+  });
+  ok(
+    off.sugeridas.map((s) => s.id).join(",") === "X,Y,W" &&
+      off.cortadas.length === 0 &&
+      off.semTurmas.length === 0,
+    "fallback: sem dados de turmas, sugere só pelo score (nada é cortado)"
+  );
+}
+
+// --- 6) ranqueamento integrado + extrairTurmas + motivo ---
+{
+  const ranq = S.ranquearDisponiveis(db, tree, new Set(), ["AAA1001", "AAA1002", "BBB2002"], 1);
+  ok(
+    ranq[0].id === "AAA1001",
+    "ranking: A1 (destrava cadeia) vence A2/B2 soltas"
+  );
+  const json = {
+    disciplinas: [
+      ["AAA1001", 0, "A1", [["T1", 72, 30, 0, 0, 30, 0, ["2.0730-2 / S1"], ["P"]]]],
+      ["ZZZ9999", 0, "Fora", [["T9", 72, 30, 0, 0, 30, 0, ["2.0730-2"], ["P"]]]],
+    ],
+  };
+  const t = S.extrairTurmas(json, new Set(["AAA1001"]));
+  ok(
+    t.AAA1001 && t.AAA1001.length === 1 &&
+      t.AAA1001[0].celulas.join(",") === "2-0730,2-0820" &&
+      !t.ZZZ9999,
+    "extrairTurmas: filtra pelos códigos de interesse e converte horários em células"
+  );
+  ok(
+    S.montarMotivo({ destravaDiretos: 5, destravaIndiretos: 3, atraso: 1, fase: 2 }) ===
+      "destrava 8 · fase 2" &&
+      S.montarMotivo({ destravaDiretos: 0, destravaIndiretos: 0, atraso: 0, fase: 1 }) ===
+        "completa os créditos",
+    "motivo: 'destrava 8 · fase 2' e fallback 'completa os créditos'"
+  );
+}
+
+// --- 7) inferirSemestreCampus (localStorage injetado) ---
+{
+  const mock = (obj) => ({
+    length: Object.keys(obj).length,
+    key: (i) => Object.keys(obj)[i],
+    getItem: (k) => (k in obj ? obj[k] : null),
+  });
+  const prefs = mock({
+    ufsc_prod_plena_grade_20261_FLO: "{}",
+    ufsc_prod_plena_grade_20252_JOI: "{}",
+  });
+  const r1 = S.inferirSemestreCampus("prod_plena", prefs);
+  ok(
+    r1.semestre === "20261" && r1.campus === "FLO",
+    "prefs da Grade: usa a chave de semestre mais novo (20261/FLO)"
+  );
+  const snap = mock({
+    ufsc_prod_plena_grade_snapshot: JSON.stringify({ semestre: "20252", campus: "Joinville" }),
+  });
+  const r2 = S.inferirSemestreCampus("prod_plena", snap);
+  ok(
+    r2.semestre === "20252" && r2.campus === "JOI",
+    "snapshot da Grade: campus por extenso vira sigla (Joinville -> JOI)"
+  );
+  const vazio = S.inferirSemestreCampus("prod_plena", mock({}));
+  ok(
+    vazio.semestre === null && vazio.campus === null,
+    "sem pista nenhuma: null/null (App usa o default da Grade)"
+  );
+}
+
+// --- 8) espCredDoCurso: Esp data-driven por curso (valores reais do database) ---
+{
+  // Carrega o database.js real do mesmo jeito que o sugestao.js (ESM -> vm),
+  // sem build. Assim os valores esperados são conferidos contra o currículo real.
+  const dbArquivo = path.join(__dirname, "..", "src", "database.js");
+  const dbCodigo = fs
+    .readFileSync(dbArquivo, "utf8")
+    .replace(/^export const /gm, "const ");
+  const dctx = {};
+  vm.createContext(dctx);
+  vm.runInContext(dbCodigo + "\n;__db = { CURSOS };", dctx);
+  const CURSOS = dctx.__db.CURSOS;
+  const espDe = (k) =>
+    S.espCredDoCurso(CURSOS[k].disciplinas || [], CURSOS[k].limites || {});
+
+  // prod_mecanica: 234 cr obrig + ceil(270/18)=15 opt = 249 / 10 fases = 24,9 -> 25
+  ok(espDe("prod_mecanica") === 25, "Esp: prod_mecanica = 25 (234 obrig + 15 opt / 10 fases)");
+  // cco: 176 cr obrig + ceil(432/18)=24 opt = 200 / 8 fases = 25,0 -> 25
+  ok(espDe("cco") === 25, "Esp: cco = 25 (176 obrig + 24 opt / 8 fases)");
+  // mec_novo: 220 cr obrig + ceil(288/18)=16 opt = 236 / 10 fases = 23,6 -> 24
+  ok(espDe("mec_novo") === 24, "Esp: mec_novo = 24 (220 obrig + 16 opt / 10 fases)");
+  // fallback: db vazio
+  ok(S.espCredDoCurso([], {}) === 18, "Esp: db vazio cai no fallback 18");
+  ok(S.espCredDoCurso(null, {}) === 18, "Esp: db nulo cai no fallback 18");
+  // fallback: sem obrigatórias -> nFases 0
+  ok(
+    S.espCredDoCurso([{ id: "X", cred: 4, fase: 3, tipo: "optativa" }], { cargaOptativas: 100 }) === 18,
+    "Esp: sem obrigatórias (nFases 0) cai no fallback 18"
+  );
+  // sem optativas: só obrigatórias contam (8 cr / 2 fases = 4)
+  ok(
+    S.espCredDoCurso(
+      [
+        { id: "A", cred: 4, fase: 1, tipo: "obrigatoria" },
+        { id: "B", cred: 4, fase: 2, tipo: "obrigatoria" },
+      ],
+      {}
+    ) === 4,
+    "Esp: sem cargaOptativas usa só obrigatórias (8 cr / 2 fases = 4)"
+  );
+}
+
+console.log(falhas === 0 ? "\nTODOS OS TESTES PASSARAM" : "\n" + falhas + " FALHAS");
+process.exit(falhas === 0 ? 0 : 1);

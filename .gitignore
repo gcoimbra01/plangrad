@@ -1,0 +1,13 @@
+node_modules
+.DS_Store
+*.log
+.env
+build/
+dist/
+scripts/beta-matrufsc/
+src/db_extracao.json
+# O db_extracao.json pode ser mantido se o usuário quiser, mas geralmente é gerado.
+# Vou deixar passar por enquanto.
+
+# Backups locais (não versionar) — cobre backup_baseline_*.zip e backup_codigo_*.zip
+backup_*.zip

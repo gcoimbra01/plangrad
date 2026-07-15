@@ -1,0 +1,1043 @@
+19/12/2025 00:21             SeTIC - Superintendência de Governança Eletrônica e Tecnologia da Informação e Comunicação              Página: 1   de   24
+Telefone:                                                              37219267
+Coordenador do Curso:                                     Prof.Dr. Antonio Carlos Valdiero
+Número de aulas semanais:                              Mínimo:   13                                          Máximo:   29
+Estágio:   324 H/A                                 Optativas Profissionais:   288 H/A
+Carga Horária Obrigatória:                                UFSC:   4608 H/A                                 CNE:   3600 H
+Período de Conclusão do Curso:                      Mínimo:   8 semestres                           Máximo:   18 semestres
+Diplomado em:       Engenharia, área Mecânica, habilitação Engenharia Mecânica
+Titulação:                Engenheiro Mecânico
+conhecimentos e habilidades adquiridas nas várias áreas da Engenharia Mecânica e/ou a atuação em equipes multidisciplinares.
+capaz de conceber, projetar, fabricar e manter componentes e sistemas mecânicos, mediante o inter-relacionamento dos
+Objetivo:                 Os objetivos deste Curso são o desenvolvimento das competências de um(a) Engenheiro(a) Mecânico(a) de modo que seja
+Reconhecimento renovado pela Secretaria de Educação Superior , portaria nº 278 de 19/03/2010, DOU 22/03/2010
+Curso Reconhecido pela Portaria nº 1.097 de 24.12.2015 e Publicado no D.O.U em 30.12.2015.
+Lei n° 3.849 de 18/12/1960 da Presidência da República
+Renovação de Reconhecimento do Curso pela Portaria nº 111 de 04/02/2021 e Publicada no D.O.U em 05/02/2021.
+Documentação:      Curso reconhecido pelo Decreto Federal n° 75.774, de 26/05/1975, publicado no Diário Oficial da União em 27/05/1975.
+Habilitação:   Engenharia Mecânica
+Currículo:        20251
+Curso:             203 - ENGENHARIA MECÂNICA
+CURRÍCULO DO CURSO
+----------------Page (0) Break----------------
+19/12/2025 00:21             SeTIC - Superintendência de Governança Eletrônica e Tecnologia da Informação e Comunicação              Página: 2   de   24
+MTM3110   Cálculo 1                                                              Ob         72           4            MTM5801
+otimização e máximos e mínimos); integral definida e indefinida.
+Cálculo de funções de uma variável real: limites; continuidade; derivada; aplicações da derivada (taxas de variação, retas tangentes e normais, problemas de
+INE5201     Introdução à Ciência da Computação               Ob         54           3            INE5231
+prática de algoritmos em uma linguagem de programação. Descrição de algumas aplicações típicas. Métodos computacionais na área científica e tecnológica.
+Noções de sistemas de computação. Formulação de algoritmos e sua representação. Noções sobre linguagem de programação e programas. Implementação
+FSC5101    Física I                                                                  Ob         72           4            FSC5102
+Introdução aos conceitos fundamentais da cinemática, dinâmica e estática. Leis de conservação da energia e do momento linear.
+36h-a)
+EMC5500   Introdução à Pesquisa e Extensão (EXT           Ob         36           2
+Aspectos metodológicos, normativos e gerenciais da extensão na UFSC.
+contribuir para o processo de ensino-aprendizagem e o combate aos problemas da sociedade.
+Públicas Brasileiras. A indissociabilidade entre ensino-pesquisa-extensão, como meio de
+Concepções, legislação e tendências da Extensão Universitária nas Universidades
+EMC5201   Materiais de Engenharia                                     Ob         72           4
+Propriedades  e  Processamento  de  Plásticos  de  Engenharia.  Noções  de  Propriedades  e  Processamento  de  Materiais.
+têmpera,  revenido,  solubilização  e  precipitação.  Estrutura,  Propriedades  e  Processamento  de  Cerâmicas  de  Alto  Desempenho.  Estrutura,
+material.Transformações  de  fases  em  metais:  reações  perlítica,  bainítica  e  martensítica.Tratamentos  térmicos  em metais:  recozimento,  normalização,
+Materiais,  principais  processamentos  de  materiais  metálicos  e  sua  correlação  com  microestrutura  e  propriedades  resultantes  no
+em  Sólidos.  Difusão  em  Sólidos.  Propriedades  Mecânicas  dos  Metais.  Falhas  em  Metais.Diagramas  de  Equilíbrio.  Análise  microestrutural  de
+Materiais  e  Engenharia.  Ligações  químicas  e  seu  efeito  nas  propriedades  dos  principais  Materiais  de  Engenharia.  Estruturas  Cristalinas.  Defeitos
+EMC5092   Introdução à Ciência dos Materiais                   Ob         72           4            EMC5201
+recristalização, coalescimento).
+deformação plástica e de endurecimento. Processos de restauração (recuperação,
+Diagramas de Equilíbrio e microestruturas resultantes. Mecanismos de
+Sólidos (características, origens e efeitos no material). Difusão em Sólidos.
+materiais. Tipos de arranjos atômicos. Estruturas Cristalinas. Imperfeições em
+Modelo de átomo, tipos de ligações químicas e seus efeitos nas propriedades dos
+tipos de solicitações mecânicas, ensaios, propriedades e respostas dos materiais.
+Materiais e Engenharia Mecânica. Noções de processos de fabricação. Principais
+EMC5004   Introdução à Engenharia Mecânica                   Ob         72           4
+Ferramentas  da  Engenharia.
+normas.  Visita  aos  laboratórios:  apresentação  dos  equipamentos  básicos,  sua  nomenclatura,  e  demonstrações  dos  principais  processos.
+Palestras  sobre  Engenharia  Mecânica.  Funções  do  engenheiro  no  contexto  tecnológico  e  social.  Palestras  sobre  o  curso,  seu  currículo  e  suas
+EMC5000   Cálculo 1 Aplicado à Engenharia Mecânica     Ob         18           1
+funções; cálculo integral.
+Solução de problemas físicos de engenharia, mediante o uso dos conceitos, métodos e ferramentas da disciplina Cálculo 1, a saber: limite, derivada de
+EGR5213   Representação Gráfica Espacial                       Ob         54           3
+(modelagem) envolvendo, intersecção, secção e planificação.
+de construção - ponto, reta, e plano; Mecanismos de determinação de verdadeira grandeza - Rebatimento e Mudança de plano; Construção de objetos
+ Introdução sobre o funcionamento do sistema visual humano; Formas de visualização humana; Sistema de projeção ortogonal Mongeano; Elementos básicos
+Disciplina                                                                               Tipo      H/A      Aulas       Equivalentes         Pré-Requisito      Conjunto       Pré CH
+Fase 01
+Habilitação:   Engenharia Mecânica
+Currículo:        20251
+Curso:             203 - ENGENHARIA MECÂNICA
+CURRÍCULO DO CURSO
+----------------Page (1) Break----------------
+19/12/2025 00:21             SeTIC - Superintendência de Governança Eletrônica e Tecnologia da Informação e Comunicação              Página: 3   de   24
+MTM3121   Álgebra Linear                                                     Ob         72           4            MTM5812
+Diagonalização. Aplicações da Álgebra Linear.
+-Matrizes. Determinantes. Sistemas lineares. Espaço vetorial real. Produto interno. Transformações lineares. Autovalores e autovetores de um operador linear.
+MTM3120   Cálculo 2                                                              Ob         72           4            MTM5803              MTM3110
+da reta e do plano. Curvas planas. Superfícies. Funções de várias variáveis. Derivadas parciais. Máximos e mínimos de funções de duas variáveis.
+-Aplicações da integral definida. Técnicas de integração (por partes, substituição trigonométrica, frações parciais). Integral imprópria. Álgebra vetorial. Estudo
+FSC5122    Física Experimental I                                          Ob         54           3
+versando sobre os tópicos acima.
+Complementação  dos conteúdos de mecânica, acústica, termologia. Obtida através de montagem e realização de experiências, em número de 12 (doze),
+FSC5002    Física II                                                                 Ob         72           4            FSC5112               FSC5101
+temperatura, calor, princípios da Termodiâmica e teoria cinética dos gases.
+Estudo da Cinemática e Dinâmica da rotação de corpos rígidos. Oscilações e ondas Mecânicas(som). Estática e Dinãmica dos Fluídos. Noções sobre
+EMC5510   Cálculo 2 Aplicado à Engenharia Mecânica     Ob         18           1                                           MTM3110
+várias variáveis.
+ferramentas da disciplina Cálculo 2, a saber: técnicas de integração, Álgebra Vetorial e funções de
+ Solução de problemas físicos de engenharia, mediante o uso dos conceitos, métodos e
+MTM3110)
+EMC5132   Estática                                                                Ob         72           4            FSC5103               (FSC5101  eh
+simples e compostos; equilíbrio de cabos.
+compostas; cálculo de momentos de inércia de chapas planas simples e compostas e de sólidos
+estruturas e vigas; cálculo de centroides de áreas e volumes de figuras simples e de figuras
+utilizadas em engenharia; cálculo de forças axiais, esforços cortantes e momentos fletores em
+vigas, treliças etc.) no plano e no espaço, envolvendo o cálculo das reações em conexões padrão
+Estudo das condições de equilíbrio de partículas e de corpos rígidos (e.g. estruturas,
+EGR5214   Desenho e Modelagem Geométrica                  Ob        108          6                                           EGR5213
+Desenho  dos  elementos  de  trasmissão.  Noções  de  projeto  e  de  representação  de  conjuntos  e  detalhes  mecânicos.
+de  construção,  edição  e  visualização  de  modelos.  Vistas  secionais.  Representação  de  elementos  de  máquina:  Desenho  dos  elementos  de  união,
+CAD.  Conceitos  básicos  e  tipos  de  modelagem.  Sistemas  de  coordenadas  e  de  entrada  de  dados.  Estratégias  de  criação  de  modelos.  Comandos
+Perspectivas  isométricas  e  cavaleiras.  Cotagem.  Escalas.  Indicação  do  estado  de  superfícies.  Tolerâncias  e  ajustes  mecânicos.  Introdução  ao
+Introdução  ao  desenho  à  mão  livre.  Normas  para  o  desenho.  Técnicas  fundamentais  de  traçado  à  mão  livre.  Vistas  ortogonais  e  auxiliares.
+Disciplina                                                                               Tipo      H/A      Aulas       Equivalentes         Pré-Requisito      Conjunto       Pré CH
+Fase 02
+Habilitação:   Engenharia Mecânica
+Currículo:        20251
+Curso:             203 - ENGENHARIA MECÂNICA
+CURRÍCULO DO CURSO
+----------------Page (2) Break----------------
+19/12/2025 00:21             SeTIC - Superintendência de Governança Eletrônica e Tecnologia da Informação e Comunicação              Página: 4   de   24
+MTM3131   Equações Diferenciais Ordinárias                     Ob         72           4            MTM5814              MTM3110
+lineares não homogêneas de ordem 2. Noções gerais de Transformada de Laplace. Sistemas de Equações Diferenciais.
+-Equações diferenciais ordinárias de primeira ordem. Equações diferenciais ordinárias lineares homogêneas de ordem n. Equações diferenciais ordinárias
+MTM3103   Cálculo 3                                                              Ob         72           4            MTM5804              MTM3120
+superfícies. Teoremas de Green, Stokes e da Divergência.
+-Integração múltipla: integrais duplas e triplas. Noções de cálculo vetorial: curvas e superfícies. Campos escalares e vetoriais. Integrais de linha e de
+INE5202     Cálculo Numérico em Computadores               Ob         72           4            INE5232                INE5201
+diferenciais.
+lineares. Interpolação Ajustamento de curvas. Integração numérica. Solução numérica de equações diferenciais ordinárias e sistemas de equações
+Erros e Sistemas de Numeracão. Solução de equações algébricas e transcendentais. Solução de equações polinomiais. Sistemas de equações lineares e não
+EMC5521   Cálculo 3 Aplicado à Engenharia Mecânica     Ob         18           1                                           MTM3120
+Transformada de Laplace.
+integração de funções vetoriais, equações ordinárias de 1a ordem e ordem superior e
+ferramentas da disciplina Cálculo 3, a saber: funções reais de várias variáveis, integrais múltiplas,
+ Solução de problemas físicos de engenharia, mediante o uso dos conceitos, métodos e
+EMC5520   Materiais Metálicos                                             Ob         72           4                                           EMC5201
+Ferros fundidos, Alumínio e suas ligas. Cobre e suas ligas. Titânio e suas ligas
+(processos, microestruturas, materiais e propriedades). Materiais metálicos industriais. Aços,
+Conceitos básicos de Soldabilidade. Microestruturas de uma junta soldada. Sinterização
+materiais obtidos por conformação a frio ou a quente. Curvas TTT / CCT e tratamentos térmicos.
+Processos de restauração: recuperação, recristalização e coalescimento. Características típicas de
+Equilíbrio. Características típicas de materiais obtidos por fundição. Imperfeições típicas.
+Energia de Gibbs. Diagramas de Equilibro. Teoria de solidificação e Diagramas de
+MTM3120)
+EMC5405   Fundamentos da Termodinâmica                      Ob         72           4                                           (FSC5002  eh
+termodinâmicas a  partir  de  dados  experimentais).  Transições  de  fase.
+temperatura  constante;  diagrama  generalizado  para  variações  de  entropia  a  temperatura  constante;  desenvolvimento  de  tabelas  de  propriedades
+compressibilidade  volumétrica;  comportamento  de  gases  reais  e  equações  de  estado;  diagrama  generalizado  para  variações  de  entalpia  a
+homogêneos,  relações  de  Maxwell,  relações  envolvendo  entalpia,  energia  interna  e  entropia;  fator  de  compressibilidade  isotérmica  e  coeficiente  de
+Origens  da  termodinâmica:  aspectos  históricos.  Conceitos  básicos.  Primeira  lei.  Segunda  lei.  Entropia.  Equilíbrio  termodinâmico  (sistemas
+MTM3121)
+EMC5128   Mecânica dos Sólidos A                                     Ob         72           4                                           (EMC5132  eh
+simples plana, obliqua, seções assimétricas. Cisalhamento em vigas longas. Torção. Solicitações compostas.
+Transformação de deformações. Diagramas tensão-deformação, Lei de Hooke. Deformações axiais em barras e problemas hiperestáticos em barras. Flexão
+deformações. Critérios de falha. Tensões uniaxiais, pinos, colunas, tensões em treliças. Deformações, definições, relações deformação-deslocamento.
+internas. Reações. Diagramas. Esforços em treliças. Tensões. Estados de tensão. Equações diferenciais de equilíbrio. Transformação de tensões e
+cascas, sólidos. Identificação e idealização dos modelos quanto a sua forma geométrica, carregamento, materiais e condições de contorno. Solicitações
+Tipos de modelos. Modelos mecânicos, modelos matemáticos, modelos numéricos. Tipos de modelos usados em Mecânica dos Sólidos: barras, vigas, placas,
+Conceitos de projeto. Concepção, projeto preliminar, projeto detalhado, análise. Tipos de análise. Análise experimental, análise por simulação com modelos.
+Disciplina                                                                               Tipo      H/A      Aulas       Equivalentes         Pré-Requisito      Conjunto       Pré CH
+Fase 03
+Habilitação:   Engenharia Mecânica
+Currículo:        20251
+Curso:             203 - ENGENHARIA MECÂNICA
+CURRÍCULO DO CURSO
+----------------Page (3) Break----------------
+19/12/2025 00:21             SeTIC - Superintendência de Governança Eletrônica e Tecnologia da Informação e Comunicação              Página: 5   de   24
+MTM5814)
+MTM3104   Cálculo 4                                                              Ob         72           4            (MTM5802 eh       MTM3131
+separação de variáveis nas equações clássicas da onda, do calor e de Laplace.
+Sequências e séries numéricas. Sequências e séries de funções: séries de potências e séries de Fourier. Equações diferenciais parciais: método da
+FSC5113    Física III                                                                Ob         72           4            FSC5133               MTM3110
+eletromotriz, campo magnético e indução eletromagnética.
+Análise dos principais fenômenos da eletricidade  e magnetismo abrangendo o estudo de campo elétrico, potencial elétrico, capacitor, corrente elétrica, força
+EMC5807   Mecânica dos Sólidos B                                     Ob         72           4                                           EMC5128
+residuais na vida de fadiga.
+entalhes. Efeito de tensão média. Tensões plásticas de flexão de vigas. Efeitos de tensões
+fadiga de metais por nucleação de trinca. Curva tensão-vida. Concentração de tensões em
+integrada do problema de falha de um sistema mecânico. Definição de modo de falha. Teoria de
+diferencial de equilíbrio. Flambagem elástica e inelástica de barras. Fornecer aos alunos uma visão
+problema de deflexão de vigas isostáticas e hiperestáticas pelo método da integração da equação
+problemas mecânicos. Campos de tensão em cascas cilíndricas e esféricas delgadas. Solução do
+cinemáticas, de equilíbrio, constitutiva elástica, e identificação de condições de contorno em
+deformação e aplica-los através das equações fundamentais da mecânica dos sólidos: equações
+ Introduzir conceitos de campos de deslocamentos, de tensões e de energia de
+EMC5806   Cálculo 4 Aplicado à Engenharia Mecânica     Ob         18           1                                           MTM3103
+de Laplace, do calor e da onda.
+método de separação de variáveis para equações diferenciais parciais, séries de Fourier, equações
+ferramentas da disciplina Cálculo 4, a saber: sequências e séries de funções reais de uma variável,
+olução de problemas físicos de engenharia, mediante o uso dos conceitos, métodos e
+EMC5418   Termodinâmica Aplicada                                    Ob         54           3                                           EMC5405
+processos  reais  de  combustão.-
+terceira  lei  da  termodinâmica  e  entropia  absoluta;  aplicação  da  segunda  lei  da  termodinâmica  em  reações  químicas;  células  combustíveis;
+primeira  lei  da  termodinâmica  em  reações  químicas;  entalpia,  energia  interna  de  combustão  e  calor  de  reação;  temperatura  adiabática  de  chama;
+temperaturas  de  bulbo  úmido  e  de  bulbo  seco;  carta  psicrométrica.  Combustíveis  e  o  processo  de  combustão;  entalpia  de  formação;  aplicação  da
+misturas  compostas  por  gases  e  um  vapor;  primeira  lei  da  termodinâmica  aplicada  às  misturas  de  gás  e  vapor;  processo  de  saturação  adiabática;
+balanço  de  exergia.  Ciclos  de  potência;  co-geração;  ciclos  motores  e  ciclos  de  refrigeração.  Considerações  gerais  e  misturas  de  gases  perfeitos;
+Energia  disponível,  trabalho  reversível  e  irreversibilidade;  disponibilidade  e  eficiência  de  acordo  com  a  segunda  lei  da  termodinâmica;  equação  do
+Mecânica                                                                                                                                       EMC5004)
+EMC5302   Metodologia de Projeto em Engenharia            Ob         72           4                                           (EGR5214  eh
+projeto;  projeto  detalhado;  construção  e  teste  de  protótipos
+para  a  especificação  de  problemas  de  projeto  e  de  concepção  de  produtos;  projeto  preliminar:  modelagem,  análise  e  simulação  de  soluções  de
+Introdução:  contexto  e  importância  do  projeto  de  produtos;  modelos  do  processo  e  planejamento  do  projeto  de  produtos;  métodos  e  ferramentas
+EMC5223   Estatística e Metrologia para Engenheiros       Ob         72           4                                           MTM3110
+medição,  características  de  sistemas  de  medição,  resultado  da  medição,  garantia  da  qualidade,  metrologia  e  cidadania:  a  proteção  do  consumidor.
+de  unidades,  erros  e  incertezas  de  medição,  combinação  e  propagação  de  incertezas,  calibração  e  rastreabilidade,  sistema  generalizado  de
+central  e  dispersão,  inferências  relativas  à  média  e  à  variância,  dependência  estatística,  regressão  e  correlação.  Metrologia:  sistema  internacional
+O  papel  da  estatística  na  Engenharia.  Probabilidade  e  estatística:  principais  distribuições  de  probabilidade,  histograma,  medidas  de  tendência
+Disciplina                                                                               Tipo      H/A      Aulas       Equivalentes         Pré-Requisito      Conjunto       Pré CH
+Fase 04
+Habilitação:   Engenharia Mecânica
+Currículo:        20251
+Curso:             203 - ENGENHARIA MECÂNICA
+CURRÍCULO DO CURSO
+----------------Page (4) Break----------------
+19/12/2025 00:21             SeTIC - Superintendência de Governança Eletrônica e Tecnologia da Informação e Comunicação              Página: 6   de   24
+EPS5229    Organização Industrial                                       Ob         54           3                                                                                             1500 hs Ob
+de Projetos para Pequenos e Médios Empreendimentos. Manuais de Serviço. Administração do Pessoal. Motivação e Liderança.
+Princípios de Organização. Estruturas Organizacionais. Influência da Tecnologia e do Ambiente. O Processo de Organização ou Reorganização. Elaboração
+Introdução. Conceito e Funções da Administração: evolução do pensamento administrativo. Organização e Método. Planejamento e Controle da Organização.
+EMC5506   Laboratório em Ciências Térmicas                   Ob         54           3                                           EMC5405
+de sistemas de aquisição de sinais realacionados com a área de Ciências Térmicas.
+ciclos térmicos. Adicionalmente os alunos realizarão medição de sinais elétricos com manipulação
+consolidando o conhecimento na execução de balanços de energia, avaliação de rendimentos e
+execução de experimentos em termodinâmica, mecânica dos fluidos e transmissão de calor
+como temperatura, pressão, fluxo de calor, velocidade e vazão. A disciplina prevê o estudo e
+envolvidos. Inclui a revisão dos conceitos de cálculo de incerteza, a medição de grandezas físicas
+práticas na área de Ciências Térmicas além da consolidação do entendimento dos fenômenos
+disciplinas vindouras. A disciplina pretende desenvolver capacidades para realizar medições
+curso sejam motivados a aprofundar os conhecimentos já adquiridos e lançar as bases para as
+integrar os conhecimentos adquiridos na área de Ciências Térmicas de tal modo que os alunos do
+De caráter predominante prático, esta disciplina pretende articular, aprofundar e
+EMC5407   Mecânica dos Fluidos I                                       Ob         72           4                                           EMC5405
+Análise  Dimensional  e  Semelhança;  Escoamento  Interno  Viscoso  Incompressível.
+Conceitos  Fundamentais;  Estática  dos  Fluidos;  Formulações  Integral  e  Diferencial  de  Leis  de  Conservação;  Escoamento  Invíscido  Incompressível;
+MTM3120)
+EMC5361   Dinâmica de Corpos Rígidos                             Ob         72           4            FSC5207               (FSC5101  eh
+Lagrange.
+Movimento tridimensional de corpos rígidos: Cinemática de corpos, Tensor de inércia, Equações de movimento de Euler, Princípio de Hamilton e Equações de
+e impulso.
+Movimento plano de corpos rígidos: Cinemática de corpos, Equações de movimento de D Alembert, Princípios de trabalho, energia, quantidade de movimento
+EMC5202   Usinagem dos Materiais                                     Ob         72           4                                           EMC5520
+desses  defeitos  para  a  aplicação  e  desempenho  dos  produtos.
+custos  de  usinagem  e  análise  de  produtividade.  Os  defeitos  introduzidos  nos  produtos  usinados  por  ação  de  processos  e  as  conseqüências
+e  falha  (falência)  das  ferramentas,  as  principais  famílias  de  sistemas  (máquinas  ferramenta),  suas  características  e  aplicações.  Determinação  dos
+de  usinagem.  Ferramenta  para  usinagem:  fundamentação  geométrica;  os  materiais  envolvidos  na  construção  destas;  os  mecanismos  de  desgaste
+térmica  e  termo-química;  as  principais  variáveis  de  processo  em  cada  caso.  Fenômenos  térmicos,  mecânicos  e  químicos  envolvidos  nos  processos
+peça.  Sistemas,  processos  e  fundamente  da  usinagem  por  ação  mecânica  com  ferramentas  de  geometria  definida  e  não  definida;  por  ação
+agregado,  mediante  transformação  da  forma  e  dimensões  da  matéria-prima.  Conceito,  caracterização  e  funções  do  sistema  máquina  -  ferramenta  -
+Conceituação  e  relevância  da  técnica  de  usinagem  dos  materiais  na  obtenção  de  componentes  e  produtos  de  engenharia  com  elevado  valor
+EMC5807)
+EMC5110   Laboratório em Propriedades Mecânicas         Ob         54           3                                           (EMC5092  eh
+sob  fadiga.  Resistência  à  flexão  para  sólidos  frágeis.
+mecânica  dos  sólidos  e  materiais  de  construção  mecânica.  Cálculo  de  constantes  elásticas,  ductilidade,  tenacidade,  resistência  ao  impacto,  vida
+Medição  de  grandezas  físicas  como  resistência  à  tração,  deformação  elástica  e  plástica  de  materiais.  Estudo  e  execução  de  experimentos  em
+EEL5113    Eletrotécnica Geral                                             Ob         36           2                                           FSC5113
+ Noções básicas de Eletricidade. Circuitos Elétricos. Transformadores. Motores Elétricos. Medidas Elétricas.
+Disciplina                                                                               Tipo      H/A      Aulas       Equivalentes         Pré-Requisito      Conjunto       Pré CH
+Fase 05
+Habilitação:   Engenharia Mecânica
+Currículo:        20251
+Curso:             203 - ENGENHARIA MECÂNICA
+CURRÍCULO DO CURSO
+----------------Page (5) Break----------------
+19/12/2025 00:21             SeTIC - Superintendência de Governança Eletrônica e Tecnologia da Informação e Comunicação              Página: 7   de   24
+de Polímeros
+EMC5550   Estrutura, propriedades e Processamento       Ob         54           3                                           EMC5092
+moldes com técnicas de Manufatura Aditiva/Impressão 3D.
+injeção. Variantes dos processos e tipos de moldes. Processamento de polímeros e fabricação de
+polímeros. Moldagem por extrusão. Moldagem por sopro. Termoformagem. Moldagem por
+mecânicas, viscoelásticas e reológicas dos polímeros. Fundamentos do processamento de
+transição. Conceitos de viscoelasticidade e reologia. Correlação entre estrutura e propriedades
+Classificação de polímeros, conceitos de estrutura molecular e temperaturas de
+EMC5807)
+EMC5509   Conformação de Metais                                      Ob         54           3                                           (EMC5520  eh
+otimização dos processos de conformação e na microestrutura.
+embutimento e ensaios de estampabilidade de chapas. Aplicação da simulação numérica na
+laminação, forjamento, extrusão e trefilação. Operações de corte, dobramento, estiramento,
+Modelos preditivos, energia e efeitos dos parâmetros de processo. Tecnologia dos processos de
+escalas, classificação e efeitos da temperatura de trabalho. Fundamentos da Conformação.
+predominantes. Critérios de escoamento plástico. Mecânica da plasticidade em diferentes
+Classificação dos processos de conformação mecânica. Tipos de esforços mecânicos
+EMC5507   Elementos de Máquinas                                     Ob         72           4            EMC5335              EMC5807
+Redutores. Acoplamentos. Freios e embreagens. Correias e correntes.
+helicoidais. Eixos e Árvores. Ligações entre cubo e eixo. Mancais de rolamento e escorregamento.
+Capacidade de carga de engrenagens cilíndricas. Uniões por parafusos. Molas
+EMC5505   Mecanismos                                                        Ob         72           4            EMC5123              EMC5361
+cinemática de cames planos e engrenagens de dentes retos e helicoidais.
+mecanismos. Conceitos elementares de síntese dimensional de mecanismos articulados. Análise
+Introdução. Conceitos e notações aplicadas a mecanismos. Estudo de tipos de
+MTM3103)
+INE5201     eh
+EMC5417   Transmissão de Calor                                         Ob         72           4                                           (EMC5405  eh
+Condução  transiente.  Métodos  numéricos  na  condução.  Princípios  básicos  da  radiação  térmica.  Radiação  entre  superfícies.  Aplicações
+-Mecanismos  básicos  de  transmissão  de  calor.  Princípios  básicos  da  condução  de  calor.  Condução  unidimensional.  Condução  bidimensional.
+EMC5336   Controle de Sistemas Dinâmicos                      Ob         72           4                                           MTM3104
+básicas  de  sistemas  realimentados.  O  método  do  lugar  das  raízes.  O  método  da  resposta  em  freqüência.
+Introdução  aos  sistemas  realimentados.  Modelos  Dinâmicos  de  Sistemas  Mecânicos,  Elétricos  e  Eletromecânicos.  Resposta  Dinâmica.  Propriedades
+EMC5003   Tecnologia e Desenvolvimento                         Ob         54           3                                                                                             1500 hs Ob
+sociedade. Questões éticas e políticas.
+modelos de sociedade. Desafios contemporâneos. Influências da ciência e da tecnologia na organização social. Relações entre ciência, tecnologia e
+tecnologias. Sociedade tecnológica e suas implicações. As imagens da tecnologia. As noções de risco e de impacto tecnológico. Modelos de produção e
+O que é CTS. Definições de ciência, tecnologia e técnica. Revolução industrial. Desenvolvimento tecnológico e desenvolvimento social. Difusão de novas
+Disciplina                                                                               Tipo      H/A      Aulas       Equivalentes         Pré-Requisito      Conjunto       Pré CH
+Fase 06
+Habilitação:   Engenharia Mecânica
+Currículo:        20251
+Curso:             203 - ENGENHARIA MECÂNICA
+CURRÍCULO DO CURSO
+----------------Page (6) Break----------------
+19/12/2025 00:21             SeTIC - Superintendência de Governança Eletrônica e Tecnologia da Informação e Comunicação              Página: 8   de   24
+EMC5520)
+EMC5800   Soldagem                                                             Ob         72           4                                           (EEL5113   eh
+de Dutos e Tubulações. Manufatura Aditiva via Soldagem a Arco Elétrico (WAAM).
+Soldagem. Soldagem aplicada à Engenharia de Superfícies Revestimentos Metálicos. Soldagem
+Qualidade em Soldagem. Sensores e Automação da Soldagem. Fundamentos de Metalurgia da
+Processos Híbridos de Soldagem. Instrumentação, Monitoração, Inspeção e Controle de
+Processo Stud Welding. Soldagem por Resistência. Processos de Soldagem no Estado Sólido.
+Submerso. Processo MIG MAG e Arame Tubular. Processo Eletrodo Revestido. Processo LASER.
+de fusão, transferência metálica). Fontes de energia para soldagem. Processo TIG. Processo Arco
+de brasagem e corte térmico. Introdução à física da Soldagem a Arco Voltaico (Arco voltaico, poça
+Características gerais dos processos de soldagem por fusão e sem fusão. Fundamentos
+EMC5807)
+EMC5600   Fundamentos de Vibrações                               Ob         72           4            EMC5140              (EMC5361  eh
+liberdade. Sistemas de múltiplos graus de liberdade.
+liberdade. Vibração forçada harmônica, periódica e qualquer de sistemas de um grau de
+vibratórios. Sistemas lineares invariantes no tempo. Vibração livre de sistemas de um grau de
+Conceitos básicos de sistemas vibratórios. Modelagem matemática de sistemas
+Pneumáticos
+EMC5443   Fundamentos de Sistemas Hidráulicos e         Ob         54           3                                           EMC5407
+lubrificadores e filtros.
+industrial. Dimensionamento de atuadores e elementos de comando. Geração, e distribuição do ar comprimido: compressores, canalizações, reguladores,
+atuadores, elementos de comando de sinal e  de processamento do sinal. Projeto de comandos combinatórios e seqüencias. Aplicações à automação
+Dimensionamento.Parte II -  Sistemas pneumáticos: Definições: comandos, controles, grandezas analógicas e digitais. Principais elementos pneumáticos:
+(servoválvula e válvula proporcional), válvulas tipo cartucho. Acumuladores, reservatórios, filtros. Acionamentos hidrostáticos e sistemas  hidráulicos básicos.
+sistemas hidráulicos: bombas e atuadores lineares e rotativos, válvulas de controle direcional, de pressão e de vazão, válvulas de controle contínuo
+aplicados aos sistemas hidráulicos. Fluidos hidráulicos: propriedades, compressibilidade, expansão térmica, tipos de fluidos, classificação. Componentes de
+Parte I - Sistemas hidraúlicos: Definição, campo de aplicação e características. Revisão dos conceitos da mecãnica de fluidos (Hidrostática e Hidrodinâmica)
+MTM3104)
+EMC5419   Mecânica de Fluidos II                                        Ob         54           3                                           (EMC5407  eh
+-Escoamentos  Turbulentos;  Escoamento  Externo  Viscoso  Incompressível;  Máquinas  de  Fluxo;  Escoamento  Compressível.
+EMC5417)
+EMC5404   Transmissão de Calor II                                      Ob         54           3                                           (EMC5407  eh
+calor.
+escoamentos internos; correlações; convecção natural;  equações governantes; correlações; modos de ebulição e condensação; correlações, trodadores de
+Equações governantes da convecção; conceito da camada limite; efeitos da turbulência; solução de blasius; correlações para escoamentos externos;
+EMC5006   Eletrônica                                                             Ob         72           4                                           EEL5113
+programáveis.  Estrutura  de  sistemas  de  aquisição  de  sinais  de  processos.
+numeração  e  códigos.  Lógica  combinacional  e  seqüencial.  Visão  geral  de  arquitetura  de  microcomputadores  e  de  microcontroladores.  Controles
+Circuitos  eletrônicos  analógicos  aplicados  à  instrumentação  de  medição  e  controle.  Introdução  à  eletrônica  digital:  caracterização,  sistemas  de
+Processamento  eletrônico  de  sinais.      Introdução  à  física  dos  dispositivos  eletrônicos.  Componentes  analógicos  ativos  discretos  e  integrados.
+Norton.  Instrumentos  básicos  em  eletrônica:  fontes,  geradores,  multímetros,  osciloscópios. Transdução  de  grandezas  físicas.  Circuitos  de  ponte.
+Fundamentos  de  eletricidade  para  instrumentação:  circuitos  elétricos  de  corrente  contínua  e  alternada;  aplicações  dos  teoremas  de  Thévenin  e  de
+EMC5005   Projeto Integrado em Engenharia Mecânica    Ob         72           4                                           EMC5302
+concepção  (projeto  conceitual),  modelagem  e  simulação  (projeto  preliminar)  e  avaliação  do  modelo  ou  protótipo.
+Introdução:  revisão  do  processo  de  projeto;  planejamento  de  projetos;  execução  do  projeto:  especificações  de  projeto  (projeto  informacional);
+Disciplina                                                                               Tipo      H/A      Aulas       Equivalentes         Pré-Requisito      Conjunto       Pré CH
+Fase 07
+Habilitação:   Engenharia Mecânica
+Currículo:        20251
+Curso:             203 - ENGENHARIA MECÂNICA
+CURRÍCULO DO CURSO
+----------------Page (7) Break----------------
+19/12/2025 00:21             SeTIC - Superintendência de Governança Eletrônica e Tecnologia da Informação e Comunicação              Página: 9   de   24
+EMC5802   Mecânica dos Fluídos Computacional              Ob         72           4                                           EMC5407
+Solução de um problema mais complexo usando o software comercial.
+conservação. O método dos volumes finitos. Uso de aplicativos comerciais  problemas simples.
+Motivação para o uso de CFD  Exemplos da Engenharia. Revisão das equações de
+EMC5801   Planejamento do Projeto Final de Curso          Ob         36           2            EMC5021                                                                2200 hs Ob
+literatura necessária.
+trabalho. Metodologia empregada. Ferramentas a serem empregadas no trabalho. Busca da
+Planejamento técnico do trabalho junto com o orientador escolhido. Cronograma do
+EMC5508   Mecânica dos Sólidos Computacional              Ob         72           4                                           EMC5807
+tensão, de sólidos tridimensionais. Programação, e práticas com softwares comerciais.
+elementos finitos. Elementos finitos de barras, de vigas, de estados planos de deformação e
+Princípio dos trabalhos virtuais. Princípio de mínima energia de deformação. Aproximação por
+infinitesimal. Relações constitutivas. Material elástico linear. Equação diferencial de equilíbrio.
+Revisão de mecânica de sólidos. Tensor de tensões. Tensor de deformação finita e
+EMC5509)
+EMC5302   eh
+EMC5223   eh
+EMC5210   Laboratório em Manufatura e Metrologia         Ob         72           4                                           (EMC5202  eh
+processamento  de  polímeros.
+Desenvolvimento  de  trabalhos  em  laboratórios  com  ênfase  em  atividades  práticas  nas  área  de  metrologia,  fundição,  conformação,  usinagem  e
+Disciplina                                                                               Tipo      H/A      Aulas       Equivalentes         Pré-Requisito      Conjunto       Pré CH
+Fase 08
+Habilitação:   Engenharia Mecânica
+Currículo:        20251
+Curso:             203 - ENGENHARIA MECÂNICA
+CURRÍCULO DO CURSO
+----------------Page (8) Break----------------
+19/12/2025 00:21             SeTIC - Superintendência de Governança Eletrônica e Tecnologia da Informação e Comunicação            Página: 10   de   24
+ENS5146   Introdução à Engenharia Ambiental                  Ob         36           2                                                                                             1500 hs Ob
+Normas Ambientais. A variável ambiental na cooncepção de materiais e produtos. Produção mais limpa. Economia e meio ambiente. Legislação Ambiental.
+ A crise Ambiental. Fundamentos de processos ambientais. Controle da poluição nos meios aquático, terrestre e atmosférico. Sistema de gestão ambiental.
+EMC5419)
+EMC5804   Análise Integrada de Sistemas Térmicos         Ob         72           4                                           (EMC5404  eh
+Simulação de sistemas térmicos. Otimização de sistemas térmicos.
+Ventiladores. Turbinas. Expansores. Compressores. Trocadores de calor. Estudo de Casos.
+níveis. Resolução e confundimento. Superfície de resposta. Modelação de componentes. Bombas.
+Análise dimensional. Projeto fatorial. Fatores e níveis. Fatorial completo e fracionado com 2
+Noções de matemática financeira. Estimativa preliminar de custos. Modelação de componentes.
+Revisão dos fundamentos. Análise de disponibilidade. Princípios da termoeconomia.
+EMC5803   Projeto Final de Curso                                        Ob         90           5            EMC5022              EMC5801
+ambiental. Defesa de projeto
+social, legal, econômico e
+Fundamentação teórica. Desenvolvimento de projeto de 106automação. Avaliação críticoreflexiva dos impactos das soluções de engenharia nos contextos
+Inovação e incentivo à atuação empreendedora em Engenharia. Metodologia de projeto.
+Identificação de problemas de Engenharia. Revisão bibliográfica a respeito do tema de projeto.
+com nível de proficiência próprio de um engenheiro em início de carreira.
+banca examinadora suas competências nos campos do saber da engenharia mecânica ou afins,
+tecnológico, que resulte numa monografia, de modo a demonstrar mediante defesa ante uma
+O Projeto Final de Curso consiste na realização individual de trabalho científico e/ou
+Disciplina                                                                               Tipo      H/A      Aulas       Equivalentes         Pré-Requisito      Conjunto       Pré CH
+Fase 09
+Habilitação:   Engenharia Mecânica
+Currículo:        20251
+Curso:             203 - ENGENHARIA MECÂNICA
+CURRÍCULO DO CURSO
+----------------Page (9) Break----------------
+19/12/2025 00:21             SeTIC - Superintendência de Governança Eletrônica e Tecnologia da Informação e Comunicação            Página: 11   de   24
+EMC5317   Controle de Ruído                                               Op         54           3                                           EMC5405
+de ruído por enclausuramento. Protetores auriculares.
+acústica dos materiais. Isolamento de ruído; perda de transmissão, lei de massa, efeito de ressonância e coincidência, efeito das frestas e abertura. Controle
+de pressão sonora, dosimetro, filtro calibrador. Materiais e dispositivos para controle de ruído; materiais fibrosos, materiais porosos, medição de absorção
+industrial, portaria 3214 do Mtb, critérios para conforto acústico, lei do silêncio. Instrumentação de medição e análise de ruído; microfones, medidores de nível
+Introdução à acústica aplicada; grandezas acústicas: pressão, intensidade, potência, impedância. Efeito de ruído no homen; limite permitido para ruído
+EMC5279   Projeto de Sistemas de Qualidade                    Op         54           3
+ISO série 9000 e qualidade  total. Sistemas integrados de qualidade.
+Conceituacão. Métodos e técnicas estatísticas básicas. Controle do produto acabado. Técnicas de controle de processos. Métodos Taguchi e QFD. Norma
+de Geometria Definida
+EMC5275   Tecnologia da Usinagem com Ferramentas     Op         54           3                                           EMC5202
+de usinagem, da usinabilidadde dos materias de peças para os diversos  materiais de ferramentas. Determinação econômica das condições de usinagem.
+de formação  de cavacos, dos mecanismos de desgaste, apresentação dos materiais de ferramentas, estudo da influência do fluido de corte sobre o  processo
+Tecnologia dos processos de usinagem que empregam ferramentas de corte com cunhas cortantes de geometria definida. Estudo  empírico  dos mecanismos
+EMC5251   Introdução à Robótica Industrial                       Op         72           4
+Geração de trajetórias para robôs; Controle de robôs; Sensores; Programação de robôs; Aplicações de robôs.
+Componentes dos robôs; Analise de propriedades cinemáticas; Cinemática de robôs; Introdução à estática de robôs; Introdução à dinâmica dos robôs;
+EMC5236   Medição de Grandezas Mecânicas                    Op         72           4                                           EMC5223
+Aparelhos para indicação e registro. Transdutores ativos. Transdutores passivos. Sistema de medição digital. Automação da medição.
+Noções sobre experimentação. Grandezas a medir. Sistemas de medição. Características estatísticas e dinâmicas. Medição elétrica de grandezas mecânicas.
+EMC5227   Automação de Processos de Soldagem           Op         54           3                                           EEL5113
+velocidade.
+monitoração / inspeção da solda, do sistema de soldagem e do movimento: ultrassom, radiografia, e vídeo-termografia, sensor tátil e filmagem de alta
+e manipuladores, aplicações e limitações de diferentes manipuladores e robôs para soldagem, sistemas sensoreados para soldagem adaptativa. Técnicas de
+sistemas de automação da soldagem, programação e funcionalidades especiais de manipuladores para soldagem, integração/ sincronização fonte de energia
+Sistemas de mecanização / automação da soldagem e monitoração: fontes de soldagem e acessórios para alimentação de material, panorama geral sobre
+clássicos; inovações construtivas e eletrônicas e eletromecânicas dos processos; aplicações dos processos modernos e suas limitações; processos híbridos.
+-Fundamentos dos processos de soldagem e suas variantes modernas, com ênfase em processos a arco elétrico: revisão dos processos de soldagem
+EMC5219   Tecnologia de Comando Numérico                   Op         72           4
+mecânicos e eletrônicos. Manutenção. Noções de interligação entre diversos equipamentos e com sistemas de informação. Noções de programação.
+informações, etc. Equipamentos que utilizam sistemas de Comando Numérico. Diversos tipos de aplicações. Características peculiares  dos componentes
+Conceituação de um Sistema de Comando Numérico. Princípios de funcionamento. Sistemas de acionamento. Controle de posição. Armazenamento das
+EMC5091   Estágio Profissional 2                                         Op
+_
+EMC5007   Aspectos de Segurança do Trabalho                Op         36           2
+limites  de  tolerância.  Agentes  Físicos  nos  riscos  ambientais  relativos  ao  trabalho.  A  norma  brasileira.
+A  Segurança  do  Trabalho:  histórico,  legislação  e  motivação  para  sua  aplicação.  Riscos  inerentes  ao  trabalho:  acidentes  e  doença  do  trabalho,
+Disciplina                                                                               Tipo      H/A      Aulas       Equivalentes         Pré-Requisito      Conjunto       Pré CH
+profissional em engenharia mecânica.
+As disciplinas abaixo listadas, com código EMC, são intimamente relacionadas com os conhecimentos, competências e habilidades próprios do
+Rol de Disciplinas Optativas de Engenharia Mecânica
+Mecânica
+EMC5805   Estágio Profissional em Engenharia                 Ob        324         18           EMC5522                                                                2500 hs Ob
+aperfeiçoamento do relacionamento profissional e humano.
+partir da aplicação dos conhecimentos técnicos adquiridos no curso; Desenvolvimento ou
+dos conteúdos técnicos que compõe o curso de engenharia mecânica; Treinamento prático a
+Vivência em indústrias, ou em instituições de pesquisa, ou em empresas, que se utilizam
+Disciplina                                                                               Tipo      H/A      Aulas       Equivalentes         Pré-Requisito      Conjunto       Pré CH
+Fase 10
+Habilitação:   Engenharia Mecânica
+Currículo:        20251
+Curso:             203 - ENGENHARIA MECÂNICA
+CURRÍCULO DO CURSO
+----------------Page (10) Break----------------
+19/12/2025 00:21             SeTIC - Superintendência de Governança Eletrônica e Tecnologia da Informação e Comunicação            Página: 12   de   24
+Sistemas CAx CAD/CAM/CAx/CNC
+EMC5808   Engenharia Integrada por Computador e         Op         54           3                                           EGR5214
+para fabricação e inspeção.
+de formas complexas e conjuntos. Integração CAx com máquinas de comando numérico (CNC)
+híbridos, metodologias de trabalho e padrões de comunicação entre sistemas CAx. modelamento
+Caracterização e aplicações dos sistemas CAD 2D e 3D, modelamento 3D de sólidos, superfícies e
+produtiva. Sistemas de gestão da produção e integração com sistemas CAx (CAD CAM CAE CAI).
+Conceituação das tecnologias computacionais para auxiliar etapas de uma cadeia
+EMC5489   Energias Renováveis                                          Op         54           3                                           EMC5405
+transesterificação do óleo. Participação das matérias-primas utilizadas na produção do biodiesel.
+e mundial. Transesterificação de triglicerídeos. Processos de obtenção do biodiesel,
+Processos de produção do etanol. Usinas de cogeração. Biodiesel. Produção de biodiesel no Brasil
+Processos de conversão energética da biomassa. Geração elétrica e biocombustíveis. Bioetanol.
+Biomassa. As fontes de biomassa. Participação da biomassa na matriz energética brasileira.
+solarimétrico. Geração fotovoltaica. Heliotérmica. Termossolar para aquecimento de água.
+Energia solar. Radiação solar. Mapa solarimétrico. Instrumentação para se medir o potencial
+Estudo dirigido sobre a utilização do programa WASP. Perspectivas futuras para a energia eólica.
+Camada limite sobre um perfil de asa.
+de potência. Fator de capacidade. O recurso eólico. Como medir o vento. Distribuição de Weibull. Camada limite atmosférica. Conceitos de arodinâmica.
+e no mundo. Tipos de aerogeradores. Os modernos aerogeradores. Rendimento de Betz. Curva
+flexibilizar a matriz energética brasileira. Futuro dos recursos. Energia eólica. A situação no Brasil
+papel das termelétricas na garantia da oferta de eletricidade no Brasil. Energia de reserva. Como
+energética brasileira- um caso de sucesso. A geração de energia elétrica e sua distribuição. O
+brasileira e sua comparação com a mundial. Participação das fontes renováveis na matriz
+Introdução. Um pouco da história das tecnologias de energia. Matriz energética
+EMC5471   Geração e Distribuição de Vapor                       Op         54           3                                           EMC5405
+Purgadores de vapor.
+controle de temperatura e de pressão do vapor. Acessórios. Dilatação térmica e flexibilidade de tubulações. Perdas de calor e formação de  condensado.
+Economia de energia.  Tubulações de vapor. Metodologia de projeto de tubulações. Traçado de tubulações em isométrico e em planta baixa. Sistemas de
+segurança de caldeiras. Tiragem. Transferência de calor em fornalhas. Convecção e radiação gasosa em fexes tubulares. Balanço energético de caldeiras.
+fornalhas. Combustíveis industriais. Teoria da combustão. Aspectos gerais sobre caldeiras. Circulação natural, assistida e forçada. Acessórios. Controle e
+Unidades geradoras de vapor. Tipos existentes e princípio de funcionamento. Componentes principais.     Rendimento térmico. Aspectos gerais sobre
+EMC5465   Tópicos de Pneumática                                      Op         54           3                                           EMC5443
+o uso de elementos pneumáticos, eletropneumáticos e controladores lógicos programáveis.
+pneumática. Fundamentos da álgebra Booleana. Projeto de comandos combinatórios e seqüenciais. Métodos intuitivo, cascata e passo-a-passo. Projeto para
+reativos e transformativos. Estrutura típica dos sistemas pneumáticos. Caracterização e princípio de funcionamento de componentes para automação
+A pneumática moderna na automação industrial. Vantagens e desvantagens da pneumática. Campo de aplicação. Sinais analógicos e digitais. Sistemas
+EMC5443)
+EMC5464   Tópicos de Sistemas Hidráulicos                      Op         54           3                                           (EMC5336  eh
+Revisão de alguns aspectos básicos de sistemas hidráulicos oferecidos na disciplina de Fundamentos de Sistemas Hidráulicos e Pneumáticos -
+EMC5452   Conservação de e Energia                                 Op         54           3                                           EMC5405
+alternativas de energia. Biogás, energia solar e energia eólica. Análise econômica.
+Balanço  térmico de equipamentos. Primeira e segunda lei da temodinâmica. Energia eficiência energética. Copgeração. Recursos renováveis. Fontes
+Aspectos gerias em conservação de energia na indústria. Combustíveis industriais. Balanço energético. nacional. Tendência atuais. Auditoria energética.
+Sistemas Térmicos
+EMC5432   Análise Experimental de Máquinas e                Op         54           3                                           EMC5405
+interna. Análise experimental de trocadores de calor
+termelétrica e cogeração. Ensaios experimentais em turbinas a gás e motores de combustão
+geradores de vapor a carvão, óleo combustível, diesel, gás natural e biomassa. Geração
+de casos e levantamento de dados em campo. Revisão dos fundamentos da combustão em
+Análise teórica e experimental de máquinas e sistemas térmicos subsidiada por estudos
+EMC5413   Introdução aos Escoamentos Multifásicos      Op         54           3                                           EMC5407
+Líquido-Vapor.
+  Modelagem  Multifásica;  Escoamentos  Gás-Líquido,  Líquido-Líquido  e  Líquido-Líquido-Gás;  Noções  Básicas  de  Mudança  de  Fase  e  Equilíbrio
+EMC5356   Veículos Automotores I                                      Op         72           4                                           EMC5807
+suspensão  e  princípios  de  carrocerias  aerodinâmicas.
+Pneus,  resistências  ao  movimento,  transmissão  de  forças  ao  solo  e  mecânica  da  frenagem,  balanço  de  potências,  estabilidade,  direção,
+EMC5405
+Habilitação:   Engenharia Mecânica
+Currículo:        20251
+Curso:             203 - ENGENHARIA MECÂNICA
+CURRÍCULO DO CURSO
+----------------Page (11) Break----------------
+19/12/2025 00:21             SeTIC - Superintendência de Governança Eletrônica e Tecnologia da Informação e Comunicação            Página: 13   de   24
+EPS7018    Análise Gerencial de Custos                              Op         54           3
+da unidade de esforço de produção (UEP). Gestão por atividade (ABM).
+ - Princípios e métodos de custo. Análise de custo-volume-lucro. Custo padrão. Método dos centros de custos. Custeio baseado em atividades (ABC). Método
+EPS7013    Empreendedorismo                                            Op         54           3
+de vida da organização.
+suas habilidades; Os valores do empreendedor; O processo evolutivo das empresas; Modelos de Ciclo de Vida; A personalidade do empreendedor e o ciclo
+ - A formação da Personalidade; O processo comportamental; As necessidades do empreendedor; O conhecimento para empreender; O empreendedor e
+EPS7010    Gestão Patrimonial                                             Op         54           3
+de capital. Liquidez e fluxos de caixa. Rentabilidade, origem e aplicações de recursos.
+contábeis básicos. Demonstrativos contábeis para a gestão da produção. Indicadores financeiros do desempenho. Capital de giro, endividamento e estrutura
+- Informação contábil no processo de produção das organizações. Dinâmica dos fluxos operacionais de curto e longo prazo. Princípios e procedimentos
+EPS7005    Pesquisa Operacional                                        Op         72           4
+restrições. Programação Inteira, Binária e Mista: algoritmos e modelos. Programação Dinâmica determinística e estocástica.
+dualidade, análise de sensibilidade e pós-otimalidade. Problemas lineares especiais.Programação não-linear; otimização multivariada; otimização sem
+Introdução: histórico, objetivos, restrições e modelos. Condições de otimalidade. Programação linear: modelos de programação linear, método simplex,
+EPS5240    Gerenciamento de Projetos                               Op         54           3
+Cronogramas. Rêdes. Orçamentos. Controle do projeto. Interligação do projeto com a empresa.
+O ciclo de vida do projeto. As funções administrativas no projeto. O gerente do projeto. Organização da equipe. Planejamento do projeto. Programação.
+EPS5235    Planejamento e Controle da Produção             Op         54           3
+de estoques, seqüenciamento,emissão e liberação de ordens. Acompanhamento da produção.
+- Visão geral dos sistemas de produção. Planejamento estratégico da produção. Planejamento mestre da produção. Programação da produção: administração
+ANT7003   Relações Inter-étnicas                                        Op         72           4
+questões raciais, acomodações e conflitos. Sociedades pluriétnicas, cultura e política.
+ Grupos  étnicos.  Processos  sócio-culturais  de  construção  de  identidade étnicas. Particularidades históricas e processos de diferenciação. Etnicidades e
+Disciplina                                                                               Tipo      H/A      Aulas       Equivalentes         Pré-Requisito      Conjunto       Pré CH
+integralização, só serão consideradas até 72h-a do conjunto destas disciplinas do Bloco Especial e das Atividades Complementares em Monitoria
+Disciplinas com código EPS que contribuem com conhecimentos na área de gestão para a formação do Engenheiro Mecânico. Para fins de
+Rol de Disciplinas Optativas do Bloco Especial
+EMC7090   Empreendedorismo: Startups                            Op         54           3
+como um scorecard para o desenvolvimento do modelo de negócios.
+invalidar ideias de startup. Lean Model Canvas - como usar o Lean Model Canvas
+Desenvolvimento de Clientes - como conversar com os clientes para validar e
+Lean Startup - como testar hipóteses de negócios de forma rápida e iterativa.
+EMC6279   Projeto de Sistemas de Qualidade                    Op         72           4                                                                                             1500 hs Ob
+Total na prática.
+FMEA, CEP, Seis Sigma e WCM, além de Normas ISO série 9000, 14000, 22000, 45000 dentre outras. CCQ e Sistemas integrados de qualidade e Qualidade
+Conceitos da Qualidade. Métodos e técnicas estatísticas básicas. Controle do produto acabado. Técnicas de controle de processos. Métodos Taguchi, QFD,
+EMC6200   Construindo Carreira em Engenharia               Op         72           4                                                                                               800 hs Ob
+Corporate Governance), Visão de líderes empresariais, pesquisadores e profissionais de destaque.
+recrutamento e seleção. Soft skills e métodos de avaliação. Transformação Digital na Engenharia, Conceitos e Práticas de ESG (Environmental, Ssocial and
+Os desafios presentes e futuros da Engenharia e o perfil profissional. Metodologia de planejamento de carreira. Visão das empresas especializadas em
+programação e simulação da usinagem                                                                                    EMC5202)
+EMC5809   Manufatura auxiliada por computador,             Op         72           4                                           (EGR5214  eh
+(integração CAD CAI MMC). Engenharia reversa.
+Operação com máquinas CNC. Digitalização geométrica com máquinas de medir por coordenadas para desenvolvimento de geometrias
+Métodos para a programação CNC. Sistema CAD/CAM para a geração de programas CNC e simulação da usinagem. Usinagem de formas complexas.
+Sistemas computacionais para manufatura. Conceitos e projetos de máquinas ferramenta controladas por um comando numérico computadorizado (CNC).
+Habilitação:   Engenharia Mecânica
+Currículo:        20251
+Curso:             203 - ENGENHARIA MECÂNICA
+CURRÍCULO DO CURSO
+----------------Page (12) Break----------------
+19/12/2025 00:21             SeTIC - Superintendência de Governança Eletrônica e Tecnologia da Informação e Comunicação            Página: 14   de   24
+18h-a)
+LSB7244    Língua Brasileira de Sinais - Libras I (PCC      Op         72           4            LSB7904
+em Libras.
+professores e de intérpretes de libras-português em uma perspectiva inclusiva. Atividades de prática como componente curricular aplicadas à comunicação
+Sinais como iconicidade e arbitrariedade e aspectos culturais e históricos específicos da comunidade surda brasileira. Educação de surdos, papéis dos
+Surdos. Noções sobre os estudos linguísticos das línguas de sinais em diferentes níveis da descrição linguística. Conceitos básicos da Língua Brasileira de
+Prática de conversação em Libras habilitando o aluno a se comunicar nível básico. Mitos e Crenças relacionadas à Língua Brasileira de Sinais (Libras) e aos
+EPS7026    Logística Empresarial                                         Op         54           3
+endereçamento dos produtos. O gerenciamento de estoques: classificação ABC, sistemática de re-suprimento.
+processos de coleta, transferência e distribuição. O subsistema armazém: funções e meios de armazenagem; unitização de cargas;sistemas de
+cliente. A logística de suprimento. A distribuição física de produtos. O subsistema transporte: os modais de transporte; característica e escolha do modal; os
+ - O ambiente de negócios. Conceito e evolução da logística. Cadeia de suprimentos (supply chain). O sistema logístico. Custos logísticos. Nível de serviço ao
+EPS7022    Engenharia do Trabalho                                     Op         72           4
+grupos semi-autônomos.
+Escolas de organização do trabalho: escolas clássicas (Taylor e Ford), escola de  relações humanas (enriquecimento de cargos), escolas sócio-técnicas,
+trabalhador na melhoria dos métodos de trabalho. Medida do trabalho: cronometragem, amostragem do trabalho e tempos pré- prédeterminados.
+ - Técnicas de registro e análise do processo. Metodologias de resolução de problemas. Análise do posto do trabalho. Programas de participação do
+EPS7020    Ergonomia                                                           Op         54           3
+Princípios de organização do trabalho. Condições ambientais de trabalho. O projeto do trabalho. Introdução a Análise Ergonômica do Trabalho.-
+- Introdução à Ergonomia: definições e histórico. Princípios de fisiologia do trabalho. Princípios de psicologia do trabalho. Antropometria e biomecânica.
+EPS7019    Engenharia Econômica                                      Op         54           3
+financiamentos. Risco, incerteza e análise de sensibilidade. Calculadoras financeiras e planilhas.
+correção monetária. Análise econômica de investimentos: princípios e conceitos; VAUE, TIR e Pay-back; substituição de equipamentos; aluguel, leasing e
+ - Matemática Financeira: conceito de juros; relações de equivalência; taxas nominais e efetivas; amortização de dívidas (Price, SAC e Misto). Inflação e
+Habilitação:   Engenharia Mecânica
+Currículo:        20251
+Curso:             203 - ENGENHARIA MECÂNICA
+CURRÍCULO DO CURSO
+----------------Page (13) Break----------------
+19/12/2025 00:21             SeTIC - Superintendência de Governança Eletrônica e Tecnologia da Informação e Comunicação            Página: 15   de   24
+(*) Código de disciplina que serve para validar créditos de disciplinas cursadas na pós-graduação.
+EMC5911   Disciplina de Pós-Graduação XI                        Op         18           1
+  Disciplina de Pós-Graduação
+(*) Código de disciplina que serve para validar créditos de disciplinas cursadas na pós-graduação.
+EMC5910   Disciplina de Pós-Graduação X                         Op         18           1
+  Disciplina de Pós-Graduação
+(*) Código de disciplina que serve para validar créditos de disciplinas cursadas na pós-graduação.
+EMC5909   Disciplina de Pós-Graduação IX                        Op         36           2
+  Disciplina de Pós-Graduação
+EMC5908   Disciplina de Pós-Graduação VIII                      Op         36           2
+  Disciplina de Pós-Graduação
+EMC5906   Disciplina de Pós-Graduação VI                        Op         54           3
+  Disciplina de Pós-Graduação
+EMC5905   Disciplina de Pós-Graduação V                         Op         54           3
+  Disciplina de Pós-Graduação
+EMC5904   Disciplina de Pós-Graduação IV                        Op         54           3
+  Disciplina de Pós-Graduação
+EMC5903   Disciplina de Pós-Graduação III                        Op         54           3
+  Disciplina de Pós-Graduação
+EMC5902   Disciplina de Pós-Graduação II                         Op         54           3
+  Disciplina de Pós-Graduação
+EMC5901   Disciplina de Pós-Graduação I                          Op         54           3
+ Disciplina de Pós-Graduação
+Disciplina                                                                               Tipo      H/A      Aulas       Equivalentes         Pré-Requisito      Conjunto       Pré CH
+Código e nomes de disciplinas utilizados para validação de créditos de disciplinas próprias da Engenharia Mecânica cursadas na Pós-Graduação.
+Rol de Disciplinas Optativas de Pós-Graduação
+Habilitação:   Engenharia Mecânica
+Currículo:        20251
+Curso:             203 - ENGENHARIA MECÂNICA
+CURRÍCULO DO CURSO
+----------------Page (14) Break----------------
+19/12/2025 00:21             SeTIC - Superintendência de Governança Eletrônica e Tecnologia da Informação e Comunicação            Página: 16   de   24
+(*) Código de disciplina que serve para validar créditos de disciplinas cursadas na pós-graduação.
+EMC5364   Tópicos Especiais em Projeto IV                       Op         72           4
+conforme  o  tópico  abordado.
+ Disciplina  genérica  a  ser  utilizada  para  ministrar  algum  tópico  especial,  de  caráter  temporário,  da  Área  de  Projeto.  A  ementa  será  definida
+(*) Código de disciplina que serve para validar créditos de disciplinas cursadas na pós-graduação.
+EMC5363   Tópicos Especiais em Projeto III                       Op         54           3
+conforme  o  tópico  abordado.
+ Disciplina  genérica  a  ser  utilizada  para  ministrar  algum  tópico  especial,  de  caráter  temporário,  da  Área  de  Projeto.  A  ementa  será  definida
+(*) Código de disciplina que serve para validar créditos de disciplinas cursadas na pós-graduação.
+EMC5362   Tópicos Especiais em Projeto II                        Op         54           3
+conforme  o  tópico  abordado.
+Disciplina  genérica  a  ser  utilizada  para  ministrar  algum  tópico  especial,  de  caráter  temporário,  da  Área  de  Projeto.  A  ementa  será  definida
+(*) Código de disciplina que serve para validar créditos de disciplinas cursadas na pós-graduação.
+EMC5322   Tópicos Especiais em Projeto                           Op         54           3
+Assuntos específicos relacionados com a área de projeto.
+(*) Código de disciplina que serve para validar créditos de disciplinas cursadas na pós-graduação.
+EMC5298   Tópicos Especiais em Fabricação VIII              Op         54           3
+Tópicos especiais
+(*) Código de disciplina que serve para validar créditos de disciplinas cursadas na pós-graduação.
+EMC5297   Tópicos Especiais em Fabricação VII               Op         54           3
+Tópicos especiais
+(*) Código de disciplina que serve para validar créditos de disciplinas cursadas na pós-graduação.
+EMC5296   Tópicos Especiais em Fabricação VI                Op         72           4
+Tópicos especiais
+(*) Código de disciplina que serve para validar créditos de disciplinas cursadas na pós-graduação.
+EMC5295   Tópicos Especiais em Fabricação V                 Op         72           4
+Tópicos especiais
+(*) Código de disciplina que serve para validar créditos de disciplinas cursadas na pós-graduação.
+EMC5294   Tópicos Especiais em Fabricação IV                Op         72           4
+conforme  o  tópico  abordado.
+ Disciplina  genérica  a  ser  utilizada  para  ministrar  algum  tópico  especial,  de  caráter  temporário,  da  Área  de  Fabricação.  A  ementa  será  definida
+(*) Código de disciplina que serve para validar créditos de disciplinas cursadas na pós-graduação.
+EMC5293   Tópicos Especiais em Fabricação III                 Op         54           3
+conforme  o  tópico  abordado.
+ Disciplina  genérica  a  ser  utilizada  para  ministrar  algum  tópico  especial,  de  caráter  temporário,  da  Área  de  Fabricação.  A  ementa  será  definida
+EMC5292   Tópicos Especiais em Fabricação II                  Op         54           3
+conforme  o  tópico  abordado.
+ Disciplina  genérica  a  ser  utilizada  para  ministrar  algum  tópico  especial,  de  caráter  temporário,  da  Área  de  Fabricação.  A  ementa  será  definida
+(*) Código de disciplina que serve para validar créditos de disciplinas cursadas na pós-graduação.
+EMC5243   Tópicos Especiais em Fabricação                     Op         54           3
+Assuntos relacionados com algum tema específico da área de fabricação.
+Disciplina                                                                               Tipo      H/A      Aulas       Equivalentes         Pré-Requisito      Conjunto       Pré CH
+professores visitantes.
+Códigos e nomes utilizados para oferecer disciplinas da Engenharia Mecânica ministradas de forma esporádica, seja por professores da UFSC ou por
+Rol de Disciplinas Optativas de Tópicos Especiais em Engenharia Mecâni
+Habilitação:   Engenharia Mecânica
+Currículo:        20251
+Curso:             203 - ENGENHARIA MECÂNICA
+CURRÍCULO DO CURSO
+----------------Page (15) Break----------------
+19/12/2025 00:21             SeTIC - Superintendência de Governança Eletrônica e Tecnologia da Informação e Comunicação            Página: 17   de   24
+(*) Código de disciplina que serve para validar créditos de disciplinas cursadas na pós-graduação.
+EMC5488   Tópicos Especiais Ciências Térmicas VIII        Op         54           3
+definida  conforme  o  tópico  abordado.
+ Disciplina  genérica  a  ser  utilizada  para  ministrar  algum  tópico  especial,  de  caráter  temporário,  da  Área  de  Ciências  Térmicas.  A  ementa  será
+(*) Código de disciplina que serve para validar créditos de disciplinas cursadas na pós-graduação.
+EMC5487   Tópicos Especiais Ciências Térmicas VII         Op         54           3
+definida  conforme  o  tópico  abordado.
+  Disciplina  genérica  a  ser  utilizada  para  ministrar  algum  tópico  especial,  de  caráter  temporário,  da  Área  de  Ciências  Térmicas.  A  ementa  será
+(*) Código de disciplina que serve para validar créditos de disciplinas cursadas na pós-graduação.
+EMC5486   Tópicos Especiais Ciências Térmicas VI          Op         54           3
+definida  conforme  o  tópico  abordado.
+  Disciplina  genérica  a  ser  utilizada  para  ministrar  algum  tópico  especial,  de  caráter  temporário,  da  Área  de  Ciências  Térmicas.  A  ementa  será
+(*) Código de disciplina que serve para validar créditos de disciplinas cursadas na pós-graduação.
+EMC5485   Tópicos Especiais Ciências Térmicas V           Op         36           2
+  Tópicos especiais
+(*) Código de disciplina que serve para validar créditos de disciplinas cursadas na pós-graduação.
+EMC5484   Tópicos Especiais Ciências Térmicas IV          Op         72           4
+definida  conforme  o  tópico  abordado.
+  Disciplina  genérica  a  ser  utilizada  para  ministrar  algum  tópico  especial,  de  caráter  temporário,  da  Área  de  Ciências  Térmicas.  A  ementa  será
+(*) Código de disciplina que serve para validar créditos de disciplinas cursadas na pós-graduação.
+EMC5483   Tópicos Especiais Ciências Térmicas III          Op         54           3
+definida  conforme  o  tópico  abordado.
+  Disciplina  genérica  a  ser  utilizada  para  ministrar  algum  tópico  especial,  de  caráter  temporário,  da  Área  de  Ciências  Térmicas.  A  ementa  será
+(*) Código de disciplina que serve para validar créditos de disciplinas cursadas na pós-graduação.
+EMC5482   Tópicos Especiais Ciências Térmicas II           Op         54           3
+definida  conforme  o  tópico  abordado.
+  Disciplina  genérica  a  ser  utilizada  para  ministrar  algum  tópico  especial,  de  caráter  temporário,  da  Área  de  Ciências  Térmicas.  A  ementa  será
+(*) Código de disciplina que serve para validar créditos de disciplinas cursadas na pós-graduação.
+EMC5368   Tópicos Especiais em Projeto VIII                     Op         54           3
+Tópicos especiais
+(*) Código de disciplina que serve para validar créditos de disciplinas cursadas na pós-graduação.
+EMC5367   Tópicos Especiais em Projeto VII                      Op         54           3
+Tópicos especiais
+(*) Código de disciplina que serve para validar créditos de disciplinas cursadas na pós-graduação.
+EMC5366   Tópicos Especiais em Projeto VI                       Op         72           4
+Tópicos especiais
+(*) Código de disciplina que serve para validar créditos de disciplinas cursadas na pós-graduação.
+EMC5365   Tópicos Especiais em Projeto V                        Op         72           4
+Tópicos especiais
+Habilitação:   Engenharia Mecânica
+Currículo:        20251
+Curso:             203 - ENGENHARIA MECÂNICA
+CURRÍCULO DO CURSO
+----------------Page (16) Break----------------
+19/12/2025 00:21             SeTIC - Superintendência de Governança Eletrônica e Tecnologia da Informação e Comunicação            Página: 18   de   24
+intercâmbio acadêmico no exterior.
+(*) Código de disciplina que serve para validar créditos de disciplinas cursadas durante
+EMC5968   Intercâmbio Termo 2                                           Op         18           1
+intercâmbio acadêmico no exterior.
+(*) Código de disciplina que serve para validar créditos de disciplinas cursadas durante
+EMC5967   Intercâmbio Termo 1                                           Op         18           1
+intercâmbio acadêmico no exterior.
+(*) Código de disciplina que serve para validar créditos de disciplinas cursadas durante
+EMC5966   Intercâmbio Projeto 12                                       Op         72           4
+intercâmbio acadêmico no exterior.
+(*) Código de disciplina que serve para validar créditos de disciplinas cursadas durante
+EMC5965   Intercâmbio Projeto  11                                      Op         72           4
+intercâmbio acadêmico no exterior.
+(*) Código de disciplina que serve para validar créditos de disciplinas cursadas durante
+EMC5964   Intercâmbio Projeto 10                                       Op         72           4
+intercâmbio acadêmico no exterior.
+(*) Código de disciplina que serve para validar créditos de disciplinas cursadas durante
+EMC5963   Intercâmbio Projeto 9                                         Op         72           4
+intercâmbio acadêmico no exterior.
+(*) Código de disciplina que serve para validar créditos de disciplinas cursadas durante
+EMC5962   Intercâmbio Projeto 8                                         Op         54           3
+intercâmbio acadêmico no exterior.
+(*) Código de disciplina que serve para validar créditos de disciplinas cursadas durante
+EMC5961   Intercâmbio Projeto 7                                         Op         54           3
+intercâmbio acadêmico no exterior.
+(*) Código de disciplina que serve para validar créditos de disciplinas cursadas durante
+EMC5960   Intercâmbio Projeto 6                                         Op         54           3
+intercâmbio acadêmico no exterior.
+(*) Código de disciplina que serve para validar créditos de disciplinas cursadas durante
+EMC5959   Intercâmbio Projeto 5                                         Op         36          36
+intercâmbio acadêmico no exterior.
+(*) Código de disciplina que serve para validar créditos de disciplinas cursadas durante
+EMC5958   Intercâmbio Projeto 4                                         Op         36           2
+intercâmbio acadêmico no exterior.
+(*) Código de disciplina que serve para validar créditos de disciplinas cursadas durante
+EMC5957   Intercâmbio Projeto 3                                         Op         36           2
+intercâmbio acadêmico no exterior.
+(*) Código de disciplina que serve para validar créditos de disciplinas cursadas durante
+EMC5956   Intercâmbio Projeto 2                                         Op         18           1
+intercâmbio acadêmico no exterior.
+(*) Código de disciplina que serve para validar créditos de disciplinas cursadas durante
+EMC5955   Intercâmbio Projeto 1                                         Op         18           1
+Disciplina                                                                               Tipo      H/A      Aulas       Equivalentes         Pré-Requisito      Conjunto       Pré CH
+acadêmico.
+Códigos e nomes de disciplinas utilizados para validar créditos de disciplinas próprias da Engenharia Mecânica cursadas durante intercâmbio
+Rol de Disciplinas Optativas de Engenharia Mecânica - intercâmbio
+Habilitação:   Engenharia Mecânica
+Currículo:        20251
+Curso:             203 - ENGENHARIA MECÂNICA
+CURRÍCULO DO CURSO
+----------------Page (17) Break----------------
+19/12/2025 00:21             SeTIC - Superintendência de Governança Eletrônica e Tecnologia da Informação e Comunicação            Página: 19   de   24
+intercâmbio acadêmico no exterior.
+(*) Código de disciplina que serve para validar créditos de disciplinas cursadas durante
+EMC5984   Intercâmbio Fabricação 6                                   Op         54           3
+intercâmbio acadêmico no exterior.
+(*) Código de disciplina que serve para validar créditos de disciplinas cursadas durante
+EMC5983   Intercâmbio Fabricação 5                                   Op         36           2
+intercâmbio acadêmico no exterior.
+(*) Código de disciplina que serve para validar créditos de disciplinas cursadas durante
+EMC5982   Intercâmbio Fabricação 4                                   Op         36           2
+intercâmbio acadêmico no exterior.
+(*) Código de disciplina que serve para validar créditos de disciplinas cursadas durante
+EMC5981   Intercâmbio Fabricação 3                                   Op         36           2
+intercâmbio acadêmico no exterior.
+(*) Código de disciplina que serve para validar créditos de disciplinas cursadas durante
+EMC5980   Intercâmbio Fabricação 2                                   Op         18           1
+intercâmbio acadêmico no exterior.
+(*) Código de disciplina que serve para validar créditos de disciplinas cursadas durante
+EMC5979   Intercâmbio Fabricação 1                                   Op         18           1
+intercâmbio acadêmico no exterior.
+(*) Código de disciplina que serve para validar créditos de disciplinas cursadas durante
+EMC5978   Intercâmbio Termo 12                                         Op         72           4
+intercâmbio acadêmico no exterior.
+(*) Código de disciplina que serve para validar créditos de disciplinas cursadas durante
+EMC5977   Intercâmbio Termo 11                                         Op         72           4
+intercâmbio acadêmico no exterior.
+(*) Código de disciplina que serve para validar créditos de disciplinas cursadas durante
+EMC5976   Intercâmbio termo 10                                          Op         72           4
+intercâmbio acadêmico no exterior.
+(*) Código de disciplina que serve para validar créditos de disciplinas cursadas durante
+EMC5975   Intercâmbio Termo 9                                           Op         72           4
+intercâmbio acadêmico no exterior.
+(*) Código de disciplina que serve para validar créditos de disciplinas cursadas durante
+EMC5974   Intercâmbio Termo 8                                           Op         54           3
+intercâmbio acadêmico no exterior.
+(*) Código de disciplina que serve para validar créditos de disciplinas cursadas durante
+EMC5973   Intercâmbio Termo 7                                           Op         54           3
+intercâmbio acadêmico no exterior.
+(*) Código de disciplina que serve para validar créditos de disciplinas cursadas durante
+EMC5972   Intercâmbio Termo 6                                           Op         54           3
+intercâmbio acadêmico no exterior.
+(*) Código de disciplina que serve para validar créditos de disciplinas cursadas durante
+EMC5971   Intercâmbio Termo 5                                           Op         36           2
+intercâmbio acadêmico no exterior.
+(*) Código de disciplina que serve para validar créditos de disciplinas cursadas durante
+EMC5970   Intercâmbio Termo 4                                           Op         36           2
+intercâmbio acadêmico no exterior.
+(*) Código de disciplina que serve para validar créditos de disciplinas cursadas durante
+EMC5969   Intercâmbio Termo 3                                           Op         36           2
+Habilitação:   Engenharia Mecânica
+Currículo:        20251
+Curso:             203 - ENGENHARIA MECÂNICA
+CURRÍCULO DO CURSO
+----------------Page (18) Break----------------
+19/12/2025 00:21             SeTIC - Superintendência de Governança Eletrônica e Tecnologia da Informação e Comunicação            Página: 20   de   24
+intercâmbio acadêmico no exterior. Como as disciplinas são extra curso, isto é, não são da
+(*) Código de disciplina que serve para validar créditos de disciplinas cursadas durante
+EMC5046   Intercâmbio Extra Curso 6                                 Op         54           3
+integralizar o curso.
+Engenharia Mecânica ou afins,  não são consideradas no cálculo da carga de optativas para
+intercâmbio acadêmico no exterior. Como as disciplinas são extra curso, isto é, não são da
+(*) Código de disciplina que serve para validar créditos de disciplinas cursadas durante
+EMC5045   Intercâmbio Extra Curso 5                                 Op         36           2
+integralizar o curso.
+Engenharia Mecânica ou afins,  não são consideradas no cálculo da carga de optativas para
+intercâmbio acadêmico no exterior. Como as disciplinas são extra curso, isto é, não são da
+(*) Código de disciplina que serve para validar créditos de disciplinas cursadas durante
+EMC5044   Intercâmbio Extra Curso 4                                 Op         36           2
+integralizar o curso.
+Engenharia Mecânica ou afins,  não são consideradas no cálculo da carga de optativas para
+intercâmbio acadêmico no exterior. Como as disciplinas são extra curso, isto é, não são da
+(*) Código de disciplina que serve para validar créditos de disciplinas cursadas durante
+EMC5043   Intercâmbio Extra Curso 3                                 Op         36           2
+integralizar o curso.
+Engenharia Mecânica ou afins,  não são consideradas no cálculo da carga de optativas para
+intercâmbio acadêmico no exterior. Como as disciplinas são extra curso, isto é, não são da
+(*) Código de disciplina que serve para validar créditos de disciplinas cursadas durante
+EMC5042   Intercâmbio Extra Curso 2                                 Op         18           1
+integralizar o curso.
+Engenharia Mecânica ou afins,  não são consideradas no cálculo da carga de optativas para
+intercâmbio acadêmico no exterior. Como as disciplinas são extra curso, isto é, não são da
+(*) Código de disciplina que serve para validar créditos de disciplinas cursadas durante
+EMC5041   Intercâmbio Extra Curso 1                                 Op         18           1
+Disciplina                                                                               Tipo      H/A      Aulas       Equivalentes         Pré-Requisito      Conjunto       Pré CH
+Engenharia Mecânica.
+Códigos e nomes de disciplinas utilizados para validar créditos de disciplinas cursadas durante intercâmbio acadêmico, que não sejam próprias da
+Rol de Disciplinas Optativas de Intercâmbio Extra Curso
+intercâmbio acadêmico no exterior.
+(*) Código de disciplina que serve para validar créditos de disciplinas cursadas durante
+EMC5990   Intercâmbio Fabricação 12                                 Op         72           4
+intercâmbio acadêmico no exterior.
+(*) Código de disciplina que serve para validar créditos de disciplinas cursadas durante
+EMC5989   Intercâmbio de Fabricação 11                            Op         72           4
+intercâmbio acadêmico no exterior.
+(*) Código de disciplina que serve para validar créditos de disciplinas cursadas durante
+EMC5988   Intercâmbio de Fabricação 10                            Op         72           4
+intercâmbio acadêmico no exterior.
+(*) Código de disciplina que serve para validar créditos de disciplinas cursadas durante
+EMC5987   Intercâmbio de Fabricação 9                              Op         72           4
+intercâmbio acadêmico no exterior.
+(*) Código de disciplina que serve para validar créditos de disciplinas cursadas durante
+EMC5986   Intercâmbio de Fabricação 8                              Op         54           3
+intercâmbio acadêmico no exterior.
+(*) Código de disciplina que serve para validar créditos de disciplinas cursadas durante
+EMC5985   Intercâmbio de Fabricação 7                              Op         54           3
+Habilitação:   Engenharia Mecânica
+Currículo:        20251
+Curso:             203 - ENGENHARIA MECÂNICA
+CURRÍCULO DO CURSO
+----------------Page (19) Break----------------
+19/12/2025 00:21             SeTIC - Superintendência de Governança Eletrônica e Tecnologia da Informação e Comunicação            Página: 21   de   24
+integralizar o curso.
+Engenharia Mecânica ou afins,  não são consideradas no cálculo da carga de optativas para
+intercâmbio acadêmico no exterior. Como as disciplinas são extra curso, isto é, não são da
+(*) Código de disciplina que serve para validar créditos de disciplinas cursadas durante
+EMC5052   Intercâmbio Extra Curso 12                               Op         72           4
+integralizar o curso.
+Engenharia Mecânica ou afins,  não são consideradas no cálculo da carga de optativas para
+intercâmbio acadêmico no exterior. Como as disciplinas são extra curso, isto é, não são da
+(*) Código de disciplina que serve para validar créditos de disciplinas cursadas durante
+EMC5051   Intercâmbio Extra Curso 11                               Op         72           4
+integralizar o curso.
+Engenharia Mecânica ou afins,  não são consideradas no cálculo da carga de optativas para
+intercâmbio acadêmico no exterior. Como as disciplinas são extra curso, isto é, não são da
+(*) Código de disciplina que serve para validar créditos de disciplinas cursadas durante
+EMC5050   Intercâmbio Extra Curso 10                               Op         72           4
+integralizar o curso.
+Engenharia Mecânica ou afins,  não são consideradas no cálculo da carga de optativas para
+intercâmbio acadêmico no exterior. Como as disciplinas são extra curso, isto é, não são da
+(*) Código de disciplina que serve para validar créditos de disciplinas cursadas durante
+EMC5049   Intercâmbio Extra Curso 9                                 Op         72           4
+integralizar o curso.
+Engenharia Mecânica ou afins,  não são consideradas no cálculo da carga de optativas para
+intercâmbio acadêmico no exterior. Como as disciplinas são extra curso, isto é, não são da
+(*) Código de disciplina que serve para validar créditos de disciplinas cursadas durante
+EMC5048   Intercâmbio Extra Curso 8                                 Op         54           3
+integralizar o curso.
+Engenharia Mecânica ou afins,  não são consideradas no cálculo da carga de optativas para
+intercâmbio acadêmico no exterior. Como as disciplinas são extra curso, isto é, não são da
+(*) Código de disciplina que serve para validar créditos de disciplinas cursadas durante
+EMC5047   Intercâmbio Extra Curso 7                                 Op         54           3
+integralizar o curso.
+Engenharia Mecânica ou afins,  não são consideradas no cálculo da carga de optativas para
+Habilitação:   Engenharia Mecânica
+Currículo:        20251
+Curso:             203 - ENGENHARIA MECÂNICA
+CURRÍCULO DO CURSO
+----------------Page (20) Break----------------
+19/12/2025 00:21             SeTIC - Superintendência de Governança Eletrônica e Tecnologia da Informação e Comunicação            Página: 22   de   24
+integralizar o curso.
+Engenharia Mecânica ou afins,  não são consideradas no cálculo da carga de optativas para
+intercâmbio acadêmico no exterior. Como as disciplinas são extra curso, isto é, não são da
+(*) Código de disciplina que serve para validar créditos de disciplinas cursadas durante
+EMC5954   Programa de Intercâmbio V                               Op
+integralizar o curso.
+Engenharia Mecânica ou afins,  não são consideradas no cálculo da carga de optativas para
+intercâmbio acadêmico no exterior. Como as disciplinas são extra curso, isto é, não são da
+(*) Código de disciplina que serve para validar créditos de disciplinas cursadas durante
+EMC5953   Programa de Intercâbio IV                                  Op
+integralizar o curso.
+Engenharia Mecânica ou afins,  não são consideradas no cálculo da carga de optativas para
+intercâmbio acadêmico no exterior. Como as disciplinas são extra curso, isto é, não são da
+(*) Código de disciplina que serve para validar créditos de disciplinas cursadas durante
+EMC5952   Programa de Intercâmbio III                               Op
+integralizar o curso.
+Engenharia Mecânica ou afins,  não são consideradas no cálculo da carga de optativas para
+intercâmbio acadêmico no exterior. Como as disciplinas são extra curso, isto é, não são da
+(*) Código de disciplina que serve para validar créditos de disciplinas cursadas durante
+EMC5951   Programa de Intercâmbio II                                Op
+integralizar o curso.
+Engenharia Mecânica ou afins,  não são consideradas no cálculo da carga de optativas para
+intercâmbio acadêmico no exterior. Como as disciplinas são extra curso, isto é, não são da
+(*) Código de disciplina que serve para validar créditos de disciplinas cursadas durante
+EMC5950   Programa de Intercâmbio I                                 Op
+Disciplina                                                                               Tipo      H/A      Aulas       Equivalentes         Pré-Requisito      Conjunto       Pré CH
+Intercâmbio acadêmico ou Duplo Diploma.
+Códigos e nomes de disciplina utilizados para efetuar a matrícula do aluno de modo que se mantenha em situação regular enquanto está realizando
+Rol de Disciplinas Optativas de Intercâmbio e Duplo Diploma
+Habilitação:   Engenharia Mecânica
+Currículo:        20251
+Curso:             203 - ENGENHARIA MECÂNICA
+CURRÍCULO DO CURSO
+----------------Page (21) Break----------------
+19/12/2025 00:21             SeTIC - Superintendência de Governança Eletrônica e Tecnologia da Informação e Comunicação            Página: 23   de   24
+integralizar o curso.
+Engenharia Mecânica ou afins,  não são consideradas no cálculo da carga de optativas para
+intercâmbio acadêmico no exterior. Como as disciplinas são extra curso, isto é, não são da
+(*) Código de disciplina que serve para validar créditos de disciplinas cursadas durante
+III - 18 h/aulas
+EMC5033   Atividades Complementares de Monitoria       Op         18           1
+Atividades Complementares de Monitoria III
+integralizar o curso.
+Engenharia Mecânica ou afins,  não são consideradas no cálculo da carga de optativas para
+intercâmbio acadêmico no exterior. Como as disciplinas são extra curso, isto é, não são da
+(*) Código de disciplina que serve para validar créditos de disciplinas cursadas durante
+- 18 h/aulas
+EMC5032   Atividades Complementares de Monitoria II    Op         18           1
+Atividades Complementares de Monitoria II
+integralizar o curso.
+Engenharia Mecânica ou afins,  não são consideradas no cálculo da carga de optativas para
+intercâmbio acadêmico no exterior. Como as disciplinas são extra curso, isto é, não são da
+(*) Código de disciplina que serve para validar créditos de disciplinas cursadas durante
+- 18 h/aulas
+EMC5031   Atividades Complementares de Monitoria I     Op         18           1
+Atividades Complementares de Monitoria I
+Disciplina                                                                               Tipo      H/A      Aulas       Equivalentes         Pré-Requisito      Conjunto       Pré CH
+de cumprimento da carga horária de disciplinas optativas inseridas no Bloco Especial)
+O aluno poderá computar 54h-a de Atividades Complementares de Monitoria (18 h-a por cada semestre de atividade, até o limite de 54 h-a), para fins
+Rol de Atividades Complementares
+Habilitação:   Engenharia Mecânica
+Currículo:        20251
+Curso:             203 - ENGENHARIA MECÂNICA
+CURRÍCULO DO CURSO
+----------------Page (22) Break----------------
+19/12/2025 00:21             SeTIC - Superintendência de Governança Eletrônica e Tecnologia da Informação e Comunicação            Página: 24   de   24
+Disciplina equivalente; Conjunto: Disciplinas que devem ser cursadas em conjunto
+Legenda:  Tipo: Ob=Disciplina Obrigatória; Op=Disciplina Optativa; Es=Estágio; Ex=Extracurso; H/A=Hora Aula Equivalente:
+no cálculo da carga de optativas.
+da carga horária de disciplinas optativas inseridas no Bloco Especial. Disciplinas de outros cursos da UFSC não serão consideradas
+de Atividades Complementares de Monitoria (18 h-a por cada semestre de atividade, até o limite de 54 h-a), para fins de cumprimento
+validação de disciplinas da Engenharia Mecânica cursadas em intercâmbio acadêmico no exterior.  O aluno poderá computar 54h-a
+inseridas no Bloco Especial (poderão ser consideradas no máximo 72h-a), validação de disciplinas cursadas na Pós-Graduação,
+serão aceitas disciplinas optativas de Engenharia Mecânica e Tópicos Especiais em Engenharia Mecânica, disciplinas optativas
+Disciplinas Optativas: O aluno deverá cumprir 288h-a em disciplinas optativas. Para efeitos de integralização curricular, somente
+(Portaria nº 139/2024/PROGRAD, de 06 de setembro de 2024).
+Total: 4608h-a (3840h)
+-----------------------------------------------------------
+Estágio Obrigatório: 324h-a (270h)
+Trabalho de Conclusão de Curso: 126h-a (105h)
+Extensão Obrigatória: 468h-a (390h)
+Disciplinas Optativas: 288h-a (240h)
+Disciplinas Obrigatórias: 3402h-a (2835h)
+-----------------------------------------------------------
+Regras de Integralização - Currículo 2025.1
+Observações
+integralizar o curso.
+Engenharia Mecânica ou afins,  não são consideradas no cálculo da carga de optativas para
+intercâmbio acadêmico no exterior. Como as disciplinas são extra curso, isto é, não são da
+(*) Código de disciplina que serve para validar créditos de disciplinas cursadas durante
+projetos, cursos e eventos)
+EMC7000   Atividades de Extensão (ações em                   Op        432         24
+Atividades de extensão
+Disciplina                                                                               Tipo      H/A      Aulas       Equivalentes         Pré-Requisito      Conjunto       Pré CH
+ações (projetos, cursos e eventos)
+O aluno deverá cumprir 468h-a em atividades de extensão, das quais 36h-a serão em disciplinas obrigatórias e 432h-a em atividades de extensão em
+Rol de Ações de Extensão
+Habilitação:   Engenharia Mecânica
+Currículo:        20251
+Curso:             203 - ENGENHARIA MECÂNICA
+CURRÍCULO DO CURSO
+----------------Page (23) Break----------------

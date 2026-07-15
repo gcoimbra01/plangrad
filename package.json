@@ -4,8 +4,10 @@
   "description": "Planejador visual de grade curricular para cursos da UFSC",
   "private": true,
   "dependencies": {
+    "@posthog/react": "^1.10.3",
     "jspdf": "^3.0.1",
     "jspdf-autotable": "^5.0.2",
+    "posthog-js": "^1.400.1",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "react-scripts": "^5.0.0"

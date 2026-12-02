@@ -33814,8 +33814,8 @@ export const CURSOS = {
         "reqHoras": 0,
         "equivalentes": [],
         "tipo": "optativa",
-        "fase": 9,
-        "rol": null
+        "fase": 0,
+        "rol": "Outras"
       },
       {
         "id": "CAD5106",
@@ -33829,8 +33829,8 @@ export const CURSOS = {
         "reqHoras": 0,
         "equivalentes": [],
         "tipo": "optativa",
-        "fase": 9,
-        "rol": null
+        "fase": 0,
+        "rol": "Outras"
       },
       {
         "id": "CAD5213",
@@ -33848,8 +33848,8 @@ export const CURSOS = {
           ]
         ],
         "tipo": "optativa",
-        "fase": 9,
-        "rol": null
+        "fase": 0,
+        "rol": "Outras"
       },
       {
         "id": "CAD5241",
@@ -33859,8 +33859,8 @@ export const CURSOS = {
         "reqHoras": 0,
         "equivalentes": [],
         "tipo": "optativa",
-        "fase": 9,
-        "rol": null
+        "fase": 0,
+        "rol": "Outras"
       },
       {
         "id": "CAD8051",
@@ -33870,8 +33870,8 @@ export const CURSOS = {
         "reqHoras": 0,
         "equivalentes": [],
         "tipo": "optativa",
-        "fase": 9,
-        "rol": null
+        "fase": 0,
+        "rol": "Outras"
       },
       {
         "id": "DAS5319",
@@ -33881,8 +33881,8 @@ export const CURSOS = {
         "reqHoras": 0,
         "equivalentes": [],
         "tipo": "optativa",
-        "fase": 9,
-        "rol": null
+        "fase": 0,
+        "rol": "Outras"
       },
       {
         "id": "EGC5001",
@@ -33892,8 +33892,8 @@ export const CURSOS = {
         "reqHoras": 0,
         "equivalentes": [],
         "tipo": "optativa",
-        "fase": 9,
-        "rol": null
+        "fase": 0,
+        "rol": "Outras"
       },
       {
         "id": "EGC5003",
@@ -33903,8 +33903,8 @@ export const CURSOS = {
         "reqHoras": 0,
         "equivalentes": [],
         "tipo": "optativa",
-        "fase": 9,
-        "rol": null
+        "fase": 0,
+        "rol": "Outras"
       },
       {
         "id": "EGC5008",
@@ -33918,8 +33918,8 @@ export const CURSOS = {
           ]
         ],
         "tipo": "optativa",
-        "fase": 9,
-        "rol": null
+        "fase": 0,
+        "rol": "Outras"
       },
       {
         "id": "EGC5011",
@@ -33940,8 +33940,8 @@ export const CURSOS = {
           ]
         ],
         "tipo": "optativa",
-        "fase": 9,
-        "rol": null
+        "fase": 0,
+        "rol": "Outras"
       },
       {
         "id": "EGC5016",
@@ -33951,8 +33951,8 @@ export const CURSOS = {
         "reqHoras": 0,
         "equivalentes": [],
         "tipo": "optativa",
-        "fase": 9,
-        "rol": null
+        "fase": 0,
+        "rol": "Outras"
       },
       {
         "id": "EGC5017",
@@ -33970,8 +33970,8 @@ export const CURSOS = {
           ]
         ],
         "tipo": "optativa",
-        "fase": 9,
-        "rol": null
+        "fase": 0,
+        "rol": "Outras"
       },
       {
         "id": "EGC5018",
@@ -33981,8 +33981,8 @@ export const CURSOS = {
         "reqHoras": 0,
         "equivalentes": [],
         "tipo": "optativa",
-        "fase": 9,
-        "rol": null
+        "fase": 0,
+        "rol": "Outras"
       },
       {
         "id": "EGC5028",
@@ -33992,8 +33992,8 @@ export const CURSOS = {
         "reqHoras": 0,
         "equivalentes": [],
         "tipo": "optativa",
-        "fase": 9,
-        "rol": null
+        "fase": 0,
+        "rol": "Outras"
       },
       {
         "id": "EGC5029",
@@ -34003,8 +34003,8 @@ export const CURSOS = {
         "reqHoras": 0,
         "equivalentes": [],
         "tipo": "optativa",
-        "fase": 9,
-        "rol": null
+        "fase": 0,
+        "rol": "Outras"
       },
       {
         "id": "EGC5038",
@@ -34018,8 +34018,8 @@ export const CURSOS = {
         "reqHoras": 500,
         "equivalentes": [],
         "tipo": "optativa",
-        "fase": 9,
-        "rol": null
+        "fase": 0,
+        "rol": "Outras"
       },
       {
         "id": "EPS7052",
@@ -34029,8 +34029,8 @@ export const CURSOS = {
         "reqHoras": 0,
         "equivalentes": [],
         "tipo": "optativa",
-        "fase": 9,
-        "rol": null
+        "fase": 0,
+        "rol": "Outras"
       },
       {
         "id": "INE5376",
@@ -34044,8 +34044,8 @@ export const CURSOS = {
         "reqHoras": 0,
         "equivalentes": [],
         "tipo": "optativa",
-        "fase": 9,
-        "rol": null
+        "fase": 0,
+        "rol": "Outras"
       },
       {
         "id": "INE5413",
@@ -34064,8 +34064,8 @@ export const CURSOS = {
           ]
         ],
         "tipo": "optativa",
-        "fase": 9,
-        "rol": null
+        "fase": 0,
+        "rol": "Outras"
       },
       {
         "id": "INE5454",
@@ -34079,8 +34079,8 @@ export const CURSOS = {
         "reqHoras": 0,
         "equivalentes": [],
         "tipo": "optativa",
-        "fase": 9,
-        "rol": null
+        "fase": 0,
+        "rol": "Outras"
       },
       {
         "id": "INE5455",
@@ -34097,8 +34097,8 @@ export const CURSOS = {
         "reqHoras": 0,
         "equivalentes": [],
         "tipo": "optativa",
-        "fase": 9,
-        "rol": null
+        "fase": 0,
+        "rol": "Outras"
       },
       {
         "id": "INE5458",
@@ -34108,8 +34108,8 @@ export const CURSOS = {
         "reqHoras": 0,
         "equivalentes": [],
         "tipo": "optativa",
-        "fase": 9,
-        "rol": null
+        "fase": 0,
+        "rol": "Outras"
       },
       {
         "id": "INE5628",
@@ -34123,8 +34123,8 @@ export const CURSOS = {
         "reqHoras": 0,
         "equivalentes": [],
         "tipo": "optativa",
-        "fase": 9,
-        "rol": null
+        "fase": 0,
+        "rol": "Outras"
       },
       {
         "id": "INE5636",
@@ -34142,8 +34142,8 @@ export const CURSOS = {
           ]
         ],
         "tipo": "optativa",
-        "fase": 9,
-        "rol": null
+        "fase": 0,
+        "rol": "Outras"
       },
       {
         "id": "INE5639",
@@ -34161,8 +34161,8 @@ export const CURSOS = {
           ]
         ],
         "tipo": "optativa",
-        "fase": 9,
-        "rol": null
+        "fase": 0,
+        "rol": "Outras"
       },
       {
         "id": "INE5640",
@@ -34176,8 +34176,8 @@ export const CURSOS = {
         "reqHoras": 0,
         "equivalentes": [],
         "tipo": "optativa",
-        "fase": 9,
-        "rol": null
+        "fase": 0,
+        "rol": "Outras"
       },
       {
         "id": "INE5642",
@@ -34191,8 +34191,8 @@ export const CURSOS = {
         "reqHoras": 0,
         "equivalentes": [],
         "tipo": "optativa",
-        "fase": 9,
-        "rol": null
+        "fase": 0,
+        "rol": "Outras"
       },
       {
         "id": "INE5648",
@@ -34202,8 +34202,8 @@ export const CURSOS = {
         "reqHoras": 0,
         "equivalentes": [],
         "tipo": "optativa",
-        "fase": 9,
-        "rol": null
+        "fase": 0,
+        "rol": "Outras"
       },
       {
         "id": "INE5653",
@@ -34217,8 +34217,8 @@ export const CURSOS = {
         "reqHoras": 0,
         "equivalentes": [],
         "tipo": "optativa",
-        "fase": 9,
-        "rol": null
+        "fase": 0,
+        "rol": "Outras"
       },
       {
         "id": "INE5656",
@@ -34228,8 +34228,8 @@ export const CURSOS = {
         "reqHoras": 0,
         "equivalentes": [],
         "tipo": "optativa",
-        "fase": 9,
-        "rol": null
+        "fase": 0,
+        "rol": "Outras"
       },
       {
         "id": "INE5657",
@@ -34243,8 +34243,8 @@ export const CURSOS = {
         "reqHoras": 0,
         "equivalentes": [],
         "tipo": "optativa",
-        "fase": 9,
-        "rol": null
+        "fase": 0,
+        "rol": "Outras"
       },
       {
         "id": "INE5658",
@@ -34258,8 +34258,8 @@ export const CURSOS = {
         "reqHoras": 0,
         "equivalentes": [],
         "tipo": "optativa",
-        "fase": 9,
-        "rol": null
+        "fase": 0,
+        "rol": "Outras"
       },
       {
         "id": "INE5661",
@@ -34269,8 +34269,8 @@ export const CURSOS = {
         "reqHoras": 0,
         "equivalentes": [],
         "tipo": "optativa",
-        "fase": 9,
-        "rol": null
+        "fase": 0,
+        "rol": "Outras"
       },
       {
         "id": "INE5662",
@@ -34280,8 +34280,8 @@ export const CURSOS = {
         "reqHoras": 0,
         "equivalentes": [],
         "tipo": "optativa",
-        "fase": 9,
-        "rol": null
+        "fase": 0,
+        "rol": "Outras"
       },
       {
         "id": "INE5671",
@@ -34291,8 +34291,8 @@ export const CURSOS = {
         "reqHoras": 0,
         "equivalentes": [],
         "tipo": "optativa",
-        "fase": 9,
-        "rol": null
+        "fase": 0,
+        "rol": "Outras"
       },
       {
         "id": "INE5672",
@@ -34306,8 +34306,8 @@ export const CURSOS = {
         "reqHoras": 0,
         "equivalentes": [],
         "tipo": "optativa",
-        "fase": 9,
-        "rol": null
+        "fase": 0,
+        "rol": "Outras"
       },
       {
         "id": "INE5673",
@@ -34317,8 +34317,8 @@ export const CURSOS = {
         "reqHoras": 0,
         "equivalentes": [],
         "tipo": "optativa",
-        "fase": 9,
-        "rol": null
+        "fase": 0,
+        "rol": "Outras"
       },
       {
         "id": "INE5674",
@@ -34328,8 +34328,8 @@ export const CURSOS = {
         "reqHoras": 0,
         "equivalentes": [],
         "tipo": "optativa",
-        "fase": 9,
-        "rol": null
+        "fase": 0,
+        "rol": "Outras"
       },
       {
         "id": "INE5675",
@@ -34339,8 +34339,8 @@ export const CURSOS = {
         "reqHoras": 0,
         "equivalentes": [],
         "tipo": "optativa",
-        "fase": 9,
-        "rol": null
+        "fase": 0,
+        "rol": "Outras"
       },
       {
         "id": "INE5676",
@@ -34350,8 +34350,8 @@ export const CURSOS = {
         "reqHoras": 0,
         "equivalentes": [],
         "tipo": "optativa",
-        "fase": 9,
-        "rol": null
+        "fase": 0,
+        "rol": "Outras"
       },
       {
         "id": "INE5677",
@@ -34361,8 +34361,8 @@ export const CURSOS = {
         "reqHoras": 0,
         "equivalentes": [],
         "tipo": "optativa",
-        "fase": 9,
-        "rol": null
+        "fase": 0,
+        "rol": "Outras"
       },
       {
         "id": "INE5678",
@@ -34376,8 +34376,8 @@ export const CURSOS = {
         "reqHoras": 0,
         "equivalentes": [],
         "tipo": "optativa",
-        "fase": 9,
-        "rol": null
+        "fase": 0,
+        "rol": "Outras"
       },
       {
         "id": "INE5682",
@@ -34391,8 +34391,8 @@ export const CURSOS = {
         "reqHoras": 0,
         "equivalentes": [],
         "tipo": "optativa",
-        "fase": 9,
-        "rol": null
+        "fase": 0,
+        "rol": "Outras"
       },
       {
         "id": "INE5683",
@@ -34419,8 +34419,8 @@ export const CURSOS = {
         "reqHoras": 0,
         "equivalentes": [],
         "tipo": "optativa",
-        "fase": 9,
-        "rol": null
+        "fase": 0,
+        "rol": "Outras"
       },
       {
         "id": "INE5684",
@@ -34434,8 +34434,8 @@ export const CURSOS = {
         "reqHoras": 0,
         "equivalentes": [],
         "tipo": "optativa",
-        "fase": 9,
-        "rol": null
+        "fase": 0,
+        "rol": "Outras"
       },
       {
         "id": "INE5685",
@@ -34445,8 +34445,8 @@ export const CURSOS = {
         "reqHoras": 0,
         "equivalentes": [],
         "tipo": "optativa",
-        "fase": 9,
-        "rol": null
+        "fase": 0,
+        "rol": "Outras"
       },
       {
         "id": "INE5686",
@@ -34456,8 +34456,8 @@ export const CURSOS = {
         "reqHoras": 0,
         "equivalentes": [],
         "tipo": "optativa",
-        "fase": 9,
-        "rol": null
+        "fase": 0,
+        "rol": "Outras"
       },
       {
         "id": "LSB7244",
@@ -34471,8 +34471,8 @@ export const CURSOS = {
           ]
         ],
         "tipo": "optativa",
-        "fase": 9,
-        "rol": null
+        "fase": 0,
+        "rol": "Outras"
       },
       {
         "id": "PSI5910",
@@ -34482,8 +34482,8 @@ export const CURSOS = {
         "reqHoras": 0,
         "equivalentes": [],
         "tipo": "optativa",
-        "fase": 9,
-        "rol": null
+        "fase": 0,
+        "rol": "Outras"
       },
       {
         "id": "PSI7002",
@@ -34493,8 +34493,8 @@ export const CURSOS = {
         "reqHoras": 0,
         "equivalentes": [],
         "tipo": "optativa",
-        "fase": 9,
-        "rol": null
+        "fase": 0,
+        "rol": "Outras"
       }
     ]
   }

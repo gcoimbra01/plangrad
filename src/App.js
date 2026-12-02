@@ -18,6 +18,8 @@ import {
 } from "./sugestao";
 import { EVENTOS, NOME_ABA, rastreio } from "./rastreio";
 import { useEventoAoParar } from "./useRastreio";
+import { filtrarBusca } from "./busca";
+import SemResultado from "./SemResultado";
 import Cabecalho from "./Cabecalho";
 import Inicio, { PaginaSemCurso } from "./Inicio";
 import { formatarCurriculo, itemDaChave, lerEscolhaSalva, salvarEscolha } from "./cursos";
@@ -99,6 +101,11 @@ function Planejador({
   // "detalhes" (Início) ao voltar ao site; "historico" logo depois de escolher o curso
   const [mode, setMode] = useState(abaInicial || "detalhes");
   const [buscaOptativa, setBuscaOptativa] = useState("");
+  // Mesma busca no celular e no PC; acento, maiúscula e espaço no código não importam
+  const optativasEncontradas = useMemo(
+    () => filtrarBusca(db.filter((m) => m.fase === 0), buscaOptativa, (m) => [m.id, m.nome]),
+    [db, buscaOptativa]
+  );
   // Gate do Planejar: quem entra com o Histórico vazio precisa ou preencher o
   // Histórico ou optar explicitamente por continuar sem ele. A escolha fica
   // persistida por curso.
@@ -1033,19 +1040,11 @@ function Planejador({
                         gap: "8px",
                       }}
                     >
-                      {db
-                        .filter(
-                          (m) =>
-                            m.fase === 0 &&
-                            (m.nome
-                              .toLowerCase()
-                              .includes(buscaOptativa.toLowerCase()) ||
-                              m.id
-                                .toLowerCase()
-                                .includes(buscaOptativa.toLowerCase()))
-                        )
-                        .map(cardMateria)}
+                      {optativasEncontradas.map(cardMateria)}
                     </div>
+                    {optativasEncontradas.length === 0 && (
+                      <SemResultado>Nenhuma optativa encontrada para “{buscaOptativa.trim()}”.</SemResultado>
+                    )}
                   </div>
                 )}
               </div>
@@ -1131,18 +1130,10 @@ function Planejador({
                     marginBottom: "10px",
                   }}
                 />
-                {db
-                  .filter(
-                    (m) =>
-                      m.fase === 0 &&
-                      (m.nome
-                        .toLowerCase()
-                        .includes(buscaOptativa.toLowerCase()) ||
-                        m.id
-                          .toLowerCase()
-                          .includes(buscaOptativa.toLowerCase()))
-                  )
-                  .map(cardMateria)}
+                {optativasEncontradas.map(cardMateria)}
+                {optativasEncontradas.length === 0 && (
+                  <SemResultado>Nenhuma optativa encontrada para “{buscaOptativa.trim()}”.</SemResultado>
+                )}
               </div>
             )}
           </div>

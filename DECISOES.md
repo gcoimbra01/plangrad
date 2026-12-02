@@ -2,6 +2,11 @@
 
 Uma ou duas linhas por decisão, com data. As mais novas ficam no topo. O detalhe técnico fica no PR ou na issue citada.
 
+## 2026-12-02 — Buscas tolerantes
+
+- **Uma função de busca para o site todo** (`src/busca.js`), sem biblioteca: além de acento, maiúscula e espaço no código, ignora o fim de gênero/número das palavras, porque só tirar o acento não resolvia "logistica" → "Logísticos" (caso da rodada de testes). Busca aproximada com erro de digitação (tipo Fuse.js) ficou de fora: mais peso no site e resultados menos previsíveis; voltar a ela se aparecer reclamação.
+- **Busca sem resultado sempre avisa**, e na Grade a matéria que já está na grade diz isso em vez de "sumir".
+
 ## 2026-12-02 — Página inicial: curso primeiro e ano do currículo
 
 - **Sem curso padrão; o curso é a primeira coisa da tela**, e as abas ficam travadas até a escolha. O site lembra o curso. Os dois avisos ("sou estudante aprendendo…", "versão de testes") viraram um rodapé curto.

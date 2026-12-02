@@ -198,11 +198,12 @@ function parseCurriculum(pdfData, cursoKey, nomeCurso, centro) {
       // Cabeçalhos de seção de optativas (formato varia por curso):
       //   mec_novo: "Rol de Disciplinas Optativas..."  | mec_antigo: "Disciplinas Optativas", "Área de Fabricação"...
       //   prod: "Disciplinas Optativas da Área...", "Atividades Acadêmicas..."
+      //   currículos 2027.1 (sin, civil 20271): só "Outras", na posição do título "Fase NN" (#26)
       const first = row.frags[0];
       const isShortHeader = text.length < 80 && row.frags.length <= 2 && first.x > 6 && first.x < 21 &&
         !row.frags.some((f) => CODE_RE.test(f.s.trim()));
       if (isShortHeader) {
-        if (/rol de|optativ|pós-gradua|intercâmbio|extra curso|atividades|ações de extensão|complementar/i.test(text)) {
+        if (/rol de|optativ|pós-gradua|intercâmbio|extra curso|atividades|ações de extensão|complementar|^outras$/i.test(text.trim())) {
           fase = 0;
           rol = text.replace(/^Rol de\s+/i, "").trim();
           current = null;

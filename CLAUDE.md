@@ -51,10 +51,11 @@ App React (Create React App) que lê os currículos oficiais do CAGR (PDF), deix
 | `node scripts/teste_sugestao.js` | 35 asserções da lógica pura de `src/sugestao.js` |
 | `node scripts/teste_responsivo.js` | 28 asserções jsdom contra `preview/bundle.js` |
 | `node scripts/teste_relatorio.js` | 13 asserções do Relatório contra `preview/bundle.js` |
+| `node scripts/teste_database.js` | sanidade do `database.js` gerado: optativas na fase 0, fases sem buraco (exceções documentadas no próprio teste) |
 | Regenerar preview | `npx esbuild src/index.js --bundle --loader:.js=jsx --jsx=automatic --minify --define:process.env.NODE_ENV='"production"' --define:process.env.REACT_APP_PUBLIC_POSTHOG_KEY='""' --define:process.env.REACT_APP_PUBLIC_POSTHOG_HOST='""' --outfile=preview/bundle.js` |
 
 - O jsdom não está no `package.json`. Instale à parte e aponte o `NODE_PATH` para ele.
-- **Sempre regenerar `preview/bundle.js` depois de mudar o `src` e rodar as três suítes.**
+- **Sempre regenerar `preview/bundle.js` depois de mudar o `src` e rodar as quatro suítes.** Depois de `npm run db`, o `teste_database.js` é obrigatório.
 - Sem `--jsx=automatic` dá "React is not defined". Sem os `--define` do PostHog dá "process is not defined".
 - O "Not implemented: navigation" do jsdom no teste do relatório é ruído conhecido.
 
@@ -100,6 +101,9 @@ Scripts obsoletos: `gerar_db.js`, `gerar_db_v2.js`, `leitor_pdf.js`, `debug_pdf.
   - Turma: `[id, horasAula, vagasTotal, matriculados, _, vagasLivres, _, ["dia.HHMM-nAulas / SALA"], [profs], ?, status]`. `status` "Cancelada" é descartado. Dias: 2 = segunda … 7 = sábado.
   - É dependência de terceiro: ter dados próprios é prioridade do Gabriel, depois da UX.
 - **PDFs do CAGR:** `https://cagr.sistemas.ufsc.br/relatorios/curriculoCurso?curso=NNN[&curriculo=YYYYS]`. A nuvem não alcança (403), então o download é manual, na máquina do Gabriel (usar o HTML de links).
+  - O título da seção de optativas varia por curso ("Rol de…", "Disciplinas Optativas", "Atividades…"). Nos currículos de 2027.1 (SIN, Civil 20271) é só **"Outras"**, na posição de "Fase NN" (#26).
+  - A capa nem sempre traz "Optativas Profissionais: N H/A". Sem ela, o parser usa **288** (padrão), o que afeta o Esp: hoje SIN, Produção Plena, Produção Civil, Produção Elétrica e Materiais (a conferir no #30).
+  - Fase que no PDF só tem vagas de optativa, sem código (Automação, fase 9), fica vazia e o app a esconde.
 - **localStorage:**
   - `ufsc_<curso>_done` e `_plan`;
   - preferências da Grade por curso + semestre + campus;

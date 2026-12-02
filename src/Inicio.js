@@ -16,6 +16,7 @@ import {
 } from "./cursos";
 import { EVENTOS, rastreio } from "./rastreio";
 import Cabecalho from "./Cabecalho";
+import { useImportacao, ZonaImportar, PainelImportacao } from "./ImportarHistorico";
 import s from "./Inicio.module.css";
 
 const PASSOS = [
@@ -47,7 +48,7 @@ function PedidoCurriculo({ item, faixaDesc }) {
   );
 }
 
-function Escolher({ cursoKey, onConfirmar, onCancelar }) {
+function Escolher({ cursoKey, onConfirmar, onCancelar, importar }) {
   const [selId, setSelId] = useState(() => {
     const item = cursoKey && itemDaChave(cursoKey);
     return item ? item.id : "";
@@ -170,6 +171,7 @@ function Escolher({ cursoKey, onConfirmar, onCancelar }) {
       <button type="button" className={s.principal} disabled={!pronto} onClick={confirmar}>
         {usarMesmo ? `Usar o ${formatarCurriculo(faixa.curriculo)} mesmo →` : "Começar pelo histórico →"}
       </button>
+      {importar}
       {onCancelar && (
         <button type="button" className={s.link} onClick={onCancelar}>
           Cancelar e voltar para {itemDaChave(cursoKey) ? itemDaChave(cursoKey).nome : "o curso atual"}
@@ -233,9 +235,28 @@ function Continuar({ cursoKey, escolha, feitas, noPlano, onContinuar, onTrocar }
 
 // cursoKey: curso em uso (null na primeira visita). escolha: o que foi salvo
 // ({ situacao, faixa }). feitas/noPlano: contagens para o cartão "Continuar".
-export default function Inicio({ cursoKey, escolha, feitas = 0, noPlano = 0, onConfirmar, onContinuar }) {
+export default function Inicio({
+  cursoKey,
+  escolha,
+  feitas = 0,
+  noPlano = 0,
+  onConfirmar,
+  onContinuar,
+  onImportar,
+  feitasDe,
+}) {
   const [trocando, setTrocando] = useState(false);
   const escolhendo = !cursoKey || trocando;
+  // Atalho opcional: importar o histórico do CAGR escolhe o curso sozinho
+  const importacao = useImportacao({
+    cursoAtual: cursoKey,
+    feitasDe,
+    onAplicar: (r) => {
+      setTrocando(false);
+      if (onImportar) onImportar(r);
+    },
+  });
+  const importando = importacao.fase !== "parado";
 
   return (
     <div className={s.inicio}>
@@ -247,7 +268,9 @@ export default function Inicio({ cursoKey, escolha, feitas = 0, noPlano = 0, onC
       </div>
 
       <section className={s.cartao} aria-label={escolhendo ? "Escolha o seu curso" : "Seu curso"}>
-        {escolhendo ? (
+        {importando ? (
+          <PainelImportacao imp={importacao} embutido nomeCursoAtual={cursoKey && itemDaChave(cursoKey) ? itemDaChave(cursoKey).nome : ""} />
+        ) : escolhendo ? (
           <Escolher
             cursoKey={cursoKey}
             onConfirmar={(nova) => {
@@ -255,6 +278,7 @@ export default function Inicio({ cursoKey, escolha, feitas = 0, noPlano = 0, onC
               onConfirmar(nova);
             }}
             onCancelar={cursoKey ? () => setTrocando(false) : null}
+            importar={onImportar ? <ZonaImportar variante="inicio" onArquivo={importacao.ler} /> : null}
           />
         ) : (
           <Continuar
@@ -311,13 +335,13 @@ export default function Inicio({ cursoKey, escolha, feitas = 0, noPlano = 0, onC
 
 // Primeira visita: ainda não há curso, então não há Planejador. Mesma página,
 // com as abas travadas até a escolha.
-export function PaginaSemCurso({ onConfirmar }) {
+export function PaginaSemCurso({ onConfirmar, onImportar, feitasDe }) {
   return (
     <div className={s.pagina}>
       <div className={s.topo}>
         <Cabecalho titulo="PlanGrad" mode="detalhes" onAba={() => {}} habilitado={false} />
       </div>
-      <Inicio cursoKey={null} onConfirmar={onConfirmar} />
+      <Inicio cursoKey={null} onConfirmar={onConfirmar} onImportar={onImportar} feitasDe={feitasDe} />
     </div>
   );
 }

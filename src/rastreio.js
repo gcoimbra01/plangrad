@@ -20,6 +20,8 @@ export const EVENTOS = {
   PDF_BAIXADO: "pdf_baixado",
   TXT_BAIXADO: "txt_baixado",
   CURRICULO_PEDIDO: "curriculo_pedido", // clicou em "pedir o meu currículo por e-mail"
+  HISTORICO_IMPORTADO: "historico_importado", // marcou o histórico pelo PDF do CAGR (só contagens)
+  HISTORICO_IMPORTACAO_ERRO: "historico_importacao_erro", // o PDF não deu certo (qual erro)
 };
 
 // Nomes das abas como aparecem no site (o `mode` interno do App.js é outro)

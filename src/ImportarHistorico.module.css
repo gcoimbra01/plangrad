@@ -1,0 +1,387 @@
+/* Importar o histórico pelo PDF do CAGR. A entrada é uma linha discreta (é um
+   atalho opcional); o painel de conferência aparece só depois de escolher o PDF. */
+
+.zona {
+  max-width: 1000px;
+  margin: 0 auto 16px;
+  box-sizing: border-box;
+  border: 1.5px dashed #93c5fd;
+  border-radius: 10px;
+  background: #f8fafc;
+  padding: 12px 14px;
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 0.85rem;
+  line-height: 1.45;
+  color: #4b5563;
+  text-align: left;
+}
+
+/* Dentro do cartão da página inicial */
+.zonaInicio {
+  max-width: none;
+  margin: 2px 0 0;
+}
+
+.zonaArrastando {
+  border-style: solid;
+  border-color: #1e3a8a;
+  background: #eff6ff;
+}
+
+.zonaIcone {
+  flex: none;
+  margin-top: 2px;
+  color: #1e3a8a;
+}
+
+.zonaTexto {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.zonaTitulo {
+  font-weight: 600;
+  color: #111827;
+}
+
+.opcional {
+  display: inline-block;
+  margin-right: 4px;
+  padding: 0 6px;
+  border-radius: 4px;
+  background: #e5e7eb;
+  color: #4b5563;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.6;
+  vertical-align: 1px;
+}
+
+.zonaAcoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  margin-top: 4px;
+}
+
+.zonaBotao {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1.5px solid #1e3a8a;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #1e3a8a;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.zonaBotao:hover,
+.zonaBotao:focus-visible {
+  background: #eff6ff;
+}
+
+.zonaArraste {
+  font-size: 0.8rem;
+  color: #6b7280;
+}
+
+.linkSolto {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #1e3a8a;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+  align-self: flex-start;
+  font-size: 0.9rem;
+}
+
+.escondido {
+  display: none;
+}
+
+.painel {
+  max-width: 640px;
+  margin: 0 auto 16px;
+  box-sizing: border-box;
+  background: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.08);
+  padding: 18px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 0.9rem;
+  line-height: 1.45;
+  color: #374151;
+  text-align: left;
+}
+
+/* Dentro do cartão da página inicial: o cartão já tem sombra e margem */
+.embutido {
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  box-shadow: none;
+}
+
+.painelErro {
+  border: 1px solid #fecaca;
+}
+
+.painelAviso {
+  border: 1px solid #fcd34d;
+}
+
+.cabeca {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.kicker {
+  font-size: 0.8rem;
+  color: #6b7280;
+}
+
+.titulo {
+  margin: 0;
+  font-size: 1.25rem;
+  line-height: 1.25;
+  color: #111827;
+}
+
+.tituloErro,
+.tituloAviso {
+  font-size: 1rem;
+  line-height: 1.35;
+}
+
+.tituloErro {
+  color: #991b1b;
+}
+
+.tituloAviso {
+  color: #92400e;
+}
+
+.texto {
+  font-size: 0.9rem;
+}
+
+.bloco {
+  display: block;
+}
+
+.caixaOk,
+.caixaInfo,
+.caixaAviso {
+  margin: 0;
+  border-radius: 8px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.caixaOk {
+  display: block;
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  color: #065f46;
+}
+
+.caixaInfo {
+  display: block;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  color: #1e3a8a;
+}
+
+.caixaAviso {
+  background: #fffbeb;
+  border: 1px solid #fcd34d;
+  color: #92400e;
+}
+
+.caixaAviso a {
+  color: #92400e;
+}
+
+.numero {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 0.95rem;
+}
+
+.numeroGrande {
+  font-size: 1.8rem;
+  font-weight: 800;
+  line-height: 1.15;
+  color: #1e3a8a;
+}
+
+.itens,
+.lista {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.lista {
+  max-height: 220px;
+  overflow-y: auto;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 8px 10px 8px 26px;
+  font-size: 0.85rem;
+}
+
+.naoMarcadas {
+  border-top: 1px solid #e5e7eb;
+  padding-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.subtitulo {
+  font-size: 0.95rem;
+  color: #111827;
+}
+
+.opcao {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  cursor: pointer;
+}
+
+.opcao input {
+  width: 20px;
+  height: 20px;
+  margin: 1px 0 0;
+  flex: none;
+}
+
+.confere {
+  margin: 0;
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  font-size: 0.85rem;
+  color: #065f46;
+}
+
+.confere svg {
+  flex: none;
+  margin-top: 2px;
+}
+
+.nota {
+  margin: 0;
+  font-size: 0.85rem;
+  color: #6b7280;
+}
+
+.botoes {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.principal,
+.secundario {
+  min-height: 48px;
+  border-radius: 10px;
+  font: inherit;
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.principal {
+  border: 0;
+  background: #1e3a8a;
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.principal:disabled {
+  background: #cbd5e1;
+  cursor: not-allowed;
+}
+
+.secundario {
+  border: 1.5px solid #d1d5db;
+  background: #ffffff;
+  color: #374151;
+}
+
+.pronto {
+  max-width: 1000px;
+  margin: 0 auto 16px;
+  box-sizing: border-box;
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  border-radius: 10px;
+  padding: 12px 14px;
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  color: #065f46;
+  font-size: 0.9rem;
+  line-height: 1.4;
+  text-align: left;
+}
+
+.prontoTexto {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.fechar {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  margin: -10px -10px -10px 0;
+  border: 0;
+  background: none;
+  color: #065f46;
+  font-size: 1.4rem;
+  cursor: pointer;
+}
+
+@media (min-width: 761px) {
+  .botoes {
+    flex-direction: row;
+  }
+  .principal {
+    flex: 1;
+  }
+  .secundario {
+    padding: 0 22px;
+  }
+}
+
+/* Erro dentro do cartão da página inicial: a borda pede um respiro */
+.embutido.painelErro,
+.embutido.painelAviso {
+  padding: 12px;
+  border-radius: 8px;
+}

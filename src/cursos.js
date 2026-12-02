@@ -138,6 +138,39 @@ export function faixasDoCurso(item, cursos) {
   return faixas.map((f, i) => ({ ...f, id: `f${i}` }));
 }
 
+// Escolha do curso a partir do Histórico Síntese do CAGR, que traz o código do
+// curso ("237") e o currículo do aluno ("20231"). Mesmo formato da escolha da
+// página inicial ({ key, situacao, faixa }), mais o item do catálogo.
+// null = o curso não está no site.
+//   ok: o site tem exatamente o currículo do aluno;
+//   incompleto: currículo novo, ainda incompleto no CAGR (usa o mais novo que há);
+//   falta: o site não tem esse currículo (usa o mais novo anterior a ele, ou o
+//          mais antigo); a faixa diz qual é, para o e-mail de pedido.
+export function escolhaDoHistorico(codigoCurso, curriculoAluno, cursos) {
+  const cod = String(codigoCurso || "");
+  const cur = String(curriculoAluno || "");
+  const chaves = Object.keys(cursos)
+    .filter((k) => String(cursos[k].codigoCurso) === cod)
+    .sort((a, b) => Number(cursos[a].curriculo) - Number(cursos[b].curriculo));
+  if (!cod || !chaves.length) return null;
+  const exata = chaves.find((k) => String(cursos[k].curriculo) === cur);
+  if (exata) {
+    const item = itemDaChave(exata);
+    const faixas = faixasDoCurso(item, cursos);
+    const faixa = faixas.length > 1 ? faixas.find((f) => f.tipo === "ok" && f.key === exata) : null;
+    return { key: exata, situacao: "ok", faixa: faixa ? faixa.desc : null, item };
+  }
+  const usar = [...chaves].reverse().find((k) => Number(cursos[k].curriculo) < Number(cur)) || chaves[0];
+  const item = itemDaChave(usar);
+  const futura = item && (item.futuras || []).some((f) => String(f.curriculo) === cur);
+  return {
+    key: usar,
+    situacao: futura ? "incompleto" : "falta",
+    faixa: /^\d{5}$/.test(cur) ? `com o currículo ${formatarCurriculo(cur)}` : null,
+    item,
+  };
+}
+
 // E-mail pronto para pedir um currículo que o site não tem
 export function mailtoCurriculo(item, faixa) {
   const assunto = "PlanGrad: falta o meu currículo";

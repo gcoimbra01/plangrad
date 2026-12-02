@@ -23,6 +23,8 @@ import SemResultado from "./SemResultado";
 import Cabecalho from "./Cabecalho";
 import Inicio, { PaginaSemCurso } from "./Inicio";
 import { formatarCurriculo, itemDaChave, lerEscolhaSalva, salvarEscolha } from "./cursos";
+import { useImportacao, ZonaImportar, PainelImportacao, AvisoImportado } from "./ImportarHistorico";
+import { juntarFeitas } from "./importacao";
 
 const FASES = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
 
@@ -86,7 +88,13 @@ function Planejador({
   escolha,
   abaInicial,
   onConfirmarCurso,
+  onImportar,
+  feitasDe,
+  avisoImportacao,
+  onFecharAviso,
 }) {
+  // Importar o histórico pelo PDF do CAGR (atalho opcional na aba Histórico)
+  const importacao = useImportacao({ cursoAtual: cursoKey, feitasDe, onAplicar: onImportar });
   // Carrega memoria do navegador ou inicia vazio
   const [done, setDone] = useState(
     () => JSON.parse(localStorage.getItem(`ufsc_${cursoKey}_done`)) || []
@@ -849,6 +857,8 @@ function Planejador({
             if (nova.key === cursoKey) irParaAba("historico");
           }}
           onContinuar={() => irParaAba(done.length === 0 ? "historico" : "planejamento")}
+          onImportar={onImportar}
+          feitasDe={feitasDe}
         />
       )}
 
@@ -867,6 +877,9 @@ function Planejador({
 
       {(mode === "historico" || mode === "planejamento") && (
         <>
+          {mode === "historico" && avisoImportacao && (
+            <AvisoImportado marcadas={avisoImportacao.marcadas} onFechar={onFecharAviso} />
+          )}
           {mode === "historico" && (
             <IntroAba cor="#374151">
               <strong>Marque tudo que você já passou.</strong> Toque nas matérias
@@ -875,6 +888,10 @@ function Planejador({
               caprichar na ordem, só marcar.
             </IntroAba>
           )}
+          {mode === "historico" && importacao.fase === "parado" && (
+            <ZonaImportar variante="historico" onArquivo={importacao.ler} />
+          )}
+          {mode === "historico" && <PainelImportacao imp={importacao} nomeCursoAtual={cursoNome} />}
           {mode === "planejamento" && !planejarBloqueado && (
             <IntroAba cor="#db2777">
               {isMobile ? (
@@ -1435,11 +1452,37 @@ export default function App() {
     setEscolha(nova);
   };
 
-  if (!cursoKey) return <PaginaSemCurso onConfirmar={confirmarCurso} />;
+  // Importar o histórico: grava no curso do PDF, somando ao que já estava
+  // marcado (nunca desmarca), e recria o Planejador já na aba Histórico com o
+  // aviso de pronto. Recriar é mais simples e seguro que sincronizar o estado.
+  const [avisoImportacao, setAvisoImportacao] = useState(null);
+  const [versao, setVersao] = useState(0);
+  const feitasDe = (key) => {
+    try {
+      const v = JSON.parse(armazenamento().getItem(`ufsc_${key}_done`));
+      return Array.isArray(v) ? v : [];
+    } catch (e) {
+      return [];
+    }
+  };
+  const aplicarImportacao = ({ escolha: nova, marcar }) => {
+    try {
+      armazenamento().setItem(`ufsc_${nova.key}_done`, JSON.stringify(juntarFeitas(feitasDe(nova.key), marcar)));
+    } catch (e) {
+      // localStorage cheio ou bloqueado: o aviso abaixo ainda aparece
+    }
+    setAvisoImportacao({ marcadas: marcar.length });
+    setVersao((v) => v + 1);
+    if (nova.key !== cursoKey) confirmarCurso(nova);
+    else setAbaInicial("historico");
+  };
+
+  if (!cursoKey)
+    return <PaginaSemCurso onConfirmar={confirmarCurso} onImportar={aplicarImportacao} feitasDe={feitasDe} />;
 
   return (
     <Planejador
-      key={cursoKey}
+      key={`${cursoKey}#${versao}`}
       cursoKey={cursoKey}
       cursoNome={item ? item.nome : cursoInfo.nome}
       curriculo={cursoInfo.curriculo}
@@ -1449,6 +1492,10 @@ export default function App() {
       escolha={escolha}
       abaInicial={abaInicial}
       onConfirmarCurso={confirmarCurso}
+      onImportar={aplicarImportacao}
+      feitasDe={feitasDe}
+      avisoImportacao={avisoImportacao}
+      onFecharAviso={() => setAvisoImportacao(null)}
     />
   );
 }

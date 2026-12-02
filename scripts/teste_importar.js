@@ -89,7 +89,7 @@ const ok = (cond, msg) => { console.log((cond ? "PASS" : "FAIL") + " - " + msg);
         `1ª visita (${lado}): conferência com o curso e o currículo do PDF`);
       ok(texto(doc).includes("5 matérias") && texto(doc).includes("3 aprovadas, com o mesmo código") && texto(doc).includes("2 por equivalência"),
         `1ª visita (${lado}): 5 a marcar (3 direto, 2 por equivalência)`);
-      ok(texto(doc).includes("1 fora do seu currículo:") && texto(doc).includes("CAD8008") && texto(doc).includes("1 reprovada"),
+      ok(texto(doc).includes("1 fora do seu currículo:") && texto(doc).includes("CAD8008") && texto(doc).includes("Fica no seu histórico do CAGR, mas não conta aqui.") && texto(doc).includes("1 reprovada"),
         `1ª visita (${lado}): mostra o que não vai ser marcado`);
       ok(texto(doc).includes("As horas aprovadas batem"), `1ª visita (${lado}): horas batem com o documento`);
       const caixa = doc.querySelector("input[type=checkbox]");
@@ -138,7 +138,8 @@ const ok = (cond, msg) => { console.log((cond ? "PASS" : "FAIL") + " - " + msg);
 
       // De novo: tudo já está marcado
       await escolherArquivo(w, pdf(w));
-      ok(botao(doc, "Tudo já está marcado") && botao(doc, "Tudo já está marcado").disabled, `Histórico (${lado}): importar de novo não tem o que marcar`);
+      ok(botao(doc, "Tudo já está marcado") && botao(doc, "Tudo já está marcado").disabled && texto(doc).includes("As 5 matérias deste histórico já estão marcadas.") && !texto(doc).includes("vão ficar marcadas"),
+        `Histórico (${lado}): importar de novo diz que não há nada novo`);
       clique(w, botao(doc, "Cancelar"));
       await espera(20);
       ok(!doc.querySelector("[aria-labelledby=importar-titulo]"), `Histórico (${lado}): Cancelar fecha a conferência`);

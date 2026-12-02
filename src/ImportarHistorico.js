@@ -228,12 +228,21 @@ function Conferir({ imp, nomeCursoAtual, extra = "" }) {
         </div>
       )}
 
-      <div className={s.numero}>
-        <span className={s.numeroGrande}>
-          {total} {total === 1 ? "matéria" : "matérias"}
-        </span>
-        <span>{total === 1 ? "vai ficar marcada como feita" : "vão ficar marcadas como feitas"}</span>
-      </div>
+      {novas <= 0 && !trocar && total > 0 ? (
+        <div className={s.numero}>
+          <span className={s.numeroGrande}>Nada novo</span>
+          <span>
+            {total === 1 ? "A matéria deste histórico já está marcada." : `As ${total} matérias deste histórico já estão marcadas.`}
+          </span>
+        </div>
+      ) : (
+        <div className={s.numero}>
+          <span className={s.numeroGrande}>
+            {total} {total === 1 ? "matéria" : "matérias"}
+          </span>
+          <span>{total === 1 ? "vai ficar marcada como feita" : "vão ficar marcadas como feitas"}</span>
+        </div>
+      )}
 
       {total > 0 && (
         <>
@@ -274,8 +283,10 @@ function Conferir({ imp, nomeCursoAtual, extra = "" }) {
                 .slice(0, 4)
                 .map((m) => `${m.codigo}${m.nome ? " " + m.nome : ""}`)
                 .join(", ")}
-              {prep.foraDoCurriculo.length > 4 ? ` e mais ${prep.foraDoCurriculo.length - 4}` : ""}. Ficam no seu
-              histórico do CAGR, mas não contam aqui.
+              {prep.foraDoCurriculo.length > 4 ? ` e mais ${prep.foraDoCurriculo.length - 4}` : ""}.{" "}
+              {prep.foraDoCurriculo.length === 1
+                ? "Fica no seu histórico do CAGR, mas não conta aqui."
+                : "Ficam no seu histórico do CAGR, mas não contam aqui."}
             </span>
           )}
           {prep.reprovadas > 0 && (

@@ -7,6 +7,7 @@ Uma ou duas linhas por decisão, com data. As mais novas ficam no topo. O detalh
 - **Sem curso padrão; o curso é a primeira coisa da tela**, e as abas ficam travadas até a escolha. O site lembra o curso. Os dois avisos ("sou estudante aprendendo…", "versão de testes") viraram um rodapé curto.
 - **O currículo vem de "Quando você entrou no curso?", em botões com só as faixas que mudam algo** (ideia do Gabriel, no lugar da lista de semestres do 1º rascunho). Escolhida no lugar de "escolher o currículo direto" porque todo aluno sabe quando entrou, e assim o site consegue avisar quando não tem o currículo dele.
 - **Currículo que falta: aviso + "Usar mesmo assim" + e-mail pronto para o Gabriel** adicionar. Produção antes de 2023.1 leva aos três cursos antigos (Civil, Elétrica, Mecânica).
+- **Texto do currículo que falta (sugestão do Gabriel):** "Infelizmente…", tom tranquilizador e o e-mail escrito na tela, abrindo já preenchido. Acrescentado "(não é o seu histórico)" para ninguém mandar o histórico com notas.
 - **Versões de calouro entram no site** (CCO, Civil e SIN 2027.1). Mecânica vira um curso só, com dois currículos.
 - **PostHog: tráfego interno marcado e filtrado** (`ambiente` ≠ teste/local, `interno` não definido), ligado como padrão dos gráficos novos; os existentes ficaram como estavam.
 

@@ -148,11 +148,11 @@ Scripts obsoletos: `gerar_db.js`, `gerar_db_v2.js`, `leitor_pdf.js`, `debug_pdf.
   - Eventos próprios no PostHog (PR #34): a partir daqui, a medição de uso é por eventos, não por cliques.
   - Optativas de SIN na seção certa (PR #33).
   - Currículos atualizados com os PDFs do CAGR de 02/12, SIN de volta ao 2011.1, e `comparar_curriculos.js` (PR #37).
+  - Página inicial com o curso primeiro e o currículo pela data de entrada, aviso e e-mail pronto quando falta o currículo do aluno (PR #39, fecha #3 e #4).
 - **Melhoria registrada para a Entrega 2:** equivalências no histórico (#36): obrigatória substituída conta em dobro e matéria que mudou de código some.
 - **PostHog:** filtro de tráfego interno ligado em 02/12 (ver Analytics).
-- **Em aprovação:** página inicial com curso primeiro + ano do currículo (#3 e #4).
 - **Aguardando:** Gabriel vai perguntar a amigos de Automação que entraram antes de 2024.1 o ano do currículo deles, para baixar o PDF com `&curriculo=`.
-- **Próximos da Entrega 1:** buscas tolerantes (#7), importar o histórico (#27).
+- **Próximos da Entrega 1:** buscas tolerantes (#7, em andamento), importar o histórico (#27).
 - **Plano da v2.0 (issue #31), no ar até meados de janeiro de 2027, antes da matrícula de 2027.1:**
   1. Entrega 1, primeiros minutos: eventos do PostHog, bug de SIN, currículos, página inicial, seletor com ano, buscas tolerantes, importar o histórico pelo PDF.
   2. Entrega 2, optativas e "o que falta para formar": começa com rascunho visual para o Gabriel decidir.

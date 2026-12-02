@@ -54,7 +54,8 @@ App React (Create React App) que lê os currículos oficiais do CAGR (PDF), deix
 | `node scripts/teste_sugestao.js` | 35 asserções da lógica pura de `src/sugestao.js` |
 | `node scripts/teste_responsivo.js` | 28 asserções jsdom contra `preview/bundle.js` |
 | `node scripts/teste_relatorio.js` | 13 asserções do Relatório contra `preview/bundle.js` |
-| `node scripts/teste_database.js` | sanidade do `database.js` gerado: optativas na fase 0, fases sem buraco (exceções documentadas no próprio teste) |
+| `node scripts/teste_database.js` | sanidade do `database.js` gerado: optativas na fase 0, fases sem buraco, lista de inalcançáveis, fatos da última atualização dos PDFs (exceções documentadas no próprio teste) |
+| `node scripts/comparar_curriculos.js <pasta>` | compara PDFs recém-baixados do CAGR com os do repositório (curso e versão lidos da capa) e diz o que mudou. Só informa |
 | `node scripts/teste_rastreio.js` | 28 asserções da lógica pura dos eventos (`src/rastreio.js`) |
 | `node scripts/teste_eventos.js` | 25 asserções jsdom do funil de eventos com um PostHog falso (gera um bundle próprio com o esbuild) |
 | Regenerar preview | `npx esbuild src/index.js --bundle --loader:.js=jsx --jsx=automatic --minify --define:process.env.NODE_ENV='"production"' --define:process.env.REACT_APP_PUBLIC_POSTHOG_KEY='""' --define:process.env.REACT_APP_PUBLIC_POSTHOG_HOST='""' --outfile=preview/bundle.js` |
@@ -108,13 +109,16 @@ Scripts obsoletos: `gerar_db.js`, `gerar_db_v2.js`, `leitor_pdf.js`, `debug_pdf.
   - É dependência de terceiro: ter dados próprios é prioridade do Gabriel, depois da UX.
 - **PDFs do CAGR:** `https://cagr.sistemas.ufsc.br/relatorios/curriculoCurso?curso=NNN[&curriculo=YYYYS]`. A nuvem não alcança (403), então o download é manual, na máquina do Gabriel (usar o HTML de links).
   - O título da seção de optativas varia por curso ("Rol de…", "Disciplinas Optativas", "Atividades…"). Nos currículos de 2027.1 (SIN, Civil 20271) é só **"Outras"**, na posição de "Fase NN" (#26).
-  - A capa nem sempre traz "Optativas Profissionais: N H/A". Sem ela, o parser usa **288** (padrão), o que afeta o Esp: hoje SIN, Produção Plena, Produção Civil, Produção Elétrica e Materiais (a conferir no #30).
+  - **O CAGR muda o conteúdo sem mudar o número da versão** (em 02/12, 8 cursos tinham mudado desde julho). Antes de cada matrícula: baixar tudo pela página de links e rodar `comparar_curriculos.js`.
+  - O link sem `&curriculo=` traz a versão que o CAGR mostra por padrão, nem sempre a mais nova (SIN trouxe 2011.1).
+  - **Versões em uso (02/12):** o currículo dos alunos atuais. SIN usa **2011.1** (o 2027.1 é de quem entra em 2027.1; as matérias exclusivas dele nem têm turma em 2027.1). Guardados para a escolha do ano: CCO 2027.1 e Civil 2027.1 (completos, para calouros), Elétrica 2027.1 e Química 2027.1 (ainda incompletos no CAGR).
+  - A capa nem sempre traz "Optativas Profissionais: N H/A". Sem ela, o parser usa **288** (padrão), o que afeta o Esp: hoje Produção Civil, Produção Elétrica e Materiais (a conferir no #30). Produção Plena passou a informar (378h).
   - Fase que no PDF só tem vagas de optativa, sem código (Automação, fase 9), fica vazia e o app a esconde.
 - **localStorage:**
   - `ufsc_<curso>_done` e `_plan`;
   - preferências da Grade por curso + semestre + campus;
   - `ufsc_<curso>_grade_snapshot`, `_dica_hist` e `_planejar_sem_hist`.
-- **Matérias inalcançáveis (fiéis aos PDFs, não é bug):** EMC5520, ENS5182, ECV5308+EPS7067, EMC5321, DAS5306, EGC5017/EGC5038/INE5628/INE5640 (sin).
+- **Matérias inalcançáveis (fiéis aos PDFs, não é bug, conferidas pelo `teste_database.js`):** EMC5520 (mec_antigo), ENS5182 (sanitária), ECV5229/ECV5260/ECV5308/EPS7067 (prod_civil; as duas primeiras desde que o CAGR tirou uma equivalência em dez/2026), EMC5321 (prod_mecânica), DAS5306 (eletrônica).
 
 ## Estado atual (02/12/2026)
 
@@ -136,7 +140,7 @@ Scripts obsoletos: `gerar_db.js`, `gerar_db_v2.js`, `leitor_pdf.js`, `debug_pdf.
   4. Entrega 4, mais cursos: com o database carregado por curso.
 
   Depois do relançamento: SisACAD, campi, dados próprios de turmas, Vite.
-- **Monitorar:** currículos 20271 de Civil, Elétrica e Química (em julho estavam incompletos no CAGR; o app usa 2020.1, 2005.1 e 1991.1).
+- **Monitorar:** Elétrica e Química 2027.1 continuam incompletos no CAGR (02/12); o app usa 2005.1 e 1991.1. Repetir a comparação dos PDFs no início de janeiro, antes do relançamento.
 
 ## Fim de sessão
 

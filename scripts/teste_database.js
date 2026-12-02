@@ -80,7 +80,7 @@ for (const [key, curso] of Object.entries(CURSOS)) {
   }
 }
 
-// 5. Caso concreto do #26: SIN 2027.1.
+// 5. Caso concreto do #26: em SIN, a seção de optativas não pode virar "9ª fase".
 {
   const sin = CURSOS.sin.disciplinas;
   const fase9 = sin.filter((d) => d.fase === 9).map((d) => d.id);
@@ -88,9 +88,54 @@ for (const [key, curso] of Object.entries(CURSOS)) {
     fase9.length === 1 && fase9[0] === "INE5660",
     `sin: a 9ª fase só tem Projetos II (INE5660); achei ${fase9.join(", ")}`
   );
+  const nOpt = sin.filter((d) => d.fase === 0).length;
+  ok(nOpt >= 40, `sin: as optativas estão na seção de optativas (${nOpt})`);
+}
+
+// 6. Atualização dos PDFs de 02/12/2026. Se alguém voltar um PDF antigo, estes quebram.
+{
+  const tem = (curso, id, fase, tipo) => {
+    const d = CURSOS[curso].disciplinas.find((x) => x.id === id);
+    return !!d && d.fase === fase && d.tipo === tipo;
+  };
   ok(
-    sin.filter((d) => d.fase === 0).length === 50,
-    "sin: as 50 optativas estão na seção de optativas"
+    tem("automacao", "EAS5332", 3, "obrigatoria") && tem("automacao", "EAS5142", 7, "obrigatoria"),
+    "automacao: obrigatórias novas EAS5332 (3ª fase) e EAS5142 (7ª fase)"
+  );
+  ok(CURSOS.prod_plena.limites.cargaOptativas === 378, "prod_plena: 378h de optativas, lidas da capa (não o padrão 288)");
+  const sinIds = new Set(CURSOS.sin.disciplinas.map((d) => d.id));
+  ok(
+    sinIds.has("EGC5009") && !sinIds.has("EGC5039"),
+    "sin: currículo 2011.1, o dos alunos atuais (tem EGC5009, não tem EGC5039, que é do 2027.1)"
+  );
+}
+
+// 7. Matérias inalcançáveis: pré-requisito fora do currículo, sem equivalência.
+//    São fiéis aos PDFs (ver CLAUDE.md). Se a lista mudar, conferir no PDF e
+//    atualizar aqui e no CLAUDE.md.
+{
+  const INALCANCAVEIS = {
+    mec_antigo: ["EMC5520"],
+    sanitaria: ["ENS5182"],
+    prod_civil: ["ECV5229", "ECV5260", "ECV5308", "EPS7067"],
+    prod_mecanica: ["EMC5321"],
+    eletronica: ["DAS5306"],
+  };
+  const achadas = {};
+  for (const [key, curso] of Object.entries(CURSOS)) {
+    const alcancaveis = new Set(curso.disciplinas.map((d) => d.id));
+    // equivalência reversa: o código X conta se alguma disciplina do curso o lista como equivalente
+    for (const d of curso.disciplinas) for (const g of d.equivalentes || []) for (const x of g) alcancaveis.add(x);
+    const inal = curso.disciplinas
+      .filter((d) => (d.req || []).length && d.req.every((g) => g.some((x) => !alcancaveis.has(x))))
+      .map((d) => d.id)
+      .sort();
+    if (inal.length) achadas[key] = inal;
+  }
+  const esperado = Object.fromEntries(Object.entries(INALCANCAVEIS).map(([k, v]) => [k, [...v].sort()]));
+  ok(
+    JSON.stringify(achadas) === JSON.stringify(esperado),
+    "inalcançáveis: só as conhecidas" + (JSON.stringify(achadas) === JSON.stringify(esperado) ? "" : ` (achei ${JSON.stringify(achadas)})`)
   );
 }
 

@@ -2,6 +2,13 @@
 
 Uma ou duas linhas por decisão, com data. As mais novas ficam no topo. O detalhe técnico fica no PR ou na issue citada.
 
+## 2026-12-02 — Currículos atualizados com os PDFs baixados em 02/12
+
+- **Versão do currículo no site = a dos alunos atuais**, porque é quem planeja a matrícula. As versões de calouro (2027.1) ficam guardadas até existir a escolha do ano. Por isso SIN voltou do 2027.1 para o 2011.1.
+- **8 cursos atualizados na mesma versão** (o CAGR mudou o conteúdo sem mudar o número): Arquitetura, Automação, Eletrônica, Mecânica, Produção Plena, Produção Civil, Produção Elétrica e Produção Mecânica. Elétrica e Química continuam nas versões antigas (2027.1 ainda incompleto).
+- **Comparar antes de cada matrícula** com `scripts/comparar_curriculos.js`, porque o número da versão não avisa que algo mudou.
+- **Matéria marcada que mudou de código** (ex.: DAS→EAS em Automação) deixa de aparecer como feita. Fica para uma melhoria separada: converter sozinho quando houver equivalência 1:1.
+
 ## 2026-12-02 — Entrega 1: eventos do PostHog e optativas de SIN
 
 - **Eventos próprios no PostHog (PR #34):** os seis da issue #25, mais `aba_aberta` e `txt_baixado`. Só contagens e o curso, nunca códigos de matérias.

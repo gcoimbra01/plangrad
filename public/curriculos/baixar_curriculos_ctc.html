@@ -7,46 +7,48 @@
   body { font-family: system-ui, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1rem; color: #222; }
   h1 { font-size: 1.3rem; }
   ol { padding-left: 1.2rem; }
-  li { margin: .6rem 0; }
+  li { margin: .5rem 0; }
   code { background: #f0f0f0; padding: 2px 6px; border-radius: 4px; font-size: .9em; }
-  button { margin-left: 8px; cursor: pointer; border: 1px solid #bbb; background: #fafafa; border-radius: 4px; padding: 2px 8px; }
-  button.ok { background: #d4f7d4; }
   .aviso { background: #fff8e0; border: 1px solid #e6d590; border-radius: 6px; padding: .8rem 1rem; font-size: .95em; }
+  .aviso p { margin: .4rem 0; }
 </style>
 </head>
 <body>
 <h1>📥 Currículos do CTC — download manual</h1>
 <div class="aviso">
-  <strong>Como usar:</strong> para cada item, clique no link (abre o PDF), use <em>Ctrl+S</em> e salve
-  <strong>dentro de <code>public/curriculos/</code></strong> com o nome indicado
-  (botão <em>copiar</em> copia o nome do arquivo). Ao final, me avise no chat.
+  <p><strong>Como usar:</strong> clique em cada link (abre o PDF do CAGR) e salve com <em>Ctrl+S</em>, todos
+  numa mesma pasta. Não precisa renomear.</p>
+  <p>Depois, compare com o que o site usa: <code>node scripts/comparar_curriculos.js &lt;pasta&gt;</code>
+  (ou peça ao Claude). O CAGR muda o conteúdo dos currículos sem mudar o número da versão, então vale
+  repetir antes de cada matrícula.</p>
+  <p>O link traz a versão que o CAGR mostra por padrão, que nem sempre é a mais nova (em 02/12/2026, o de
+  Sistemas de Informação trouxe o 2011.1). Para uma versão específica, acrescente
+  <code>&amp;curriculo=AAAAS</code> ao link, por exemplo <code>&amp;curriculo=20271</code>.</p>
 </div>
 <ol id="lista"></ol>
 <script>
 const cursos = [
-  [201, "Engenharia Civil", "201_Eng_Civil.pdf"],
-  [202, "Engenharia Elétrica", "202_Eng_Eletrica.pdf"],
-  [207, "Arquitetura e Urbanismo", "207_Arquitetura_Urbanismo.pdf"],
-  [208, "Ciências da Computação", "208_Ciencias_Computacao.pdf"],
-  [211, "Engenharia Sanitária e Ambiental", "211_Eng_Sanitaria_Ambiental.pdf"],
-  [212, "Engenharia de Produção Civil", "212_Eng_Producao_Civil.pdf"],
-  [213, "Engenharia de Produção Elétrica", "213_Eng_Producao_Eletrica.pdf"],
-  [214, "Engenharia de Produção Mecânica", "214_Eng_Producao_Mecanica.pdf"],
-  [215, "Engenharia de Alimentos", "215_Eng_Alimentos.pdf"],
-  [216, "Engenharia Química", "216_Eng_Quimica.pdf"],
-  [220, "Engenharia de Controle e Automação", "220_Eng_Controle_Automacao.pdf"],
-  [235, "Engenharia Eletrônica", "235_Eng_Eletronica.pdf"],
-  [236, "Engenharia de Materiais", "236_Eng_Materiais.pdf"],
-  [238, "Sistemas de Informação", "238_Sistemas_Informacao.pdf"],
+  [201, "Engenharia Civil"],
+  [202, "Engenharia Elétrica"],
+  [203, "Engenharia Mecânica"],
+  [207, "Arquitetura e Urbanismo"],
+  [208, "Ciências da Computação"],
+  [211, "Engenharia Sanitária e Ambiental"],
+  [212, "Engenharia de Produção Civil"],
+  [213, "Engenharia de Produção Elétrica"],
+  [214, "Engenharia de Produção Mecânica"],
+  [215, "Engenharia de Alimentos"],
+  [216, "Engenharia Química"],
+  [220, "Engenharia de Controle e Automação"],
+  [235, "Engenharia Eletrônica"],
+  [236, "Engenharia de Materiais"],
+  [237, "Engenharia de Produção (plena)"],
+  [238, "Sistemas de Informação"],
 ];
 const ol = document.getElementById("lista");
-for (const [cod, nome, arquivo] of cursos) {
+for (const [cod, nome] of cursos) {
   const li = document.createElement("li");
-  li.innerHTML = `<a href="https://cagr.sistemas.ufsc.br/relatorios/curriculoCurso?curso=${cod}" target="_blank">${cod} — ${nome}</a> → <code>${arquivo}</code>`;
-  const btn = document.createElement("button");
-  btn.textContent = "copiar";
-  btn.onclick = () => { navigator.clipboard.writeText(arquivo); btn.textContent = "copiado ✓"; btn.className = "ok"; };
-  li.appendChild(btn);
+  li.innerHTML = `<a href="https://cagr.sistemas.ufsc.br/relatorios/curriculoCurso?curso=${cod}" target="_blank">${cod} — ${nome}</a>`;
   ol.appendChild(li);
 }
 </script>

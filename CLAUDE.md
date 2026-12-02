@@ -57,16 +57,19 @@ App React (Create React App) que lê os currículos oficiais do CAGR (PDF), deix
 | `node scripts/teste_busca.js` | 49 asserções da busca tolerante (`src/busca.js`), com casos da rodada de testes, o database real e a marca do currículo |
 | `node scripts/teste_relatorio.js` | 13 asserções do Relatório contra `preview/bundle.js` |
 | `node scripts/teste_database.js` | 88 asserções de sanidade do `database.js` gerado: optativas na fase 0, fases sem buraco, código e currículo lidos da capa, inalcançáveis, fatos da última atualização dos PDFs (exceções documentadas no próprio teste) |
-| `node scripts/teste_cursos.js` | 40 asserções do catálogo da página inicial (`src/cursos.js`): faixas de entrada de cada curso, escolha salva, e-mail |
+| `node scripts/teste_cursos.js` | 47 asserções do catálogo da página inicial (`src/cursos.js`): faixas de entrada de cada curso, escolha salva, e-mail, curso a partir do histórico |
+| `node scripts/teste_historico.js` | 41 asserções da leitura do Histórico Síntese (`src/historico.js`) com um histórico INVENTADO (`scripts/historico_falso.js`): colunas, quebra de página, pedaços colados, regra de aprovação, e um PDF falso gerado pelo jsPDF e lido pelo pdf.js de verdade |
+| `node scripts/teste_importacao.js` | 26 asserções da importação (`src/importacao.js`): o que marcar, equivalências, "Confira", fora do currículo, troca de curso, currículo que falta, erros |
+| `node scripts/teste_importar.js` | 67 asserções jsdom do fluxo de importar no celular e no PC (página inicial, mesmo curso, outro curso, erros), com o gancho `window.__plangradLerPdfTeste` no lugar do pdf.js |
 | `node scripts/comparar_curriculos.js <pasta>` | compara PDFs recém-baixados do CAGR com os do repositório (curso e versão lidos da capa) e diz o que mudou. Só informa |
 | `node scripts/teste_rastreio.js` | 28 asserções da lógica pura dos eventos (`src/rastreio.js`) |
 | `node scripts/teste_eventos.js` | 28 asserções jsdom do funil de eventos com um PostHog falso (gera um bundle próprio com o esbuild) |
 | `node scripts/teste_inicio.js` | 42 asserções jsdom da página inicial contra `preview/bundle.js` (1ª visita, faixas, volta ao site, currículo que falta, Produção antes de 2023.1) |
-| Regenerar preview | `npx esbuild src/index.js --bundle --loader:.js=jsx --jsx=automatic --minify --define:process.env.NODE_ENV='"production"' --define:process.env.REACT_APP_PUBLIC_POSTHOG_KEY='""' --define:process.env.REACT_APP_PUBLIC_POSTHOG_HOST='""' --outfile=preview/bundle.js` |
+| Regenerar preview | `npx esbuild src/index.js --bundle --loader:.js=jsx --jsx=automatic --minify --define:process.env.NODE_ENV='"production"' --define:process.env.REACT_APP_PUBLIC_POSTHOG_KEY='""' --define:process.env.REACT_APP_PUBLIC_POSTHOG_HOST='""' --external:pdfjs-dist --log-override:empty-import-meta=silent --outfile=preview/bundle.js` |
 
 - O jsdom não está no `package.json`. Instale à parte e aponte o `NODE_PATH` para ele.
 - **Sempre regenerar `preview/bundle.js` depois de mudar o `src` e rodar todas as suítes.** Depois de `npm run db`, o `teste_database.js` é obrigatório.
-- Sem `--jsx=automatic` dá "React is not defined". Sem os `--define` do PostHog dá "process is not defined".
+- Sem `--jsx=automatic` dá "React is not defined". Sem os `--define` do PostHog dá "process is not defined". `--external:pdfjs-dist` deixa o pdf.js fora do preview (os testes jsdom usam o gancho; sem a flag o bundle cresce ~530 KB); o aviso de `import.meta` é só do `lerPdf.js`, que não roda no preview.
 - O "Not implemented: navigation" do jsdom no teste do relatório é ruído conhecido.
 - As suítes jsdom antigas gravam `plangrad_curso` = Produção Plena antes de montar o app (o site não tem mais curso padrão).
 - CSS Modules no preview: o esbuild gera `preview/bundle.css` sozinho; o jsdom ignora o CSS.
@@ -84,6 +87,10 @@ App React (Create React App) que lê os currículos oficiais do CAGR (PDF), deix
 | `src/Cabecalho.js` + `.module.css` | Título (curso · currículo) e abas; travadas sem curso |
 | `src/cursos.js` | Catálogo da página inicial, lógica pura: cursos como o aluno conhece, versões do database, faixas de entrada, escolha salva, e-mail de currículo |
 | `src/busca.js` | Busca tolerante, lógica pura: **toda busca do site passa por `filtrarBusca`** (optativas no Planejar, "adicionar matéria" na Grade). `indiceDoCurriculo` marca o que é do currículo ou equivalente. `src/ResultadosBusca.js` + `.module.css`: lista da busca da Grade. `src/SemResultado.js` + `.module.css`: aviso de busca sem resultado |
+| `src/historico.js` | Leitura do Histórico Síntese do CAGR, lógica pura sem import: itens de texto com posição → curso, currículo, matérias por semestre; aprovação; `marcarNoCurriculo` (direto e por equivalência) |
+| `src/importacao.js` | Importar o histórico, lógica pura: junta leitura + catálogo + currículo e diz o que marcar (`prepararImportacao`, `idsParaMarcar`, `juntarFeitas`) |
+| `src/lerPdf.js` | Lê o PDF no navegador com o pdf.js (`pdfjs-dist`, build legacy), carregado só quando alguém importa; o worker vai como asset via `new URL(..., import.meta.url)`. Gancho de teste: `window.__plangradLerPdfTeste` |
+| `src/ImportarHistorico.js` + `.module.css` | Tela de importar: `useImportacao`, `LinkImportar` (linha discreta), `PainelImportacao` (lendo, erros, conferência), `AvisoImportado` |
 | `src/rastreio.js` | Eventos do PostHog, lógica pura sem import (o `index.js` conecta o PostHog). `src/useRastreio.js`: hook dos eventos de "parou de mexer" |
 | `src/database.js` | **Gerado, nunca editar à mão** (~840 KB, 20 currículos; cada um com `codigoCurso` e `curriculo` lidos da capa). Regenerar com `npm run db` |
 | `scripts/gerar_db_v3.js` | Parser dos PDFs do CAGR (pdf2json com coordenadas x,y; calibra as colunas pelo cabeçalho). `CURSOS_CONFIG` lista os cursos |
@@ -104,6 +111,15 @@ Scripts obsoletos: `gerar_db.js`, `gerar_db_v2.js`, `leitor_pdf.js`, `debug_pdf.
   - Onde o aluno confere: CAGR (cagr.sistemas.ufsc.br/modules/aluno) → **Currículo do Curso**.
 - **Buscas (02/12):** ignoram acento, maiúscula e espaços; no código também espaço, hífen e ponto ("eps 0523"); no nome, as palavras valem em qualquer ordem e o fim de gênero/número não importa ("logistica" acha "Logísticos", "material" acha "Materiais"). Resultado por relevância (código > nome que começa > palavra do nome; no empate pelo nome, menos palavras primeiro e depois ordem alfabética com número como número, senão a Grade, que mostra 12, escondia o Cálculo 2 ou a Física I). Sem resultado, sempre há aviso; na Grade, matéria que já está na grade avisa "Já está na sua grade".
   - **Matérias de mesmo nome não são juntadas** (133 nomes repetidos em 2027.1/FLO, ex.: "Gestão Ambiental" em EPS, ENS e CAD, com cargas diferentes). Na Grade, o que é do currículo vem primeiro (logo depois de um código digitado) com "✓ Do seu currículo · Nª fase"; o que o campo `equivalentes` diz que vale por uma matéria do currículo vem em seguida, com "↔ Vale pela X"; cada linha mostra créditos e turmas. Busca nova usa `filtrarBusca`, nunca `toLowerCase().includes`.
+- **Importar o histórico pelo PDF (02/12):**
+  - É um **atalho opcional** (pedido do Gabriel): na aba Histórico, uma linha "Atalho opcional: importe o PDF do Histórico Síntese" dentro do texto da aba; na página inicial, uma frase embaixo da escolha do curso. Nada de quadro grande.
+  - O PDF é lido **no aparelho** (pdf.js), nunca enviado. Do cabeçalho só se lê curso e currículo; o resto tem dados pessoais e é ignorado.
+  - Formato: título "HISTÓRICO SÍNTESE DE GRADUAÇÃO", "Curso: NNN …", "Currículo: AAAA/S", blocos "Semestre AAAA/S" (código, nome, nota, H/A, FS/FI, Ob/Op/Ex, marcas) e fechamento "H/A (total = N aprov = M)", com M acumulado. Leitura por posição (página → coluna → linha): o texto copiado sai em blocos e fora de ordem.
+  - Aprovada = FS e nota ≥ 6 (legenda do documento), em qualquer tentativa. As horas aprovadas são conferidas com o "aprov" do CAGR: se não bater, aviso na conferência.
+  - Marca o que é do currículo, direto ou por `equivalentes`. **Só acrescenta**, nunca desmarca. Fora do currículo, reprovadas e incompletas (I) aparecem na conferência, sem sumir.
+  - (V) atividade complementar, (R) dispensa e (S) abandono com aproveitamento: ninguém sabe ao certo se contam, então ficam em "Confira", **desmarcadas**.
+  - O curso vem de `escolhaDoHistorico` (código do curso + currículo): ok, falta (usa o mais novo anterior) ou incompleto. Histórico de outro curso: avisa e troca, sem perder o que estava marcado no anterior.
+  - Aplicar grava `ufsc_<curso>_done` e recria o Planejador (chave `curso#versão`) já no Histórico, com o aviso de pronto.
 - **O plano é a fonte única de verdade** entre Planejar, Grade e Relatório. Adicionar uma matéria na Grade põe ela no plano.
 - **Histórico:** não feita = branco, concluída = cinza, troca no clique. O Planejar fica bloqueado enquanto o histórico está vazio (mensagem para calouro + botão "continuar", que fica salvo em `ufsc_<curso>_planejar_sem_hist`).
 - **Cores do Planejar:**
@@ -157,7 +173,8 @@ Scripts obsoletos: `gerar_db.js`, `gerar_db_v2.js`, `leitor_pdf.js`, `debug_pdf.
 - **Melhoria registrada para a Entrega 2:** equivalências no histórico (#36): obrigatória substituída conta em dobro e matéria que mudou de código some.
 - **PostHog:** filtro de tráfego interno ligado em 02/12 (ver Analytics).
 - **Aguardando:** Gabriel vai perguntar a amigos de Automação que entraram antes de 2024.1 o ano do currículo deles, para baixar o PDF com `&curriculo=`.
-- **Próximo da Entrega 1:** importar o histórico pelo PDF (#27). Esperando o Gabriel mandar um PDF do "Histórico Síntese" para ver o formato (não é guardado).
+- **Em aprovação:** importar o histórico pelo PDF (#27). Formato analisado com um histórico real em 02/12 (apagado depois; nada guardado), rascunho aprovado com a entrada discreta.
+- **Depois da Entrega 1:** decidir se "marcar várias de uma vez" (#11) ainda vale com a importação.
 - **Plano da v2.0 (issue #31), no ar até meados de janeiro de 2027, antes da matrícula de 2027.1:**
   1. Entrega 1, primeiros minutos: eventos do PostHog, bug de SIN, currículos, página inicial, seletor com ano, buscas tolerantes, importar o histórico pelo PDF.
   2. Entrega 2, optativas e "o que falta para formar": começa com rascunho visual para o Gabriel decidir.

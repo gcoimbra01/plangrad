@@ -2,6 +2,14 @@
 
 Uma ou duas linhas por decisão, com data. As mais novas ficam no topo. O detalhe técnico fica no PR ou na issue citada.
 
+## 2026-12-02 — Importar o histórico pelo PDF do CAGR
+
+- **Entrada discreta, não um quadro:** é um atalho opcional (o Gabriel achou o quadro grande "obrigatório" demais). Uma linha no texto da aba Histórico e uma frase na página inicial, que escolhe o curso sozinho.
+- **pdf.js no navegador, carregado só ao importar** (155 KB a mais só para quem usa). O PDF nunca sai do aparelho. Do cabeçalho só curso e currículo.
+- **Importar só acrescenta**; o que não é marcado aparece na conferência. (V), (R) e (S) ficam em "Confira", desmarcadas: ninguém sabia se contam, e marcar errado destrava matérias que o aluno não pode cursar.
+- **Conferência pelas horas:** o próprio histórico imprime as horas aprovadas acumuladas; se a soma do site não bater, a tela avisa. Pega mudança de formato do CAGR sem depender de alguém reclamar.
+- **Testes só com histórico inventado** (repositório público); o real foi usado para entender o formato e apagado.
+
 ## 2026-12-02 — Buscas tolerantes
 
 - **Uma função de busca para o site todo** (`src/busca.js`), sem biblioteca: além de acento, maiúscula e espaço no código, ignora o fim de gênero/número das palavras, porque só tirar o acento não resolvia "logistica" → "Logísticos" (caso da rodada de testes). Busca aproximada com erro de digitação (tipo Fuse.js) ficou de fora: mais peso no site e resultados menos previsíveis; voltar a ela se aparecer reclamação.

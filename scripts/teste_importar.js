@@ -1,0 +1,208 @@
+// Teste jsdom da importação do histórico pelo PDF, contra preview/bundle.js,
+// no celular e no PC. O jsdom não roda o pdf.js: o gancho
+// window.__plangradLerPdfTeste (src/lerPdf.js) devolve o que o pdf.js leria de
+// um histórico INVENTADO (scripts/historico_falso.js). O pdf.js de verdade é
+// testado em teste_historico.js, com um PDF falso gerado pelo jsPDF.
+// Uso: node scripts/teste_importar.js  (requer jsdom no NODE_PATH)
+const { JSDOM } = require("jsdom");
+const fs = require("fs");
+const path = require("path");
+const { historicoFalso } = require("./historico_falso");
+
+const bundle = fs.readFileSync(path.join(__dirname, "..", "preview", "bundle.js"), "utf8");
+const espera = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// Histórico inventado de Produção 2023.1: 5 matérias a marcar (3 direto, 2 por
+// equivalência), 1 "Confira" (V), 1 fora do currículo, 1 reprovada.
+const PROD = historicoFalso({ semestres: [
+  { titulo: "2030/1", aprov: 270, linhas: [
+    ["MTM3110", "Cálculo 1", "7.0", 72, "FS", "Ob"],
+    ["EGR5213", "Representação Gráfica Espacial", "8.0", 54, "FS", "Ob"],
+    ["FSC5101", "Física I", "6.0", 72, "FS", "Ob"],
+    ["CAD8008", "Gestão Ambiental", "9.0", 72, "FS", "Op"],
+  ] },
+  { titulo: "2030/2", aprov: 396, linhas: [
+    ["EPS5222", "Matéria Antiga Equivalente", "7.0", 54, "FS", "Ob"],
+    ["EPS5120", "Metade De Uma Equivalência", "7.0", 36, "FS", "Ob"],
+    ["EPS7029", "Outra Metade", "6.0", 36, "FS", "Ob"],
+    ["MTM3121", "Álgebra Linear", null, 72, "FS", "Ob", "(V)"],
+    ["FSC5002", "Física II", "3.0", 72, "FI", "Ob"],
+  ] },
+] });
+
+function makeDom({ mobile, seed, lerPdf }) {
+  const dom = new JSDOM('<!doctype html><html><body><div id="root"></div></body></html>', {
+    url: "https://localhost/", runScripts: "outside-only", pretendToBeVisual: true,
+  });
+  const w = dom.window;
+  w.TextEncoder = TextEncoder;
+  w.TextDecoder = TextDecoder;
+  w.scrollTo = () => {};
+  w.matchMedia = (q) => ({
+    matches: q.includes("max-width") ? mobile : q.includes("coarse") ? mobile : false,
+    media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {},
+  });
+  w.fetch = () => Promise.resolve({ ok: true, json: () => Promise.resolve({ semesters: ["20271"], disciplinas: [] }) });
+  w.__plangradLerPdfTeste = (arquivo) => lerPdf.atual(arquivo);
+  if (seed) seed(w.localStorage);
+  w.eval(bundle);
+  return dom;
+}
+const clique = (w, el) => el.dispatchEvent(new w.MouseEvent("click", { bubbles: true, cancelable: true }));
+const botao = (doc, txt) => [...doc.querySelectorAll("button")].find((b) => b.textContent.trim().startsWith(txt));
+const texto = (doc) => doc.body.textContent;
+const titulo = (doc) => (doc.querySelector("h1") || {}).textContent || "";
+const feitas = (w, k) => JSON.parse(w.localStorage.getItem(`ufsc_${k}_done`) || "[]");
+// Escolhe um arquivo no seletor escondido (o último que aparece na tela)
+async function escolherArquivo(w, arquivo, ms = 40) {
+  const entradas = [...w.document.querySelectorAll("input[data-importar-historico]")];
+  const entrada = entradas[entradas.length - 1];
+  Object.defineProperty(entrada, "files", { value: [arquivo], configurable: true });
+  entrada.dispatchEvent(new w.Event("change", { bubbles: true }));
+  await espera(ms);
+}
+const pdf = (w, nome = "historico.pdf") => new w.File(["%PDF-1.4 falso"], nome, { type: "application/pdf" });
+
+let falhas = 0;
+const ok = (cond, msg) => { console.log((cond ? "PASS" : "FAIL") + " - " + msg); if (!cond) falhas++; };
+
+(async () => {
+  for (const mobile of [true, false]) {
+    const lado = mobile ? "celular" : "PC";
+    const lerPdf = { atual: async () => PROD };
+
+    // ===== 1ª visita: importar pela página inicial escolhe o curso =====
+    {
+      const w = makeDom({ mobile, lerPdf }).window, doc = w.document;
+      await espera(60);
+      ok(texto(doc).includes("Já fez algum semestre? Se quiser,") && botao(doc, "importe o PDF do Histórico Síntese"),
+        `1ª visita (${lado}): linha discreta de importar na página inicial`);
+      ok(!doc.querySelector("[aria-labelledby=importar-titulo]"), `1ª visita (${lado}): nenhum painel antes de escolher o PDF`);
+      // "Lendo…" enquanto o PDF não terminou
+      let soltar;
+      lerPdf.atual = () => new Promise((r) => { soltar = () => r(PROD); });
+      await escolherArquivo(w, pdf(w), 20);
+      ok(texto(doc).includes("Lendo o seu histórico…"), `1ª visita (${lado}): mostra que está lendo`);
+      soltar();
+      await espera(40);
+      ok(texto(doc).includes("Confira antes de marcar") && texto(doc).includes("Engenharia de Produção · currículo 2023.1"),
+        `1ª visita (${lado}): conferência com o curso e o currículo do PDF`);
+      ok(texto(doc).includes("5 matérias") && texto(doc).includes("3 aprovadas, com o mesmo código") && texto(doc).includes("2 por equivalência"),
+        `1ª visita (${lado}): 5 a marcar (3 direto, 2 por equivalência)`);
+      ok(texto(doc).includes("1 fora do seu currículo:") && texto(doc).includes("CAD8008") && texto(doc).includes("1 reprovada"),
+        `1ª visita (${lado}): mostra o que não vai ser marcado`);
+      ok(texto(doc).includes("As horas aprovadas batem"), `1ª visita (${lado}): horas batem com o documento`);
+      const caixa = doc.querySelector("input[type=checkbox]");
+      ok(caixa && !caixa.checked && texto(doc).includes("Confira esta") && texto(doc).includes("atividade complementar"),
+        `1ª visita (${lado}): (V) em 'Confira', desmarcada`);
+      clique(w, caixa);
+      await espera(20);
+      ok(botao(doc, "Marcar 6 matérias"), `1ª visita (${lado}): marcar a (V) soma uma`);
+      ok(!titulo(doc).includes("Engenharia"), `1ª visita (${lado}): nada muda antes de confirmar`);
+      clique(w, botao(doc, "Marcar 6 matérias"));
+      await espera(80);
+      ok(titulo(doc).includes("Engenharia de Produção") && botao(doc, "1. Histórico").getAttribute("aria-current") === "page",
+        `1ª visita (${lado}): curso escolhido e abre no Histórico`);
+      ok(JSON.parse(w.localStorage.getItem("plangrad_curso")).key === "prod_plena", `1ª visita (${lado}): escolha do curso salva`);
+      ok([...feitas(w, "prod_plena")].sort().join() === "EGR5213,EPS2302,EPS2330,FSC5101,MTM3110,MTM3121",
+        `1ª visita (${lado}): as 6 matérias ficaram marcadas`);
+      ok(texto(doc).includes("6 matérias marcadas a partir do seu histórico") && texto(doc).includes("Toque na matéria para desmarcar"),
+        `1ª visita (${lado}): aviso de pronto`);
+      if (mobile) ok(texto(doc).includes("5/7 feitas"), `1ª visita (${lado}): 1ª fase com 5 de 7 feitas`);
+      clique(w, doc.querySelector('button[aria-label="Fechar o aviso"]'));
+      await espera(20);
+      ok(!texto(doc).includes("marcadas a partir do seu histórico"), `1ª visita (${lado}): aviso fecha`);
+    }
+
+    // ===== Histórico do mesmo curso: só acrescenta =====
+    {
+      const seed = (ls) => {
+        ls.setItem("plangrad_curso", JSON.stringify({ key: "prod_plena", situacao: "ok", faixa: null }));
+        ls.setItem("ufsc_prod_plena_done", JSON.stringify(["EPS2340", "MTM3110"]));
+      };
+      lerPdf.atual = async () => PROD;
+      const w = makeDom({ mobile, seed, lerPdf }).window, doc = w.document;
+      await espera(60);
+      clique(w, botao(doc, "1. Histórico"));
+      await espera(40);
+      ok(texto(doc).includes("Atalho opcional:") && botao(doc, "importe o PDF do Histórico Síntese"),
+        `Histórico (${lado}): linha discreta dentro do texto da aba`);
+      await escolherArquivo(w, pdf(w));
+      ok(texto(doc).includes("É o mesmo curso que você escolheu.") && texto(doc).includes("1 você já tinha marcado"),
+        `Histórico (${lado}): mesmo curso e o que já estava marcado`);
+      clique(w, botao(doc, "Marcar 5 matérias"));
+      await espera(80);
+      ok([...feitas(w, "prod_plena")].sort().join() === "EGR5213,EPS2302,EPS2330,EPS2340,FSC5101,MTM3110",
+        `Histórico (${lado}): acrescentou sem desmarcar a EPS2340`);
+      ok(texto(doc).includes("5 matérias marcadas a partir do seu histórico"), `Histórico (${lado}): aviso de pronto`);
+
+      // De novo: tudo já está marcado
+      await escolherArquivo(w, pdf(w));
+      ok(botao(doc, "Tudo já está marcado") && botao(doc, "Tudo já está marcado").disabled, `Histórico (${lado}): importar de novo não tem o que marcar`);
+      clique(w, botao(doc, "Cancelar"));
+      await espera(20);
+      ok(!doc.querySelector("[aria-labelledby=importar-titulo]"), `Histórico (${lado}): Cancelar fecha a conferência`);
+    }
+
+    // ===== Histórico de outro curso: troca, sem perder o anterior =====
+    {
+      const seed = (ls) => {
+        ls.setItem("plangrad_curso", JSON.stringify({ key: "civil", situacao: "ok", faixa: "de 2020.1 a 2026.2" }));
+        ls.setItem("ufsc_civil_done", JSON.stringify(["MTM3110"]));
+      };
+      lerPdf.atual = async () => PROD;
+      const w = makeDom({ mobile, seed, lerPdf }).window, doc = w.document;
+      await espera(60);
+      clique(w, botao(doc, "1. Histórico"));
+      await espera(40);
+      await escolherArquivo(w, pdf(w));
+      ok(texto(doc).includes("Este histórico é de Engenharia de Produção · currículo 2023.1.") && texto(doc).includes("Você estava em Engenharia Civil"),
+        `outro curso (${lado}): avisa que o histórico é de outro curso`);
+      clique(w, botao(doc, "Trocar de curso e marcar 5"));
+      await espera(80);
+      ok(titulo(doc).includes("Engenharia de Produção") && feitas(w, "prod_plena").length === 5, `outro curso (${lado}): trocou e marcou`);
+      ok(feitas(w, "civil").join() === "MTM3110", `outro curso (${lado}): o que estava marcado em Civil ficou guardado`);
+    }
+
+    // ===== Erros =====
+    {
+      const seed = (ls) => ls.setItem("plangrad_curso", JSON.stringify({ key: "prod_plena", situacao: "ok", faixa: null }));
+      const w = makeDom({ mobile, seed, lerPdf }).window, doc = w.document;
+      await espera(60);
+      clique(w, botao(doc, "1. Histórico"));
+      await espera(40);
+      await escolherArquivo(w, new w.File(["x"], "foto.png", { type: "image/png" }));
+      ok(texto(doc).includes("Esse arquivo não é um PDF"), `erros (${lado}): arquivo que não é PDF`);
+      lerPdf.atual = async () => [];
+      await escolherArquivo(w, pdf(w));
+      ok(texto(doc).includes("Não deu para ler o texto desse PDF"), `erros (${lado}): PDF sem texto (foto ou escaneado)`);
+      lerPdf.atual = async () => [{ pagina: 1, x: 100, y: 100, texto: "CURRÍCULO DO CURSO" }];
+      await escolherArquivo(w, pdf(w));
+      ok(texto(doc).includes("Esse PDF não é o Histórico Síntese"), `erros (${lado}): outro documento do CAGR`);
+      lerPdf.atual = async () => historicoFalso({ curso: "999", nomeCurso: "MEDICINA", semestres: [{ titulo: "2030/1", aprov: 72, linhas: [["MED0001", "Anatomia", "7.0", 72, "FS", "Ob"]] }] });
+      await escolherArquivo(w, pdf(w));
+      ok(texto(doc).includes("Seu curso ainda não está no site") && texto(doc).includes("MEDICINA"), `erros (${lado}): curso que o site não tem`);
+      // Horas que não batem com o total do CAGR: avisa para conferir
+      lerPdf.atual = async () => PROD.map((i) => (i.texto === "396" ? { ...i, texto: "450" } : i));
+      await escolherArquivo(w, pdf(w));
+      ok(texto(doc).includes("não batem com as do CAGR (450") && !texto(doc).includes("As horas aprovadas batem"),
+        `erros (${lado}): horas que não batem com o CAGR geram aviso`);
+      lerPdf.atual = async () => { throw new Error("PDF quebrado"); };
+      await escolherArquivo(w, pdf(w));
+      ok(texto(doc).includes("Não deu para abrir esse PDF"), `erros (${lado}): PDF que não abre`);
+      ok(botao(doc, "Escolher outro PDF"), `erros (${lado}): dá para escolher outro PDF direto do erro`);
+      lerPdf.atual = async () => PROD;
+      await escolherArquivo(w, pdf(w));
+      ok(texto(doc).includes("Confira antes de marcar"), `erros (${lado}): outro PDF pelo botão do erro funciona`);
+      clique(w, botao(doc, "Cancelar"));
+      await espera(20);
+      ok(feitas(w, "prod_plena").length === 0, `erros (${lado}): nada marcado sem confirmar`);
+    }
+  }
+
+  console.log(falhas === 0 ? "\nTODOS OS TESTES PASSARAM" : `\n${falhas} FALHA(S)`);
+  process.exit(falhas === 0 ? 0 : 1);
+})().catch((e) => {
+  console.error("ERRO:", e);
+  process.exit(2);
+});

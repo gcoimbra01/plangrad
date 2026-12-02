@@ -6,6 +6,7 @@ Uma ou duas linhas por decisão, com data. As mais novas ficam no topo. O detalh
 
 - **Uma função de busca para o site todo** (`src/busca.js`), sem biblioteca: além de acento, maiúscula e espaço no código, ignora o fim de gênero/número das palavras, porque só tirar o acento não resolvia "logistica" → "Logísticos" (caso da rodada de testes). Busca aproximada com erro de digitação (tipo Fuse.js) ficou de fora: mais peso no site e resultados menos previsíveis; voltar a ela se aparecer reclamação.
 - **Busca sem resultado sempre avisa**, e na Grade a matéria que já está na grade diz isso em vez de "sumir".
+- **Matérias de mesmo nome: marcar, não juntar** (pergunta do Gabriel sobre as três "Gestão Ambiental"). Não são equivalentes (departamentos e cargas diferentes) e só uma conta para o aluno. Escolhida a opção 1: o que é do currículo vem primeiro e marcado, e o que vale por uma matéria dele também; descartados o nome do departamento (tabela de siglas para manter) e esconder as de outros cursos (some em silêncio). Juntar fica para as equivalências do histórico.
 
 ## 2026-12-02 — Página inicial: curso primeiro e ano do currículo
 

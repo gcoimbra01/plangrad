@@ -14,8 +14,8 @@ import React, { useState, useMemo, useEffect, useRef } from "react";
 import { useIsMobile, useIsTouch } from "./useMedia";
 import { lerDisciplinaMatrufsc, formatoMatrufscValido } from "./sugestao";
 import { EVENTOS, rastreio } from "./rastreio";
-import { filtrarBusca, normalizarBusca } from "./busca";
-import SemResultado from "./SemResultado";
+import { filtrarBusca, normalizarBusca, indiceDoCurriculo, prioridadeNoCurriculo } from "./busca";
+import ResultadosBusca from "./ResultadosBusca";
 
 // Onboarding local (mesmo padrão do App.js, replicado inline para evitar import
 // circular): faixa de introdução e botão "próximo passo".
@@ -416,15 +416,36 @@ export default function GradeHoraria({ plan, db, cursoKey, onRemoverDoPlan, onAd
 
   // A partir de 2 letras. `jaNaGrade` separa o que a pessoa procurou mas já
   // está na grade, para avisar em vez de dizer "nada encontrado".
+  // O que é do currículo do aluno (ou vale por uma matéria dele) vem primeiro
+  // e marcado: há muitas matérias de mesmo nome em cursos diferentes.
+  const indiceCurriculo = useMemo(() => indiceDoCurriculo(db), [db]);
   const buscaAtiva = !!dados && normalizarBusca(busca).length >= 2;
   const { resultadosBusca, jaNaGrade } = useMemo(() => {
     if (!buscaAtiva) return { resultadosBusca: [], jaNaGrade: [] };
-    const achadas = filtrarBusca(Object.values(dados), busca, (d) => [d.codigo, d.nome]);
+    const achadas = filtrarBusca(
+      Object.values(dados),
+      busca,
+      (d) => [d.codigo, d.nome],
+      (d) => prioridadeNoCurriculo(indiceCurriculo[d.codigo])
+    );
     return {
-      resultadosBusca: achadas.filter((d) => !codigosBase.includes(d.codigo)).slice(0, 12),
+      resultadosBusca: achadas
+        .filter((d) => !codigosBase.includes(d.codigo))
+        .slice(0, 12)
+        .map((d) => {
+          const relacao = indiceCurriculo[d.codigo] || null;
+          const horasAula = d.turmas[0] ? d.turmas[0].horasAula : 0;
+          return {
+            codigo: d.codigo,
+            nome: d.nome,
+            nTurmas: d.turmas.length,
+            cred: relacao && relacao.tipo === "curriculo" ? relacao.cred : Math.round(horasAula / 18),
+            relacao,
+          };
+        }),
       jaNaGrade: achadas.filter((d) => codigosBase.includes(d.codigo)).map((d) => d.codigo),
     };
-  }, [buscaAtiva, dados, busca, codigosBase]);
+  }, [buscaAtiva, dados, busca, codigosBase, indiceCurriculo]);
 
   const mudarPrefs = (patch) => setPrefs((p) => ({ ...p, ...patch }));
 
@@ -623,24 +644,7 @@ export default function GradeHoraria({ plan, db, cursoKey, onRemoverDoPlan, onAd
               style={{ width: "100%", padding: "12px", borderRadius: "8px", border: "1px solid #ccc", fontSize: "0.95rem", boxSizing: "border-box" }}
             />
             {buscaAtiva && (
-              <div style={{ position: "absolute", top: "100%", left: 0, right: 0, background: "white", border: "1px solid #ccc", borderRadius: "0 0 8px 8px", zIndex: 300, maxHeight: "280px", overflowY: "auto", boxShadow: "0 4px 10px rgba(0,0,0,0.15)" }}>
-                {resultadosBusca.length === 0 && (
-                  <SemResultado>
-                    {jaNaGrade.length > 0
-                      ? `Já está na sua grade: ${jaNaGrade.slice(0, 3).join(", ")}${jaNaGrade.length > 3 ? "…" : ""}.`
-                      : `Nenhuma matéria encontrada para “${busca.trim()}” neste semestre.`}
-                  </SemResultado>
-                )}
-                {resultadosBusca.map((r) => (
-                  <div key={r.codigo} onClick={() => adicionarMateria(r.codigo)}
-                    style={{ padding: "8px 12px", cursor: "pointer", fontSize: "0.85rem", borderBottom: "1px solid #eee" }}
-                    onMouseEnter={(e) => (e.currentTarget.style.background = "#eff6ff")}
-                    onMouseLeave={(e) => (e.currentTarget.style.background = "white")}>
-                    <strong>{r.codigo}</strong> — {r.nome}{" "}
-                    <span style={{ color: "#888" }}>({r.turmas.length} turmas)</span>
-                  </div>
-                ))}
-              </div>
+              <ResultadosBusca busca={busca} resultados={resultadosBusca} jaNaGrade={jaNaGrade} onEscolher={adicionarMateria} />
             )}
           </div>
 

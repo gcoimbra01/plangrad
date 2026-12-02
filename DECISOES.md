@@ -2,6 +2,10 @@
 
 Uma ou duas linhas por decisão, com data. As mais novas ficam no topo. O detalhe técnico fica no PR ou na issue citada.
 
+## 2026-12-02 — Entrega 1 no ar
+
+- **Desenvolvimento da Entrega 1 concluído** (eventos, SIN, currículos, página inicial, buscas, importar o histórico). A entrega fecha com a Revisão 1 do Gabriel e a decisão do #11, que abrem a próxima sessão.
+
 ## 2026-12-02 — Importar o histórico pelo PDF do CAGR
 
 - **Entrada: área pontilhada compacta marcada "Opcional"** (terceira versão). O quadro grande parecia obrigatório; a linha só de texto ficou escondida demais. Botão de contorno (não preenchido, para não competir com o caminho principal); no PC aceita o PDF arrastado. Na página inicial, escolhe o curso sozinho.

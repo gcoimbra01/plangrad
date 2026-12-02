@@ -38,6 +38,9 @@ App React (Create React App) que lê os currículos oficiais do CAGR (PDF), deix
 - **Plano:** issue **#31** ("Plano da v2.0") + um milestone por entrega. Sem prazo por semana: objetivos e tarefas, com uma **revisão e replanejamento ao fim de cada entrega**.
 - **Dados pessoais:** o repositório é público. **Nunca** colocar histórico, notas ou dados reais de aluno em código, testes, issues ou PRs: testes só com dados inventados. Documento pessoal enviado pelo Gabriel serve só para entender o formato e não é guardado.
 - **Decisões:** uma ou duas linhas com data no `DECISOES.md`.
+- **Mensagens para o Gabriel:** em português simples, dizendo o que mudou e o que testar, **sem depender de números de issue/PR** (eles o confundem). Ele aprova o merge com uma frase ("pode fazer o merge"). Ele usa ditado por voz: "dar margem" = "dar merge".
+- **Rascunhos visuais:** canvas de Design no claude.ai do Gabriel (privados). Página inicial: https://claude.ai/artifact/340990ce-8f3a-4250-8ef9-e61b3753fbc2 · importação: https://claude.ai/artifact/BBCbvZ24CEUeXMUBuGumTz. Exemplos sempre inventados, nunca parecidos com o histórico dele.
+- **Ajuste pequeno de tela já aprovada** (texto, tamanho, destaque) pode ir direto para o link de teste, que serve de rascunho.
 - **Estilo (CSS):** migração **gradual** para CSS Modules (`Componente.module.css`). Componente novo ou mexido migra **inteiro**: estilo inline sempre ganha do CSS, e misturar os dois no mesmo elemento gera conflito. O resto continua inline até ser mexido. Testado em 02/12: funciona no CRA, no esbuild do preview e no Vite.
 - **Repositórios:** hoje se trabalha no público (`plangrad`). O privado (`plangrad-dev`) está parado em 14/07 e fica guardado. Com o site em uso pleno (2027.1), a ideia é copiar a `main` para o privado, ligar a Vercel ao privado e deixar o público como vitrine, atualizado a cada lançamento.
 - **Máquina do Gabriel:**
@@ -73,6 +76,7 @@ App React (Create React App) que lê os currículos oficiais do CAGR (PDF), deix
 - O "Not implemented: navigation" do jsdom no teste do relatório é ruído conhecido.
 - As suítes jsdom antigas gravam `plangrad_curso` = Produção Plena antes de montar o app (o site não tem mais curso padrão).
 - CSS Modules no preview: o esbuild gera `preview/bundle.css` sozinho; o jsdom ignora o CSS.
+- **Testar a importação no link de teste com o pdf.js de verdade:** gerar um PDF inventado com `scripts/historico_falso.js` + jsPDF (`compress: true`, ~5 KB em base64) e, no navegador embutido, entregar ao último `input[data-importar-historico]` com `DataTransfer` + evento `change`. Nunca usar histórico real em teste.
 
 ## Arquitetura
 
@@ -156,33 +160,51 @@ Scripts obsoletos: `gerar_db.js`, `gerar_db_v2.js`, `leitor_pdf.js`, `debug_pdf.
   - `ufsc_<curso>_grade_snapshot`, `_dica_hist` e `_planejar_sem_hist`.
 - **Matérias inalcançáveis (fiéis aos PDFs, não é bug, conferidas pelo `teste_database.js`):** EMC5520 (mec_antigo), ENS5182 (sanitária), ECV5229/ECV5260/ECV5308/EPS7067 (prod_civil; as duas primeiras desde que o CAGR tirou uma equivalência em dez/2026), EMC5321 (prod_mecânica), DAS5306 (eletrônica), EGC5017/EGC5038/INE5628/INE5640 (sin_2027).
 
-## Estado atual (02/12/2026)
+## Estado atual (02/12/2026, fim da sessão)
 
-- **Uso (PostHog, 15/07 a 01/12):**
-  - 130 pessoas no total, ~100 delas na semana do lançamento (matrícula de 2026.2). Depois, poucas por semana: o uso se concentra na época de matrícula.
-  - **Cuidado ao ler:** o lançamento foi divulgado como projeto em desenvolvimento, pedindo feedback. Muitos acessos devem ter sido curiosidade, sem intenção real de usar, o que infla a fatia do celular e as desistências. O relançamento de 2027.1 vai ser oficial (Jornal da UFSC e fóruns): comparar com cautela.
-  - Metade no celular.
-  - Só ~12 pessoas baixaram o PDF.
-- **Grade e sugestão estavam quebradas** pela mudança de formato do MatrUFSC. Corrigido e no ar em 02/12 (PR #1), conferido em produção com turmas de 2027.1.
-- **Entrega 1, feito em 02/12 (no ar e conferido em produção):**
-  - Eventos próprios no PostHog (PR #34): a partir daqui, a medição de uso é por eventos, não por cliques.
+### Próxima sessão começa por aqui
+
+A **Entrega 1 está toda no ar** (desenvolvimento concluído em 02/12). Pelo plano (#31), ela só fecha depois de:
+
+1. **Revisão 1:** o Gabriel testa tudo junto, no celular e no PC, em https://plangrad.vercel.app. Cada problema ou ideia vira issue.
+2. **Decidir o #11** (marcar várias matérias de uma vez): com a importação pelo PDF, ainda vale? A opção mais leve é só um "marcar fase inteira" para quem não usar o PDF.
+3. **Replanejar a Entrega 2** (milestone "Entrega 2 · Optativas e o que falta": #30, #10, #6, #36). Ela **começa com um rascunho visual** para o Gabriel decidir antes de programar.
+
+### O que está no ar
+
+- **Entrega 1 (02/12, conferida em produção):**
+  - Eventos próprios no PostHog (PR #34), com filtro de tráfego interno.
   - Optativas de SIN na seção certa (PR #33).
-  - Currículos atualizados com os PDFs do CAGR de 02/12, SIN de volta ao 2011.1, e `comparar_curriculos.js` (PR #37).
-  - Página inicial com o curso primeiro e o currículo pela data de entrada, aviso e e-mail pronto quando falta o currículo do aluno (PR #39, fecha #3 e #4).
-  - Buscas tolerantes (PR #41, fecha #7) e, na busca da Grade, matéria do currículo do aluno primeiro e marcada, com créditos (PR #43, fecha #42).
-- **Melhoria registrada para a Entrega 2:** equivalências no histórico (#36): obrigatória substituída conta em dobro e matéria que mudou de código some.
-- **PostHog:** filtro de tráfego interno ligado em 02/12 (ver Analytics).
-- **Aguardando:** Gabriel vai perguntar a amigos de Automação que entraram antes de 2024.1 o ano do currículo deles, para baixar o PDF com `&curriculo=`.
-- **Em aprovação:** importar o histórico pelo PDF (#27). Formato analisado com um histórico real em 02/12 (apagado depois; nada guardado), rascunho aprovado com a entrada discreta.
-- **Depois da Entrega 1:** decidir se "marcar várias de uma vez" (#11) ainda vale com a importação.
-- **Plano da v2.0 (issue #31), no ar até meados de janeiro de 2027, antes da matrícula de 2027.1:**
-  1. Entrega 1, primeiros minutos: eventos do PostHog, bug de SIN, currículos, página inicial, seletor com ano, buscas tolerantes, importar o histórico pelo PDF.
-  2. Entrega 2, optativas e "o que falta para formar": começa com rascunho visual para o Gabriel decidir.
-  3. Entrega 3, clareza e Grade: cores, jargão, fases concluídas, vagas, filtros, compartilhar, Google Agenda.
-  4. Entrega 4, mais cursos: com o database carregado por curso.
+  - Currículos com os PDFs do CAGR de 02/12, SIN de volta ao 2011.1, versões 2027.1 de Computação, Civil e SIN, e `comparar_curriculos.js` (PR #37).
+  - Página inicial com o curso primeiro e o currículo pela data de entrada, aviso e e-mail pronto quando falta o currículo do aluno (PR #39).
+  - Buscas tolerantes (PR #41) e, na Grade, matéria do currículo do aluno primeiro e marcada, com créditos (PR #43).
+  - Importar o histórico pelo PDF do CAGR, atalho opcional numa área pontilhada "Opcional" (PR #45). Conferido em produção: o worker do pdf.js sai como `application/javascript`.
+- **Antes:** Grade e sugestão consertadas depois da mudança de formato do MatrUFSC (PR #1).
 
-  Depois do relançamento: SisACAD, campi, dados próprios de turmas, Vite.
-- **Monitorar:** Elétrica e Química 2027.1 continuam incompletos no CAGR (02/12); o app usa 2005.1 e 1991.1. Repetir a comparação dos PDFs no início de janeiro, antes do relançamento (Gabriel já marcou na agenda).
+### Pendências e o que monitorar
+
+- **Aguardando o Gabriel:** ano do currículo de Automação de quem entrou antes de 2024.1 (perguntando a colegas), para baixar o PDF com `&curriculo=`.
+- **Janeiro, antes do relançamento:** baixar de novo os PDFs do CAGR e rodar `comparar_curriculos.js` (o Gabriel marcou na agenda). Elétrica e Química 2027.1 seguem incompletos no CAGR; o site usa 2005.1 e 1991.1.
+- **Importação:** o layout de duas colunas e de várias páginas só foi testado com PDF inventado (o histórico real analisado tinha uma coluna). Se alguém reclamar de leitura errada, pedir o PDF ao Gabriel, só para entender, sem guardar.
+- **Entrega 2 já tem:** equivalências no histórico (#36): obrigatória substituída conta em dobro e código antigo some.
+
+### Uso (PostHog, 15/07 a 01/12)
+
+- 130 pessoas no total, ~100 delas na semana do lançamento (matrícula de 2026.2). Depois, poucas por semana: o uso se concentra na época de matrícula.
+- **Cuidado ao ler:** o lançamento foi divulgado como projeto em desenvolvimento, pedindo feedback. Muitos acessos devem ter sido curiosidade, o que infla a fatia do celular e as desistências. O relançamento de 2027.1 vai ser oficial (Jornal da UFSC e fóruns): comparar com cautela.
+- Metade no celular. Só ~12 pessoas baixaram o PDF.
+- Daqui para a frente, medir pelos eventos próprios (inclusive `historico_importado` e `historico_importacao_erro`).
+
+### Plano da v2.0 (issue #31)
+
+No ar até meados de janeiro de 2027, antes da matrícula de 2027.1:
+
+1. Entrega 1, primeiros minutos: **no ar**; falta a Revisão 1 e a decisão do #11.
+2. Entrega 2, optativas e "o que falta para formar": começa com rascunho visual.
+3. Entrega 3, clareza e Grade: cores, jargão, fases concluídas, vagas, filtros, compartilhar, Google Agenda.
+4. Entrega 4, mais cursos: com o database carregado por curso.
+
+Depois do relançamento: SisACAD, campi, dados próprios de turmas, Vite.
 
 ## Fim de sessão
 

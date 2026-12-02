@@ -25,6 +25,28 @@ const PASSOS = [
   ["Relatório", "baixe em PDF para levar na matrícula.", "#1e3a8a"],
 ];
 
+// Como mandar um currículo que falta: o PDF do curso (não o histórico, que tem
+// dados pessoais) para o e-mail do Gabriel. O endereço fica à vista porque o
+// link mailto só funciona com um programa de e-mail configurado.
+function PedidoCurriculo({ item, faixaDesc }) {
+  return (
+    <span>
+      Se quiser ajudar, baixe o PDF do seu currículo no{" "}
+      <a href={LINK_CAGR} target="_blank" rel="noreferrer">
+        CAGR
+      </a>
+      , em <strong>Currículo do Curso</strong> (não é o seu histórico), e mande para{" "}
+      <a
+        href={mailtoCurriculo(item, { desc: faixaDesc })}
+        onClick={() => rastreio.registrar(EVENTOS.CURRICULO_PEDIDO, { curso: item && item.id, faixa: faixaDesc })}
+      >
+        {EMAIL_CONTATO}
+      </a>
+      . Assim ele entra no site.
+    </span>
+  );
+}
+
 function Escolher({ cursoKey, onConfirmar, onCancelar }) {
   const [selId, setSelId] = useState(() => {
     const item = cursoKey && itemDaChave(cursoKey);
@@ -112,19 +134,12 @@ function Escolher({ cursoKey, onConfirmar, onCancelar }) {
         <div className={`${s.caixa} ${s.caixaAviso}`} role="status">
           {tipo === "falta" ? (
             <>
-              <strong>Ainda não temos o currículo de quem entrou {faixa.desc}</strong>
+              <strong>Infelizmente, ainda não temos o currículo de quem entrou {faixa.desc}</strong>
               <span>
-                Dá para usar o {formatarCurriculo(faixa.curriculo)}, mas algumas matérias podem não
-                bater com o seu. Se quiser, peça o seu: ele entra no site.
+                Mas não se preocupe: dá para usar o {formatarCurriculo(faixa.curriculo)}. Só fique de olho,
+                porque algumas matérias podem não bater com o seu.
               </span>
-              <a
-                href={mailtoCurriculo(item, faixa)}
-                onClick={() =>
-                  rastreio.registrar(EVENTOS.CURRICULO_PEDIDO, { curso: item.id, faixa: faixa.desc })
-                }
-              >
-                Pedir o meu currículo por e-mail
-              </a>
+              <PedidoCurriculo item={item} faixaDesc={faixa.desc} />
             </>
           ) : (
             <>
@@ -192,14 +207,10 @@ function Continuar({ cursoKey, escolha, feitas, noPlano, onContinuar, onTrocar }
       {situacao === "falta" && (
         <div className={`${s.caixa} ${s.caixaAviso}`}>
           <span>
-            O seu currículo ainda não está no site: você está usando o {formatarCurriculo(curso.curriculo)}.
+            Infelizmente, o seu currículo ainda não está no site: você está usando o{" "}
+            {formatarCurriculo(curso.curriculo)}.
           </span>
-          <a
-            href={mailtoCurriculo(item, { desc: faixa })}
-            onClick={() => rastreio.registrar(EVENTOS.CURRICULO_PEDIDO, { curso: item && item.id, faixa })}
-          >
-            Pedir o meu currículo por e-mail
-          </a>
+          <PedidoCurriculo item={item} faixaDesc={faixa} />
         </div>
       )}
       {situacao === "incompleto" && (

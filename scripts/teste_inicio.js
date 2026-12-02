@@ -102,18 +102,22 @@ const ok = (cond, msg) => { console.log((cond ? "PASS" : "FAIL") + " - " + msg);
     ok(botao(doc, "Antes de 2026.1") && botao(doc, "Em 2026.1 ou depois"), "Arquitetura: antes / depois de 2026.1");
     clique(w, botao(doc, "Antes de 2026.1"));
     await espera(30);
-    ok(texto(doc).includes("Ainda não temos o currículo de quem entrou antes de 2026.1"), "Arquitetura antes: aviso");
-    const mail = [...doc.querySelectorAll("a")].find((a) => a.textContent.includes("Pedir o meu currículo"));
+    ok(texto(doc).includes("Infelizmente, ainda não temos o currículo de quem entrou antes de 2026.1"), "Arquitetura antes: aviso");
+    ok(texto(doc).includes("Mas não se preocupe: dá para usar o 2026.1"), "Arquitetura antes: dá para usar o 2026.1");
+    ok(texto(doc).includes("não é o seu histórico"), "pedido: deixa claro que é o PDF do curso, não o histórico");
+    const mail = [...doc.querySelectorAll('a[href^="mailto:"]')].find((a) => a.textContent.trim() === "ogabriel.coimbra@gmail.com");
+    ok(!!mail, "pedido: e-mail escrito por extenso (dá para copiar sem programa de e-mail)");
     const corpo = decodeURIComponent(mail.getAttribute("href"));
-    ok(corpo.startsWith("mailto:ogabriel.coimbra@gmail.com") && corpo.includes("Arquitetura e Urbanismo") && corpo.includes("antes de 2026.1"),
-      "e-mail de pedido com curso e faixa");
+    ok(corpo.startsWith("mailto:ogabriel.coimbra@gmail.com") && corpo.includes("Arquitetura e Urbanismo") && corpo.includes("antes de 2026.1") && corpo.includes("Anexe o PDF"),
+      "e-mail de pedido com curso, faixa e lembrete de anexar o PDF");
     ok(botao(doc, "Usar o 2026.1 mesmo"), "Arquitetura antes: botão 'Usar o 2026.1 mesmo'");
     clique(w, botao(doc, "Usar o 2026.1 mesmo"));
     await espera(60);
     ok(salvo(w).key === "arq" && salvo(w).situacao === "falta", "usar mesmo assim: salvo com situação 'falta'");
     clique(w, botao(doc, "0. Início"));
     await espera(30);
-    ok(texto(doc).includes("O seu currículo ainda não está no site"), "cartão Continuar lembra que o currículo dele falta");
+    ok(texto(doc).includes("o seu currículo ainda não está no site") && doc.querySelector('a[href^="mailto:"]'),
+      "cartão Continuar lembra que o currículo dele falta, com o e-mail");
   }
 
   // ===== PRODUÇÃO ANTES DE 2023.1 =====

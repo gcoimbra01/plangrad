@@ -222,7 +222,7 @@ const ok = (cond, msg) => { console.log((cond ? "PASS" : "FAIL") + " - " + msg);
     await espera(30);
     clique(w, botao(doc, "Antes de 2026.1"));
     await espera(30);
-    const link = [...doc.querySelectorAll("a")].find((a) => a.textContent.includes("Pedir o meu currículo"));
+    const link = [...doc.querySelectorAll('a[href^="mailto:"]')].find((a) => a.textContent.includes("ogabriel.coimbra@gmail.com"));
     link.addEventListener("click", (e) => e.preventDefault()); // jsdom não navega para mailto
     clique(w, link);
     const p = ultimo(w, "curriculo_pedido");

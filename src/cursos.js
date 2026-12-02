@@ -143,8 +143,8 @@ export function mailtoCurriculo(item, faixa) {
   const assunto = "PlanGrad: falta o meu currículo";
   const corpo =
     `Curso: ${item ? item.nome : ""}\n` +
-    `Entrei: ${faixa ? faixa.desc : ""}\n` +
-    "Meu currículo (CAGR, Currículo do Curso): ";
+    `Entrei: ${faixa ? faixa.desc : ""}\n\n` +
+    "(Anexe o PDF do Currículo do Curso, baixado no CAGR. Não precisa mandar o seu histórico.)";
   return `mailto:${EMAIL_CONTATO}?subject=${encodeURIComponent(assunto)}&body=${encodeURIComponent(corpo)}`;
 }
 

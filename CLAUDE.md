@@ -60,7 +60,7 @@ App React (Create React App) que lê os currículos oficiais do CAGR (PDF), deix
 | `node scripts/comparar_curriculos.js <pasta>` | compara PDFs recém-baixados do CAGR com os do repositório (curso e versão lidos da capa) e diz o que mudou. Só informa |
 | `node scripts/teste_rastreio.js` | 28 asserções da lógica pura dos eventos (`src/rastreio.js`) |
 | `node scripts/teste_eventos.js` | 28 asserções jsdom do funil de eventos com um PostHog falso (gera um bundle próprio com o esbuild) |
-| `node scripts/teste_inicio.js` | 43 asserções jsdom da página inicial contra `preview/bundle.js` (1ª visita, faixas, volta ao site, currículo que falta, Produção antes de 2023.1) |
+| `node scripts/teste_inicio.js` | 42 asserções jsdom da página inicial contra `preview/bundle.js` (1ª visita, faixas, volta ao site, currículo que falta, Produção antes de 2023.1) |
 | Regenerar preview | `npx esbuild src/index.js --bundle --loader:.js=jsx --jsx=automatic --minify --define:process.env.NODE_ENV='"production"' --define:process.env.REACT_APP_PUBLIC_POSTHOG_KEY='""' --define:process.env.REACT_APP_PUBLIC_POSTHOG_HOST='""' --outfile=preview/bundle.js` |
 
 - O jsdom não está no `package.json`. Instale à parte e aponte o `NODE_PATH` para ele.

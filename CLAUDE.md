@@ -15,7 +15,8 @@ App React (Create React App) que lê os currículos oficiais do CAGR (PDF), deix
 
 - **Papéis:** Gabriel decide o produto e aprova cada entrega. Claude implementa, testa e explica as decisões técnicas no PR (por que X e não Y), sem tutorial.
 - **Fluxo:** Claude trabalha numa cópia na nuvem, **uma branch por melhoria**. Push → a Vercel gera um link de teste da branch → PR com o que mudou e como testar → Gabriel testa no PC e no celular → merge na `main` → site atualizado. **Nada vai direto para a `main`.**
-  - Os links de teste da Vercel exigem login na Vercel (proteção padrão do projeto).
+  - Os links de teste da Vercel exigem login na Vercel (proteção padrão do projeto). O painel do navegador do app desktop do Gabriel está logado na Vercel, então **Claude testa o link antes de pedir aprovação**.
+  - Esse navegador está fora das estatísticas do PostHog (opt-out gravado no localStorage do site), para os testes não sujarem os dados.
 - **Cada melhoria segue:**
   1. Problema e evidência (feedback, dado do PostHog, rodada de teste).
   2. Critério de pronto escrito do ponto de vista do estudante que **não lê** nada.
@@ -106,9 +107,10 @@ Scripts obsoletos: `gerar_db.js`, `gerar_db_v2.js`, `leitor_pdf.js`, `debug_pdf.
 
 - **Uso (PostHog, 15/07 a 01/12):**
   - 130 pessoas no total, ~100 delas na semana do lançamento (matrícula de 2026.2). Depois, poucas por semana: o uso se concentra na época de matrícula.
+  - **Cuidado ao ler:** o lançamento foi divulgado como projeto em desenvolvimento, pedindo feedback. Muitos acessos devem ter sido curiosidade, sem intenção real de usar, o que infla a fatia do celular e as desistências. O relançamento de 2027.1 vai ser oficial (Jornal da UFSC e fóruns): comparar com cautela.
   - Metade no celular.
   - Só ~12 pessoas baixaram o PDF.
-- **Grade e sugestão estavam quebradas** pela mudança de formato do MatrUFSC. A correção está no PR #1.
+- **Grade e sugestão estavam quebradas** pela mudança de formato do MatrUFSC. Corrigido e no ar em 02/12 (PR #1), conferido em produção com turmas de 2027.1.
 - **Prioridades do Gabriel, em ordem:**
   1. Forma de trabalho (este arquivo).
   2. Revisar as funcionalidades com base em feedbacks e dados.

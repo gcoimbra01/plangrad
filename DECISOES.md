@@ -21,7 +21,9 @@ Uma ou duas linhas por decisão, com data. As mais novas ficam no topo. O detalh
   7. Demais campi.
 
   Depois, melhorias técnicas. Ter dados próprios de turmas (não depender do MatrUFSC) continua importante, depois da UX.
-- **Correção do MatrUFSC (PR #1):** o parser aceita os dois formatos de disciplina, descarta turmas canceladas e dá erro visível se o formato mudar de novo, em vez de mostrar "sem turmas".
+- **Correção do MatrUFSC (PR #1, no ar em 02/12):** o parser aceita os dois formatos de disciplina, descarta turmas canceladas e dá erro visível se o formato mudar de novo, em vez de mostrar "sem turmas".
+- **Relançamento em 2027.1:** oficial, pelo Jornal da UFSC e pelos fóruns. Os dados de julho vieram de uma divulgação como "projeto em desenvolvimento" (muito clique de curiosidade) e devem ser lidos com cautela.
+- **Testes de link:** Claude testa cada link de teste no navegador do app (logado na Vercel e fora do PostHog) antes de pedir aprovação.
 
 ## Julho de 2026 — resumo (detalhes em `docs/historico/`)
 

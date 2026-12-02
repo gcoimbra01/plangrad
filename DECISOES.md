@@ -2,6 +2,10 @@
 
 Uma ou duas linhas por decisão, com data. As mais novas ficam no topo. O detalhe técnico fica no PR ou na issue citada.
 
+## 2026-12-02 — Entrega 1 fechada
+
+- **O Gabriel fechou a Entrega 1** depois de testar cada item no link de teste (o "testar tudo junto" virou teste item por item). Próxima: Entrega 2, começando pelo replanejamento e por um rascunho visual.
+
 ## 2026-12-02 — Entrega 1 no ar
 
 - **Desenvolvimento da Entrega 1 concluído** (eventos, SIN, currículos, página inicial, buscas, importar o histórico). A entrega fecha com a Revisão 1 do Gabriel e a decisão do #11, que abrem a próxima sessão.

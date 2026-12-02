@@ -14,6 +14,7 @@ Uma ou duas linhas por decisão, com data. As mais novas ficam no topo. O detalh
 - **Importar o histórico pelo PDF, não colando o texto:** o texto copiado do "Histórico Síntese" sai em blocos de coluna e muda de ordem entre os semestres. Ler pelas posições no PDF é robusto. A leitura é no navegador e nada sai dele.
 - **"O que falta para eu me formar" (#30):** visão do Gabriel. O guia cobre obrigatórias, optativas por grupo, vagas de "Optativa I…VII" nas fases, extensão, AACC, estágio e TCC. É a base das optativas (Entrega 2). Claude decide quando trazer cada ponto para o Gabriel; o primeiro é o rascunho visual.
 - **Dados pessoais:** histórico real nunca entra no repositório público. Testes só com dados inventados.
+- **Merge de PR só de documentação:** Claude faz sozinho e avisa. PR que mexe no site sempre espera o teste e a aprovação do Gabriel.
 
 ## 2026-12-02 — Retomada do projeto
 

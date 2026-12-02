@@ -17,6 +17,7 @@ App React (Create React App) que lê os currículos oficiais do CAGR (PDF), deix
 - **Fluxo:** Claude trabalha numa cópia na nuvem, **uma branch por melhoria**. Push → a Vercel gera um link de teste da branch → PR com o que mudou e como testar → Gabriel testa no PC e no celular → merge na `main` → site atualizado. **Nada vai direto para a `main`.**
   - Os links de teste da Vercel exigem login na Vercel (proteção padrão do projeto). O painel do navegador do app desktop do Gabriel está logado na Vercel, então **Claude testa o link antes de pedir aprovação**.
   - Esse navegador está fora das estatísticas do PostHog (opt-out gravado no localStorage do site), para os testes não sujarem os dados.
+  - **Exceção:** PR **só de documentação** (sem mudar o site) Claude mesmo faz o merge e avisa o Gabriel. PR que mexe no site sempre espera o teste e a aprovação dele.
 - **Cada melhoria segue:**
   1. Problema e evidência (feedback, dado do PostHog, rodada de teste).
   2. Critério de pronto escrito do ponto de vista do estudante que **não lê** nada.

@@ -2,6 +2,15 @@
 
 Uma ou duas linhas por decisão, com data. As mais novas ficam no topo. O detalhe técnico fica no PR ou na issue citada.
 
+## 2026-12-02 — Entrega 1: eventos do PostHog e optativas de SIN
+
+- **Eventos próprios no PostHog (PR #34):** os seis da issue #25, mais `aba_aberta` e `txt_baixado`. Só contagens e o curso, nunca códigos de matérias.
+- **Tráfego interno: marcar, não bloquear.** Todo evento leva `ambiente` (producao/teste/local), e `?interno=1` marca o navegador. Escolhida no lugar do opt-out para dar para conferir os próprios eventos. Falta ligar o filtro "internal and test users" no PostHog.
+- **Histórico, plano e grade:** o evento sai 4 s depois do último clique (ou na hora, se a aba do navegador for escondida), e não ao sair da aba do site, para contar também quem fecha a página direto.
+- **Ano do currículo no `curso_escolhido`:** entra junto com o seletor de ano (#4), que vai pôr o ano no database.
+- **Parser e "Outras" (PR #33):** os currículos 2027.1 chamam a seção de optativas só de "Outras". O teste do database aceita exceções fiéis ao PDF, desde que listadas com o motivo (Cálculo 4 em Produção Civil, fase 9 vazia em Automação).
+- **Para a Entrega 2 (#30):** 5 cursos usam a carga de optativas padrão (288h) porque a capa do PDF não a informa: SIN, Produção Plena, Produção Civil, Produção Elétrica e Materiais. Automação pula da 8ª para a 10ª fase.
+
 ## 2026-12-02 — Prioridade 2: o que entra na v2.0
 
 - **Prazo:** v2.0 no ar até meados de janeiro de 2027, antes da matrícula de 2027.1. Ajustar quando o calendário de 2027 sair. Sem prazo por semana: objetivos, tarefas e uma revisão ao fim de cada entrega (plano na issue #31).

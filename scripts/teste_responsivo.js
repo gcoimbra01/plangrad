@@ -29,6 +29,10 @@ function makeDom({ mobile, touch, seed }) {
   };
   // seed opcional: injeta localStorage ANTES do app montar (ex.: plano pré-existente)
   if (seed) seed(w);
+  // Desde a página inicial nova, o site não abre com curso padrão: estes testes
+  // partem de quem já escolheu Produção Plena (o que o site lembra ao voltar).
+  if (!w.localStorage.getItem("plangrad_curso"))
+    w.localStorage.setItem("plangrad_curso", JSON.stringify({ key: "prod_plena", situacao: "ok", faixa: null }));
   w.eval(bundle);
   return dom;
 }

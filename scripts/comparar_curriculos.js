@@ -18,25 +18,7 @@
 // Só lê e informa: não copia nem altera nada.
 const fs = require("fs");
 const path = require("path");
-const { loadPdf, parseCurriculum, CURSOS_CONFIG, curriculosDir } = require("./gerar_db_v3");
-
-// Lê da capa (página 1) o código do curso e a versão do currículo
-function lerCapa(data) {
-  const frags = data.Pages[0].Texts.map((t) => ({ x: t.x, y: t.y, s: decodeURIComponent(t.R[0].T).trim() }));
-  const valorAoLado = (rotulo) => {
-    const r = frags.find((f) => f.s.startsWith(rotulo));
-    if (!r) return null;
-    const resto = r.s.slice(rotulo.length).trim();
-    if (resto) return resto;
-    const prox = frags
-      .filter((f) => Math.abs(f.y - r.y) < 0.6 && f.x > r.x)
-      .sort((a, b) => a.x - b.x)[0];
-    return prox ? prox.s : null;
-  };
-  const curso = valorAoLado("Curso:") || "";
-  const versao = valorAoLado("Currículo:") || "";
-  return { codigo: (curso.match(/^\d+/) || [""])[0], curso: curso.replace(/^\d+\s*-\s*/, ""), versao };
-}
+const { loadPdf, parseCurriculum, lerCapa, CURSOS_CONFIG, curriculosDir } = require("./gerar_db_v3");
 
 function resumo(c) {
   const ob = c.disciplinas.filter((d) => d.tipo === "obrigatoria");

@@ -1,0 +1,312 @@
+// --- ARQUIVO: src/Inicio.js ---
+// Aba 0: escolher o curso é a primeira coisa da tela. O currículo sai de uma
+// pergunta que todo aluno sabe responder ("quando você entrou?"), em botões
+// com só as faixas que mudam algo (catálogo e regras em src/cursos.js).
+import React, { useState } from "react";
+import { CURSOS } from "./database";
+import {
+  CATALOGO,
+  LINK_CAGR,
+  EMAIL_CONTATO,
+  faixasDoCurso,
+  formatarCurriculo,
+  itemDoCatalogo,
+  itemDaChave,
+  mailtoCurriculo,
+} from "./cursos";
+import { EVENTOS, rastreio } from "./rastreio";
+import Cabecalho from "./Cabecalho";
+import s from "./Inicio.module.css";
+
+const PASSOS = [
+  ["Histórico", "marque as matérias que você já passou.", "#374151"],
+  ["Planejar", "veja o que já pode cursar e monte o semestre.", "#db2777"],
+  ["Grade", "encaixe os horários com as turmas reais.", "#059669"],
+  ["Relatório", "baixe em PDF para levar na matrícula.", "#1e3a8a"],
+];
+
+function Escolher({ cursoKey, onConfirmar, onCancelar }) {
+  const [selId, setSelId] = useState(() => {
+    const item = cursoKey && itemDaChave(cursoKey);
+    return item ? item.id : "";
+  });
+  const [faixaId, setFaixaId] = useState("");
+
+  const item = itemDoCatalogo(selId);
+  const faixas = faixasDoCurso(item, CURSOS);
+  const perguntar = faixas.length > 1;
+  const faixa = perguntar ? faixas.find((f) => f.id === faixaId) : faixas[0];
+  const tipo = faixa ? faixa.tipo : "";
+  const pronto = !!faixa && tipo !== "outros_cursos";
+  const usarMesmo = tipo === "falta" || tipo === "incompleto";
+
+  const escolherCurso = (id) => {
+    setSelId(id);
+    setFaixaId("");
+  };
+
+  const confirmar = () => {
+    if (!pronto) return;
+    onConfirmar({ key: faixa.key, situacao: tipo, faixa: perguntar ? faixa.desc : null });
+  };
+
+  return (
+    <>
+      <div className={s.campo}>
+        <label htmlFor="inicio-curso" className={s.rotulo}>
+          Qual é o seu curso?
+        </label>
+        <select
+          id="inicio-curso"
+          className={s.select}
+          value={selId}
+          onChange={(e) => escolherCurso(e.target.value)}
+        >
+          <option value="">Escolha o seu curso</option>
+          {CATALOGO.map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.nome}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      {perguntar && (
+        <div className={s.campo} role="group" aria-labelledby="inicio-entrada">
+          <div id="inicio-entrada" className={s.rotulo}>
+            Quando você entrou no curso?
+          </div>
+          <div className={s.faixas}>
+            {faixas.map((f) => (
+              <button
+                key={f.id}
+                type="button"
+                aria-pressed={f.id === faixaId}
+                className={f.id === faixaId ? `${s.faixa} ${s.faixaMarcada}` : s.faixa}
+                onClick={() => setFaixaId(f.id)}
+              >
+                {f.rotulo}
+              </button>
+            ))}
+          </div>
+          <span className={s.ajuda}>
+            Na dúvida, veja no{" "}
+            <a href={LINK_CAGR} target="_blank" rel="noreferrer">
+              CAGR
+            </a>
+            , em <strong>Currículo do Curso</strong>.
+          </span>
+        </div>
+      )}
+
+      {tipo === "ok" && (
+        <div className={`${s.caixa} ${s.caixaOk}`} role="status">
+          <strong>
+            Seu currículo: {item.nome} · {formatarCurriculo(faixa.curriculo)}
+          </strong>
+          {perguntar && <span>É o de quem entrou {faixa.desc}.</span>}
+        </div>
+      )}
+
+      {usarMesmo && (
+        <div className={`${s.caixa} ${s.caixaAviso}`} role="status">
+          {tipo === "falta" ? (
+            <>
+              <strong>Ainda não temos o currículo de quem entrou {faixa.desc}</strong>
+              <span>
+                Dá para usar o {formatarCurriculo(faixa.curriculo)}, mas algumas matérias podem não
+                bater com o seu. Se quiser, peça o seu: ele entra no site.
+              </span>
+              <a
+                href={mailtoCurriculo(item, faixa)}
+                onClick={() =>
+                  rastreio.registrar(EVENTOS.CURRICULO_PEDIDO, { curso: item.id, faixa: faixa.desc })
+                }
+              >
+                Pedir o meu currículo por e-mail
+              </a>
+            </>
+          ) : (
+            <>
+              <strong>O currículo {formatarCurriculo(faixa.curriculoNovo)} ainda está incompleto no CAGR</strong>
+              <span>
+                Ele entra no site assim que o CAGR publicar completo. Por enquanto, dá para usar o{" "}
+                {formatarCurriculo(faixa.curriculo)}.
+              </span>
+            </>
+          )}
+        </div>
+      )}
+
+      {tipo === "outros_cursos" && (
+        <div className={`${s.caixa} ${s.caixaInfo}`} role="status">
+          <strong>
+            Antes de {formatarCurriculo(faixas[1] && faixas[1].curriculo)}, {item.nome} era{" "}
+            {faixa.cursos.length} cursos. Qual é o seu?
+          </strong>
+          {faixa.cursos.map((id) => (
+            <button key={id} type="button" className={s.alternativa} onClick={() => escolherCurso(id)}>
+              {(itemDoCatalogo(id) || {}).nome}
+            </button>
+          ))}
+        </div>
+      )}
+
+      <button type="button" className={s.principal} disabled={!pronto} onClick={confirmar}>
+        {usarMesmo ? `Usar o ${formatarCurriculo(faixa.curriculo)} mesmo →` : "Começar: marcar o que já cursei →"}
+      </button>
+      {onCancelar && (
+        <button type="button" className={s.link} onClick={onCancelar}>
+          Cancelar e voltar para {itemDaChave(cursoKey) ? itemDaChave(cursoKey).nome : "o curso atual"}
+        </button>
+      )}
+    </>
+  );
+}
+
+function Continuar({ cursoKey, escolha, feitas, noPlano, onContinuar, onTrocar }) {
+  const item = itemDaChave(cursoKey);
+  const curso = CURSOS[cursoKey] || {};
+  const situacao = escolha && escolha.situacao;
+  const faixa = escolha && escolha.faixa;
+  return (
+    <>
+      <div className={s.etiqueta}>Continuar de onde parou</div>
+      <div className={s.cursoAtual}>
+        <div className={s.cursoNome}>{item ? item.nome : curso.nome}</div>
+        <div className={s.cursoDetalhe}>
+          Currículo {formatarCurriculo(curso.curriculo)}
+          {faixa ? ` · entrou ${faixa}` : ""}
+        </div>
+      </div>
+      {(feitas > 0 || noPlano > 0) && (
+        <div className={s.fichas}>
+          {feitas > 0 && (
+            <span className={s.ficha}>
+              {feitas} {feitas === 1 ? "matéria feita" : "matérias feitas"}
+            </span>
+          )}
+          {noPlano > 0 && <span className={`${s.ficha} ${s.fichaPlano}`}>{noPlano} no plano</span>}
+        </div>
+      )}
+      {situacao === "falta" && (
+        <div className={`${s.caixa} ${s.caixaAviso}`}>
+          <span>
+            O seu currículo ainda não está no site: você está usando o {formatarCurriculo(curso.curriculo)}.
+          </span>
+          <a
+            href={mailtoCurriculo(item, { desc: faixa })}
+            onClick={() => rastreio.registrar(EVENTOS.CURRICULO_PEDIDO, { curso: item && item.id, faixa })}
+          >
+            Pedir o meu currículo por e-mail
+          </a>
+        </div>
+      )}
+      {situacao === "incompleto" && (
+        <div className={`${s.caixa} ${s.caixaAviso}`}>
+          <span>
+            O currículo novo ainda está incompleto no CAGR: você está usando o {formatarCurriculo(curso.curriculo)} por
+            enquanto.
+          </span>
+        </div>
+      )}
+      <button type="button" className={s.principal} onClick={onContinuar}>
+        Continuar →
+      </button>
+      <button type="button" className={s.secundario} onClick={onTrocar}>
+        Trocar de curso
+      </button>
+    </>
+  );
+}
+
+// cursoKey: curso em uso (null na primeira visita). escolha: o que foi salvo
+// ({ situacao, faixa }). feitas/noPlano: contagens para o cartão "Continuar".
+export default function Inicio({ cursoKey, escolha, feitas = 0, noPlano = 0, onConfirmar, onContinuar }) {
+  const [trocando, setTrocando] = useState(false);
+  const escolhendo = !cursoKey || trocando;
+
+  return (
+    <div className={s.inicio}>
+      <div className={s.hero}>
+        <h2 className={s.heroTitulo}>Planeje sua matrícula na UFSC</h2>
+        <p className={s.heroTexto}>
+          Marque o que já cursou, veja o que pode pegar agora e monte a grade com as turmas reais do semestre.
+        </p>
+      </div>
+
+      <section className={s.cartao} aria-label={escolhendo ? "Escolha o seu curso" : "Seu curso"}>
+        {escolhendo ? (
+          <Escolher
+            cursoKey={cursoKey}
+            onConfirmar={(nova) => {
+              setTrocando(false);
+              onConfirmar(nova);
+            }}
+            onCancelar={cursoKey ? () => setTrocando(false) : null}
+          />
+        ) : (
+          <Continuar
+            cursoKey={cursoKey}
+            escolha={escolha}
+            feitas={feitas}
+            noPlano={noPlano}
+            onContinuar={onContinuar}
+            onTrocar={() => setTrocando(true)}
+          />
+        )}
+      </section>
+
+      <section className={s.passos}>
+        <h3 className={s.passosTitulo}>Como funciona</h3>
+        <ol className={s.lista}>
+          {PASSOS.map(([titulo, texto, cor], i) => (
+            <li key={titulo} className={s.passo} style={{ "--cor-passo": cor }}>
+              <span className={s.numero} aria-hidden="true">
+                {i + 1}
+              </span>
+              <span>
+                <strong>{titulo}:</strong> {texto}
+              </span>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <footer className={s.rodape}>
+        <p>
+          Currículos do{" "}
+          <a href="https://cagr.sistemas.ufsc.br/" target="_blank" rel="noreferrer">
+            CAGR
+          </a>{" "}
+          e turmas do{" "}
+          <a href="https://matrufsc.caravela.club/" target="_blank" rel="noreferrer">
+            MatrUFSC
+          </a>
+          , atualizados em dez/2026. Sem vínculo oficial com a UFSC: na dúvida, confira no CAGR.
+        </p>
+        <p>Seus dados ficam só neste navegador.</p>
+        <p>
+          Feito por Gabriel Coimbra, estudante de Engenharia de Produção ·{" "}
+          <a href="https://www.linkedin.com/in/gabrielcmbarreto/" target="_blank" rel="noreferrer">
+            LinkedIn
+          </a>{" "}
+          · <a href={`mailto:${EMAIL_CONTATO}`}>{EMAIL_CONTATO}</a>
+        </p>
+      </footer>
+    </div>
+  );
+}
+
+// Primeira visita: ainda não há curso, então não há Planejador. Mesma página,
+// com as abas travadas até a escolha.
+export function PaginaSemCurso({ onConfirmar }) {
+  return (
+    <div className={s.pagina}>
+      <div className={s.topo}>
+        <Cabecalho titulo="PlanGrad" mode="detalhes" onAba={() => {}} habilitado={false} />
+      </div>
+      <Inicio cursoKey={null} onConfirmar={onConfirmar} />
+    </div>
+  );
+}

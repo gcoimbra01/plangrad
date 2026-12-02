@@ -7,6 +7,8 @@ export const CURSOS = {
     "id": "mec_novo",
     "nome": "Engenharia Mecânica (Novo)",
     "centro": "CTC",
+    "codigoCurso": "203",
+    "curriculo": "20251",
     "limites": {
       "cargaOptativas": 288,
       "horasEstagio": 324,
@@ -2341,6 +2343,8 @@ export const CURSOS = {
     "id": "mec_antigo",
     "nome": "Engenharia Mecânica (Antigo)",
     "centro": "CTC",
+    "codigoCurso": "203",
+    "curriculo": "20061",
     "limites": {
       "cargaOptativas": 576,
       "horasEstagio": 324,
@@ -5933,6 +5937,8 @@ export const CURSOS = {
     "id": "prod_plena",
     "nome": "Engenharia de Produção Plena",
     "centro": "CTC",
+    "codigoCurso": "237",
+    "curriculo": "20231",
     "limites": {
       "cargaOptativas": 378,
       "horasEstagio": 216,
@@ -7295,6 +7301,8 @@ export const CURSOS = {
     "id": "civil",
     "nome": "Engenharia Civil",
     "centro": "CTC",
+    "codigoCurso": "201",
+    "curriculo": "20201",
     "limites": {
       "cargaOptativas": 432,
       "horasEstagio": 540,
@@ -9061,6 +9069,8 @@ export const CURSOS = {
     "id": "eletrica",
     "nome": "Engenharia Elétrica",
     "centro": "CTC",
+    "codigoCurso": "202",
+    "curriculo": "20051",
     "limites": {
       "cargaOptativas": 432,
       "horasEstagio": 360,
@@ -12007,6 +12017,8 @@ export const CURSOS = {
     "id": "arq",
     "nome": "Arquitetura e Urbanismo",
     "centro": "CTC",
+    "codigoCurso": "207",
+    "curriculo": "20261",
     "limites": {
       "cargaOptativas": 162,
       "horasEstagio": 180,
@@ -13412,6 +13424,8 @@ export const CURSOS = {
     "id": "cco",
     "nome": "Ciências da Computação",
     "centro": "CTC",
+    "codigoCurso": "208",
+    "curriculo": "20071",
     "limites": {
       "cargaOptativas": 432,
       "horasEstagio": 324,
@@ -14903,6 +14917,8 @@ export const CURSOS = {
     "id": "sanitaria",
     "nome": "Engenharia Sanitária e Ambiental",
     "centro": "CTC",
+    "codigoCurso": "211",
+    "curriculo": "20151",
     "limites": {
       "cargaOptativas": 162,
       "horasEstagio": 360,
@@ -16780,6 +16796,8 @@ export const CURSOS = {
     "id": "prod_civil",
     "nome": "Engenharia de Produção Civil",
     "centro": "CTC",
+    "codigoCurso": "212",
+    "curriculo": "20071",
     "limites": {
       "cargaOptativas": 288,
       "horasEstagio": 324,
@@ -19484,6 +19502,8 @@ export const CURSOS = {
     "id": "prod_eletrica",
     "nome": "Engenharia de Produção Elétrica",
     "centro": "CTC",
+    "codigoCurso": "213",
+    "curriculo": "20071",
     "limites": {
       "cargaOptativas": 288,
       "horasEstagio": 324,
@@ -22120,6 +22140,8 @@ export const CURSOS = {
     "id": "prod_mecanica",
     "nome": "Engenharia de Produção Mecânica",
     "centro": "CTC",
+    "codigoCurso": "214",
+    "curriculo": "20071",
     "limites": {
       "cargaOptativas": 270,
       "horasEstagio": 324,
@@ -25157,6 +25179,8 @@ export const CURSOS = {
     "id": "alimentos",
     "nome": "Engenharia de Alimentos",
     "centro": "CTC",
+    "codigoCurso": "215",
+    "curriculo": "19911",
     "limites": {
       "cargaOptativas": 108,
       "horasEstagio": 324,
@@ -26882,6 +26906,8 @@ export const CURSOS = {
     "id": "quimica",
     "nome": "Engenharia Química",
     "centro": "CTC",
+    "codigoCurso": "216",
+    "curriculo": "19911",
     "limites": {
       "cargaOptativas": 216,
       "horasEstagio": 720,
@@ -28680,6 +28706,8 @@ export const CURSOS = {
     "id": "automacao",
     "nome": "Engenharia de Controle e Automação",
     "centro": "CTC",
+    "codigoCurso": "220",
+    "curriculo": "20241",
     "limites": {
       "cargaOptativas": 432,
       "horasEstagio": 324,
@@ -30526,6 +30554,8 @@ export const CURSOS = {
     "id": "eletronica",
     "nome": "Engenharia Eletrônica",
     "centro": "CTC",
+    "codigoCurso": "235",
+    "curriculo": "20092",
     "limites": {
       "cargaOptativas": 720,
       "horasEstagio": 360,
@@ -32268,6 +32298,8 @@ export const CURSOS = {
     "id": "materiais",
     "nome": "Engenharia de Materiais",
     "centro": "CTC",
+    "codigoCurso": "236",
+    "curriculo": "20181",
     "limites": {
       "cargaOptativas": 288,
       "horasEstagio": 324,
@@ -33617,6 +33649,8 @@ export const CURSOS = {
     "id": "sin",
     "nome": "Sistemas de Informação (noturno)",
     "centro": "CTC",
+    "codigoCurso": "238",
+    "curriculo": "20111",
     "limites": {
       "cargaOptativas": 288,
       "horasEstagio": 324,
@@ -35049,6 +35083,4078 @@ export const CURSOS = {
         "tipo": "optativa",
         "fase": 0,
         "rol": "Disciplinas de Atividades Complementares Optativas"
+      }
+    ]
+  },
+  "cco_2027": {
+    "id": "cco_2027",
+    "nome": "Ciências da Computação (currículo 2027.1)",
+    "centro": "CTC",
+    "codigoCurso": "208",
+    "curriculo": "20271",
+    "limites": {
+      "cargaOptativas": 288,
+      "horasEstagio": 324,
+      "horasTCC": 126
+    },
+    "disciplinas": [
+      {
+        "id": "INE5801",
+        "nome": "Introdução à Ciência da Computação",
+        "cred": 6,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "obrigatoria",
+        "fase": 1,
+        "rol": null
+      },
+      {
+        "id": "INE5802",
+        "nome": "Introdução a Algoritmos e Programação Estruturada",
+        "cred": 6,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "obrigatoria",
+        "fase": 1,
+        "rol": null
+      },
+      {
+        "id": "INE5803",
+        "nome": "Fundamentos da Matemática Discreta para Computação",
+        "cred": 6,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [
+          [
+            "INE5403"
+          ]
+        ],
+        "tipo": "obrigatoria",
+        "fase": 1,
+        "rol": null
+      },
+      {
+        "id": "INE5804",
+        "nome": "Preparação para a Carreira em Computação",
+        "cred": 3,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [
+          [
+            "INE5428"
+          ]
+        ],
+        "tipo": "obrigatoria",
+        "fase": 1,
+        "rol": null
+      },
+      {
+        "id": "INE5805",
+        "nome": "Iniciação à Extensão e a Pesquisa Acadêmica",
+        "cred": 3,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "obrigatoria",
+        "fase": 1,
+        "rol": null
+      },
+      {
+        "id": "INE5806",
+        "nome": "Algoritmos e Estruturas de Dados Lineares",
+        "cred": 6,
+        "req": [
+          [
+            "INE5802"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "obrigatoria",
+        "fase": 2,
+        "rol": null
+      },
+      {
+        "id": "INE5807",
+        "nome": "Circuitos Digitais",
+        "cred": 4,
+        "req": [
+          [
+            "INE5801"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [
+          [
+            "EEL5105"
+          ]
+        ],
+        "tipo": "obrigatoria",
+        "fase": 2,
+        "rol": null
+      },
+      {
+        "id": "INE5808",
+        "nome": "Programação Orientada a Objetos",
+        "cred": 6,
+        "req": [
+          [
+            "INE5801",
+            "INE5802"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [
+          [
+            "INE5404"
+          ],
+          [
+            "INE5605"
+          ]
+        ],
+        "tipo": "obrigatoria",
+        "fase": 2,
+        "rol": null
+      },
+      {
+        "id": "INE5809",
+        "nome": "Ciência, Tecnologia e Sociedade",
+        "cred": 3,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [
+          [
+            "INE5407"
+          ]
+        ],
+        "tipo": "obrigatoria",
+        "fase": 2,
+        "rol": null
+      },
+      {
+        "id": "MTM3110",
+        "nome": "Cálculo 1",
+        "cred": 4,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [
+          [
+            "MTM3101"
+          ],
+          [
+            "MTM5115"
+          ],
+          [
+            "MTM5161"
+          ],
+          [
+            "MTM5801"
+          ]
+        ],
+        "tipo": "obrigatoria",
+        "fase": 2,
+        "rol": null
+      },
+      {
+        "id": "INE5810",
+        "nome": "Algoritmos e Estruturas de Dados Não- Lineares",
+        "cred": 5,
+        "req": [
+          [
+            "INE5806"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "obrigatoria",
+        "fase": 3,
+        "rol": null
+      },
+      {
+        "id": "INE5811",
+        "nome": "Laboratório de Programação",
+        "cred": 4,
+        "req": [
+          [
+            "INE5806",
+            "INE5808"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "obrigatoria",
+        "fase": 3,
+        "rol": null
+      },
+      {
+        "id": "INE5812",
+        "nome": "Probabilidade e Estatística",
+        "cred": 5,
+        "req": [
+          [
+            "MTM3110"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [
+          [
+            "INE5405"
+          ]
+        ],
+        "tipo": "obrigatoria",
+        "fase": 3,
+        "rol": null
+      },
+      {
+        "id": "INE5813",
+        "nome": "Sistemas Digitais",
+        "cred": 2,
+        "req": [
+          [
+            "INE5807"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [
+          [
+            "INE5406"
+          ]
+        ],
+        "tipo": "obrigatoria",
+        "fase": 3,
+        "rol": null
+      },
+      {
+        "id": "INE5814",
+        "nome": "Laboratório de Sistemas Digitais",
+        "cred": 2,
+        "req": [
+          [
+            "INE5807"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [
+          [
+            "INE5406"
+          ]
+        ],
+        "tipo": "obrigatoria",
+        "fase": 3,
+        "rol": null
+      },
+      {
+        "id": "MTM3120",
+        "nome": "Cálculo 2",
+        "cred": 4,
+        "req": [
+          [
+            "MTM3110"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [
+          [
+            "MTM3102"
+          ],
+          [
+            "MTM5162"
+          ],
+          [
+            "MTM5192"
+          ],
+          [
+            "MTM5802"
+          ],
+          [
+            "MTM7174"
+          ]
+        ],
+        "tipo": "obrigatoria",
+        "fase": 3,
+        "rol": null
+      },
+      {
+        "id": "INE5815",
+        "nome": "Organização de Computadores",
+        "cred": 5,
+        "req": [
+          [
+            "INE5813"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [
+          [
+            "INE5411"
+          ]
+        ],
+        "tipo": "obrigatoria",
+        "fase": 4,
+        "rol": null
+      },
+      {
+        "id": "INE5816",
+        "nome": "Redes e Comunicação de Dados",
+        "cred": 4,
+        "req": [
+          [
+            "INE5810"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "obrigatoria",
+        "fase": 4,
+        "rol": null
+      },
+      {
+        "id": "INE5817",
+        "nome": "Engenharia de Software",
+        "cred": 4,
+        "req": [
+          [
+            "INE5808"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [
+          [
+            "INE5417"
+          ]
+        ],
+        "tipo": "obrigatoria",
+        "fase": 4,
+        "rol": null
+      },
+      {
+        "id": "INE5818",
+        "nome": "Teoria dos Grafos e Aplicações",
+        "cred": 4,
+        "req": [
+          [
+            "INE5803",
+            "INE5810"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "obrigatoria",
+        "fase": 4,
+        "rol": null
+      },
+      {
+        "id": "INE5819",
+        "nome": "Banco de Dados",
+        "cred": 4,
+        "req": [
+          [
+            "INE5810"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [
+          [
+            "INE5613"
+          ]
+        ],
+        "tipo": "obrigatoria",
+        "fase": 4,
+        "rol": null
+      },
+      {
+        "id": "MTM3121",
+        "nome": "Álgebra Linear",
+        "cred": 4,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [
+          [
+            "MTM3112"
+          ],
+          [
+            "MTM5812"
+          ]
+        ],
+        "tipo": "obrigatoria",
+        "fase": 4,
+        "rol": null
+      },
+      {
+        "id": "INE5820",
+        "nome": "Linguagens Formais e Modelos de Representação",
+        "cred": 4,
+        "req": [
+          [
+            "INE5802",
+            "INE5803"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [
+          [
+            "INE5421"
+          ]
+        ],
+        "tipo": "obrigatoria",
+        "fase": 5,
+        "rol": null
+      },
+      {
+        "id": "INE5821",
+        "nome": "Análise e Projeto de Algoritmos",
+        "cred": 4,
+        "req": [
+          [
+            "INE5818"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [
+          [
+            "INE5451"
+          ]
+        ],
+        "tipo": "obrigatoria",
+        "fase": 5,
+        "rol": null
+      },
+      {
+        "id": "INE5822",
+        "nome": "Sistemas Operacionais",
+        "cred": 6,
+        "req": [
+          [
+            "INE5810",
+            "INE5815"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [
+          [
+            "INE5412",
+            "INE5424"
+          ]
+        ],
+        "tipo": "obrigatoria",
+        "fase": 5,
+        "rol": null
+      },
+      {
+        "id": "INE5823",
+        "nome": "Segurança em Computação",
+        "cred": 4,
+        "req": [
+          [
+            "INE5803",
+            "INE5816"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [
+          [
+            "INE5429"
+          ]
+        ],
+        "tipo": "obrigatoria",
+        "fase": 5,
+        "rol": null
+      },
+      {
+        "id": "INE5824",
+        "nome": "Computação Numérica",
+        "cred": 5,
+        "req": [
+          [
+            "INE5802",
+            "MTM3120",
+            "MTM3121"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [
+          [
+            "INE5202"
+          ]
+        ],
+        "tipo": "obrigatoria",
+        "fase": 5,
+        "rol": null
+      },
+      {
+        "id": "INE5825",
+        "nome": "Paradigmas de Programação",
+        "cred": 4,
+        "req": [
+          [
+            "INE5810"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [
+          [
+            "INE5416"
+          ]
+        ],
+        "tipo": "obrigatoria",
+        "fase": 6,
+        "rol": null
+      },
+      {
+        "id": "INE5826",
+        "nome": "Teoria da Computação",
+        "cred": 4,
+        "req": [
+          [
+            "INE5820"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [
+          [
+            "INE5415"
+          ]
+        ],
+        "tipo": "obrigatoria",
+        "fase": 6,
+        "rol": null
+      },
+      {
+        "id": "INE5827",
+        "nome": "Introdução à Inteligência Artificial",
+        "cred": 4,
+        "req": [
+          [
+            "INE5810"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [
+          [
+            "INE5430"
+          ]
+        ],
+        "tipo": "obrigatoria",
+        "fase": 6,
+        "rol": null
+      },
+      {
+        "id": "INE5828",
+        "nome": "Computação Gráfica",
+        "cred": 4,
+        "req": [
+          [
+            "INE5824"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [
+          [
+            "INE5420"
+          ]
+        ],
+        "tipo": "obrigatoria",
+        "fase": 6,
+        "rol": null
+      },
+      {
+        "id": "INE5829",
+        "nome": "Computação Distribuída",
+        "cred": 4,
+        "req": [
+          [
+            "INE5816",
+            "INE5822"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [
+          [
+            "INE5418"
+          ]
+        ],
+        "tipo": "obrigatoria",
+        "fase": 6,
+        "rol": null
+      },
+      {
+        "id": "INE5830",
+        "nome": "Computação Paralela",
+        "cred": 4,
+        "req": [
+          [
+            "INE5816",
+            "INE5822"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "obrigatoria",
+        "fase": 7,
+        "rol": null
+      },
+      {
+        "id": "INE5831",
+        "nome": "Interdisciplinaridade e Empreendedorismo para Computação (EXT 54h-a)",
+        "cred": 4,
+        "req": [
+          [
+            "INE5805"
+          ]
+        ],
+        "reqHoras": 2000,
+        "equivalentes": [],
+        "tipo": "obrigatoria",
+        "fase": 7,
+        "rol": null
+      },
+      {
+        "id": "INE5832",
+        "nome": "Introdução à Pesquisa em Computação",
+        "cred": 4,
+        "req": [
+          [
+            "INE5805"
+          ]
+        ],
+        "reqHoras": 2000,
+        "equivalentes": [],
+        "tipo": "obrigatoria",
+        "fase": 7,
+        "rol": null
+      },
+      {
+        "id": "INE5833",
+        "nome": "Compiladores",
+        "cred": 4,
+        "req": [
+          [
+            "INE5810",
+            "INE5820"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [
+          [
+            "INE5426"
+          ]
+        ],
+        "tipo": "obrigatoria",
+        "fase": 7,
+        "rol": null
+      },
+      {
+        "id": "INE5835",
+        "nome": "Computador e Sociedade (EXT 54h-a)",
+        "cred": 5,
+        "req": [
+          [
+            "INE5805",
+            "INE5809"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "obrigatoria",
+        "fase": 8,
+        "rol": null
+      },
+      {
+        "id": "INE5836",
+        "nome": "TCC I",
+        "cred": 8,
+        "req": [
+          [
+            "INE5832"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [
+          [
+            "INE5433"
+          ]
+        ],
+        "tipo": "obrigatoria",
+        "fase": 8,
+        "rol": null
+      },
+      {
+        "id": "INE5837",
+        "nome": "TCC II",
+        "cred": 8,
+        "req": [
+          [
+            "INE5836"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [
+          [
+            "INE5434"
+          ]
+        ],
+        "tipo": "obrigatoria",
+        "fase": 9,
+        "rol": null
+      },
+      {
+        "id": "ANT7003",
+        "nome": "Relações Inter-étnicas",
+        "cred": 4,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Outras"
+      },
+      {
+        "id": "DIR5933",
+        "nome": "Direitos Humanos",
+        "cred": 2,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Outras"
+      },
+      {
+        "id": "ECZ5102",
+        "nome": "Conservação de Recursos Naturais",
+        "cred": 2,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Outras"
+      },
+      {
+        "id": "HST7202",
+        "nome": "História da África ( PCC 12h-a)",
+        "cred": 4,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Outras"
+      },
+      {
+        "id": "INE5600",
+        "nome": "Bancos de Dados III",
+        "cred": 2,
+        "req": [
+          [
+            "INE5867"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Outras"
+      },
+      {
+        "id": "INE5619",
+        "nome": "Administração e Gerência de Redes de Computadores",
+        "cred": 4,
+        "req": [
+          [
+            "INE5619"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Outras"
+      },
+      {
+        "id": "INE5628",
+        "nome": "Sistemas Multiagentes",
+        "cred": 4,
+        "req": [
+          [
+            "INE5827"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Outras"
+      },
+      {
+        "id": "INE5646",
+        "nome": "Programação para Web",
+        "cred": 4,
+        "req": [
+          [
+            "INE5816",
+            "INE5817"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Outras"
+      },
+      {
+        "id": "INE5649",
+        "nome": "Técnicas Estatísticas de Predição",
+        "cred": 4,
+        "req": [
+          [
+            "INE5812"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Outras"
+      },
+      {
+        "id": "INE5653",
+        "nome": "Introdução à Internacionalização e Localização de Software",
+        "cred": 2,
+        "req": [
+          [
+            "INE5817"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Outras"
+      },
+      {
+        "id": "INE5656",
+        "nome": "Introdução à Lógica Simbólica",
+        "cred": 2,
+        "req": [
+          [
+            "INE5803"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Outras"
+      },
+      {
+        "id": "INE5657",
+        "nome": "Tecnologia da Informação e Governança",
+        "cred": 4,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Outras"
+      },
+      {
+        "id": "INE5658",
+        "nome": "Lógica Simbólica II",
+        "cred": 2,
+        "req": [
+          [
+            "INE5656"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Outras"
+      },
+      {
+        "id": "INE5659",
+        "nome": "Gestão Estratégica de Tecnologias, Informação e Comunicação",
+        "cred": 4,
+        "req": [
+          [
+            "INE5817"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Outras"
+      },
+      {
+        "id": "INE5680",
+        "nome": "Segurança da Informação e de Redes",
+        "cred": 4,
+        "req": [
+          [
+            "INE5829"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Outras"
+      },
+      {
+        "id": "INE5681",
+        "nome": "Modelagem e Automação de Processos de Negócios",
+        "cred": 4,
+        "req": [
+          [
+            "INE5817"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Outras"
+      },
+      {
+        "id": "INE5834",
+        "nome": "Atividades de Extensão 1 (EXT 36h-a)",
+        "cred": 2,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Outras"
+      },
+      {
+        "id": "INE5838",
+        "nome": "Atividades de Extensão 2 (EXT 252)",
+        "cred": 14,
+        "req": [
+          [
+            "INE5805",
+            "INE5834"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Outras"
+      },
+      {
+        "id": "INE5839",
+        "nome": "Modelagem e Simulação Discreta de Sistemas (EXT - 36h-a)",
+        "cred": 6,
+        "req": [
+          [
+            "INE5812"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Outras"
+      },
+      {
+        "id": "INE5840",
+        "nome": "Modelagem e Simulação de Sistemas Cyber-Físicos (EXT 36h-a)",
+        "cred": 6,
+        "req": [
+          [
+            "INE5824",
+            "INE5839"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Outras"
+      },
+      {
+        "id": "INE5841",
+        "nome": "Avaliação de Desempenho e Planejamento da Capacidade (EXT 36h-a)",
+        "cred": 6,
+        "req": [
+          [
+            "INE5839"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Outras"
+      },
+      {
+        "id": "INE5842",
+        "nome": "Projetos em Ciência de Dados (EXT 18h-a)",
+        "cred": 4,
+        "req": [
+          [
+            "INE5868"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Outras"
+      },
+      {
+        "id": "INE5843",
+        "nome": "Desenvolvimento para Dispositivos Móveis (EXT 36h-a)",
+        "cred": 6,
+        "req": [
+          [
+            "INE5808",
+            "INE5819"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Outras"
+      },
+      {
+        "id": "INE5844",
+        "nome": "Programação de Sistemas Embarcados Microcontroladores (EXT 36h-a)",
+        "cred": 6,
+        "req": [
+          [
+            "INE5822"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Outras"
+      },
+      {
+        "id": "INE5845",
+        "nome": "Introdução à Informática em Educação (EXT 54h-a)",
+        "cred": 5,
+        "req": [
+          [
+            "INE5805",
+            "INE5809"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Outras"
+      },
+      {
+        "id": "INE5846",
+        "nome": "Visão Computacional",
+        "cred": 4,
+        "req": [
+          [
+            "INE5802",
+            "MTM3120"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Outras"
+      },
+      {
+        "id": "INE5847",
+        "nome": "Processo de Desenvolvimento de Sistemas de Deep Learning",
+        "cred": 4,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Outras"
+      },
+      {
+        "id": "INE5848",
+        "nome": "Tolerância a Falhas em Hardware e Software",
+        "cred": 2,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Outras"
+      },
+      {
+        "id": "INE5849",
+        "nome": "Programação Ciente de Hardware",
+        "cred": 2,
+        "req": [
+          [
+            "INE5815"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Outras"
+      },
+      {
+        "id": "INE5850",
+        "nome": "Arquitetura de Computadores I",
+        "cred": 2,
+        "req": [
+          [
+            "INE5815"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Outras"
+      },
+      {
+        "id": "INE5851",
+        "nome": "Arquitetura de Computadores II",
+        "cred": 2,
+        "req": [
+          [
+            "INE5815"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Outras"
+      },
+      {
+        "id": "INE5852",
+        "nome": "Autonomous Embedded Systems I",
+        "cred": 2,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Outras"
+      },
+      {
+        "id": "INE5853",
+        "nome": "Autonomous Embedded Systems II",
+        "cred": 2,
+        "req": [
+          [
+            "INE5852"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Outras"
+      },
+      {
+        "id": "INE5854",
+        "nome": "Sistemas Embarcados",
+        "cred": 3,
+        "req": [
+          [
+            "INE5813",
+            "INE5822"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Outras"
+      },
+      {
+        "id": "INE5855",
+        "nome": "Desenvolvimento Ágil de Sistemas",
+        "cred": 3,
+        "req": [
+          [
+            "INE5817"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Outras"
+      },
+      {
+        "id": "INE5856",
+        "nome": "Programação Competitiva I",
+        "cred": 4,
+        "req": [
+          [
+            "INE5802",
+            "INE5803"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Outras"
+      },
+      {
+        "id": "INE5857",
+        "nome": "Programação Competitiva II",
+        "cred": 4,
+        "req": [
+          [
+            "INE5820",
+            "INE5821",
+            "INE5856",
+            "MTM3121"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Outras"
+      },
+      {
+        "id": "INE5858",
+        "nome": "Programação Matemática",
+        "cred": 4,
+        "req": [
+          [
+            "INE5806",
+            "MTM3121"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Outras"
+      },
+      {
+        "id": "INE5859",
+        "nome": "Buscas Heurísticas",
+        "cred": 4,
+        "req": [
+          [
+            "INE5821"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Outras"
+      },
+      {
+        "id": "INE5860",
+        "nome": "Laboratório de Otimização Combinatória",
+        "cred": 4,
+        "req": [
+          [
+            "INE5858"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Outras"
+      },
+      {
+        "id": "INE5861",
+        "nome": "Algoritmos de Aproximação",
+        "cred": 4,
+        "req": [
+          [
+            "INE5821"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Outras"
+      },
+      {
+        "id": "INE5862",
+        "nome": "Concepções de Circuitos Integrados",
+        "cred": 4,
+        "req": [
+          [
+            "INE5813"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Outras"
+      },
+      {
+        "id": "INE5863",
+        "nome": "Electronic Design Automation (Automação do Projeto Eletrônico)",
+        "cred": 4,
+        "req": [
+          [
+            "INE5813",
+            "INE5821"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Outras"
+      },
+      {
+        "id": "INE5864",
+        "nome": "Projeto e Verificação de Sistemas Digitais Complexos",
+        "cred": 4,
+        "req": [
+          [
+            "INE5813",
+            "INE5814"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Outras"
+      },
+      {
+        "id": "INE5865",
+        "nome": "Codificação de Vídeo",
+        "cred": 4,
+        "req": [
+          [
+            "INE5810"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Outras"
+      },
+      {
+        "id": "INE5866",
+        "nome": "Planejamento e Gerência de Projetos",
+        "cred": 4,
+        "req": [
+          [
+            "INE5817"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Outras"
+      },
+      {
+        "id": "INE5867",
+        "nome": "Banco de Dados II",
+        "cred": 4,
+        "req": [
+          [
+            "INE5819"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Outras"
+      },
+      {
+        "id": "INE5868",
+        "nome": "Aprendizado de Máquina",
+        "cred": 4,
+        "req": [
+          [
+            "INE5812",
+            "MTM3120",
+            "MTM3121"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Outras"
+      },
+      {
+        "id": "INE5869",
+        "nome": "Engenharia de Usabilidade",
+        "cred": 4,
+        "req": [
+          [
+            "INE5817"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Outras"
+      },
+      {
+        "id": "INE5870",
+        "nome": "Semântica e Recuperação da Informação",
+        "cred": 2,
+        "req": [
+          [
+            "INE5819"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Outras"
+      },
+      {
+        "id": "INE5871",
+        "nome": "Robótica Móvel e Adaptativa",
+        "cred": 4,
+        "req": [
+          [
+            "INE5801",
+            "MTM3120"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Outras"
+      },
+      {
+        "id": "INE5872",
+        "nome": "Computação Biológica I",
+        "cred": 4,
+        "req": [
+          [
+            "INE5824"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Outras"
+      },
+      {
+        "id": "INE5873",
+        "nome": "Bioinformática",
+        "cred": 4,
+        "req": [
+          [
+            "INE5806"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Outras"
+      },
+      {
+        "id": "INE5874",
+        "nome": "Industrial and Vehicular Networks",
+        "cred": 4,
+        "req": [
+          [
+            "INE5816"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Outras"
+      },
+      {
+        "id": "INE5875",
+        "nome": "Introdução à Computação Quântica",
+        "cred": 4,
+        "req": [
+          [
+            "INE5813",
+            "MTM3121"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Outras"
+      },
+      {
+        "id": "INE5876",
+        "nome": "Modelos de Máquinas Quânticas",
+        "cred": 4,
+        "req": [
+          [
+            "INE5826"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Outras"
+      },
+      {
+        "id": "INE5877",
+        "nome": "Tópicos Especiais em Computação Paralela",
+        "cred": 2,
+        "req": [
+          [
+            "INE5829"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Outras"
+      },
+      {
+        "id": "INE5878",
+        "nome": "Desenvolvimento Orientado a Computadores",
+        "cred": 4,
+        "req": [
+          [
+            "INE5817"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Outras"
+      },
+      {
+        "id": "INE5879",
+        "nome": "Testes de Software",
+        "cred": 4,
+        "req": [
+          [
+            "INE5817"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Outras"
+      },
+      {
+        "id": "INE5880",
+        "nome": "Tópicos Especiais e Computação I",
+        "cred": 2,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Outras"
+      },
+      {
+        "id": "INE5881",
+        "nome": "Tópicos Especiais em Computação 2",
+        "cred": 3,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Outras"
+      },
+      {
+        "id": "INE5882",
+        "nome": "Tópicos Especiais em Computação 3",
+        "cred": 4,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Outras"
+      },
+      {
+        "id": "INE5883",
+        "nome": "Tópicos Especiais em Computação 4",
+        "cred": 4,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Outras"
+      },
+      {
+        "id": "INE5884",
+        "nome": "Programa de Intercâmbio 1",
+        "cred": 0,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Outras"
+      },
+      {
+        "id": "INE5885",
+        "nome": "Programa de Intercâmbio 2",
+        "cred": 0,
+        "req": [
+          [
+            "INE5884"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Outras"
+      },
+      {
+        "id": "INE5886",
+        "nome": "Criatividade Computacional",
+        "cred": 4,
+        "req": [
+          [
+            "INE5827"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Outras"
+      },
+      {
+        "id": "INE5887",
+        "nome": "Estágio Supervisionado 1 (Opt. Extracurricular)",
+        "cred": 4,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Outras"
+      },
+      {
+        "id": "INE5888",
+        "nome": "Estágio Supervisionado 2 (Opt. Extracurricular)",
+        "cred": 4,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Outras"
+      },
+      {
+        "id": "INE5889",
+        "nome": "Atividades Complementares",
+        "cred": 0,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Outras"
+      },
+      {
+        "id": "INE5890",
+        "nome": "Tecnologias Blockchain e Criptomoedas",
+        "cred": 4,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [
+          [
+            "INE5458"
+          ]
+        ],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Outras"
+      },
+      {
+        "id": "LSB7244",
+        "nome": "Língua Brasileira de Sinais - Libras I (PCC 18h-a)",
+        "cred": 4,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Outras"
+      },
+      {
+        "id": "PSI5910",
+        "nome": "Temas em psicologia: Orientação e Planejamento de Carreira",
+        "cred": 2,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Outras"
+      }
+    ]
+  },
+  "civil_2027": {
+    "id": "civil_2027",
+    "nome": "Engenharia Civil (currículo 2027.1)",
+    "centro": "CTC",
+    "codigoCurso": "201",
+    "curriculo": "20271",
+    "limites": {
+      "cargaOptativas": 288,
+      "horasEstagio": 324,
+      "horasTCC": 126
+    },
+    "disciplinas": [
+      {
+        "id": "ECV2101",
+        "nome": "Introdução à Engenharia Civil",
+        "cred": 3,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "obrigatoria",
+        "fase": 1,
+        "rol": null
+      },
+      {
+        "id": "EGR5213",
+        "nome": "Representação Gráfica Espacial",
+        "cred": 3,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "obrigatoria",
+        "fase": 1,
+        "rol": null
+      },
+      {
+        "id": "EGR5604",
+        "nome": "Desenho Técnico I",
+        "cred": 3,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "obrigatoria",
+        "fase": 1,
+        "rol": null
+      },
+      {
+        "id": "FSC5101",
+        "nome": "Física I",
+        "cred": 4,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "obrigatoria",
+        "fase": 1,
+        "rol": null
+      },
+      {
+        "id": "MTM3110",
+        "nome": "Cálculo 1",
+        "cred": 4,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "obrigatoria",
+        "fase": 1,
+        "rol": null
+      },
+      {
+        "id": "QMC5125",
+        "nome": "Química Geral Experimental A",
+        "cred": 2,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "obrigatoria",
+        "fase": 1,
+        "rol": null
+      },
+      {
+        "id": "QMC5138",
+        "nome": "Química Geral",
+        "cred": 2,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "obrigatoria",
+        "fase": 1,
+        "rol": null
+      },
+      {
+        "id": "ECV2201",
+        "nome": "Introdução à Mecânica das Estruturas",
+        "cred": 2,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "obrigatoria",
+        "fase": 2,
+        "rol": null
+      },
+      {
+        "id": "ECV2202",
+        "nome": "Topografia I",
+        "cred": 3,
+        "req": [
+          [
+            "EGR5213",
+            "EGR5604"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "obrigatoria",
+        "fase": 2,
+        "rol": null
+      },
+      {
+        "id": "FSC5002",
+        "nome": "Física II",
+        "cred": 4,
+        "req": [
+          [
+            "FSC5101",
+            "MTM3110"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "obrigatoria",
+        "fase": 2,
+        "rol": null
+      },
+      {
+        "id": "FSC5122",
+        "nome": "Física Experimental I",
+        "cred": 3,
+        "req": [
+          [
+            "FSC5101"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "obrigatoria",
+        "fase": 2,
+        "rol": null
+      },
+      {
+        "id": "INE5201",
+        "nome": "Introdução à Ciência da Computação",
+        "cred": 3,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "obrigatoria",
+        "fase": 2,
+        "rol": null
+      },
+      {
+        "id": "MTM3120",
+        "nome": "Cálculo 2",
+        "cred": 4,
+        "req": [
+          [
+            "MTM3110"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "obrigatoria",
+        "fase": 2,
+        "rol": null
+      },
+      {
+        "id": "MTM3121",
+        "nome": "Álgebra Linear",
+        "cred": 4,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "obrigatoria",
+        "fase": 2,
+        "rol": null
+      },
+      {
+        "id": "ARQ5115",
+        "nome": "Arquitetura I",
+        "cred": 4,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "obrigatoria",
+        "fase": 3,
+        "rol": null
+      },
+      {
+        "id": "ECV2301",
+        "nome": "Ciências e Engenharia de Materiais para a Engenharia Civil",
+        "cred": 3,
+        "req": [
+          [
+            "QMC5125",
+            "QMC5138"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "obrigatoria",
+        "fase": 3,
+        "rol": null
+      },
+      {
+        "id": "ECV2302",
+        "nome": "Estática para Engenharia Civil",
+        "cred": 4,
+        "req": [
+          [
+            "ECV2201",
+            "FSC5101",
+            "MTM3120"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "obrigatoria",
+        "fase": 3,
+        "rol": null
+      },
+      {
+        "id": "ECV2303",
+        "nome": "Geologia de Engenharia",
+        "cred": 3,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "obrigatoria",
+        "fase": 3,
+        "rol": null
+      },
+      {
+        "id": "ECV2304",
+        "nome": "Topografia II",
+        "cred": 2,
+        "req": [
+          [
+            "ECV2202"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "obrigatoria",
+        "fase": 3,
+        "rol": null
+      },
+      {
+        "id": "EMC5425",
+        "nome": "Fenômenos de Transportes",
+        "cred": 4,
+        "req": [
+          [
+            "FSC5002"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "obrigatoria",
+        "fase": 3,
+        "rol": null
+      },
+      {
+        "id": "INE5108",
+        "nome": "Estatística e Probabilidade para Ciências Exatas",
+        "cred": 3,
+        "req": [
+          [
+            "MTM3110"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "obrigatoria",
+        "fase": 3,
+        "rol": null
+      },
+      {
+        "id": "MTM3131",
+        "nome": "Equações Diferenciais Ordinárias",
+        "cred": 4,
+        "req": [
+          [
+            "MTM3120",
+            "MTM3121"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "obrigatoria",
+        "fase": 3,
+        "rol": null
+      },
+      {
+        "id": "ECV2401",
+        "nome": "Análise Estrutural I",
+        "cred": 3,
+        "req": [
+          [
+            "ECV2302"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "obrigatoria",
+        "fase": 4,
+        "rol": null
+      },
+      {
+        "id": "ECV2402",
+        "nome": "Geoprocessamento",
+        "cred": 4,
+        "req": [
+          [
+            "ECV2304"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "obrigatoria",
+        "fase": 4,
+        "rol": null
+      },
+      {
+        "id": "ECV2403",
+        "nome": "Materiais de Construção I",
+        "cred": 3,
+        "req": [
+          [
+            "ECV2301",
+            "ECV2303"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "obrigatoria",
+        "fase": 4,
+        "rol": null
+      },
+      {
+        "id": "ECV2404",
+        "nome": "Mecânica dos Sólidos I",
+        "cred": 4,
+        "req": [
+          [
+            "ECV2302"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "obrigatoria",
+        "fase": 4,
+        "rol": null
+      },
+      {
+        "id": "ECV2405",
+        "nome": "Sistemas de Transporte",
+        "cred": 3,
+        "req": [
+          [
+            "ECV2304"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "obrigatoria",
+        "fase": 4,
+        "rol": null
+      },
+      {
+        "id": "ENS5101",
+        "nome": "Hidráulica",
+        "cred": 5,
+        "req": [
+          [
+            "EMC5425"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "obrigatoria",
+        "fase": 4,
+        "rol": null
+      },
+      {
+        "id": "MTM3103",
+        "nome": "Cálculo 3",
+        "cred": 4,
+        "req": [
+          [
+            "MTM3120"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "obrigatoria",
+        "fase": 4,
+        "rol": null
+      },
+      {
+        "id": "ARQ5515",
+        "nome": "Urbanismo",
+        "cred": 3,
+        "req": [
+          [
+            "ECV2402"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "obrigatoria",
+        "fase": 5,
+        "rol": null
+      },
+      {
+        "id": "ECV2501",
+        "nome": "Ações e Segurança nas Estruturas",
+        "cred": 2,
+        "req": [
+          [
+            "ECV2401",
+            "INE5108"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "obrigatoria",
+        "fase": 5,
+        "rol": null
+      },
+      {
+        "id": "ECV2502",
+        "nome": "Estradas I",
+        "cred": 3,
+        "req": [
+          [
+            "ECV2402"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "obrigatoria",
+        "fase": 5,
+        "rol": null
+      },
+      {
+        "id": "ECV2503",
+        "nome": "Física das Construções",
+        "cred": 3,
+        "req": [
+          [
+            "EMC5425",
+            "FSC5122"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "obrigatoria",
+        "fase": 5,
+        "rol": null
+      },
+      {
+        "id": "ECV2504",
+        "nome": "Materiais de Construção II",
+        "cred": 3,
+        "req": [
+          [
+            "ECV2403"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "obrigatoria",
+        "fase": 5,
+        "rol": null
+      },
+      {
+        "id": "ECV2505",
+        "nome": "Mecânica dos Sólidos II",
+        "cred": 4,
+        "req": [
+          [
+            "ECV2401",
+            "ECV2404"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "obrigatoria",
+        "fase": 5,
+        "rol": null
+      },
+      {
+        "id": "ECV2506",
+        "nome": "Mecânica dos Solos I",
+        "cred": 3,
+        "req": [
+          [
+            "ECV2303",
+            "EMC5425"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "obrigatoria",
+        "fase": 5,
+        "rol": null
+      },
+      {
+        "id": "INE5202",
+        "nome": "Cálculo Numérico em Computadores",
+        "cred": 4,
+        "req": [
+          [
+            "INE5201",
+            "MTM3103"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "obrigatoria",
+        "fase": 5,
+        "rol": null
+      },
+      {
+        "id": "ECV2601",
+        "nome": "Análise Estrutural II",
+        "cred": 2,
+        "req": [
+          [
+            "ECV2401",
+            "ECV2505",
+            "MTM3121"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "obrigatoria",
+        "fase": 6,
+        "rol": null
+      },
+      {
+        "id": "ECV2602",
+        "nome": "Concreto Armado I",
+        "cred": 3,
+        "req": [
+          [
+            "ECV2401",
+            "ECV2404",
+            "ECV2501"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "obrigatoria",
+        "fase": 6,
+        "rol": null
+      },
+      {
+        "id": "ECV2603",
+        "nome": "Engenharia de Tráfego",
+        "cred": 3,
+        "req": [
+          [
+            "ECV2405"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "obrigatoria",
+        "fase": 6,
+        "rol": null
+      },
+      {
+        "id": "ECV2604",
+        "nome": "Instalações Prediais I",
+        "cred": 3,
+        "req": [
+          [
+            "ARQ5115",
+            "ENS5101"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "obrigatoria",
+        "fase": 6,
+        "rol": null
+      },
+      {
+        "id": "ECV2605",
+        "nome": "Mecânica dos Solos II",
+        "cred": 4,
+        "req": [
+          [
+            "ECV2404",
+            "ECV2506"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "obrigatoria",
+        "fase": 6,
+        "rol": null
+      },
+      {
+        "id": "ECV2606",
+        "nome": "Técnicas de Construção I",
+        "cred": 3,
+        "req": [
+          [
+            "ARQ5115",
+            "ECV2403",
+            "ECV2504"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "obrigatoria",
+        "fase": 6,
+        "rol": null
+      },
+      {
+        "id": "ECV2607",
+        "nome": "Técnicas de Construção II",
+        "cred": 3,
+        "req": [
+          [
+            "ARQ5115",
+            "ECV2403",
+            "ECV2504"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "obrigatoria",
+        "fase": 6,
+        "rol": null
+      },
+      {
+        "id": "ENS5102",
+        "nome": "Hidrologia",
+        "cred": 4,
+        "req": [
+          [
+            "ENS5101"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "obrigatoria",
+        "fase": 6,
+        "rol": null
+      },
+      {
+        "id": "ECV2701",
+        "nome": "Concreto Armado II",
+        "cred": 3,
+        "req": [
+          [
+            "ECV2602",
+            "MTM3103"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "obrigatoria",
+        "fase": 7,
+        "rol": null
+      },
+      {
+        "id": "ECV2702",
+        "nome": "Estradas II",
+        "cred": 2,
+        "req": [
+          [
+            "ECV2502",
+            "ECV2605",
+            "ENS5102"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "obrigatoria",
+        "fase": 7,
+        "rol": null
+      },
+      {
+        "id": "ECV2703",
+        "nome": "Estruturas Metálicas e de Madeira",
+        "cred": 4,
+        "req": [
+          [
+            "ECV2501",
+            "ECV2504",
+            "ECV2601"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "obrigatoria",
+        "fase": 7,
+        "rol": null
+      },
+      {
+        "id": "ECV2704",
+        "nome": "Expressão Oral e Escrita",
+        "cred": 3,
+        "req": [
+          [
+            "ECV2101"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "obrigatoria",
+        "fase": 7,
+        "rol": null
+      },
+      {
+        "id": "ECV2705",
+        "nome": "Fundações",
+        "cred": 3,
+        "req": [
+          [
+            "ECV2605",
+            "ECV2606"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "obrigatoria",
+        "fase": 7,
+        "rol": null
+      },
+      {
+        "id": "ECV2706",
+        "nome": "Instalações Prediais II",
+        "cred": 2,
+        "req": [
+          [
+            "ARQ5115",
+            "ENS5101"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "obrigatoria",
+        "fase": 7,
+        "rol": null
+      },
+      {
+        "id": "ECV2707",
+        "nome": "Planejamento Econômico e Financeiro",
+        "cred": 3,
+        "req": [
+          [
+            "ECV2502",
+            "ECV2606"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "obrigatoria",
+        "fase": 7,
+        "rol": null
+      },
+      {
+        "id": "ENS5106",
+        "nome": "Saneamento",
+        "cred": 4,
+        "req": [
+          [
+            "ENS5101"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "obrigatoria",
+        "fase": 7,
+        "rol": null
+      },
+      {
+        "id": "ECV2801",
+        "nome": "Orçamento de Obras",
+        "cred": 3,
+        "req": [
+          [
+            "ECV2606",
+            "ECV2607"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "obrigatoria",
+        "fase": 8,
+        "rol": null
+      },
+      {
+        "id": "ECV2802",
+        "nome": "Pavimentação",
+        "cred": 4,
+        "req": [
+          [
+            "ECV2702"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "obrigatoria",
+        "fase": 8,
+        "rol": null
+      },
+      {
+        "id": "ECV2803",
+        "nome": "Planejamento de Obras",
+        "cred": 3,
+        "req": [
+          [
+            "ECV2606",
+            "ECV2607"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "obrigatoria",
+        "fase": 8,
+        "rol": null
+      },
+      {
+        "id": "ECV2901",
+        "nome": "Legislação e Segurança do Trabalho",
+        "cred": 3,
+        "req": [
+          [
+            "ECV2606",
+            "ECV2607"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "obrigatoria",
+        "fase": 9,
+        "rol": null
+      },
+      {
+        "id": "ECV2902",
+        "nome": "Obras de Engenharia e Impacto Ambiental",
+        "cred": 2,
+        "req": [
+          [
+            "ECV2402"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "obrigatoria",
+        "fase": 9,
+        "rol": null
+      },
+      {
+        "id": "ECV2903",
+        "nome": "TCC: Projeto Integrador I",
+        "cred": 4,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "obrigatoria",
+        "fase": 9,
+        "rol": null
+      },
+      {
+        "id": "ECV2001",
+        "nome": "Estágio Profissionalizante Supervisionado",
+        "cred": 12,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "obrigatoria",
+        "fase": 10,
+        "rol": null
+      },
+      {
+        "id": "ECV2002",
+        "nome": "TCC: Projeto Integrador II",
+        "cred": 4,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "obrigatoria",
+        "fase": 10,
+        "rol": null
+      },
+      {
+        "id": "ECV2811",
+        "nome": "Construção Pré-Fabricada",
+        "cred": 3,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Outras"
+      },
+      {
+        "id": "ECV2812",
+        "nome": "Ferramentas Computacionais Aplicadas à Engenharia Civil",
+        "cred": 3,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Outras"
+      },
+      {
+        "id": "ECV2813",
+        "nome": "Gerenciamento da Construção",
+        "cred": 3,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Outras"
+      },
+      {
+        "id": "ECV2814",
+        "nome": "Instalações Prediais Especiais",
+        "cred": 3,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Outras"
+      },
+      {
+        "id": "ECV2911",
+        "nome": "Materiais não Convencionais Sustentáveis",
+        "cred": 3,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Outras"
+      },
+      {
+        "id": "ECV2912",
+        "nome": "Patologia das Construções",
+        "cred": 3,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Outras"
+      },
+      {
+        "id": "ECV2913",
+        "nome": "Sustentabilidade em Edificações",
+        "cred": 3,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Outras"
+      },
+      {
+        "id": "ECV2914",
+        "nome": "Tecnologia de Concretos",
+        "cred": 3,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Outras"
+      }
+    ]
+  },
+  "sin_2027": {
+    "id": "sin_2027",
+    "nome": "Sistemas de Informação (noturno, currículo 2027.1)",
+    "centro": "CTC",
+    "codigoCurso": "238",
+    "curriculo": "20271",
+    "limites": {
+      "cargaOptativas": 288,
+      "horasEstagio": 324,
+      "horasTCC": 126
+    },
+    "disciplinas": [
+      {
+        "id": "CAD5240",
+        "nome": "Aspectos Comportamentais do Empreendedor",
+        "cred": 2,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "obrigatoria",
+        "fase": 1,
+        "rol": null
+      },
+      {
+        "id": "EGC5039",
+        "nome": "Teoria Geral dos Sistemas (EXT 18h-a)",
+        "cred": 4,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "obrigatoria",
+        "fase": 1,
+        "rol": null
+      },
+      {
+        "id": "INE5601",
+        "nome": "Fundamentos Matemáticos da Informática",
+        "cred": 4,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [
+          [
+            "INE5403"
+          ]
+        ],
+        "tipo": "obrigatoria",
+        "fase": 1,
+        "rol": null
+      },
+      {
+        "id": "INE5602",
+        "nome": "Introdução à Informática",
+        "cred": 4,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "obrigatoria",
+        "fase": 1,
+        "rol": null
+      },
+      {
+        "id": "INE5603",
+        "nome": "Introdução à Programação Orientada a Objetos",
+        "cred": 6,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [
+          [
+            "INE5382"
+          ],
+          [
+            "INE5402"
+          ]
+        ],
+        "tipo": "obrigatoria",
+        "fase": 1,
+        "rol": null
+      },
+      {
+        "id": "CAD5103",
+        "nome": "Administração I",
+        "cred": 4,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [
+          [
+            "CAD7001"
+          ]
+        ],
+        "tipo": "obrigatoria",
+        "fase": 2,
+        "rol": null
+      },
+      {
+        "id": "EGC5040",
+        "nome": "Marketing Pessoal e Empreendedorismo (EXT 18h-a)",
+        "cred": 2,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "obrigatoria",
+        "fase": 2,
+        "rol": null
+      },
+      {
+        "id": "INE5605",
+        "nome": "Desenvolvimento de Sistemas Orientados a Objetos I",
+        "cred": 6,
+        "req": [
+          [
+            "INE5603"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [
+          [
+            "INE5383"
+          ],
+          [
+            "INE5404"
+          ]
+        ],
+        "tipo": "obrigatoria",
+        "fase": 2,
+        "rol": null
+      },
+      {
+        "id": "INE5606",
+        "nome": "Probabilidade e Estatística",
+        "cred": 4,
+        "req": [
+          [
+            "INE5601"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [
+          [
+            "INE5111"
+          ],
+          [
+            "INE5405"
+          ]
+        ],
+        "tipo": "obrigatoria",
+        "fase": 2,
+        "rol": null
+      },
+      {
+        "id": "INE5607",
+        "nome": "Organização e Arquitetura de Computadores",
+        "cred": 4,
+        "req": [
+          [
+            "INE5602",
+            "INE5603"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [
+          [
+            "INE5411"
+          ]
+        ],
+        "tipo": "obrigatoria",
+        "fase": 2,
+        "rol": null
+      },
+      {
+        "id": "EGC5041",
+        "nome": "Geração de Ideias e Criatividade em Informática (EXT 36h-a)",
+        "cred": 3,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "obrigatoria",
+        "fase": 3,
+        "rol": null
+      },
+      {
+        "id": "EPS7076",
+        "nome": "Gestão Econômica e de Investimentos",
+        "cred": 3,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "obrigatoria",
+        "fase": 3,
+        "rol": null
+      },
+      {
+        "id": "INE5609",
+        "nome": "Estruturas de Dados",
+        "cred": 6,
+        "req": [
+          [
+            "INE5605"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [
+          [
+            "INE5384"
+          ],
+          [
+            "INE5408"
+          ]
+        ],
+        "tipo": "obrigatoria",
+        "fase": 3,
+        "rol": null
+      },
+      {
+        "id": "INE5646",
+        "nome": "Programação para Web",
+        "cred": 4,
+        "req": [
+          [
+            "INE5605"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "obrigatoria",
+        "fase": 3,
+        "rol": null
+      },
+      {
+        "id": "INE5649",
+        "nome": "Técnicas Estatísticas de Predição",
+        "cred": 4,
+        "req": [
+          [
+            "INE5606"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [
+          [
+            "INE5618"
+          ]
+        ],
+        "tipo": "obrigatoria",
+        "fase": 3,
+        "rol": null
+      },
+      {
+        "id": "INE5608",
+        "nome": "Análise e Projeto de Sistemas",
+        "cred": 4,
+        "req": [
+          [
+            "INE5609"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [
+          [
+            "INE5417"
+          ]
+        ],
+        "tipo": "obrigatoria",
+        "fase": 4,
+        "rol": null
+      },
+      {
+        "id": "INE5611",
+        "nome": "Sistemas Operacionais",
+        "cred": 4,
+        "req": [
+          [
+            "INE5607",
+            "INE5609"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "obrigatoria",
+        "fase": 4,
+        "rol": null
+      },
+      {
+        "id": "INE5613",
+        "nome": "Bancos de Dados I",
+        "cred": 4,
+        "req": [
+          [
+            "INE5609"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [
+          [
+            "INE5423"
+          ]
+        ],
+        "tipo": "obrigatoria",
+        "fase": 4,
+        "rol": null
+      },
+      {
+        "id": "INE5659",
+        "nome": "Gestão Estratégica de Tecnologias, Informação e Comunicação",
+        "cred": 4,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [
+          [
+            "INE5655"
+          ]
+        ],
+        "tipo": "obrigatoria",
+        "fase": 4,
+        "rol": null
+      },
+      {
+        "id": "INE5670",
+        "nome": "Desenvolvimento de Sistemas Móveis e Embarcados",
+        "cred": 4,
+        "req": [
+          [
+            "INE5646"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [
+          [
+            "INE5612"
+          ]
+        ],
+        "tipo": "obrigatoria",
+        "fase": 4,
+        "rol": null
+      },
+      {
+        "id": "INE5614",
+        "nome": "Engenharia de Software",
+        "cred": 4,
+        "req": [
+          [
+            "INE5608"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [
+          [
+            "INE5419"
+          ]
+        ],
+        "tipo": "obrigatoria",
+        "fase": 5,
+        "rol": null
+      },
+      {
+        "id": "INE5615",
+        "nome": "Redes de Computadores",
+        "cred": 4,
+        "req": [
+          [
+            "INE5611"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "obrigatoria",
+        "fase": 5,
+        "rol": null
+      },
+      {
+        "id": "INE5616",
+        "nome": "Bancos de Dados II",
+        "cred": 4,
+        "req": [
+          [
+            "INE5613"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [
+          [
+            "INE5432"
+          ]
+        ],
+        "tipo": "obrigatoria",
+        "fase": 5,
+        "rol": null
+      },
+      {
+        "id": "INE5645",
+        "nome": "Programação Paralela e Distribuída",
+        "cred": 4,
+        "req": [
+          [
+            "INE5611"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "obrigatoria",
+        "fase": 5,
+        "rol": null
+      },
+      {
+        "id": "INE5681",
+        "nome": "Modelagem e Automação de Processos de Negócios",
+        "cred": 4,
+        "req": [
+          [
+            "INE5608"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "obrigatoria",
+        "fase": 5,
+        "rol": null
+      },
+      {
+        "id": "INE5600",
+        "nome": "Bancos de Dados III",
+        "cred": 2,
+        "req": [
+          [
+            "INE5616"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [
+          [
+            "INE5623"
+          ]
+        ],
+        "tipo": "obrigatoria",
+        "fase": 6,
+        "rol": null
+      },
+      {
+        "id": "INE5619",
+        "nome": "Administração e Gerência de Redes de Computadores",
+        "cred": 4,
+        "req": [
+          [
+            "INE5615"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "obrigatoria",
+        "fase": 6,
+        "rol": null
+      },
+      {
+        "id": "INE5622",
+        "nome": "Introdução a Compiladores",
+        "cred": 4,
+        "req": [
+          [
+            "INE5609"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "obrigatoria",
+        "fase": 6,
+        "rol": null
+      },
+      {
+        "id": "INE5624",
+        "nome": "Engenharia de Usabilidade",
+        "cred": 4,
+        "req": [
+          [
+            "INE5614",
+            "INE5670"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "obrigatoria",
+        "fase": 6,
+        "rol": null
+      },
+      {
+        "id": "INE5688",
+        "nome": "Informática e Sociedade (EXT 18h-a)",
+        "cred": 2,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "obrigatoria",
+        "fase": 6,
+        "rol": null
+      },
+      {
+        "id": "INE5689",
+        "nome": "Computação Distribuída (EXT 18h-a)",
+        "cred": 4,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "obrigatoria",
+        "fase": 6,
+        "rol": null
+      },
+      {
+        "id": "INE5617",
+        "nome": "Gerência de Projetos",
+        "cred": 4,
+        "req": [
+          [
+            "INE5614"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [
+          [
+            "INE5427"
+          ]
+        ],
+        "tipo": "obrigatoria",
+        "fase": 7,
+        "rol": null
+      },
+      {
+        "id": "INE5638",
+        "nome": "Introdução a Projetos",
+        "cred": 1,
+        "req": [
+          [
+            "INE5614"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [
+          [
+            "INE5453"
+          ]
+        ],
+        "tipo": "obrigatoria",
+        "fase": 7,
+        "rol": null
+      },
+      {
+        "id": "INE5664",
+        "nome": "Aprendizado de Máquina",
+        "cred": 4,
+        "req": [
+          [
+            "INE5405"
+          ],
+          [
+            "INE5606"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "obrigatoria",
+        "fase": 7,
+        "rol": null
+      },
+      {
+        "id": "INE5680",
+        "nome": "Segurança da Informação e de Redes",
+        "cred": 4,
+        "req": [
+          [
+            "INE5615",
+            "INE5645"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [
+          [
+            "INE5429"
+          ]
+        ],
+        "tipo": "obrigatoria",
+        "fase": 7,
+        "rol": null
+      },
+      {
+        "id": "INE5690",
+        "nome": "Sistemas Inteligentes (EXT 18h-a)",
+        "cred": 4,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "obrigatoria",
+        "fase": 7,
+        "rol": null
+      },
+      {
+        "id": "EGC5010",
+        "nome": "Plano de Negócios em Informática",
+        "cred": 2,
+        "req": [
+          [
+            "CAD5103",
+            "CAD5240"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [
+          [
+            "INE5629"
+          ]
+        ],
+        "tipo": "obrigatoria",
+        "fase": 8,
+        "rol": null
+      },
+      {
+        "id": "INE5631",
+        "nome": "Projetos I",
+        "cred": 8,
+        "req": [
+          [
+            "INE5617",
+            "INE5638"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "obrigatoria",
+        "fase": 8,
+        "rol": null
+      },
+      {
+        "id": "INE5691",
+        "nome": "Projeto em Ciência de Dados (EXT 36h-a)",
+        "cred": 4,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "obrigatoria",
+        "fase": 8,
+        "rol": null
+      },
+      {
+        "id": "INE5660",
+        "nome": "Projetos II",
+        "cred": 13,
+        "req": [
+          [
+            "INE5631"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "obrigatoria",
+        "fase": 9,
+        "rol": null
+      },
+      {
+        "id": "ANT7003",
+        "nome": "Relações Inter-étnicas",
+        "cred": 4,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Outras"
+      },
+      {
+        "id": "CAD5106",
+        "nome": "Teoria Geral da Administração",
+        "cred": 4,
+        "req": [
+          [
+            "CAD5103"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Outras"
+      },
+      {
+        "id": "CAD5213",
+        "nome": "Organização, Sistemas e Métodos",
+        "cred": 4,
+        "req": [
+          [
+            "CAD5103"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [
+          [
+            "CAD7213"
+          ]
+        ],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Outras"
+      },
+      {
+        "id": "CAD5241",
+        "nome": "Recursos Humanos em Informática",
+        "cred": 4,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Outras"
+      },
+      {
+        "id": "CAD8051",
+        "nome": "Direitos Humanos nas Organizações",
+        "cred": 2,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Outras"
+      },
+      {
+        "id": "DAS5319",
+        "nome": "Integração de Sistemas Industriais e Empresariais",
+        "cred": 4,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Outras"
+      },
+      {
+        "id": "EGC5001",
+        "nome": "Fundamentos de Gestão do Conhecimento",
+        "cred": 4,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Outras"
+      },
+      {
+        "id": "EGC5003",
+        "nome": "Fundamentos de Engenharia do Conhecimento",
+        "cred": 4,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Outras"
+      },
+      {
+        "id": "EGC5008",
+        "nome": "Qualidade da Informação",
+        "cred": 4,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [
+          [
+            "INE5647"
+          ]
+        ],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Outras"
+      },
+      {
+        "id": "EGC5011",
+        "nome": "Web Semântica, Ontologias e Sistemas de Informação",
+        "cred": 4,
+        "req": [
+          [
+            "INE5611"
+          ],
+          [
+            "INE5670"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [
+          [
+            "INE5650"
+          ]
+        ],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Outras"
+      },
+      {
+        "id": "EGC5016",
+        "nome": "Planejamento de Sistemas de Informação e Conhecimento",
+        "cred": 2,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Outras"
+      },
+      {
+        "id": "EGC5017",
+        "nome": "Comércio Eletrônico",
+        "cred": 4,
+        "req": [
+          [
+            "INE5625"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [
+          [
+            "INE5641"
+          ]
+        ],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Outras"
+      },
+      {
+        "id": "EGC5018",
+        "nome": "Introdução a Gestão da Inovação",
+        "cred": 4,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Outras"
+      },
+      {
+        "id": "EGC5028",
+        "nome": "Habitats de Inovação",
+        "cred": 4,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Outras"
+      },
+      {
+        "id": "EGC5029",
+        "nome": "Gestão da Sustentabilidade",
+        "cred": 2,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Outras"
+      },
+      {
+        "id": "EGC5038",
+        "nome": "Governança da Informação e Conhecimento",
+        "cred": 4,
+        "req": [
+          [
+            "EGC5015"
+          ]
+        ],
+        "reqHoras": 500,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Outras"
+      },
+      {
+        "id": "EPS7052",
+        "nome": "Tópicos Especiais em Engenharia Organizacional",
+        "cred": 3,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Outras"
+      },
+      {
+        "id": "INE5376",
+        "nome": "Tópicos Especiais em Software Aplicativo I",
+        "cred": 2,
+        "req": [
+          [
+            "INE5608"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Outras"
+      },
+      {
+        "id": "INE5413",
+        "nome": "Grafos",
+        "cred": 4,
+        "req": [
+          [
+            "INE5601",
+            "INE5609"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [
+          [
+            "INE5312"
+          ]
+        ],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Outras"
+      },
+      {
+        "id": "INE5454",
+        "nome": "Tópicos Especiais em Gerência de Dados",
+        "cred": 4,
+        "req": [
+          [
+            "INE5613"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Outras"
+      },
+      {
+        "id": "INE5455",
+        "nome": "Testes de Software",
+        "cred": 4,
+        "req": [
+          [
+            "INE5417"
+          ],
+          [
+            "INE5608"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Outras"
+      },
+      {
+        "id": "INE5458",
+        "nome": "Tecnologias Blockchain e Criptomoedas",
+        "cred": 4,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Outras"
+      },
+      {
+        "id": "INE5628",
+        "nome": "Sistemas Multiagentes",
+        "cred": 4,
+        "req": [
+          [
+            "INE5625"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Outras"
+      },
+      {
+        "id": "INE5636",
+        "nome": "Paradigmas de Programação",
+        "cred": 4,
+        "req": [
+          [
+            "INE5609"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [
+          [
+            "INE5416"
+          ]
+        ],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Outras"
+      },
+      {
+        "id": "INE5639",
+        "nome": "Sistemas Multimídia",
+        "cred": 4,
+        "req": [
+          [
+            "INE5615"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [
+          [
+            "INE5431"
+          ]
+        ],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Outras"
+      },
+      {
+        "id": "INE5640",
+        "nome": "Computação Móvel",
+        "cred": 4,
+        "req": [
+          [
+            "INE5625"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Outras"
+      },
+      {
+        "id": "INE5642",
+        "nome": "Gerência de Redes de Telecomunicações",
+        "cred": 4,
+        "req": [
+          [
+            "INE5619"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Outras"
+      },
+      {
+        "id": "INE5648",
+        "nome": "Gerenciamento do Relacionamento com o Cliente",
+        "cred": 2,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Outras"
+      },
+      {
+        "id": "INE5653",
+        "nome": "Introdução à Internacionalização e Localização de Software",
+        "cred": 2,
+        "req": [
+          [
+            "INE5614"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Outras"
+      },
+      {
+        "id": "INE5656",
+        "nome": "Introdução à Lógica Simbólica",
+        "cred": 2,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Outras"
+      },
+      {
+        "id": "INE5657",
+        "nome": "Tecnologia da Informação e Governança",
+        "cred": 4,
+        "req": [
+          [
+            "INE5617"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Outras"
+      },
+      {
+        "id": "INE5658",
+        "nome": "Lógica Simbólica II",
+        "cred": 2,
+        "req": [
+          [
+            "INE5656"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Outras"
+      },
+      {
+        "id": "INE5661",
+        "nome": "Tópicos Avançados em Sistemas de Informação I",
+        "cred": 2,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Outras"
+      },
+      {
+        "id": "INE5662",
+        "nome": "Tópicos Avançados em Sistemas de Informação II",
+        "cred": 4,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Outras"
+      },
+      {
+        "id": "INE5671",
+        "nome": "Programa de Intercâmbio I",
+        "cred": 0,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Outras"
+      },
+      {
+        "id": "INE5672",
+        "nome": "Programa de Intercâmbio II",
+        "cred": 0,
+        "req": [
+          [
+            "INE5671"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Outras"
+      },
+      {
+        "id": "INE5673",
+        "nome": "Atividades Complementares: Ensino",
+        "cred": 0,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Outras"
+      },
+      {
+        "id": "INE5674",
+        "nome": "Atividades Complementares: Pesquisa",
+        "cred": 0,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Outras"
+      },
+      {
+        "id": "INE5675",
+        "nome": "Atividades Complementares: Extensão",
+        "cred": 0,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Outras"
+      },
+      {
+        "id": "INE5676",
+        "nome": "Atividades Complementares: Vivência Profissional",
+        "cred": 0,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Outras"
+      },
+      {
+        "id": "INE5677",
+        "nome": "Atividades Complementares: Voluntariado",
+        "cred": 0,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Outras"
+      },
+      {
+        "id": "INE5678",
+        "nome": "Porgrama de Intercâmbio III",
+        "cred": 0,
+        "req": [
+          [
+            "INE5672"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Outras"
+      },
+      {
+        "id": "INE5682",
+        "nome": "Desenvolvimento Orientado a Componentes com UML",
+        "cred": 4,
+        "req": [
+          [
+            "INE5608"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Outras"
+      },
+      {
+        "id": "INE5683",
+        "nome": "Introdução à Pesquisa Operacional",
+        "cred": 4,
+        "req": [
+          [
+            "INE5403",
+            "INE5408"
+          ],
+          [
+            "INE5403",
+            "INE5609"
+          ],
+          [
+            "INE5601",
+            "INE5408"
+          ],
+          [
+            "INE5601",
+            "INE5609"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Outras"
+      },
+      {
+        "id": "INE5684",
+        "nome": "Tópicos Especiais em Modelagem Estatística",
+        "cred": 4,
+        "req": [
+          [
+            "INE5649"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Outras"
+      },
+      {
+        "id": "INE5685",
+        "nome": "Teoria dos Conjuntos",
+        "cred": 4,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Outras"
+      },
+      {
+        "id": "INE5686",
+        "nome": "Metodologia Científica",
+        "cred": 3,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Outras"
+      },
+      {
+        "id": "LSB7244",
+        "nome": "Língua Brasileira de Sinais - Libras I (PCC 18h-a)",
+        "cred": 4,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [
+          [
+            "LSB7904"
+          ]
+        ],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Outras"
+      },
+      {
+        "id": "PSI5910",
+        "nome": "Temas em psicologia: Orientação e Planejamento de Carreira",
+        "cred": 2,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Outras"
+      },
+      {
+        "id": "PSI7002",
+        "nome": "Psicologia Organizacional",
+        "cred": 4,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Outras"
       }
     ]
   }

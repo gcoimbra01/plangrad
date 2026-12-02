@@ -34,6 +34,25 @@ function loadPdf(file) {
   });
 }
 
+// Lê da capa (página 1) o código do curso e a versão do currículo:
+// "Curso: 203 - ENGENHARIA MECÂNICA", "Currículo: 20251".
+function lerCapa(data) {
+  const frags = data.Pages[0].Texts.map((t) => ({ x: t.x, y: t.y, s: decodeURIComponent(t.R[0].T).trim() }));
+  const valorAoLado = (rotulo) => {
+    const r = frags.find((f) => f.s.startsWith(rotulo));
+    if (!r) return null;
+    const resto = r.s.slice(rotulo.length).trim();
+    if (resto) return resto;
+    const prox = frags
+      .filter((f) => Math.abs(f.y - r.y) < 0.6 && f.x > r.x)
+      .sort((a, b) => a.x - b.x)[0];
+    return prox ? prox.s : null;
+  };
+  const curso = valorAoLado("Curso:") || "";
+  const versao = valorAoLado("Currículo:") || "";
+  return { codigo: (curso.match(/^\d+/) || [""])[0], curso: curso.replace(/^\d+\s*-\s*/, ""), versao };
+}
+
 // Agrupa os fragmentos de texto de uma página em linhas visuais (cluster por y)
 function buildRows(page) {
   const frags = page.Texts.map((t) => ({
@@ -311,11 +330,16 @@ function parseCurriculum(pdfData, cursoKey, nomeCurso, centro) {
     };
   });
 
+  const capa = lerCapa(pdfData);
+  if (!/^\d{5}$/.test(capa.versao)) warnings.push(`capa: versão do currículo não lida ("${capa.versao}")`);
+
   return {
     curso: {
       id: cursoKey,
       nome: nomeCurso,
       centro,
+      codigoCurso: capa.codigo,
+      curriculo: capa.versao, // "20071" = currículo de quem entrou a partir de 2007.1
       limites,
       disciplinas,
     },
@@ -346,6 +370,10 @@ const CURSOS_CONFIG = [
   { file: "CURRICULO_ENGENHARIA_ELETRÔNICA_20092.pdf.PDF", key: "eletronica", nome: "Engenharia Eletrônica", centro: "CTC" },
   { file: "CURRICULO_ENGENHARIA_DE_MATERIAIS_[SEMESTRAL]_20181.pdf.PDF", key: "materiais", nome: "Engenharia de Materiais", centro: "CTC" },
   { file: "CURRICULO_SISTEMAS_DE_INFORMAÇÃO_(NOTURNO)_20111.pdf.PDF", key: "sin", nome: "Sistemas de Informação (noturno)", centro: "CTC" },
+  // Currículos de quem entra a partir de 2027.1 (a página inicial escolhe pela data de entrada)
+  { file: "CURRICULO_CIÊNCIAS_DA_COMPUTAÇÃO_20271.pdf.PDF", key: "cco_2027", nome: "Ciências da Computação (currículo 2027.1)", centro: "CTC" },
+  { file: "CURRICULO_ENGENHARIA_CIVIL_20271.pdf.PDF", key: "civil_2027", nome: "Engenharia Civil (currículo 2027.1)", centro: "CTC" },
+  { file: "CURRICULO_SISTEMAS_DE_INFORMAÇÃO_(NOTURNO)_20271.pdf.PDF", key: "sin_2027", nome: "Sistemas de Informação (noturno, currículo 2027.1)", centro: "CTC" },
 ];
 
 async function main() {
@@ -378,4 +406,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { loadPdf, parseCurriculum, CURSOS_CONFIG, curriculosDir };
+module.exports = { loadPdf, parseCurriculum, lerCapa, CURSOS_CONFIG, curriculosDir };

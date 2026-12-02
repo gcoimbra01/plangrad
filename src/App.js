@@ -2,7 +2,7 @@
 import React, { useState, useMemo, useEffect, useRef } from "react";
 import "./styles.css";
 // Importando os dados do arquivo separado (database.js)
-import { CURSOS, CENTROS } from "./database";
+import { CURSOS } from "./database";
 import GradeHoraria from "./Grade";
 import Relatorio from "./Relatorio";
 import { useIsMobile } from "./useMedia";
@@ -18,6 +18,9 @@ import {
 } from "./sugestao";
 import { EVENTOS, NOME_ABA, rastreio } from "./rastreio";
 import { useEventoAoParar } from "./useRastreio";
+import Cabecalho from "./Cabecalho";
+import Inicio, { PaginaSemCurso } from "./Inicio";
+import { formatarCurriculo, itemDaChave, lerEscolhaSalva, salvarEscolha } from "./cursos";
 
 const FASES = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
 
@@ -74,11 +77,13 @@ function BotaoProxima({ cor, onClick, children }) {
 function Planejador({
   cursoKey,
   cursoNome,
+  curriculo,
   db,
   limites,
-  onCursoChange,
-  listaCursos,
   espCred,
+  escolha,
+  abaInicial,
+  onConfirmarCurso,
 }) {
   // Carrega memoria do navegador ou inicia vazio
   const [done, setDone] = useState(
@@ -91,8 +96,8 @@ function Planejador({
   const [sel, setSel] = useState([]);
   // Matéria sob o mouse (só desktop): dispara o preview amarelo/laranja/vermelho
   const [hoverId, setHoverId] = useState(null);
-  const [mode, setMode] = useState("detalhes");
-  const [filtroCentro, setFiltroCentro] = useState("");
+  // "detalhes" (Início) ao voltar ao site; "historico" logo depois de escolher o curso
+  const [mode, setMode] = useState(abaInicial || "detalhes");
   const [buscaOptativa, setBuscaOptativa] = useState("");
   // Gate do Planejar: quem entra com o Histórico vazio precisa ou preencher o
   // Histórico ou optar explicitamente por continuar sem ele. A escolha fica
@@ -629,10 +634,6 @@ function Planejador({
   };
 
   // --- VISUAL ---
-  const cursosFiltrados = Object.entries(listaCursos).filter(([key, info]) => {
-    if (!filtroCentro) return true;
-    return info.centro === filtroCentro;
-  });
 
   return (
     <div
@@ -660,63 +661,12 @@ function Planejador({
           zIndex: 100,
         }}
       >
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-            flexWrap: "wrap",
-            gap: "10px",
-          }}
-        >
-          <h1 style={{ color: "#1e3a8a", margin: "0", fontSize: "1.2rem" }}>
-            {cursoNome}
-          </h1>
-          <div
-            style={{
-              display: "flex",
-              gap: "4px",
-              flexWrap: "wrap",
-              alignItems: "center",
-            }}
-          >
-            {[
-              ["detalhes", "0. Início", "#1e3a8a"],
-              ["historico", "1. Histórico", "#374151"],
-              ["planejamento", "2. Planejar", "#db2777"],
-              ["grade", "3. Grade", "#059669"],
-              ["relatorio", "4. Relatório", "#1e3a8a"],
-            ].map(([m, rotulo, cor], i) => (
-              <React.Fragment key={m}>
-                {i > 0 && (
-                  <span
-                    style={{
-                      color: "#9ca3af",
-                      fontSize: isMobile ? "0.7rem" : "0.9rem",
-                      userSelect: "none",
-                    }}
-                  >
-                    ›
-                  </span>
-                )}
-                <button
-                  onClick={() => irParaAba(m)}
-                  style={{
-                    padding: isMobile ? "6px 9px" : "8px 12px",
-                    borderRadius: "5px",
-                    border: "none",
-                    cursor: "pointer",
-                    fontSize: isMobile ? "0.75rem" : undefined,
-                    background: mode === m ? cor : "#e5e7eb",
-                    color: mode === m ? "white" : "black",
-                  }}
-                >
-                  {rotulo}
-                </button>
-              </React.Fragment>
-            ))}
-          </div>
-        </div>
+        <Cabecalho
+          titulo={cursoNome}
+          subtitulo={curriculo ? `currículo ${formatarCurriculo(curriculo)}` : null}
+          mode={mode}
+          onAba={irParaAba}
+        />
         {mode === "planejamento" && (
           <div
             style={{
@@ -881,383 +831,18 @@ function Planejador({
       )}
 
       {mode === "detalhes" && (
-        <div
-          style={{
-            maxWidth: "800px",
-            margin: "0 auto",
-            background: "white",
-            padding: "30px",
-            borderRadius: "10px",
-            boxShadow: "0 2px 10px rgba(0,0,0,0.1)",
+        <Inicio
+          cursoKey={cursoKey}
+          escolha={escolha}
+          feitas={done.length}
+          noPlano={plan.length}
+          onConfirmar={(nova) => {
+            onConfirmarCurso(nova);
+            // mesmo curso: o Planejador não é recriado, então troca de aba aqui
+            if (nova.key === cursoKey) irParaAba("historico");
           }}
-        >
-          <h2
-            style={{
-              color: "#1e3a8a",
-              borderBottom: "2px solid #eee",
-              paddingBottom: "10px",
-            }}
-          >
-            PlanGrad — planeje sua grade na UFSC
-          </h2>
-
-          <p style={{ lineHeight: "1.6", color: "#444", fontSize: "1.05rem" }}>
-            Monte o seu semestre com calma: veja o que já cursou, descubra o que
-            consegue pegar agora e encaixe os horários com turmas reais. Feito
-            por um aluno, para alunos.
-          </p>
-          <p style={{ lineHeight: "1.6", color: "#444" }}>
-            Para estudantes de graduação da UFSC que querem enxergar o curso
-            inteiro num lugar só e decidir com segurança as matérias do próximo
-            semestre. Hoje cobre 17 cursos do CTC.
-          </p>
-
-          {/* 4 passos, cada um com bolinha na cor da aba */}
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: isMobile ? "1fr" : "repeat(2, 1fr)",
-              gap: "12px",
-              margin: "24px 0",
-            }}
-          >
-            {[
-              ["1", "#374151", "Histórico", "Marque as matérias que você já passou. É isso que destranca as próximas."],
-              ["2", "#db2777", "Planejar", "Veja o que você já pode cursar e monte a lista do próximo semestre."],
-              ["3", "#059669", "Grade", "Escolha as turmas e encaixe os horários, sem conflito, com dados reais."],
-              ["4", "#1e3a8a", "Relatório", "Baixe tudo em PDF ou .txt para levar na hora da matrícula."],
-            ].map(([num, cor, titulo, texto]) => (
-              <div
-                key={num}
-                style={{
-                  display: "flex",
-                  gap: "12px",
-                  alignItems: "flex-start",
-                  padding: "14px",
-                  background: "#f9fafb",
-                  border: "1px solid #eee",
-                  borderRadius: "8px",
-                }}
-              >
-                <div
-                  style={{
-                    flexShrink: 0,
-                    width: "28px",
-                    height: "28px",
-                    borderRadius: "50%",
-                    background: cor,
-                    color: "white",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    fontWeight: "bold",
-                    fontSize: "0.9rem",
-                  }}
-                >
-                  {num}
-                </div>
-                <div
-                  style={{
-                    lineHeight: "1.45",
-                    color: "#444",
-                    fontSize: "0.9rem",
-                  }}
-                >
-                  <strong style={{ color: cor }}>{titulo}</strong>
-                  <br />
-                  {texto}
-                </div>
-              </div>
-            ))}
-          </div>
-
-          {/* Credibilidade e privacidade */}
-          <div
-            style={{
-              margin: "20px 0",
-              padding: "16px",
-              background: "#f3f4f6",
-              borderRadius: "8px",
-              lineHeight: "1.6",
-              color: "#444",
-              fontSize: "0.9rem",
-            }}
-          >
-            <p style={{ marginTop: 0 }}>
-              <strong>De onde vêm os dados.</strong> Os currículos saem do CAGR
-              (currículo oficial de cada curso) e as turmas e horários vêm do
-              projeto MatrUFSC. Este site não tem vínculo oficial com a UFSC — na
-              dúvida, confirme sempre no CAGR.
-            </p>
-            <p style={{ marginBottom: 0 }}>
-              <strong>Seus dados ficam só no seu navegador.</strong> Nada é
-              enviado para nenhum servidor: tudo que você marca fica salvo aqui
-              no seu aparelho, e você pode apagar quando quiser na aba Relatório.
-            </p>
-          </div>
-
-          <div
-            style={{
-              margin: "20px 0",
-              padding: "15px",
-              background: "#fef9c3",
-              borderLeft: "5px solid #eab308",
-              borderRadius: "4px",
-              color: "#854d0e",
-              lineHeight: "1.5",
-            }}
-          >
-            <strong>⚠️ Atenção:</strong> sou estudante de Engenharia de Produção
-            e ainda estou aprendendo a programar (com uma boa ajuda de IA). Pode
-            haver erros — sempre confira os dados com o currículo oficial no
-            CAGR.
-          </div>
-
-          {/* Roadmap / o que ainda está em construção (versão de testes) */}
-          <div
-            style={{
-              margin: "20px 0",
-              padding: "16px",
-              background: "#eff6ff",
-              borderLeft: "5px solid #1e3a8a",
-              borderRadius: "4px",
-              color: "#1e3a54",
-              lineHeight: "1.55",
-            }}
-          >
-            <p style={{ marginTop: 0, marginBottom: "8px" }}>
-              <strong>🚧 Versão de testes (MVP).</strong> Algumas partes ainda
-              estão cruas e outras vêm por aí. Se você está testando, é bom saber:
-            </p>
-            <ul style={{ margin: 0, paddingLeft: "20px", fontSize: "0.9rem" }}>
-              <li>
-                <strong>Optativas:</strong> a busca de optativas está numa versão
-                inicial (V0) e ainda é bem limitada — vai melhorar.
-              </li>
-              <li>
-                <strong>Curso inteiro:</strong> em breve, um planejador que monta a
-                grade de todos os semestres até a formatura (hoje a sugestão cobre
-                um semestre por vez).
-              </li>
-              <li>
-                <strong>Salvar grades:</strong> em breve dará para salvar várias
-                versões da grade de horários e alternar entre elas.
-              </li>
-              <li>
-                <strong>Mais cursos:</strong> por enquanto só os 17 cursos do CTC;
-                outros centros virão depois.
-              </li>
-            </ul>
-          </div>
-
-          <div
-            style={{
-              background: "#f3f4f6",
-              padding: "20px",
-              borderRadius: "8px",
-              border: "1px solid #ddd",
-            }}
-          >
-            <h3 style={{ marginTop: 0, color: "#333" }}>
-              Comece aqui: escolha seu curso
-            </h3>
-            <div style={{ marginBottom: "15px" }}>
-              <label
-                style={{
-                  display: "block",
-                  marginBottom: "5px",
-                  fontWeight: "bold",
-                  color: "#555",
-                }}
-              >
-                1. Selecione o Centro:
-              </label>
-              <select
-                value={filtroCentro}
-                onChange={(e) => setFiltroCentro(e.target.value)}
-                style={{
-                  width: "100%",
-                  padding: "10px",
-                  borderRadius: "5px",
-                  border: "1px solid #ccc",
-                  fontSize: "1rem",
-                  cursor: "pointer",
-                }}
-              >
-                <option value="">Todos os Centros</option>
-                {CENTROS.map((c) => (
-                  <option key={c} value={c}>
-                    {c}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div>
-              <label
-                style={{
-                  display: "block",
-                  marginBottom: "5px",
-                  fontWeight: "bold",
-                  color: "#555",
-                }}
-              >
-                2. Selecione o Curso:
-              </label>
-              <select
-                value={cursoKey}
-                onChange={(e) => onCursoChange(e.target.value)}
-                style={{
-                  width: "100%",
-                  padding: "10px",
-                  borderRadius: "5px",
-                  border: "1px solid #ccc",
-                  fontSize: "1rem",
-                  cursor: "pointer",
-                }}
-              >
-                {cursosFiltrados.length === 0 ? (
-                  <option disabled>Nenhum curso encontrado neste centro</option>
-                ) : (
-                  <>
-                    <option value="" disabled>
-                      Selecione o curso...
-                    </option>
-                    {cursosFiltrados.map(([key, info]) => (
-                      <option key={key} value={key}>
-                        {info.nome}
-                      </option>
-                    ))}
-                  </>
-                )}
-              </select>
-            </div>
-            <div
-              style={{
-                marginTop: "12px",
-                fontSize: "0.85rem",
-                color: "#555",
-              }}
-            >
-              Curso ativo: <strong>{cursoNome}</strong>. Todos os dados abaixo
-              são deste curso.
-            </div>
-          </div>
-
-          <p
-            style={{
-              marginTop: "24px",
-              textAlign: "center",
-              color: "#444",
-              lineHeight: "1.6",
-            }}
-          >
-            Curso escolhido? O próximo passo é marcar o que você já cursou.
-          </p>
-          <div style={{ display: "flex", justifyContent: "center", margin: "8px 0 10px 0" }}>
-            <button
-              onClick={() => irParaAba("historico")}
-              style={{
-                background: "#374151",
-                color: "white",
-                border: "none",
-                padding: "14px 28px",
-                borderRadius: "8px",
-                fontWeight: "bold",
-                cursor: "pointer",
-                boxShadow: "0 2px 6px rgba(0,0,0,0.15)",
-                fontSize: "0.95rem",
-              }}
-            >
-              Começar pelo Histórico →
-            </button>
-          </div>
-
-          <div style={{ marginTop: "30px" }}>
-            <h3 style={{ fontSize: "1.1rem", color: "#333" }}>Links Úteis</h3>
-            <div style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>
-              <a
-                href="https://cagr.sistemas.ufsc.br/"
-                target="_blank"
-                rel="noreferrer"
-                style={{
-                  textDecoration: "none",
-                  background: "#eee",
-                  padding: "8px 16px",
-                  borderRadius: "5px",
-                  color: "#1e3a8a",
-                  fontWeight: "bold",
-                }}
-              >
-                CAGR
-              </a>
-              <a
-                href="https://matrufsc.caravela.club/"
-                target="_blank"
-                rel="noreferrer"
-                style={{
-                  textDecoration: "none",
-                  background: "#eee",
-                  padding: "8px 16px",
-                  borderRadius: "5px",
-                  color: "#1e3a8a",
-                  fontWeight: "bold",
-                }}
-              >
-                MatrUFSC
-              </a>
-              <a
-                href="https://producao.ufsc.br/"
-                target="_blank"
-                rel="noreferrer"
-                style={{
-                  textDecoration: "none",
-                  background: "#eee",
-                  padding: "8px 16px",
-                  borderRadius: "5px",
-                  color: "#1e3a8a",
-                  fontWeight: "bold",
-                }}
-              >
-                Site do Curso
-              </a>
-            </div>
-          </div>
-
-          <div
-            style={{
-              marginTop: "50px",
-              borderTop: "2px solid #eee",
-              paddingTop: "20px",
-              color: "#666",
-              fontSize: "0.9rem",
-              lineHeight: "1.6",
-            }}
-          >
-            <p>
-              <strong>Criador:</strong> Gabriel Coimbra
-            </p>
-            <p>
-              <strong>LinkedIn:</strong>{" "}
-              <a
-                href="https://www.linkedin.com/in/gabrielcmbarreto/"
-                target="_blank"
-                rel="noreferrer"
-                style={{
-                  color: "#1e3a8a",
-                  textDecoration: "none",
-                  fontWeight: "bold",
-                }}
-              >
-                gabrielcmbarreto
-              </a>
-            </p>
-            <p>
-              Encontrou algum bug ou tem uma sugestão? Se quiser dar uma força,
-              pode reportar para <strong>ogabriel.coimbra@gmail.com</strong>{" "}
-              (envie com carinho, por favor! ❤️)
-            </p>
-          </div>
-        </div>
+          onContinuar={() => irParaAba(done.length === 0 ? "historico" : "planejamento")}
+        />
       )}
 
       {mode === "grade" && (
@@ -1309,7 +894,7 @@ function Planejador({
       {mode === "relatorio" ? (
         <Relatorio
           cursoKey={cursoKey}
-          cursoNome={cursoNome}
+          cursoNome={curriculo ? `${cursoNome} (currículo ${formatarCurriculo(curriculo)})` : cursoNome}
           db={db}
           plan={plan}
           stats={stats}
@@ -1811,42 +1396,68 @@ function Planejador({
 }
 
 // --- COMPONENTE PAI ---
+// localStorage pode estar bloqueado (aba anônima de alguns navegadores)
+const armazenamento = () => {
+  try {
+    return window.localStorage;
+  } catch (e) {
+    return { getItem: () => null, setItem: () => {}, removeItem: () => {} };
+  }
+};
+
 export default function App() {
-  // Inicia com prod_plena por padrão
-  const [inicial, setInicial] = useState("prod_plena");
-  const cursoInfo = CURSOS[inicial] || {};
+  // Sem curso padrão: na primeira visita a pessoa escolhe; depois, o site lembra
+  // (src/cursos.js). Quem já usava o site e tem dados em um curso só cai nele.
+  const [escolha, setEscolha] = useState(() => lerEscolhaSalva(armazenamento(), CURSOS));
+  // aba em que o Planejador abre: Início ao voltar ao site, Histórico depois de escolher
+  const [abaInicial, setAbaInicial] = useState("detalhes");
+  const cursoKey = escolha ? escolha.key : null;
+  const cursoInfo = (cursoKey && CURSOS[cursoKey]) || {};
+  const item = cursoKey ? itemDaChave(cursoKey) : null;
 
   // Esp (créditos/semestre esperados) é data-driven: sai do próprio currículo
   // (ver espCredDoCurso). Recalcula ao trocar de curso — antes era 18 fixo, que
   // não existia em nenhum curso e inflava a previsão de conclusão.
   const espCred = useMemo(() => {
-    const c = CURSOS[inicial] || {};
-    return espCredDoCurso(c.disciplinas || [], c.limites || {});
-  }, [inicial]);
+    return espCredDoCurso(cursoInfo.disciplinas || [], cursoInfo.limites || {});
+  }, [cursoInfo]);
 
   // Todo evento (inclusive os automáticos do PostHog) leva o curso ativo
   useEffect(() => {
-    rastreio.definirCurso(inicial);
-  }, [inicial]);
+    if (cursoKey) rastreio.definirCurso(cursoKey);
+  }, [cursoKey]);
 
-  const trocarCurso = (novo) => {
+  const confirmarCurso = (nova) => {
+    const mudou = nova.key !== cursoKey;
     // Eventos agendados ainda são do curso anterior: envia antes de trocar
     rastreio.descarregar();
-    rastreio.definirCurso(novo);
-    rastreio.registrar(EVENTOS.CURSO_ESCOLHIDO, { curso: novo });
-    setInicial(novo);
+    rastreio.definirCurso(nova.key);
+    rastreio.registrar(EVENTOS.CURSO_ESCOLHIDO, {
+      curso: nova.key,
+      curriculo: (CURSOS[nova.key] || {}).curriculo,
+      situacao: nova.situacao, // ok | falta | incompleto
+    });
+    // Curso novo: o Planejador é recriado já no Histórico (a troca de aba é aqui)
+    if (mudou) rastreio.registrar(EVENTOS.ABA_ABERTA, { aba: NOME_ABA.historico });
+    salvarEscolha(armazenamento(), nova);
+    setAbaInicial("historico");
+    setEscolha(nova);
   };
+
+  if (!cursoKey) return <PaginaSemCurso onConfirmar={confirmarCurso} />;
 
   return (
     <Planejador
-      key={inicial}
-      cursoKey={inicial}
-      cursoNome={cursoInfo.nome}
+      key={cursoKey}
+      cursoKey={cursoKey}
+      cursoNome={item ? item.nome : cursoInfo.nome}
+      curriculo={cursoInfo.curriculo}
       db={cursoInfo.disciplinas || []}
       limites={cursoInfo.limites || {}}
       espCred={espCred}
-      listaCursos={CURSOS}
-      onCursoChange={trocarCurso}
+      escolha={escolha}
+      abaInicial={abaInicial}
+      onConfirmarCurso={confirmarCurso}
     />
   );
 }

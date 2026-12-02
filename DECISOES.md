@@ -1,0 +1,45 @@
+# Decisões — PlanGrad
+
+Uma ou duas linhas por decisão, com data. As mais novas ficam no topo. O detalhe técnico fica no PR ou na issue citada.
+
+## 2026-12-02 — Retomada do projeto
+
+- **Forma de trabalho:** Claude trabalha numa cópia na nuvem, uma branch por melhoria. A Vercel gera o link de teste, Gabriel testa e aprova, e só então entra na `main`. Nada direto na `main`.
+- **Repositório:** trabalhar no público (`plangrad`) por enquanto, porque o site está pouco usado fora da época de matrícula. O privado (`plangrad-dev`) fica guardado. Quando o site estiver em uso pleno (2027.1), copiar a `main` para o privado e **religar a Vercel ao privado**, para não perder os links de teste.
+- **Backlog:** issues do GitHub, com etiquetas de tipo e da ordem de prioridades. Decisões aqui.
+- **Estilo:** migração gradual para CSS Modules. Componente novo ou mexido migra inteiro. Escolhida no lugar de "migrar tudo antes", que atrasaria a UX, e de "só um arquivo de tema", que manteria hover, foco e modo escuro difíceis.
+- **CRA → Vite:** adiado para a fase técnica. Só troca a ferramenta de build e não gera retrabalho nas telas. Antecipar se o `npm install` ou o `npm start` quebrarem.
+- **Papel do Gabriel:** aprova as entregas e lê o resumo das decisões técnicas. Por enquanto sem tarefas de implementação: o foco é lançar rápido e bem.
+- **Princípios:** "se formos fazer pouco, que o que façamos seja bem feito". Assumir que o estudante não lê e só tenta usar.
+- **Prioridades, em ordem:**
+  1. Forma de trabalho.
+  2. Revisar funcionalidades com base em evidência.
+  3. Optativas.
+  4. Facilitação: buscas tolerantes, simplificar.
+  5. Planejador do curso inteiro.
+  6. Demais cursos.
+  7. Demais campi.
+
+  Depois, melhorias técnicas. Ter dados próprios de turmas (não depender do MatrUFSC) continua importante, depois da UX.
+- **Correção do MatrUFSC (PR #1):** o parser aceita os dois formatos de disciplina, descarta turmas canceladas e dá erro visível se o formato mudar de novo, em vez de mostrar "sem turmas".
+
+## Julho de 2026 — resumo (detalhes em `docs/historico/`)
+
+- **14/07:**
+  - Projeto saiu do OneDrive, foi para o GitHub e entrou no ar na Vercel. PostHog integrado em 15/07.
+  - Esp calculado por curso (não mais 18 fixo).
+  - Adicionar matéria na Grade põe no plano: o plano é a fonte única.
+  - Relatório lista todo o plano, inclusive matérias de fora do currículo.
+  - Avisos de "versão de testes" na página inicial, nas optativas e na Grade.
+  - Mapa de fases menor, para caber em telas 16:9 (o accordion no desktop foi descartado porque mataria o preview no hover).
+- **13/07:**
+  - Sugestão de matérias: pontuação + incompatibilidade 100%, com transparência ("incompatível com X").
+  - Selo de pré-requisito de horas.
+  - Onboarding guiado: introdução em cada aba, botões de "próxima etapa", Planejar bloqueado sem histórico.
+- **12/07:** preview de pré-requisitos no hover (desktop); desktop confirma em 1 clique.
+
+## Em aberto
+
+- Matérias de fora do currículo contam na previsão de formatura? Hoje não.
+- Pesos da pontuação da sugestão: ajustar com históricos reais.
+- Salvar versões da grade e comparar com amigos: palavra-chave com servidor (modelo do MatrUFSC) ou link compartilhável sem servidor.

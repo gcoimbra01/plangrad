@@ -2,6 +2,20 @@
 
 Uma ou duas linhas por decisão, com data. As mais novas ficam no topo. O detalhe técnico fica no PR ou na issue citada.
 
+## 2026-12-02 — Prioridade 2: o que entra na v2.0
+
+- **Prazo:** v2.0 no ar até meados de janeiro de 2027, antes da matrícula de 2027.1. Ajustar quando o calendário de 2027 sair. Sem prazo por semana: objetivos, tarefas e uma revisão ao fim de cada entrega (plano na issue #31).
+- **Mais cursos antes do SisACAD:** o relançamento oficial atinge a UFSC inteira, e hoje só o CTC funciona. O SisACAD fica para depois do relançamento.
+- **Ideias novas aprovadas:**
+  - importar o histórico (#27);
+  - compartilhar a grade (#17, começando pelo link e pela imagem);
+  - exportar para o Google Agenda (#28);
+  - vagas e turma lotada (#29), considerada imprescindível.
+- **Importar o histórico pelo PDF, não colando o texto:** o texto copiado do "Histórico Síntese" sai em blocos de coluna e muda de ordem entre os semestres. Ler pelas posições no PDF é robusto. A leitura é no navegador e nada sai dele.
+- **"O que falta para eu me formar" (#30):** visão do Gabriel. O guia cobre obrigatórias, optativas por grupo, vagas de "Optativa I…VII" nas fases, extensão, AACC, estágio e TCC. É a base das optativas (Entrega 2). Claude decide quando trazer cada ponto para o Gabriel; o primeiro é o rascunho visual.
+- **Dados pessoais:** histórico real nunca entra no repositório público. Testes só com dados inventados.
+- **Merge de PR só de documentação:** Claude faz sozinho e avisa. PR que mexe no site sempre espera o teste e a aprovação do Gabriel.
+
 ## 2026-12-02 — Retomada do projeto
 
 - **Forma de trabalho:** Claude trabalha numa cópia na nuvem, uma branch por melhoria. A Vercel gera o link de teste, Gabriel testa e aprova, e só então entra na `main`. Nada direto na `main`.

@@ -62,17 +62,6 @@ export const CURSOS = {
         "rol": null
       },
       {
-        "id": "EMC5201",
-        "nome": "Materiais de Engenharia",
-        "cred": 4,
-        "req": [],
-        "reqHoras": 0,
-        "equivalentes": [],
-        "tipo": "obrigatoria",
-        "fase": 1,
-        "rol": null
-      },
-      {
         "id": "EMC5500",
         "nome": "Introdução à Pesquisa e Extensão (EXT 36h-a)",
         "cred": 2,
@@ -278,11 +267,7 @@ export const CURSOS = {
         "id": "EMC5520",
         "nome": "Materiais Metálicos",
         "cred": 4,
-        "req": [
-          [
-            "EMC5201"
-          ]
-        ],
+        "req": [],
         "reqHoras": 0,
         "equivalentes": [],
         "tipo": "obrigatoria",
@@ -1036,11 +1021,7 @@ export const CURSOS = {
         "id": "EMC5317",
         "nome": "Controle de Ruído",
         "cred": 3,
-        "req": [
-          [
-            "EMC5405"
-          ]
-        ],
+        "req": [],
         "reqHoras": 0,
         "equivalentes": [],
         "tipo": "optativa",
@@ -1051,11 +1032,7 @@ export const CURSOS = {
         "id": "EMC5356",
         "nome": "Veículos Automotores I",
         "cred": 4,
-        "req": [
-          [
-            "EMC5807"
-          ]
-        ],
+        "req": [],
         "reqHoras": 0,
         "equivalentes": [],
         "tipo": "optativa",
@@ -5957,7 +5934,7 @@ export const CURSOS = {
     "nome": "Engenharia de Produção Plena",
     "centro": "CTC",
     "limites": {
-      "cargaOptativas": 288,
+      "cargaOptativas": 378,
       "horasEstagio": 216,
       "horasTCC": 126
     },
@@ -6836,9 +6813,18 @@ export const CURSOS = {
         "id": "EPS2310",
         "nome": "Estágio Supervisionado em Engenharia de Produção",
         "cred": 12,
-        "req": [],
+        "req": [
+          [
+            "EPS2382",
+            "EPS5235"
+          ]
+        ],
         "reqHoras": 3000,
-        "equivalentes": [],
+        "equivalentes": [
+          [
+            "EPS7080"
+          ]
+        ],
         "tipo": "obrigatoria",
         "fase": 10,
         "rol": null
@@ -7087,7 +7073,7 @@ export const CURSOS = {
             "EPS2301"
           ]
         ],
-        "reqHoras": 2000,
+        "reqHoras": 3000,
         "equivalentes": [],
         "tipo": "optativa",
         "fase": 0,
@@ -7102,7 +7088,7 @@ export const CURSOS = {
             "EPS2361"
           ]
         ],
-        "reqHoras": 2000,
+        "reqHoras": 3000,
         "equivalentes": [],
         "tipo": "optativa",
         "fase": 0,
@@ -7126,17 +7112,6 @@ export const CURSOS = {
       {
         "id": "EPS3623",
         "nome": "Disciplina de Pós Graduação VII",
-        "cred": 3,
-        "req": [],
-        "reqHoras": 3000,
-        "equivalentes": [],
-        "tipo": "optativa",
-        "fase": 0,
-        "rol": "Disciplinas Optativas da Área de Engenharia de Produção"
-      },
-      {
-        "id": "EPS3723",
-        "nome": "Disciplina de Pós Graduação VIII",
         "cred": 3,
         "req": [],
         "reqHoras": 3000,
@@ -7250,7 +7225,11 @@ export const CURSOS = {
         "cred": 4,
         "req": [],
         "reqHoras": 0,
-        "equivalentes": [],
+        "equivalentes": [
+          [
+            "LSB7904"
+          ]
+        ],
         "tipo": "optativa",
         "fase": 0,
         "rol": "Disciplinas Optativas Gerais"
@@ -12830,7 +12809,7 @@ export const CURSOS = {
       },
       {
         "id": "ARQ2805",
-        "nome": "ESTÁGIO CURRICULAR",
+        "nome": "ESTÁGIO CURRICULAR I",
         "cred": 10,
         "req": [
           [
@@ -12850,6 +12829,21 @@ export const CURSOS = {
         "req": [
           [
             "ARQ2801"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "obrigatoria",
+        "fase": 9,
+        "rol": null
+      },
+      {
+        "id": "ARQ2905",
+        "nome": "ESTÁGIO CURRICULAR II",
+        "cred": 10,
+        "req": [
+          [
+            "ARQ2805"
           ]
         ],
         "reqHoras": 0,
@@ -13404,7 +13398,7 @@ export const CURSOS = {
       {
         "id": "ARQ2000",
         "nome": "Atividades de extensão: Ações de Extensão em Cursos, Projetos e Eventos",
-        "cred": 4,
+        "cred": 5,
         "req": [],
         "reqHoras": 0,
         "equivalentes": [],
@@ -16886,6 +16880,10 @@ export const CURSOS = {
         "equivalentes": [
           [
             "EGR5604",
+            "ECV2203"
+          ],
+          [
+            "EGR5604",
             "EGR5621"
           ]
         ],
@@ -17061,7 +17059,11 @@ export const CURSOS = {
           ]
         ],
         "reqHoras": 0,
-        "equivalentes": [],
+        "equivalentes": [
+          [
+            "ECV2202"
+          ]
+        ],
         "tipo": "obrigatoria",
         "fase": 3,
         "rol": null
@@ -17287,7 +17289,11 @@ export const CURSOS = {
           ]
         ],
         "reqHoras": 72,
-        "equivalentes": [],
+        "equivalentes": [
+          [
+            "ECV2304"
+          ]
+        ],
         "tipo": "obrigatoria",
         "fase": 4,
         "rol": null
@@ -17314,10 +17320,6 @@ export const CURSOS = {
         "equivalentes": [
           [
             "ECV5215"
-          ],
-          [
-            "ECV5213",
-            "ECV5214"
           ]
         ],
         "tipo": "obrigatoria",
@@ -17494,7 +17496,11 @@ export const CURSOS = {
           ]
         ],
         "reqHoras": 0,
-        "equivalentes": [],
+        "equivalentes": [
+          [
+            "ECV2402"
+          ]
+        ],
         "tipo": "obrigatoria",
         "fase": 5,
         "rol": null
@@ -17509,11 +17515,7 @@ export const CURSOS = {
           ]
         ],
         "reqHoras": 0,
-        "equivalentes": [
-          [
-            "ECV5139"
-          ]
-        ],
+        "equivalentes": [],
         "tipo": "obrigatoria",
         "fase": 5,
         "rol": null
@@ -17533,8 +17535,7 @@ export const CURSOS = {
         "reqHoras": 0,
         "equivalentes": [
           [
-            "ECV5302",
-            "ECV5311"
+            "ECV7330"
           ]
         ],
         "tipo": "obrigatoria",
@@ -17650,7 +17651,11 @@ export const CURSOS = {
           ]
         ],
         "reqHoras": 0,
-        "equivalentes": [],
+        "equivalentes": [
+          [
+            "ECV2405"
+          ]
+        ],
         "tipo": "obrigatoria",
         "fase": 6,
         "rol": null
@@ -17668,12 +17673,7 @@ export const CURSOS = {
           ]
         ],
         "reqHoras": 0,
-        "equivalentes": [
-          [
-            "ECV5219",
-            "ECV5220"
-          ]
-        ],
+        "equivalentes": [],
         "tipo": "obrigatoria",
         "fase": 6,
         "rol": null
@@ -17747,6 +17747,9 @@ export const CURSOS = {
         "equivalentes": [
           [
             "ECV5649"
+          ],
+          [
+            "ECV2703"
           ]
         ],
         "tipo": "obrigatoria",
@@ -17769,7 +17772,7 @@ export const CURSOS = {
         "reqHoras": 0,
         "equivalentes": [
           [
-            "ECV5251"
+            "ECV2703"
           ]
         ],
         "tipo": "obrigatoria",
@@ -17786,7 +17789,11 @@ export const CURSOS = {
           ]
         ],
         "reqHoras": 0,
-        "equivalentes": [],
+        "equivalentes": [
+          [
+            "ECV5643"
+          ]
+        ],
         "tipo": "obrigatoria",
         "fase": 7,
         "rol": null
@@ -17890,8 +17897,7 @@ export const CURSOS = {
         "reqHoras": 0,
         "equivalentes": [
           [
-            "ECV5261",
-            "ECV5262"
+            "ECV5648"
           ]
         ],
         "tipo": "obrigatoria",
@@ -17910,8 +17916,7 @@ export const CURSOS = {
         "reqHoras": 0,
         "equivalentes": [
           [
-            "ECV5356",
-            "ECV5357"
+            "ECV7331"
           ]
         ],
         "tipo": "obrigatoria",
@@ -17928,7 +17933,11 @@ export const CURSOS = {
           ]
         ],
         "reqHoras": 0,
-        "equivalentes": [],
+        "equivalentes": [
+          [
+            "ENS7013"
+          ]
+        ],
         "tipo": "obrigatoria",
         "fase": 8,
         "rol": null
@@ -18318,7 +18327,11 @@ export const CURSOS = {
           ]
         ],
         "reqHoras": 0,
-        "equivalentes": [],
+        "equivalentes": [
+          [
+            "ECV2705"
+          ]
+        ],
         "tipo": "optativa",
         "fase": 0,
         "rol": "Disciplinas Optativas"
@@ -19430,6 +19443,9 @@ export const CURSOS = {
         "equivalentes": [
           [
             "LLE7881"
+          ],
+          [
+            "LSB7244"
           ]
         ],
         "tipo": "optativa",
@@ -21184,7 +21200,7 @@ export const CURSOS = {
       },
       {
         "id": "EEL7212",
-        "nome": "Introdução a Compatibilidade Eletromagnética",
+        "nome": "Introdução à Compatibilidade Eletromagnética",
         "cred": 4,
         "req": [
           [
@@ -22063,6 +22079,9 @@ export const CURSOS = {
         "equivalentes": [
           [
             "LLE7881"
+          ],
+          [
+            "LSB7244"
           ]
         ],
         "tipo": "optativa",
@@ -25097,6 +25116,9 @@ export const CURSOS = {
         "equivalentes": [
           [
             "LLE7881"
+          ],
+          [
+            "LSB7244"
           ]
         ],
         "tipo": "optativa",
@@ -28877,6 +28899,25 @@ export const CURSOS = {
         "rol": null
       },
       {
+        "id": "EAS5332",
+        "nome": "Introdução aos Sistemas Microcontrolados, Embarcados e",
+        "cred": 4,
+        "req": [
+          [
+            "EEL5105"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [
+          [
+            "DAS5332"
+          ]
+        ],
+        "tipo": "obrigatoria",
+        "fase": 3,
+        "rol": null
+      },
+      {
         "id": "ECV5215",
         "nome": "Mecânica dos Sólidos I",
         "cred": 5,
@@ -29311,6 +29352,25 @@ export const CURSOS = {
         "rol": null
       },
       {
+        "id": "EAS5142",
+        "nome": "Sistemas Dinâmicos Não Lineares",
+        "cred": 4,
+        "req": [
+          [
+            "DAS5120"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [
+          [
+            "DAS5142"
+          ]
+        ],
+        "tipo": "obrigatoria",
+        "fase": 7,
+        "rol": null
+      },
+      {
         "id": "EEL5354",
         "nome": "Eletrotécnica para Automação",
         "cred": 4,
@@ -29347,7 +29407,7 @@ export const CURSOS = {
         "cred": 6,
         "req": [
           [
-            "DAS5307"
+            "EGR5606"
           ]
         ],
         "reqHoras": 0,
@@ -29439,44 +29499,6 @@ export const CURSOS = {
         "rol": "Disciplinas Optativas Profissionalizantes"
       },
       {
-        "id": "DAS5306",
-        "nome": "Programação Concorrente e Sistemas de Tempo Real",
-        "cred": 4,
-        "req": [
-          [
-            "DAS5308"
-          ]
-        ],
-        "reqHoras": 0,
-        "equivalentes": [
-          [
-            "DAS5303"
-          ]
-        ],
-        "tipo": "optativa",
-        "fase": 0,
-        "rol": "Disciplinas Optativas Profissionalizantes"
-      },
-      {
-        "id": "DAS5315",
-        "nome": "Sistemas Distribuídos para Automação",
-        "cred": 3,
-        "req": [
-          [
-            "DAS5314"
-          ]
-        ],
-        "reqHoras": 0,
-        "equivalentes": [
-          [
-            "DAS5331"
-          ]
-        ],
-        "tipo": "optativa",
-        "fase": 0,
-        "rol": "Disciplinas Optativas Profissionalizantes"
-      },
-      {
         "id": "DAS5319",
         "nome": "Integração de Sistemas Industriais e Empresariais",
         "cred": 4,
@@ -29526,48 +29548,6 @@ export const CURSOS = {
         "rol": "Disciplinas Optativas Profissionalizantes"
       },
       {
-        "id": "DAS5901",
-        "nome": "Tópicos especiais em Controle: Introdução à Identificação e ao Controle Adaptativo",
-        "cred": 3,
-        "req": [
-          [
-            "DAS5120"
-          ],
-          [
-            "DAS5121"
-          ]
-        ],
-        "reqHoras": 0,
-        "equivalentes": [
-          [
-            "EEL5810"
-          ]
-        ],
-        "tipo": "optativa",
-        "fase": 0,
-        "rol": "Disciplinas Optativas Profissionalizantes"
-      },
-      {
-        "id": "DAS5921",
-        "nome": "Tópicos Especiais em Informática Industrial",
-        "cred": 3,
-        "req": [
-          [
-            "DAS5214",
-            "DAS5314"
-          ]
-        ],
-        "reqHoras": 0,
-        "equivalentes": [
-          [
-            "EEL5811"
-          ]
-        ],
-        "tipo": "optativa",
-        "fase": 0,
-        "rol": "Disciplinas Optativas Profissionalizantes"
-      },
-      {
         "id": "DAS5931",
         "nome": "Programa de Intercâmbio I",
         "cred": 0,
@@ -29587,170 +29567,6 @@ export const CURSOS = {
             "DAS5931"
           ]
         ],
-        "reqHoras": 0,
-        "equivalentes": [],
-        "tipo": "optativa",
-        "fase": 0,
-        "rol": "Disciplinas Optativas Profissionalizantes"
-      },
-      {
-        "id": "DAS5944",
-        "nome": "Tópicos Especiais em Controle: Instrumentação Aplicada à Industria de",
-        "cred": 3,
-        "req": [
-          [
-            "DAS5214",
-            "EEL7550"
-          ]
-        ],
-        "reqHoras": 0,
-        "equivalentes": [],
-        "tipo": "optativa",
-        "fase": 0,
-        "rol": "Disciplinas Optativas Profissionalizantes"
-      },
-      {
-        "id": "DAS5945",
-        "nome": "Tópicos Especiais em Controle: Técnicas de Controle Aplicadas à Indústria de",
-        "cred": 3,
-        "req": [
-          [
-            "DAS5120"
-          ]
-        ],
-        "reqHoras": 0,
-        "equivalentes": [],
-        "tipo": "optativa",
-        "fase": 0,
-        "rol": "Disciplinas Optativas Profissionalizantes"
-      },
-      {
-        "id": "DAS5946",
-        "nome": "Tópicos Especiais em Controle e Automação: Introdução à Engenharia do",
-        "cred": 3,
-        "req": [
-          [
-            "DAS5214"
-          ]
-        ],
-        "reqHoras": 0,
-        "equivalentes": [],
-        "tipo": "optativa",
-        "fase": 0,
-        "rol": "Disciplinas Optativas Profissionalizantes"
-      },
-      {
-        "id": "DAS5947",
-        "nome": "Tópicos Especiais em Controle e Automação: Introdução ao Controle para",
-        "cred": 3,
-        "req": [
-          [
-            "DAS5214"
-          ]
-        ],
-        "reqHoras": 0,
-        "equivalentes": [],
-        "tipo": "optativa",
-        "fase": 0,
-        "rol": "Disciplinas Optativas Profissionalizantes"
-      },
-      {
-        "id": "DAS5948",
-        "nome": "Tópicos Especiais em Controle e Automação: Seminário para à Industria do",
-        "cred": 3,
-        "req": [
-          [
-            "DAS5214"
-          ]
-        ],
-        "reqHoras": 0,
-        "equivalentes": [],
-        "tipo": "optativa",
-        "fase": 0,
-        "rol": "Disciplinas Optativas Profissionalizantes"
-      },
-      {
-        "id": "DAS5951",
-        "nome": "Tópicos Avançados em Controle e Automação I",
-        "cred": 3,
-        "req": [],
-        "reqHoras": 0,
-        "equivalentes": [],
-        "tipo": "optativa",
-        "fase": 0,
-        "rol": "Disciplinas Optativas Profissionalizantes"
-      },
-      {
-        "id": "DAS5952",
-        "nome": "Tópicos Avançados em Controle e Automação II",
-        "cred": 3,
-        "req": [],
-        "reqHoras": 0,
-        "equivalentes": [],
-        "tipo": "optativa",
-        "fase": 0,
-        "rol": "Disciplinas Optativas Profissionalizantes"
-      },
-      {
-        "id": "DAS5953",
-        "nome": "Tópicos Avançados em Controle e Automação III",
-        "cred": 3,
-        "req": [],
-        "reqHoras": 0,
-        "equivalentes": [],
-        "tipo": "optativa",
-        "fase": 0,
-        "rol": "Disciplinas Optativas Profissionalizantes"
-      },
-      {
-        "id": "DAS5954",
-        "nome": "Tópicos Avançados em Controle e Automação IV",
-        "cred": 3,
-        "req": [],
-        "reqHoras": 0,
-        "equivalentes": [],
-        "tipo": "optativa",
-        "fase": 0,
-        "rol": "Disciplinas Optativas Profissionalizantes"
-      },
-      {
-        "id": "DAS5955",
-        "nome": "Tópicos Avançados em Controle e Automação V",
-        "cred": 3,
-        "req": [],
-        "reqHoras": 0,
-        "equivalentes": [],
-        "tipo": "optativa",
-        "fase": 0,
-        "rol": "Disciplinas Optativas Profissionalizantes"
-      },
-      {
-        "id": "DAS5956",
-        "nome": "Tópicos Avançados em Controle e Automação VI",
-        "cred": 3,
-        "req": [],
-        "reqHoras": 0,
-        "equivalentes": [],
-        "tipo": "optativa",
-        "fase": 0,
-        "rol": "Disciplinas Optativas Profissionalizantes"
-      },
-      {
-        "id": "DAS5957",
-        "nome": "Tópicos Avançados em Controle e Automação VII",
-        "cred": 3,
-        "req": [],
-        "reqHoras": 0,
-        "equivalentes": [],
-        "tipo": "optativa",
-        "fase": 0,
-        "rol": "Disciplinas Optativas Profissionalizantes"
-      },
-      {
-        "id": "DAS5958",
-        "nome": "Tópicos Avançados em Controle e Automação VIII",
-        "cred": 3,
-        "req": [],
         "reqHoras": 0,
         "equivalentes": [],
         "tipo": "optativa",
@@ -29795,6 +29611,585 @@ export const CURSOS = {
         "nome": "Tópicos Avançados em Controle e Automação XII",
         "cred": 4,
         "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Disciplinas Optativas Profissionalizantes"
+      },
+      {
+        "id": "EAS5306",
+        "nome": "Concorrência e Tempo Real",
+        "cred": 2,
+        "req": [
+          [
+            "DAS5308"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [
+          [
+            "DAS5306"
+          ]
+        ],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Disciplinas Optativas Profissionalizantes"
+      },
+      {
+        "id": "EAS5341",
+        "nome": "Inteligência Artificial",
+        "cred": 2,
+        "req": [
+          [
+            "DAS5102"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [
+          [
+            "DAS5341"
+          ],
+          [
+            "INE5430"
+          ]
+        ],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Disciplinas Optativas Profissionalizantes"
+      },
+      {
+        "id": "EAS5901",
+        "nome": "Tópicos Especiais em Controle: Introdução à Identificação e ao Controle Adaptativo",
+        "cred": 2,
+        "req": [
+          [
+            "DAS5120"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [
+          [
+            "DAS5901"
+          ]
+        ],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Disciplinas Optativas Profissionalizantes"
+      },
+      {
+        "id": "EAS5921",
+        "nome": "Automação Aplicada a Petróleo, Gás e Energias Renováveis",
+        "cred": 2,
+        "req": [
+          [
+            "DAS5214",
+            "DAS5314"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [
+          [
+            "DAS5921"
+          ]
+        ],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Disciplinas Optativas Profissionalizantes"
+      },
+      {
+        "id": "EAS5944",
+        "nome": "Instrumentação Aplicada a Petróleo, Gás e Energias Renováveis",
+        "cred": 2,
+        "req": [
+          [
+            "DAS5214",
+            "EEL7550"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [
+          [
+            "DAS5944"
+          ]
+        ],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Disciplinas Optativas Profissionalizantes"
+      },
+      {
+        "id": "EAS5945",
+        "nome": "Controle Avançado de Sistemas de Petróleo, Gás e Energias Renováveis",
+        "cred": 2,
+        "req": [
+          [
+            "DAS5120"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [
+          [
+            "DAS5945"
+          ]
+        ],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Disciplinas Optativas Profissionalizantes"
+      },
+      {
+        "id": "EAS5946",
+        "nome": "Introdução à Engenharia de Petróleo e Gás",
+        "cred": 2,
+        "req": [
+          [
+            "DAS5214"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [
+          [
+            "DAS5946"
+          ]
+        ],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Disciplinas Optativas Profissionalizantes"
+      },
+      {
+        "id": "EAS5947",
+        "nome": "Introdução ao Controle de Sistemas de Petróleo, Gás e Energias Renováveis",
+        "cred": 2,
+        "req": [
+          [
+            "DAS5214"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [
+          [
+            "DAS5947"
+          ]
+        ],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Disciplinas Optativas Profissionalizantes"
+      },
+      {
+        "id": "EAS5948",
+        "nome": "Seminários em Petróleo, Gás e Energias Renováveis",
+        "cred": 2,
+        "req": [
+          [
+            "DAS5214"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [
+          [
+            "DAS5948"
+          ]
+        ],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Disciplinas Optativas Profissionalizantes"
+      },
+      {
+        "id": "EAS5951",
+        "nome": "Tópicos Avançados em Controle e Automação I",
+        "cred": 2,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Disciplinas Optativas Profissionalizantes"
+      },
+      {
+        "id": "EAS5952",
+        "nome": "Tópicos Avançados em Controle e Automação II",
+        "cred": 2,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Disciplinas Optativas Profissionalizantes"
+      },
+      {
+        "id": "EAS5953",
+        "nome": "Tópicos Avançados em Controle e Automação III",
+        "cred": 2,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Disciplinas Optativas Profissionalizantes"
+      },
+      {
+        "id": "EAS5954",
+        "nome": "Tópicos Avançados em Controle e Automação IV",
+        "cred": 2,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Disciplinas Optativas Profissionalizantes"
+      },
+      {
+        "id": "EAS5955",
+        "nome": "Tópicos Avançados em Controle e",
+        "cred": 2,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Disciplinas Optativas Profissionalizantes"
+      },
+      {
+        "id": "EAS5956",
+        "nome": "Tópicos Avançados em Controle e Automação VI",
+        "cred": 2,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Disciplinas Optativas Profissionalizantes"
+      },
+      {
+        "id": "EAS5957",
+        "nome": "Tópicos Avançados em Controle e Automação VII",
+        "cred": 2,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Disciplinas Optativas Profissionalizantes"
+      },
+      {
+        "id": "EAS5958",
+        "nome": "Tópicos Avançados em Controle e Automação VIII",
+        "cred": 2,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Disciplinas Optativas Profissionalizantes"
+      },
+      {
+        "id": "EAS5970",
+        "nome": "Modelagem, Otimização e Controle de Sistemas de Energias Renováveis",
+        "cred": 2,
+        "req": [
+          [
+            "DAS5109"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Disciplinas Optativas Profissionalizantes"
+      },
+      {
+        "id": "EAS5971",
+        "nome": "Identificação de Sistemas",
+        "cred": 2,
+        "req": [
+          [
+            "DAS5109"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Disciplinas Optativas Profissionalizantes"
+      },
+      {
+        "id": "EAS5972",
+        "nome": "Controle de Processos Industriais",
+        "cred": 2,
+        "req": [
+          [
+            "DAS5120"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Disciplinas Optativas Profissionalizantes"
+      },
+      {
+        "id": "EAS5973",
+        "nome": "Controle Preditivo",
+        "cred": 2,
+        "req": [
+          [
+            "DAS5120"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Disciplinas Optativas Profissionalizantes"
+      },
+      {
+        "id": "EAS5974",
+        "nome": "Controle Robusto",
+        "cred": 2,
+        "req": [
+          [
+            "DAS5120"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Disciplinas Optativas Profissionalizantes"
+      },
+      {
+        "id": "EAS5975",
+        "nome": "Controle Não-Linear",
+        "cred": 2,
+        "req": [
+          [
+            "DAS5120"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Disciplinas Optativas Profissionalizantes"
+      },
+      {
+        "id": "EAS5976",
+        "nome": "Otimização Convexa",
+        "cred": 2,
+        "req": [
+          [
+            "DAS5103"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Disciplinas Optativas Profissionalizantes"
+      },
+      {
+        "id": "EAS5977",
+        "nome": "Modelagem para Otimização",
+        "cred": 2,
+        "req": [
+          [
+            "DAS5103"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Disciplinas Optativas Profissionalizantes"
+      },
+      {
+        "id": "EAS5978",
+        "nome": "Programação Inteira",
+        "cred": 2,
+        "req": [
+          [
+            "DAS5103"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Disciplinas Optativas Profissionalizantes"
+      },
+      {
+        "id": "EAS5979",
+        "nome": "Introdução a Algoritmos",
+        "cred": 2,
+        "req": [
+          [
+            "DAS5102"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Disciplinas Optativas Profissionalizantes"
+      },
+      {
+        "id": "EAS5980",
+        "nome": "Sistemas a Eventos Discretos II",
+        "cred": 2,
+        "req": [
+          [
+            "DAS5203"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Disciplinas Optativas Profissionalizantes"
+      },
+      {
+        "id": "EAS5981",
+        "nome": "Verificação Formal",
+        "cred": 2,
+        "req": [
+          [
+            "DAS5203"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Disciplinas Optativas Profissionalizantes"
+      },
+      {
+        "id": "EAS5982",
+        "nome": "Fundamentos de Matemática Discreta para Controle e Automação",
+        "cred": 2,
+        "req": [
+          [
+            "DAS5102"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Disciplinas Optativas Profissionalizantes"
+      },
+      {
+        "id": "EAS5983",
+        "nome": "Relação Humano-Máquina em Sistemas Inteligentes",
+        "cred": 2,
+        "req": [
+          [
+            "DAS5307"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Disciplinas Optativas Profissionalizantes"
+      },
+      {
+        "id": "EAS5984",
+        "nome": "Projeto e Desenvolvimento de Sistemas Embarcados",
+        "cred": 2,
+        "req": [
+          [
+            "DAS5320"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Disciplinas Optativas Profissionalizantes"
+      },
+      {
+        "id": "EAS5985",
+        "nome": "Robótica Móvel",
+        "cred": 2,
+        "req": [
+          [
+            "EMC5251"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Disciplinas Optativas Profissionalizantes"
+      },
+      {
+        "id": "EAS5986",
+        "nome": "Conceitos Básicos de IoT e de Sistemas Distribuídos",
+        "cred": 2,
+        "req": [
+          [
+            "DAS5314"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Disciplinas Optativas Profissionalizantes"
+      },
+      {
+        "id": "EAS5987",
+        "nome": "Sistemas Multiagentes",
+        "cred": 2,
+        "req": [
+          [
+            "DAS5314"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Disciplinas Optativas Profissionalizantes"
+      },
+      {
+        "id": "EAS5988",
+        "nome": "Aprendizado de Máquina",
+        "cred": 2,
+        "req": [
+          [
+            "DAS5102"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Disciplinas Optativas Profissionalizantes"
+      },
+      {
+        "id": "EAS5989",
+        "nome": "Inteligência Artificial Generativa",
+        "cred": 2,
+        "req": [
+          [
+            "EAS5341"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Disciplinas Optativas Profissionalizantes"
+      },
+      {
+        "id": "EAS5990",
+        "nome": "Algoritmos Baseados em Dados para Problemas de Ciência e Engenharia",
+        "cred": 2,
+        "req": [
+          [
+            "DAS5214"
+          ]
+        ],
         "reqHoras": 0,
         "equivalentes": [],
         "tipo": "optativa",
@@ -29908,66 +30303,6 @@ export const CURSOS = {
         "rol": "Disciplinas Optativas Profissionalizantes"
       },
       {
-        "id": "EMC5246",
-        "nome": "Administração de Operações de Manufatura",
-        "cred": 3,
-        "req": [
-          [
-            "EMC5258"
-          ],
-          [
-            "EMC5245"
-          ]
-        ],
-        "reqHoras": 0,
-        "equivalentes": [
-          [
-            "EMC5257",
-            "EPS5220"
-          ]
-        ],
-        "tipo": "optativa",
-        "fase": 0,
-        "rol": "Disciplinas Optativas Profissionalizantes"
-      },
-      {
-        "id": "EMC5301",
-        "nome": "Introdução ao Projeto Manufatura- computador",
-        "cred": 4,
-        "req": [],
-        "reqHoras": 0,
-        "equivalentes": [
-          [
-            "EPS5313"
-          ]
-        ],
-        "tipo": "optativa",
-        "fase": 0,
-        "rol": "Disciplinas Optativas Profissionalizantes"
-      },
-      {
-        "id": "EMC5415",
-        "nome": "Trocadores de Calor",
-        "cred": 3,
-        "req": [],
-        "reqHoras": 0,
-        "equivalentes": [],
-        "tipo": "optativa",
-        "fase": 0,
-        "rol": "Disciplinas Optativas Profissionalizantes"
-      },
-      {
-        "id": "EMC5444",
-        "nome": "Projeto de Sistemas Térmicos",
-        "cred": 3,
-        "req": [],
-        "reqHoras": 0,
-        "equivalentes": [],
-        "tipo": "optativa",
-        "fase": 0,
-        "rol": "Disciplinas Optativas Profissionalizantes"
-      },
-      {
         "id": "FSC7152",
         "nome": "Computação Quântica I",
         "cred": 4,
@@ -30018,17 +30353,6 @@ export const CURSOS = {
       {
         "id": "INE5443",
         "nome": "Reconhecimento de Padrões",
-        "cred": 4,
-        "req": [],
-        "reqHoras": 0,
-        "equivalentes": [],
-        "tipo": "optativa",
-        "fase": 0,
-        "rol": "Disciplinas Optativas Profissionalizantes"
-      },
-      {
-        "id": "INE5448",
-        "nome": "Tópicos Especiais em Aplicações Tecnológicas I",
         "cred": 4,
         "req": [],
         "reqHoras": 0,
@@ -30235,6 +30559,21 @@ export const CURSOS = {
         "rol": null
       },
       {
+        "id": "EEL7091",
+        "nome": "Laboratório de Eletricidade Básica, Eletrônica e Transdutores",
+        "cred": 2,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [
+          [
+            "EEL7013"
+          ]
+        ],
+        "tipo": "obrigatoria",
+        "fase": 1,
+        "rol": null
+      },
+      {
         "id": "EGR5619",
         "nome": "Desenho Técnico para Engenharia Elétrica",
         "cred": 4,
@@ -30331,7 +30670,6 @@ export const CURSOS = {
         "cred": 5,
         "req": [
           [
-            "EEL7011",
             "INE5201"
           ]
         ],
@@ -30460,6 +30798,21 @@ export const CURSOS = {
         "cred": 2,
         "req": [],
         "reqHoras": 700,
+        "equivalentes": [],
+        "tipo": "obrigatoria",
+        "fase": 3,
+        "rol": null
+      },
+      {
+        "id": "EEL7092",
+        "nome": "Sistemas Digitais",
+        "cred": 4,
+        "req": [
+          [
+            "EEL5105"
+          ]
+        ],
+        "reqHoras": 0,
         "equivalentes": [],
         "tipo": "obrigatoria",
         "fase": 3,
@@ -30627,6 +30980,34 @@ export const CURSOS = {
         "rol": null
       },
       {
+        "id": "EEL7093",
+        "nome": "Circuitos Elétricos",
+        "cred": 4,
+        "req": [
+          [
+            "EEL7091",
+            "FSC5113",
+            "MTM3131"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "obrigatoria",
+        "fase": 4,
+        "rol": null
+      },
+      {
+        "id": "EEL7094",
+        "nome": "Metodologia Científica e Processo de Design Tecnológico e Universal em",
+        "cred": 2,
+        "req": [],
+        "reqHoras": 700,
+        "equivalentes": [],
+        "tipo": "obrigatoria",
+        "fase": 4,
+        "rol": null
+      },
+      {
         "id": "EPS7019",
         "nome": "Engenharia Econômica",
         "cred": 3,
@@ -30680,6 +31061,390 @@ export const CURSOS = {
         ],
         "tipo": "obrigatoria",
         "fase": 4,
+        "rol": null
+      },
+      {
+        "id": "EEL7095",
+        "nome": "Laboratório de Medidas",
+        "cred": 2,
+        "req": [
+          [
+            "EEL7093"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "obrigatoria",
+        "fase": 5,
+        "rol": null
+      },
+      {
+        "id": "EEL7096",
+        "nome": "Materiais e Dispositivos Eletrônicos",
+        "cred": 0,
+        "req": [
+          [
+            "EEL7041",
+            "QMC5125",
+            "QMC5138"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "obrigatoria",
+        "fase": 5,
+        "rol": null
+      },
+      {
+        "id": "EEL7051",
+        "nome": "Materiais Elétricos",
+        "cred": 4,
+        "req": [
+          [
+            "FSC5114",
+            "QMC5125",
+            "QMC5138"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "obrigatoria",
+        "fase": 5,
+        "rol": null
+      },
+      {
+        "id": "EEL7052",
+        "nome": "Sistemas Lineares",
+        "cred": 5,
+        "req": [
+          [
+            "EEL7045",
+            "MTM3104",
+            "MTM3121"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [
+          [
+            "EEL7521"
+          ]
+        ],
+        "tipo": "obrigatoria",
+        "fase": 5,
+        "rol": null
+      },
+      {
+        "id": "EEL7053",
+        "nome": "Ondas Eletromagnéticas",
+        "cred": 4,
+        "req": [
+          [
+            "EEL7041",
+            "EEL7045"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [
+          [
+            "FSC5422"
+          ]
+        ],
+        "tipo": "obrigatoria",
+        "fase": 5,
+        "rol": null
+      },
+      {
+        "id": "EEL7061",
+        "nome": "Eletrônica I",
+        "cred": 6,
+        "req": [
+          [
+            "EEL7045",
+            "FSC5114"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "obrigatoria",
+        "fase": 5,
+        "rol": null
+      },
+      {
+        "id": "EEL7801",
+        "nome": "Projeto em Eletrônica I",
+        "cred": 3,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "obrigatoria",
+        "fase": 5,
+        "rol": null
+      },
+      {
+        "id": "INE5406",
+        "nome": "Sistemas Digitais",
+        "cred": 5,
+        "req": [
+          [
+            "EEL5105"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "obrigatoria",
+        "fase": 5,
+        "rol": null
+      },
+      {
+        "id": "EEL7097",
+        "nome": "Eletrônica",
+        "cred": 5,
+        "req": [
+          [
+            "EEL7093",
+            "EEL7096"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "obrigatoria",
+        "fase": 6,
+        "rol": null
+      },
+      {
+        "id": "EEL7062",
+        "nome": "Princípios de Sistemas de Comunicação",
+        "cred": 5,
+        "req": [
+          [
+            "EEL7052",
+            "INE5118"
+          ],
+          [
+            "EEL7052",
+            "INE5108"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "obrigatoria",
+        "fase": 6,
+        "rol": null
+      },
+      {
+        "id": "EEL7303",
+        "nome": "Circuitos Eletrônicos Analógicos",
+        "cred": 5,
+        "req": [
+          [
+            "EEL7052",
+            "EEL7097"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "obrigatoria",
+        "fase": 6,
+        "rol": null
+      },
+      {
+        "id": "EEL7522",
+        "nome": "Processamento Digital de Sinais",
+        "cred": 4,
+        "req": [
+          [
+            "EEL7052"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [
+          [
+            "EEL7521"
+          ]
+        ],
+        "tipo": "obrigatoria",
+        "fase": 6,
+        "rol": null
+      },
+      {
+        "id": "EEL7885",
+        "nome": "Fundamentos de Engenharia Biomédica",
+        "cred": 4,
+        "req": [
+          [
+            "EEL7096"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [
+          [
+            "EEL7308"
+          ]
+        ],
+        "tipo": "obrigatoria",
+        "fase": 6,
+        "rol": null
+      },
+      {
+        "id": "FSC5506",
+        "nome": "Estrutura da Matéria I",
+        "cred": 6,
+        "req": [
+          [
+            "FSC5114",
+            "MTM3103"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "obrigatoria",
+        "fase": 6,
+        "rol": null
+      },
+      {
+        "id": "INE5411",
+        "nome": "Organização de Computadores I",
+        "cred": 6,
+        "req": [
+          [
+            "EEL7035"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "obrigatoria",
+        "fase": 6,
+        "rol": null
+      },
+      {
+        "id": "EEL7098",
+        "nome": "Circuitos Eletrônicos Realimentados",
+        "cred": 4,
+        "req": [
+          [
+            "EEL7052"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "obrigatoria",
+        "fase": 7,
+        "rol": null
+      },
+      {
+        "id": "EEL7125",
+        "nome": "Instrumentação Biomédica",
+        "cred": 4,
+        "req": [
+          [
+            "EEL7097",
+            "EEL7885"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "obrigatoria",
+        "fase": 7,
+        "rol": null
+      },
+      {
+        "id": "EEL7319",
+        "nome": "Circuitos RF",
+        "cred": 4,
+        "req": [
+          [
+            "EEL7053",
+            "EEL7062"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "obrigatoria",
+        "fase": 7,
+        "rol": null
+      },
+      {
+        "id": "EEL7322",
+        "nome": "Dispositivos Eletrônicos",
+        "cred": 4,
+        "req": [
+          [
+            "EEL7061",
+            "FSC5506"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "obrigatoria",
+        "fase": 7,
+        "rol": null
+      },
+      {
+        "id": "EEL7417",
+        "nome": "Fundamentos de Comunicação Digital",
+        "cred": 4,
+        "req": [
+          [
+            "EEL7062"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "obrigatoria",
+        "fase": 7,
+        "rol": null
+      },
+      {
+        "id": "EEL7610",
+        "nome": "Tópico Especial em Gestão",
+        "cred": 3,
+        "req": [
+          [
+            "EPS7019"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [
+          [
+            "EEL7600"
+          ],
+          [
+            "EPS5211"
+          ],
+          [
+            "EPS5227"
+          ],
+          [
+            "EPS5240"
+          ],
+          [
+            "EPS7013"
+          ],
+          [
+            "EPS7023"
+          ],
+          [
+            "EPS7028"
+          ]
+        ],
+        "tipo": "obrigatoria",
+        "fase": 7,
+        "rol": null
+      },
+      {
+        "id": "EEL7802",
+        "nome": "Projeto em Eletrônica II",
+        "cred": 3,
+        "req": [
+          [
+            "EEL7097",
+            "EEL7801"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "obrigatoria",
+        "fase": 7,
         "rol": null
       },
       {
@@ -30871,361 +31636,26 @@ export const CURSOS = {
         "rol": "ATIVIDADES COMPLEMENTARES"
       },
       {
-        "id": "EEL7051",
-        "nome": "Materiais Elétricos",
+        "id": "EEL7616",
+        "nome": "Circuitos Eletrônicos para Processamento de Energia",
         "cred": 4,
         "req": [
           [
-            "FSC5114",
-            "QMC5125",
-            "QMC5138"
+            "EEL7098",
+            "EEL7303"
           ]
         ],
         "reqHoras": 0,
         "equivalentes": [],
-        "tipo": "obrigatoria",
-        "fase": 5,
-        "rol": null
-      },
-      {
-        "id": "EEL7052",
-        "nome": "Sistemas Lineares",
-        "cred": 5,
-        "req": [
-          [
-            "EEL7045",
-            "MTM3104",
-            "MTM3121"
-          ]
-        ],
-        "reqHoras": 0,
-        "equivalentes": [
-          [
-            "EEL7521"
-          ]
-        ],
-        "tipo": "obrigatoria",
-        "fase": 5,
-        "rol": null
-      },
-      {
-        "id": "EEL7053",
-        "nome": "Ondas Eletromagnéticas",
-        "cred": 4,
-        "req": [
-          [
-            "EEL7041",
-            "EEL7045"
-          ]
-        ],
-        "reqHoras": 0,
-        "equivalentes": [
-          [
-            "FSC5422"
-          ]
-        ],
-        "tipo": "obrigatoria",
-        "fase": 5,
-        "rol": null
-      },
-      {
-        "id": "EEL7061",
-        "nome": "Eletrônica I",
-        "cred": 6,
-        "req": [
-          [
-            "EEL7045",
-            "FSC5114"
-          ]
-        ],
-        "reqHoras": 0,
-        "equivalentes": [],
-        "tipo": "obrigatoria",
-        "fase": 5,
-        "rol": null
-      },
-      {
-        "id": "EEL7801",
-        "nome": "Projeto em Eletrônica I",
-        "cred": 3,
-        "req": [
-          [
-            "EEL7013"
-          ]
-        ],
-        "reqHoras": 0,
-        "equivalentes": [],
-        "tipo": "obrigatoria",
-        "fase": 5,
-        "rol": null
-      },
-      {
-        "id": "INE5406",
-        "nome": "Sistemas Digitais",
-        "cred": 5,
-        "req": [
-          [
-            "EEL5105"
-          ]
-        ],
-        "reqHoras": 0,
-        "equivalentes": [],
-        "tipo": "obrigatoria",
-        "fase": 5,
-        "rol": null
-      },
-      {
-        "id": "EEL7062",
-        "nome": "Princípios de Sistemas de Comunicação",
-        "cred": 5,
-        "req": [
-          [
-            "EEL7052",
-            "INE5118"
-          ],
-          [
-            "EEL7052",
-            "INE5108"
-          ]
-        ],
-        "reqHoras": 0,
-        "equivalentes": [],
-        "tipo": "obrigatoria",
-        "fase": 6,
-        "rol": null
-      },
-      {
-        "id": "EEL7303",
-        "nome": "Circuitos Eletrônicos Analógicos",
-        "cred": 5,
-        "req": [
-          [
-            "EEL7052",
-            "EEL7061"
-          ]
-        ],
-        "reqHoras": 0,
-        "equivalentes": [],
-        "tipo": "obrigatoria",
-        "fase": 6,
-        "rol": null
-      },
-      {
-        "id": "EEL7522",
-        "nome": "Processamento Digital de Sinais",
-        "cred": 4,
-        "req": [
-          [
-            "EEL7052"
-          ]
-        ],
-        "reqHoras": 0,
-        "equivalentes": [
-          [
-            "EEL7521"
-          ]
-        ],
-        "tipo": "obrigatoria",
-        "fase": 6,
-        "rol": null
-      },
-      {
-        "id": "FSC5506",
-        "nome": "Estrutura da Matéria I",
-        "cred": 6,
-        "req": [
-          [
-            "FSC5114",
-            "MTM3103"
-          ]
-        ],
-        "reqHoras": 0,
-        "equivalentes": [],
-        "tipo": "obrigatoria",
-        "fase": 6,
-        "rol": null
-      },
-      {
-        "id": "INE5411",
-        "nome": "Organização de Computadores I",
-        "cred": 6,
-        "req": [
-          [
-            "EEL7035",
-            "INE5406"
-          ]
-        ],
-        "reqHoras": 0,
-        "equivalentes": [],
-        "tipo": "obrigatoria",
-        "fase": 6,
-        "rol": null
-      },
-      {
-        "id": "EEL7319",
-        "nome": "Circuitos RF",
-        "cred": 4,
-        "req": [
-          [
-            "EEL7053",
-            "EEL7061",
-            "EEL7062"
-          ]
-        ],
-        "reqHoras": 0,
-        "equivalentes": [],
-        "tipo": "obrigatoria",
-        "fase": 7,
-        "rol": null
-      },
-      {
-        "id": "EEL7322",
-        "nome": "Dispositivos Eletrônicos",
-        "cred": 4,
-        "req": [
-          [
-            "EEL7061",
-            "FSC5506"
-          ]
-        ],
-        "reqHoras": 0,
-        "equivalentes": [],
-        "tipo": "obrigatoria",
-        "fase": 7,
-        "rol": null
-      },
-      {
-        "id": "EEL7417",
-        "nome": "Fundamentos de Comunicação Digital",
-        "cred": 4,
-        "req": [
-          [
-            "EEL7062"
-          ]
-        ],
-        "reqHoras": 0,
-        "equivalentes": [],
-        "tipo": "obrigatoria",
-        "fase": 7,
-        "rol": null
-      },
-      {
-        "id": "EEL7802",
-        "nome": "Projeto em Eletrônica II",
-        "cred": 3,
-        "req": [
-          [
-            "EEL7801"
-          ]
-        ],
-        "reqHoras": 0,
-        "equivalentes": [],
-        "tipo": "obrigatoria",
-        "fase": 7,
-        "rol": null
-      },
-      {
-        "id": "EEL7885",
-        "nome": "Fundamentos de Engenharia Biomédica",
-        "cred": 4,
-        "req": [
-          [
-            "EEL7061"
-          ]
-        ],
-        "reqHoras": 0,
-        "equivalentes": [
-          [
-            "EEL7308"
-          ]
-        ],
-        "tipo": "obrigatoria",
-        "fase": 7,
-        "rol": null
-      },
-      {
-        "id": "EEL7610",
-        "nome": "Tópico Especial em Gestão",
-        "cred": 3,
-        "req": [
-          [
-            "EPS7019"
-          ]
-        ],
-        "reqHoras": 0,
-        "equivalentes": [
-          [
-            "EEL7600"
-          ],
-          [
-            "EPS5211"
-          ],
-          [
-            "EPS5227"
-          ],
-          [
-            "EPS5240"
-          ],
-          [
-            "EPS7013"
-          ],
-          [
-            "EPS7023"
-          ],
-          [
-            "EPS7028"
-          ]
-        ],
-        "tipo": "obrigatoria",
-        "fase": 8,
-        "rol": null
-      },
-      {
-        "id": "EEL7805",
-        "nome": "Ante-Projeto TCC",
-        "cred": 4,
-        "req": [],
-        "reqHoras": 3000,
-        "equivalentes": [],
-        "tipo": "obrigatoria",
-        "fase": 9,
-        "rol": null
-      },
-      {
-        "id": "INE5407",
-        "nome": "Ciência, Tecnologia e Sociedade",
-        "cred": 3,
-        "req": [],
-        "reqHoras": 0,
-        "equivalentes": [],
-        "tipo": "obrigatoria",
-        "fase": 9,
-        "rol": null
-      },
-      {
-        "id": "EEL7806",
-        "nome": "Projeto Final TCC",
-        "cred": 16,
-        "req": [
-          [
-            "EEL7805"
-          ]
-        ],
-        "reqHoras": 0,
-        "equivalentes": [],
-        "tipo": "obrigatoria",
-        "fase": 9,
-        "rol": null
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Optativas Profissionalizantes - Sistemas Eletrônicos"
       },
       {
         "id": "EEL7120",
         "nome": "Introdução à Microeletrônica",
         "cred": 4,
-        "req": [
-          [
-            "EEL7061"
-          ]
-        ],
+        "req": [],
         "reqHoras": 0,
         "equivalentes": [],
         "tipo": "optativa",
@@ -31262,16 +31692,27 @@ export const CURSOS = {
         "id": "EEL7320",
         "nome": "Optoeletrônica",
         "cred": 4,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Optativas Profissionalizantes - Sistemas Eletrônicos"
+      },
+      {
+        "id": "EEL7614",
+        "nome": "Circuitos Aritméticos",
+        "cred": 4,
         "req": [
           [
-            "EEL7322"
+            "EEL7035"
           ]
         ],
         "reqHoras": 0,
         "equivalentes": [],
         "tipo": "optativa",
         "fase": 0,
-        "rol": "Optativas Profissionalizantes - Sistemas Eletrônicos"
+        "rol": "Optativas Profissionalizantes - Sistemas Digitais"
       },
       {
         "id": "EEL7123",
@@ -31318,11 +31759,7 @@ export const CURSOS = {
         "id": "INE5442",
         "nome": "Circuitos e Sistemas Integrados",
         "cred": 4,
-        "req": [
-          [
-            "INE5406"
-          ]
-        ],
+        "req": [],
         "reqHoras": 0,
         "equivalentes": [],
         "tipo": "optativa",
@@ -31330,64 +31767,21 @@ export const CURSOS = {
         "rol": "Optativas Profissionalizantes - Sistemas Digitais"
       },
       {
-        "id": "EEL7124",
-        "nome": "Tópico Avançado em Engenharia Biomédica",
+        "id": "EEL7617",
+        "nome": "Aprendizado de Máquina",
         "cred": 4,
         "req": [
           [
-            "EEL7885"
+            "EEL7052",
+            "INE5118",
+            "INE5202"
           ]
         ],
         "reqHoras": 0,
         "equivalentes": [],
         "tipo": "optativa",
         "fase": 0,
-        "rol": "Optativas Profissionalizantes - Engenharia Biomédica"
-      },
-      {
-        "id": "EEL7125",
-        "nome": "Instrumentação Biomédica",
-        "cred": 4,
-        "req": [
-          [
-            "EEL7885"
-          ]
-        ],
-        "reqHoras": 0,
-        "equivalentes": [],
-        "tipo": "optativa",
-        "fase": 0,
-        "rol": "Optativas Profissionalizantes - Engenharia Biomédica"
-      },
-      {
-        "id": "EEL7307",
-        "nome": "Introdução a Informática Médica",
-        "cred": 4,
-        "req": [
-          [
-            "EEL7885"
-          ]
-        ],
-        "reqHoras": 0,
-        "equivalentes": [],
-        "tipo": "optativa",
-        "fase": 0,
-        "rol": "Optativas Profissionalizantes - Engenharia Biomédica"
-      },
-      {
-        "id": "EEL7324",
-        "nome": "Engenharia Clínica para Uso Médico",
-        "cred": 4,
-        "req": [
-          [
-            "EEL7885"
-          ]
-        ],
-        "reqHoras": 0,
-        "equivalentes": [],
-        "tipo": "optativa",
-        "fase": 0,
-        "rol": "Optativas Profissionalizantes - Engenharia Biomédica"
+        "rol": "Optativas Profissionalizantes - Comunicações e Proc. de Sinais"
       },
       {
         "id": "EEL7126",
@@ -31440,6 +31834,22 @@ export const CURSOS = {
         "rol": "Optativas Profissionalizantes - Comunicações e Proc. de Sinais"
       },
       {
+        "id": "EEL7418",
+        "nome": "Engenharia de Antenas",
+        "cred": 4,
+        "req": [
+          [
+            "EEL7053",
+            "EEL7062"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Optativas Profissionalizantes - Comunicações e Proc. de Sinais"
+      },
+      {
         "id": "EEL7514",
         "nome": "Tópico Avançado em Processamento de Sinais",
         "cred": 4,
@@ -31460,6 +31870,88 @@ export const CURSOS = {
         "tipo": "optativa",
         "fase": 0,
         "rol": "Optativas Profissionalizantes - Comunicações e Proc. de Sinais"
+      },
+      {
+        "id": "EEL7805",
+        "nome": "Anteprojeto TCC",
+        "cred": 4,
+        "req": [],
+        "reqHoras": 2370,
+        "equivalentes": [],
+        "tipo": "obrigatoria",
+        "fase": 8,
+        "rol": null
+      },
+      {
+        "id": "INE5407",
+        "nome": "Ciência, Tecnologia e Sociedade",
+        "cred": 3,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "obrigatoria",
+        "fase": 9,
+        "rol": null
+      },
+      {
+        "id": "EEL7806",
+        "nome": "Projeto Final TCC",
+        "cred": 16,
+        "req": [
+          [
+            "EEL7805"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "obrigatoria",
+        "fase": 9,
+        "rol": null
+      },
+      {
+        "id": "EEL7124",
+        "nome": "Tópico Avançado em Engenharia Biomédica",
+        "cred": 4,
+        "req": [
+          [
+            "EEL7885"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Optativas Profissionalizantes - Engenharia Biomédica"
+      },
+      {
+        "id": "EEL7307",
+        "nome": "Introdução a Informática Médica",
+        "cred": 4,
+        "req": [
+          [
+            "EEL7885"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Optativas Profissionalizantes - Engenharia Biomédica"
+      },
+      {
+        "id": "EEL7324",
+        "nome": "Engenharia Clínica para Uso Médico",
+        "cred": 4,
+        "req": [
+          [
+            "EEL7885"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Optativas Profissionalizantes - Engenharia Biomédica"
       },
       {
         "id": "ANT7002",
@@ -31489,8 +31981,7 @@ export const CURSOS = {
         "cred": 4,
         "req": [
           [
-            "INE5231",
-            "INE5406"
+            "INE5231"
           ]
         ],
         "reqHoras": 0,
@@ -31522,11 +32013,7 @@ export const CURSOS = {
         "id": "EEL7074",
         "nome": "Eletrônica de Potencia I",
         "cred": 5,
-        "req": [
-          [
-            "EEL7061"
-          ]
-        ],
+        "req": [],
         "reqHoras": 0,
         "equivalentes": [],
         "tipo": "optativa",
@@ -31550,12 +32037,11 @@ export const CURSOS = {
       },
       {
         "id": "EEL7212",
-        "nome": "Introdução a Compatibilidade Eletromagnética",
+        "nome": "Introdução à Compatibilidade Eletromagnética",
         "cred": 4,
         "req": [
           [
-            "EEL7053",
-            "EEL7061"
+            "EEL7053"
           ]
         ],
         "reqHoras": 0,
@@ -31568,11 +32054,7 @@ export const CURSOS = {
         "id": "EEL7300",
         "nome": "Instrumentação Eletrônica",
         "cred": 5,
-        "req": [
-          [
-            "EEL7061"
-          ]
-        ],
+        "req": [],
         "reqHoras": 0,
         "equivalentes": [],
         "tipo": "optativa",
@@ -31583,11 +32065,7 @@ export const CURSOS = {
         "id": "EEL7304",
         "nome": "Filtros Analógicos",
         "cred": 4,
-        "req": [
-          [
-            "EEL7061"
-          ]
-        ],
+        "req": [],
         "reqHoras": 0,
         "equivalentes": [],
         "tipo": "optativa",
@@ -31605,26 +32083,6 @@ export const CURSOS = {
         ],
         "reqHoras": 0,
         "equivalentes": [],
-        "tipo": "optativa",
-        "fase": 0,
-        "rol": "Optativas Gerais"
-      },
-      {
-        "id": "EEL7418",
-        "nome": "Engenharia de Antenas",
-        "cred": 4,
-        "req": [
-          [
-            "EEL7053",
-            "EEL7062"
-          ]
-        ],
-        "reqHoras": 0,
-        "equivalentes": [
-          [
-            "EEL7407"
-          ]
-        ],
         "tipo": "optativa",
         "fase": 0,
         "rol": "Optativas Gerais"
@@ -33177,12 +33635,16 @@ export const CURSOS = {
         "rol": null
       },
       {
-        "id": "EGC5039",
-        "nome": "Teoria Geral dos Sistemas (EXT 18h-a)",
+        "id": "EGC5015",
+        "nome": "Teoria Geral de Sistemas",
         "cred": 4,
         "req": [],
         "reqHoras": 0,
-        "equivalentes": [],
+        "equivalentes": [
+          [
+            "INE5604"
+          ]
+        ],
         "tipo": "obrigatoria",
         "fase": 1,
         "rol": null
@@ -33247,12 +33709,16 @@ export const CURSOS = {
         "rol": null
       },
       {
-        "id": "EGC5040",
-        "nome": "Marketing Pessoal e Empreendedorismo (EXT 18h-a)",
+        "id": "EGC5036",
+        "nome": "Marketing Pessoal e Empreendedorismo",
         "cred": 2,
         "req": [],
         "reqHoras": 0,
-        "equivalentes": [],
+        "equivalentes": [
+          [
+            "CAD5146"
+          ]
+        ],
         "tipo": "obrigatoria",
         "fase": 2,
         "rol": null
@@ -33322,12 +33788,16 @@ export const CURSOS = {
         "rol": null
       },
       {
-        "id": "EGC5041",
-        "nome": "Geração de Ideias e Criatividade em Informática (EXT 36h-a)",
+        "id": "EGC5009",
+        "nome": "Geração de Idéias e Criatividade em Informática",
         "cred": 3,
         "req": [],
         "reqHoras": 0,
-        "equivalentes": [],
+        "equivalentes": [
+          [
+            "INE5610"
+          ]
+        ],
         "tipo": "obrigatoria",
         "fase": 3,
         "rol": null
@@ -33605,6 +34075,21 @@ export const CURSOS = {
         "rol": null
       },
       {
+        "id": "INE5621",
+        "nome": "Informática e Sociedade",
+        "cred": 2,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [
+          [
+            "INE5428"
+          ]
+        ],
+        "tipo": "obrigatoria",
+        "fase": 6,
+        "rol": null
+      },
+      {
         "id": "INE5622",
         "nome": "Introdução a Compiladores",
         "cred": 4,
@@ -33636,21 +34121,15 @@ export const CURSOS = {
         "rol": null
       },
       {
-        "id": "INE5688",
-        "nome": "Informática e Sociedade (EXT 18h-a)",
-        "cred": 2,
-        "req": [],
-        "reqHoras": 0,
-        "equivalentes": [],
-        "tipo": "obrigatoria",
-        "fase": 6,
-        "rol": null
-      },
-      {
-        "id": "INE5689",
-        "nome": "Computação Distribuída (EXT 18h-a)",
+        "id": "INE5625",
+        "nome": "Computação Distribuída",
         "cred": 4,
-        "req": [],
+        "req": [
+          [
+            "INE5615",
+            "INE5645"
+          ]
+        ],
         "reqHoras": 0,
         "equivalentes": [],
         "tipo": "obrigatoria",
@@ -33672,6 +34151,24 @@ export const CURSOS = {
             "INE5427"
           ]
         ],
+        "tipo": "obrigatoria",
+        "fase": 7,
+        "rol": null
+      },
+      {
+        "id": "INE5633",
+        "nome": "Sistemas Inteligentes",
+        "cred": 4,
+        "req": [
+          [
+            "INE5612"
+          ],
+          [
+            "INE5670"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
         "tipo": "obrigatoria",
         "fase": 7,
         "rol": null
@@ -33734,17 +34231,6 @@ export const CURSOS = {
         "rol": null
       },
       {
-        "id": "INE5690",
-        "nome": "Sistemas Inteligentes (EXT 18h-a)",
-        "cred": 4,
-        "req": [],
-        "reqHoras": 0,
-        "equivalentes": [],
-        "tipo": "obrigatoria",
-        "fase": 7,
-        "rol": null
-      },
-      {
         "id": "EGC5010",
         "nome": "Plano de Negócios em Informática",
         "cred": 2,
@@ -33781,10 +34267,31 @@ export const CURSOS = {
         "rol": null
       },
       {
-        "id": "INE5691",
-        "nome": "Projeto em Ciência de Dados (EXT 36h-a)",
+        "id": "INE5687",
+        "nome": "Projeto em Ciência de Dados",
         "cred": 4,
-        "req": [],
+        "req": [
+          [
+            "INE5405",
+            "INE5423",
+            "INE5664"
+          ],
+          [
+            "INE5405",
+            "INE5613",
+            "INE5664"
+          ],
+          [
+            "INE5606",
+            "INE5423",
+            "INE5664"
+          ],
+          [
+            "INE5606",
+            "INE5613",
+            "INE5664"
+          ]
+        ],
         "reqHoras": 0,
         "equivalentes": [],
         "tipo": "obrigatoria",
@@ -33815,7 +34322,7 @@ export const CURSOS = {
         "equivalentes": [],
         "tipo": "optativa",
         "fase": 0,
-        "rol": "Outras"
+        "rol": "Disciplinas Optativas"
       },
       {
         "id": "CAD5106",
@@ -33830,7 +34337,7 @@ export const CURSOS = {
         "equivalentes": [],
         "tipo": "optativa",
         "fase": 0,
-        "rol": "Outras"
+        "rol": "Disciplinas Optativas"
       },
       {
         "id": "CAD5213",
@@ -33849,7 +34356,7 @@ export const CURSOS = {
         ],
         "tipo": "optativa",
         "fase": 0,
-        "rol": "Outras"
+        "rol": "Disciplinas Optativas"
       },
       {
         "id": "CAD5241",
@@ -33860,7 +34367,7 @@ export const CURSOS = {
         "equivalentes": [],
         "tipo": "optativa",
         "fase": 0,
-        "rol": "Outras"
+        "rol": "Disciplinas Optativas"
       },
       {
         "id": "CAD8051",
@@ -33871,18 +34378,33 @@ export const CURSOS = {
         "equivalentes": [],
         "tipo": "optativa",
         "fase": 0,
-        "rol": "Outras"
+        "rol": "Disciplinas Optativas"
       },
       {
-        "id": "DAS5319",
-        "nome": "Integração de Sistemas Industriais e Empresariais",
+        "id": "DAS5316",
+        "nome": "Integração de Sistemas Corporativos",
+        "cred": 4,
+        "req": [
+          [
+            "INE5625"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Disciplinas Optativas"
+      },
+      {
+        "id": "EGC5000",
+        "nome": "Inteligência Artificial Generativa: uso, aplicações e implicações",
         "cred": 4,
         "req": [],
         "reqHoras": 0,
         "equivalentes": [],
         "tipo": "optativa",
         "fase": 0,
-        "rol": "Outras"
+        "rol": "Disciplinas Optativas"
       },
       {
         "id": "EGC5001",
@@ -33893,7 +34415,7 @@ export const CURSOS = {
         "equivalentes": [],
         "tipo": "optativa",
         "fase": 0,
-        "rol": "Outras"
+        "rol": "Disciplinas Optativas"
       },
       {
         "id": "EGC5003",
@@ -33904,7 +34426,7 @@ export const CURSOS = {
         "equivalentes": [],
         "tipo": "optativa",
         "fase": 0,
-        "rol": "Outras"
+        "rol": "Disciplinas Optativas"
       },
       {
         "id": "EGC5008",
@@ -33919,7 +34441,7 @@ export const CURSOS = {
         ],
         "tipo": "optativa",
         "fase": 0,
-        "rol": "Outras"
+        "rol": "Disciplinas Optativas"
       },
       {
         "id": "EGC5011",
@@ -33941,7 +34463,7 @@ export const CURSOS = {
         ],
         "tipo": "optativa",
         "fase": 0,
-        "rol": "Outras"
+        "rol": "Disciplinas Optativas"
       },
       {
         "id": "EGC5016",
@@ -33952,7 +34474,7 @@ export const CURSOS = {
         "equivalentes": [],
         "tipo": "optativa",
         "fase": 0,
-        "rol": "Outras"
+        "rol": "Disciplinas Optativas"
       },
       {
         "id": "EGC5017",
@@ -33971,7 +34493,7 @@ export const CURSOS = {
         ],
         "tipo": "optativa",
         "fase": 0,
-        "rol": "Outras"
+        "rol": "Disciplinas Optativas"
       },
       {
         "id": "EGC5018",
@@ -33982,7 +34504,7 @@ export const CURSOS = {
         "equivalentes": [],
         "tipo": "optativa",
         "fase": 0,
-        "rol": "Outras"
+        "rol": "Disciplinas Optativas"
       },
       {
         "id": "EGC5028",
@@ -33993,7 +34515,7 @@ export const CURSOS = {
         "equivalentes": [],
         "tipo": "optativa",
         "fase": 0,
-        "rol": "Outras"
+        "rol": "Disciplinas Optativas"
       },
       {
         "id": "EGC5029",
@@ -34004,7 +34526,7 @@ export const CURSOS = {
         "equivalentes": [],
         "tipo": "optativa",
         "fase": 0,
-        "rol": "Outras"
+        "rol": "Disciplinas Optativas"
       },
       {
         "id": "EGC5038",
@@ -34019,7 +34541,7 @@ export const CURSOS = {
         "equivalentes": [],
         "tipo": "optativa",
         "fase": 0,
-        "rol": "Outras"
+        "rol": "Disciplinas Optativas"
       },
       {
         "id": "EPS7052",
@@ -34030,7 +34552,7 @@ export const CURSOS = {
         "equivalentes": [],
         "tipo": "optativa",
         "fase": 0,
-        "rol": "Outras"
+        "rol": "Disciplinas Optativas"
       },
       {
         "id": "INE5376",
@@ -34045,7 +34567,7 @@ export const CURSOS = {
         "equivalentes": [],
         "tipo": "optativa",
         "fase": 0,
-        "rol": "Outras"
+        "rol": "Disciplinas Optativas"
       },
       {
         "id": "INE5413",
@@ -34065,7 +34587,39 @@ export const CURSOS = {
         ],
         "tipo": "optativa",
         "fase": 0,
-        "rol": "Outras"
+        "rol": "Disciplinas Optativas"
+      },
+      {
+        "id": "INE5451",
+        "nome": "Tópicos Especiais em Algoritmos I",
+        "cred": 4,
+        "req": [
+          [
+            "INE5601",
+            "INE5609"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Disciplinas Optativas"
+      },
+      {
+        "id": "INE5452",
+        "nome": "Tópicos Especiais em Algoritmos II",
+        "cred": 4,
+        "req": [
+          [
+            "INE5601",
+            "INE5609"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Disciplinas Optativas"
       },
       {
         "id": "INE5454",
@@ -34080,7 +34634,7 @@ export const CURSOS = {
         "equivalentes": [],
         "tipo": "optativa",
         "fase": 0,
-        "rol": "Outras"
+        "rol": "Disciplinas Optativas"
       },
       {
         "id": "INE5455",
@@ -34098,7 +34652,7 @@ export const CURSOS = {
         "equivalentes": [],
         "tipo": "optativa",
         "fase": 0,
-        "rol": "Outras"
+        "rol": "Disciplinas Optativas"
       },
       {
         "id": "INE5458",
@@ -34109,7 +34663,7 @@ export const CURSOS = {
         "equivalentes": [],
         "tipo": "optativa",
         "fase": 0,
-        "rol": "Outras"
+        "rol": "Disciplinas Optativas"
       },
       {
         "id": "INE5628",
@@ -34124,7 +34678,7 @@ export const CURSOS = {
         "equivalentes": [],
         "tipo": "optativa",
         "fase": 0,
-        "rol": "Outras"
+        "rol": "Disciplinas Optativas"
       },
       {
         "id": "INE5636",
@@ -34143,7 +34697,7 @@ export const CURSOS = {
         ],
         "tipo": "optativa",
         "fase": 0,
-        "rol": "Outras"
+        "rol": "Disciplinas Optativas"
       },
       {
         "id": "INE5639",
@@ -34162,7 +34716,7 @@ export const CURSOS = {
         ],
         "tipo": "optativa",
         "fase": 0,
-        "rol": "Outras"
+        "rol": "Disciplinas Optativas"
       },
       {
         "id": "INE5640",
@@ -34177,7 +34731,7 @@ export const CURSOS = {
         "equivalentes": [],
         "tipo": "optativa",
         "fase": 0,
-        "rol": "Outras"
+        "rol": "Disciplinas Optativas"
       },
       {
         "id": "INE5642",
@@ -34192,7 +34746,7 @@ export const CURSOS = {
         "equivalentes": [],
         "tipo": "optativa",
         "fase": 0,
-        "rol": "Outras"
+        "rol": "Disciplinas Optativas"
       },
       {
         "id": "INE5648",
@@ -34203,7 +34757,7 @@ export const CURSOS = {
         "equivalentes": [],
         "tipo": "optativa",
         "fase": 0,
-        "rol": "Outras"
+        "rol": "Disciplinas Optativas"
       },
       {
         "id": "INE5653",
@@ -34218,7 +34772,7 @@ export const CURSOS = {
         "equivalentes": [],
         "tipo": "optativa",
         "fase": 0,
-        "rol": "Outras"
+        "rol": "Disciplinas Optativas"
       },
       {
         "id": "INE5656",
@@ -34229,7 +34783,7 @@ export const CURSOS = {
         "equivalentes": [],
         "tipo": "optativa",
         "fase": 0,
-        "rol": "Outras"
+        "rol": "Disciplinas Optativas"
       },
       {
         "id": "INE5657",
@@ -34244,7 +34798,7 @@ export const CURSOS = {
         "equivalentes": [],
         "tipo": "optativa",
         "fase": 0,
-        "rol": "Outras"
+        "rol": "Disciplinas Optativas"
       },
       {
         "id": "INE5658",
@@ -34259,7 +34813,7 @@ export const CURSOS = {
         "equivalentes": [],
         "tipo": "optativa",
         "fase": 0,
-        "rol": "Outras"
+        "rol": "Disciplinas Optativas"
       },
       {
         "id": "INE5661",
@@ -34270,7 +34824,7 @@ export const CURSOS = {
         "equivalentes": [],
         "tipo": "optativa",
         "fase": 0,
-        "rol": "Outras"
+        "rol": "Disciplinas Optativas"
       },
       {
         "id": "INE5662",
@@ -34281,103 +34835,7 @@ export const CURSOS = {
         "equivalentes": [],
         "tipo": "optativa",
         "fase": 0,
-        "rol": "Outras"
-      },
-      {
-        "id": "INE5671",
-        "nome": "Programa de Intercâmbio I",
-        "cred": 0,
-        "req": [],
-        "reqHoras": 0,
-        "equivalentes": [],
-        "tipo": "optativa",
-        "fase": 0,
-        "rol": "Outras"
-      },
-      {
-        "id": "INE5672",
-        "nome": "Programa de Intercâmbio II",
-        "cred": 0,
-        "req": [
-          [
-            "INE5671"
-          ]
-        ],
-        "reqHoras": 0,
-        "equivalentes": [],
-        "tipo": "optativa",
-        "fase": 0,
-        "rol": "Outras"
-      },
-      {
-        "id": "INE5673",
-        "nome": "Atividades Complementares: Ensino",
-        "cred": 0,
-        "req": [],
-        "reqHoras": 0,
-        "equivalentes": [],
-        "tipo": "optativa",
-        "fase": 0,
-        "rol": "Outras"
-      },
-      {
-        "id": "INE5674",
-        "nome": "Atividades Complementares: Pesquisa",
-        "cred": 0,
-        "req": [],
-        "reqHoras": 0,
-        "equivalentes": [],
-        "tipo": "optativa",
-        "fase": 0,
-        "rol": "Outras"
-      },
-      {
-        "id": "INE5675",
-        "nome": "Atividades Complementares: Extensão",
-        "cred": 0,
-        "req": [],
-        "reqHoras": 0,
-        "equivalentes": [],
-        "tipo": "optativa",
-        "fase": 0,
-        "rol": "Outras"
-      },
-      {
-        "id": "INE5676",
-        "nome": "Atividades Complementares: Vivência Profissional",
-        "cred": 0,
-        "req": [],
-        "reqHoras": 0,
-        "equivalentes": [],
-        "tipo": "optativa",
-        "fase": 0,
-        "rol": "Outras"
-      },
-      {
-        "id": "INE5677",
-        "nome": "Atividades Complementares: Voluntariado",
-        "cred": 0,
-        "req": [],
-        "reqHoras": 0,
-        "equivalentes": [],
-        "tipo": "optativa",
-        "fase": 0,
-        "rol": "Outras"
-      },
-      {
-        "id": "INE5678",
-        "nome": "Porgrama de Intercâmbio III",
-        "cred": 0,
-        "req": [
-          [
-            "INE5672"
-          ]
-        ],
-        "reqHoras": 0,
-        "equivalentes": [],
-        "tipo": "optativa",
-        "fase": 0,
-        "rol": "Outras"
+        "rol": "Disciplinas Optativas"
       },
       {
         "id": "INE5682",
@@ -34392,7 +34850,7 @@ export const CURSOS = {
         "equivalentes": [],
         "tipo": "optativa",
         "fase": 0,
-        "rol": "Outras"
+        "rol": "Disciplinas Optativas"
       },
       {
         "id": "INE5683",
@@ -34420,7 +34878,7 @@ export const CURSOS = {
         "equivalentes": [],
         "tipo": "optativa",
         "fase": 0,
-        "rol": "Outras"
+        "rol": "Disciplinas Optativas"
       },
       {
         "id": "INE5684",
@@ -34428,14 +34886,14 @@ export const CURSOS = {
         "cred": 4,
         "req": [
           [
-            "INE5649"
+            "INE5606"
           ]
         ],
         "reqHoras": 0,
         "equivalentes": [],
         "tipo": "optativa",
         "fase": 0,
-        "rol": "Outras"
+        "rol": "Disciplinas Optativas"
       },
       {
         "id": "INE5685",
@@ -34446,7 +34904,7 @@ export const CURSOS = {
         "equivalentes": [],
         "tipo": "optativa",
         "fase": 0,
-        "rol": "Outras"
+        "rol": "Disciplinas Optativas"
       },
       {
         "id": "INE5686",
@@ -34457,7 +34915,7 @@ export const CURSOS = {
         "equivalentes": [],
         "tipo": "optativa",
         "fase": 0,
-        "rol": "Outras"
+        "rol": "Disciplinas Optativas"
       },
       {
         "id": "LSB7244",
@@ -34472,18 +34930,18 @@ export const CURSOS = {
         ],
         "tipo": "optativa",
         "fase": 0,
-        "rol": "Outras"
+        "rol": "Disciplinas Optativas"
       },
       {
         "id": "PSI5910",
         "nome": "Temas em psicologia: Orientação e Planejamento de Carreira",
         "cred": 2,
         "req": [],
-        "reqHoras": 0,
+        "reqHoras": 2000,
         "equivalentes": [],
         "tipo": "optativa",
         "fase": 0,
-        "rol": "Outras"
+        "rol": "Disciplinas Optativas"
       },
       {
         "id": "PSI7002",
@@ -34494,7 +34952,103 @@ export const CURSOS = {
         "equivalentes": [],
         "tipo": "optativa",
         "fase": 0,
-        "rol": "Outras"
+        "rol": "Disciplinas Optativas"
+      },
+      {
+        "id": "INE5673",
+        "nome": "Atividades Complementares: Ensino",
+        "cred": 0,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Disciplinas de Atividades Complementares Obrigatórias"
+      },
+      {
+        "id": "INE5674",
+        "nome": "Atividades Complementares: Pesquisa",
+        "cred": 0,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Disciplinas de Atividades Complementares Obrigatórias"
+      },
+      {
+        "id": "INE5675",
+        "nome": "Atividades Complementares: Extensão",
+        "cred": 0,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Disciplinas de Atividades Complementares Obrigatórias"
+      },
+      {
+        "id": "INE5676",
+        "nome": "Atividades Complementares: Vivência Profissional",
+        "cred": 0,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Disciplinas de Atividades Complementares Obrigatórias"
+      },
+      {
+        "id": "INE5677",
+        "nome": "Atividades Complementares: Voluntariado",
+        "cred": 0,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Disciplinas de Atividades Complementares Obrigatórias"
+      },
+      {
+        "id": "INE5671",
+        "nome": "Programa de Intercâmbio I",
+        "cred": 0,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Disciplinas de Atividades Complementares Optativas"
+      },
+      {
+        "id": "INE5672",
+        "nome": "Programa de Intercâmbio II",
+        "cred": 0,
+        "req": [
+          [
+            "INE5671"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Disciplinas de Atividades Complementares Optativas"
+      },
+      {
+        "id": "INE5678",
+        "nome": "Porgrama de Intercâmbio III",
+        "cred": 0,
+        "req": [
+          [
+            "INE5672"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Disciplinas de Atividades Complementares Optativas"
       }
     ]
   }

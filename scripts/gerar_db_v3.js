@@ -326,9 +326,9 @@ function parseCurriculum(pdfData, cursoKey, nomeCurso, centro) {
 // ---------- Execução ----------
 
 const CURSOS_CONFIG = [
-  { file: "Mecânica novo.PDF", key: "mec_novo", nome: "Engenharia Mecânica (Novo)", centro: "CTC" },
+  { file: "CURRICULO_ENGENHARIA_MECÂNICA_20251.pdf.PDF", key: "mec_novo", nome: "Engenharia Mecânica (Novo)", centro: "CTC" },
   { file: "Mecânica antigo.PDF", key: "mec_antigo", nome: "Engenharia Mecânica (Antigo)", centro: "CTC" },
-  { file: "CURRICULO_ENGENHARIA_DE_PRODUÇÃO_-_BACHARELADO_20231.pdf (4).PDF", key: "prod_plena", nome: "Engenharia de Produção Plena", centro: "CTC" },
+  { file: "CURRICULO_ENGENHARIA_DE_PRODUÇÃO_-_BACHARELADO_20231.pdf.PDF", key: "prod_plena", nome: "Engenharia de Produção Plena", centro: "CTC" },
   // Cursos do CTC — PDFs baixados do CAGR (curriculoCurso?curso=NNN), nomes originais do CAGR
   // Civil/Elétrica/Química: usamos o currículo anterior — o 20271 ainda está
   // incompleto no CAGR (só fases iniciais cadastradas). Trocar quando completar.
@@ -345,7 +345,7 @@ const CURSOS_CONFIG = [
   { file: "CURRICULO_ENGENHARIA_DE_CONTROLE_E_AUTOMAÇÃO_20241.pdf.PDF", key: "automacao", nome: "Engenharia de Controle e Automação", centro: "CTC" },
   { file: "CURRICULO_ENGENHARIA_ELETRÔNICA_20092.pdf.PDF", key: "eletronica", nome: "Engenharia Eletrônica", centro: "CTC" },
   { file: "CURRICULO_ENGENHARIA_DE_MATERIAIS_[SEMESTRAL]_20181.pdf.PDF", key: "materiais", nome: "Engenharia de Materiais", centro: "CTC" },
-  { file: "CURRICULO_SISTEMAS_DE_INFORMAÇÃO_(NOTURNO)_20271.pdf.PDF", key: "sin", nome: "Sistemas de Informação (noturno)", centro: "CTC" },
+  { file: "CURRICULO_SISTEMAS_DE_INFORMAÇÃO_(NOTURNO)_20111.pdf.PDF", key: "sin", nome: "Sistemas de Informação (noturno)", centro: "CTC" },
 ];
 
 async function main() {
@@ -370,7 +370,12 @@ async function main() {
   console.log(`\nSalvo em ${outputPath}. Rode: node scripts/merge_db.js`);
 }
 
-main().catch((e) => {
-  console.error(e);
-  process.exit(1);
-});
+// Rodando direto (npm run db): gera o database. Importado (comparar_curriculos.js): só exporta.
+if (require.main === module) {
+  main().catch((e) => {
+    console.error(e);
+    process.exit(1);
+  });
+}
+
+module.exports = { loadPdf, parseCurriculum, CURSOS_CONFIG, curriculosDir };

@@ -76,8 +76,10 @@ ok(
   `relevância: código > nome que começa > palavra do nome (${B.filtrarBusca(lista, "cal", campos).map((m) => m.id).join()})`
 );
 
-// Empate pelo nome: ordem alfabética com número como número (caso real da
-// Grade de 2027.1, que mostra só 12: "calculo" escondia o Cálculo 2)
+// Empate pelo nome: menos palavras primeiro, depois alfabética com número
+// como número (casos reais da Grade de 2027.1, que mostra só 12: "calculo"
+// escondia o Cálculo 2; só alfabética punha "Física Computacional", "das
+// Construções", "do Solo"... antes de Física I)
 const calculos = [
   { id: "DAS5103", nome: "Cálculo Numérico para Controle e Automação" },
   { id: "EMC5000", nome: "Cálculo 1 Aplicado à Engenharia Mecânica" },
@@ -86,10 +88,10 @@ const calculos = [
   { id: "MTM3102", nome: "Cálculo 2" },
 ];
 const ordemCalculo = B.filtrarBusca(calculos, "calculo", campos).map((m) => m.id).join();
-ok(ordemCalculo === "MTM3101,EMC5000,MTM3102,EMC5510,DAS5103", `empate pelo nome: 'calculo' em ordem alfabética, Cálculo 2 antes de Numérico (${ordemCalculo})`);
-const fisicas = ["Física IV", "Física II", "Física I", "Física III", "Física 10", "Física 2"].map((nome, i) => ({ id: "FSC" + i, nome }));
+ok(ordemCalculo === "MTM3101,MTM3102,EMC5000,EMC5510,DAS5103", `empate pelo nome: 'calculo' traz Cálculo 1 e 2 antes dos nomes compridos (${ordemCalculo})`);
+const fisicas = ["Física do Solo", "Física IV", "Física II", "Física I", "Física das Construções", "Física III", "Física 10", "Física 2"].map((nome, i) => ({ id: "FSC" + i, nome }));
 const ordemFisica = B.filtrarBusca(fisicas, "fisica", campos).map((m) => m.nome).join(", ");
-ok(ordemFisica === "Física 2, Física 10, Física I, Física II, Física III, Física IV", `empate pelo nome: número como número (${ordemFisica})`);
+ok(ordemFisica === "Física 2, Física 10, Física I, Física II, Física III, Física IV, Física das Construções, Física do Solo", `empate pelo nome: menos palavras, depois número como número (${ordemFisica})`);
 const eps = [{ id: "EPS7001", nome: "Um nome bem comprido" }, { id: "EPS5001", nome: "Curto" }];
 ok(B.filtrarBusca(eps, "eps", campos).map((m) => m.id).join() === "EPS7001,EPS5001", "empate pelo código: mantém a ordem original");
 

@@ -85,10 +85,14 @@ function relevancia(item, consultaNorm) {
 
 // Filtra e ordena uma lista. `campos(item)` devolve [codigo, nome].
 // Busca vazia devolve a lista na ordem original.
-// Empate pelo nome: ordem alfabética, com número como número ("Física I, II,
-// III, IV"; "Cálculo 2" antes de "Cálculo 10" e de "Cálculo Numérico"). Sem
-// isso a Grade, que mostra 12, escondia o Cálculo 2 de 2027.1 atrás de outros
-// "Cálculo…". Empate pelo código fica na ordem original.
+// Empate pelo nome: primeiro o nome com menos palavras (o mais próximo do que
+// foi digitado), depois a ordem alfabética com número como número. Assim
+// "calculo" traz Cálculo 1, 2, 3, 4 e "fisica" traz Física I, II, III, IV
+// antes dos nomes compridos. Sem isso a Grade, que mostra 12, escondia o
+// Cálculo 2 de 2027.1. Empate pelo código fica na ordem original.
+const desempateNome = (a, b) =>
+  a.raizes.length - b.raizes.length ||
+  a.nome.localeCompare(b.nome, "pt-BR", { numeric: true });
 export function filtrarBusca(lista, consulta, campos) {
   const consultaNorm = normalizarBusca(consulta);
   if (!consultaNorm) return lista;
@@ -102,7 +106,7 @@ export function filtrarBusca(lista, consulta, campos) {
     .sort(
       (a, b) =>
         a.rel - b.rel ||
-        (a.rel > 0 ? a.item.nome.localeCompare(b.item.nome, "pt-BR", { numeric: true }) : 0) ||
+        (a.rel > 0 ? desempateNome(a.item, b.item) : 0) ||
         a.i - b.i
     )
     .map((x) => x.original);

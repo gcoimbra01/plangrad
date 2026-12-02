@@ -162,25 +162,26 @@ Scripts obsoletos: `gerar_db.js`, `gerar_db_v2.js`, `leitor_pdf.js`, `debug_pdf.
   - `ufsc_<curso>_grade_snapshot`, `_dica_hist` e `_planejar_sem_hist`.
 - **Matérias inalcançáveis (fiéis aos PDFs, não é bug, conferidas pelo `teste_database.js`):** EMC5520 (mec_antigo), ENS5182 (sanitária), ECV5229/ECV5260/ECV5308/EPS7067 (prod_civil; as duas primeiras desde que o CAGR tirou uma equivalência em dez/2026), EMC5321 (prod_mecânica), DAS5306 (eletrônica), EGC5017/EGC5038/INE5628/INE5640 (sin_2027).
 
-## Estado atual (02/12/2026, fim da sessão)
+## Estado atual (02/12/2026, Entrega 1 fechada)
 
 ### Próxima sessão começa por aqui
 
-A **Entrega 1 está toda no ar** (desenvolvimento concluído em 02/12). Pelo plano (#31), ela só fecha depois de:
+A **Entrega 1 está fechada** (02/12/2026): tudo no ar, cada item testado pelo Gabriel no link de teste, milestone fechado. O próximo passo é a **Entrega 2** (milestone "Entrega 2 · Optativas e o que falta": #30, #10, #6, #36):
 
-1. **Revisão 1:** o Gabriel testa tudo junto, no celular e no PC, em https://plangrad.vercel.app. Cada problema ou ideia vira issue.
-2. ~~Decidir o #11~~: o Gabriel pediu o "marcar a fase inteira" (02/12, PR #48, em aprovação no fim da sessão; se ainda não estiver no ar, confirmar com ele e fazer o merge).
-3. **Replanejar a Entrega 2** (milestone "Entrega 2 · Optativas e o que falta": #30, #10, #6, #36). Ela **começa com um rascunho visual** para o Gabriel decidir antes de programar.
+1. **Replanejar a Entrega 2 com o Gabriel:** o que entra, em que ordem, e o que fica para depois (o plano está na issue #31).
+2. **Começar por um rascunho visual** (canvas de Design, como os da página inicial e da importação) para ele decidir antes de programar. O assunto central é "o que falta para eu me formar" e as optativas.
+3. Sugestão para abrir a conversa: uma passada rápida pelo site oficial no celular, já que o "testar tudo junto" da Revisão 1 virou teste item por item.
 
 ### O que está no ar
 
-- **Entrega 1 (02/12, conferida em produção):**
+- **Entrega 1 (fechada em 02/12, conferida em produção):**
   - Eventos próprios no PostHog (PR #34), com filtro de tráfego interno.
   - Optativas de SIN na seção certa (PR #33).
   - Currículos com os PDFs do CAGR de 02/12, SIN de volta ao 2011.1, versões 2027.1 de Computação, Civil e SIN, e `comparar_curriculos.js` (PR #37).
   - Página inicial com o curso primeiro e o currículo pela data de entrada, aviso e e-mail pronto quando falta o currículo do aluno (PR #39).
   - Buscas tolerantes (PR #41) e, na Grade, matéria do currículo do aluno primeiro e marcada, com créditos (PR #43).
   - Importar o histórico pelo PDF do CAGR, atalho opcional numa área pontilhada "Opcional" (PR #45). Conferido em produção: o worker do pdf.js sai como `application/javascript`.
+  - Botão "Marcar a fase inteira" no Histórico (PR #48).
 - **Antes:** Grade e sugestão consertadas depois da mudança de formato do MatrUFSC (PR #1).
 
 ### Pendências e o que monitorar
@@ -201,8 +202,8 @@ A **Entrega 1 está toda no ar** (desenvolvimento concluído em 02/12). Pelo pla
 
 No ar até meados de janeiro de 2027, antes da matrícula de 2027.1:
 
-1. Entrega 1, primeiros minutos: **no ar**; falta a Revisão 1.
-2. Entrega 2, optativas e "o que falta para formar": começa com rascunho visual.
+1. Entrega 1, primeiros minutos: **fechada em 02/12**.
+2. Entrega 2, optativas e "o que falta para formar": **próxima**; começa com replanejamento e rascunho visual.
 3. Entrega 3, clareza e Grade: cores, jargão, fases concluídas, vagas, filtros, compartilhar, Google Agenda.
 4. Entrega 4, mais cursos: com o database carregado por curso.
 

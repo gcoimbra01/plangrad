@@ -1,88 +1,128 @@
-# CLAUDE.md — PlanGrad (Facilitador de Matrículas)
+# CLAUDE.md — PlanGrad (Planejador de Grade UFSC)
 
-> **Projeto fora do OneDrive desde 14/07 (5ª sessão):** agora em `C:\Projetos Dev\Antigravity\Facilitador de Matrículas`, com a pasta reconectada no Cowork. Isso encerra os conflitos de sync do OneDrive, mas o **mount do Cowork ainda pode servir leituras estagnadas/truncadas** (visto nesta sessão) e **ainda bloqueia unlink** (`rm` deu "Operation not permitted" aqui) → git/zip a partir do sandbox seguem inviáveis. Histórico detalhado das decisões: arquivos `COMPILADO_SESSAO_*.md` nesta pasta (ler o mais recente primeiro).
+> Decisões com data: `DECISOES.md`. Backlog: issues do GitHub. Histórico das sessões de julho/2026 (quando o projeto rodava no Cowork): `docs/historico/`, só para consulta.
 
 ## O que é
 
-**PlanGrad — Planejador de Grade UFSC.** App React (CRA) que lê currículos oficiais do CAGR (PDF), permite marcar histórico, planejar semestres futuros, montar a grade de horários com dados reais do MatrUFSC e gerar relatório em PDF. **17 cursos do CTC** suportados. Projeto solo do Gabriel com objetivo duplo: produto útil + aprender programação.
+App React (Create React App) que lê os currículos oficiais do CAGR (PDF), deixa o aluno marcar o histórico, planejar o semestre, montar a grade com as turmas do MatrUFSC e gerar um relatório em PDF. **17 cursos do CTC.** Projeto solo do Gabriel, com dois objetivos: produto útil e aprender programação.
 
-5 abas: 0 Início · 1 Histórico · 2 Planejar · 3 Grade · 4 Relatório.
-E-mail exibido no site: `ogabriel.coimbra@gmail.com`.
-🌐 **No ar:** https://plangrad.vercel.app (deploy Vercel; redeploy automático a cada `git push public main`).
+- **No ar:** https://plangrad.vercel.app. A Vercel publica sozinha a cada push na `main` do repositório público `gcoimbra01/plangrad`.
+- **Abas:** 0 Início · 1 Histórico · 2 Planejar · 3 Grade · 4 Relatório.
+- **E-mail exibido no site:** `ogabriel.coimbra@gmail.com`.
+- **Analytics:** PostHog (projeto 512973, host US). Chave em `REACT_APP_PUBLIC_POSTHOG_KEY` / `_HOST`: configurada na Vercel e no `.env` local (fora do git). Sem a chave, o app funciona sem analytics.
 
-## Comandos
+## Como trabalhamos (desde 02/12/2026)
 
-| Comando | O quê | Onde rodar |
-|---|---|---|
-| `npm start` | dev server | **PowerShell do Gabriel** (nunca no sandbox) |
-| `npm run db` | regenera database (gerar_db_v3 + merge_db) | sandbox ok (cópia em /tmp) |
-| `node scripts/teste_responsivo.js` | 28 asserções jsdom (usa `preview/bundle.js`) | /tmp com jsdom instalado |
-| `node scripts/teste_relatorio.js` | 13 asserções e2e do Relatório | idem |
-| `node scripts/teste_sugestao.js` | 30 asserções puras de `src/sugestao.js` (sem jsdom/build) | sandbox ok, direto no mount |
-| Regenerar preview | `npx esbuild src/index.js --bundle --loader:.js=jsx --jsx=automatic --minify --define:process.env.NODE_ENV='"production"' --outfile=preview/bundle.js` | /tmp |
+- **Papéis:** Gabriel decide o produto e aprova cada entrega. Claude implementa, testa e explica as decisões técnicas no PR (por que X e não Y), sem tutorial.
+- **Fluxo:** Claude trabalha numa cópia na nuvem, **uma branch por melhoria**. Push → a Vercel gera um link de teste da branch → PR com o que mudou e como testar → Gabriel testa no PC e no celular → merge na `main` → site atualizado. **Nada vai direto para a `main`.**
+  - Os links de teste da Vercel exigem login na Vercel (proteção padrão do projeto). O painel do navegador do app desktop do Gabriel está logado na Vercel, então **Claude testa o link antes de pedir aprovação**.
+  - Esse navegador está fora das estatísticas do PostHog (opt-out gravado no localStorage do site), para os testes não sujarem os dados.
+- **Cada melhoria segue:**
+  1. Problema e evidência (feedback, dado do PostHog, rodada de teste).
+  2. Critério de pronto escrito do ponto de vista do estudante que **não lê** nada.
+  3. Para mudança de tela: rascunho visual antes de programar.
+  4. Implementação, testes, build.
+  5. Link de teste, aprovação, merge.
+- **Pronto = bem feito:**
+  - Funciona no celular e no PC (metade dos usuários está no celular).
+  - Estados vazio e de erro tratados.
+  - Buscas ignoram acento, maiúscula e espaço no código.
+  - Teste automático novo para a mudança.
+  - Nada depende de ler instrução.
+- **Backlog:** issues do GitHub. Etiquetas de tipo (`bug`, `feedback`, `funcionalidade`, `técnico`) e a ordem de prioridades do Gabriel (`P3 · optativas` … `P7 · campi`). Cada PR fecha a(s) issue(s) que resolve.
+- **Decisões:** uma ou duas linhas com data no `DECISOES.md`.
+- **Estilo (CSS):** migração **gradual** para CSS Modules (`Componente.module.css`). Componente novo ou mexido migra **inteiro**: estilo inline sempre ganha do CSS, e misturar os dois no mesmo elemento gera conflito. O resto continua inline até ser mexido. Testado em 02/12: funciona no CRA, no esbuild do preview e no Vite.
+- **Repositórios:** hoje se trabalha no público (`plangrad`). O privado (`plangrad-dev`) está parado em 14/07 e fica guardado. Com o site em uso pleno (2027.1), a ideia é copiar a `main` para o privado, ligar a Vercel ao privado e deixar o público como vitrine, atualizado a cada lançamento.
+- **Máquina do Gabriel:**
+  - O projeto está em `C:\Projetos Dev\Antigravity\Facilitador de Matrículas`, ainda aninhado no repositório do Antigravity, que ele não usa mais. Separar numa pasta própria quando formatar o PC.
+  - Lá, a `main` acompanha o remoto `public`; para atualizar, `git pull`.
+  - `npm start` só roda lá.
 
-**Sempre regenerar `preview/bundle.js` após mudar o src** (é a versão de teste que abre com clique duplo). Sem `--jsx=automatic` → "React is not defined".
+## Comandos (na cópia da nuvem)
+
+| Comando | O quê |
+|---|---|
+| `npm ci` | instala as dependências do lock |
+| `CI=true npm run build` | build igual ao da Vercel (warning do ESLint vira erro) |
+| `npm run db` | regenera o database (`gerar_db_v3` + `merge_db`) |
+| `node scripts/teste_sugestao.js` | 35 asserções da lógica pura de `src/sugestao.js` |
+| `node scripts/teste_responsivo.js` | 28 asserções jsdom contra `preview/bundle.js` |
+| `node scripts/teste_relatorio.js` | 13 asserções do Relatório contra `preview/bundle.js` |
+| Regenerar preview | `npx esbuild src/index.js --bundle --loader:.js=jsx --jsx=automatic --minify --define:process.env.NODE_ENV='"production"' --define:process.env.REACT_APP_PUBLIC_POSTHOG_KEY='""' --define:process.env.REACT_APP_PUBLIC_POSTHOG_HOST='""' --outfile=preview/bundle.js` |
+
+- O jsdom não está no `package.json`. Instale à parte e aponte o `NODE_PATH` para ele.
+- **Sempre regenerar `preview/bundle.js` depois de mudar o `src` e rodar as três suítes.**
+- Sem `--jsx=automatic` dá "React is not defined". Sem os `--define` do PostHog dá "process is not defined".
+- O "Not implemented: navigation" do jsdom no teste do relatório é ruído conhecido.
 
 ## Arquitetura
 
 | Arquivo | Papel |
 |---|---|
-| `src/App.js` | Componente principal (Histórico/Planejar, accordion mobile, navegação) |
-| `src/Grade.js` | Aba Grade: turmas MatrUFSC, combinações (backtracking ≤5000), diagnóstico de conflito, snapshot p/ Relatório |
-| `src/Relatorio.js` | Aba Relatório: página + PDF (jsPDF/autotable) + .txt + limpar dados |
-| `src/useMedia.js` | Hooks `useIsMobile()` (≤760px) e `useIsTouch()` (pointer coarse) — styling é 100% inline, sem media queries |
-| `src/sugestao.js` | Lógica pura da sugestão de matérias (score, faseEstimada, incompatibilidade, greedy) — sem React, testada por `teste_sugestao.js` |
-| `src/database.js` | **GERADO — nunca editar à mão** (~630KB+, 17 cursos). Regenerar com `npm run db` |
-| `scripts/gerar_db_v3.js` | Parser posicional de PDFs (pdf2json com coordenadas x,y; autocalibra colunas pelo cabeçalho). `CURSOS_CONFIG` lista os cursos |
-| `scripts/merge_db.js` | JSON → database.js (gera CENTROS dinamicamente) |
-| `public/curriculos/` | PDFs fonte + `baixar_curriculos_ctc.html` (links CAGR para recoleta) |
+| `src/App.js` | Componente principal: Histórico/Planejar, accordion no celular, navegação, sugestão (orquestração) |
+| `src/Grade.js` | Aba Grade: turmas do MatrUFSC, combinações (backtracking ≤5000), diagnóstico de conflito, snapshot para o Relatório |
+| `src/Relatorio.js` | Aba Relatório: página, PDF (jsPDF/autotable), .txt, limpar dados |
+| `src/sugestao.js` | Lógica pura, sem React: sugestão de matérias, Esp por curso e **leitura do JSON do MatrUFSC** (`lerDisciplinaMatrufsc`, `formatoMatrufscValido`, `extrairTurmas`) |
+| `src/useMedia.js` | Hooks `useIsMobile()` (≤760px) e `useIsTouch()`. O estilo ainda é quase todo inline (ver "Estilo" acima) |
+| `src/database.js` | **Gerado, nunca editar à mão** (~740 KB, 17 cursos). Regenerar com `npm run db` |
+| `scripts/gerar_db_v3.js` | Parser dos PDFs do CAGR (pdf2json com coordenadas x,y; calibra as colunas pelo cabeçalho). `CURSOS_CONFIG` lista os cursos |
+| `scripts/merge_db.js` | JSON → `database.js` (gera os CENTROS) |
+| `public/curriculos/` | PDFs-fonte + `baixar_curriculos_ctc.html` (links do CAGR para baixar de novo) |
 
-Scripts legados obsoletos: `gerar_db.js`, `gerar_db_v2.js`, `leitor_pdf.js`, `debug_pdf.js`, `coletor_curriculos.js`.
+Scripts obsoletos: `gerar_db.js`, `gerar_db_v2.js`, `leitor_pdf.js`, `debug_pdf.js`, `coletor_curriculos.js`.
 
 ## Regras de domínio (não reaprender do zero)
 
-- **Pré-requisitos e equivalências em DNF**: `req`/`equivalentes` = array de grupos-E (`(A e B) ou C` → `[["A","B"],["C"]]`). Satisfeito se ALGUM grupo tiver TODOS cumpridos. Avaliação usa **equivalência reversa**.
-- **Plano é a fonte única de verdade** na sincronização Planejar ↔ Grade (lista `removidas` das prefs foi aposentada). Extras da busca são locais da Grade.
-- **Aba 1 Histórico sem verde** (13/07): não-feita = branco (visual do "trancado"), concluída = cinza; toggle no clique. Condicionado a `mode === "historico"` no `cardMateria` — Planejar intocado. **Gate do Planejar**: bloqueado (card no lugar do grid) enquanto `done` vazio, com mensagem para calouros; override "Não concluí nenhuma matéria — continuar" persiste em `ufsc_<curso>_planejar_sem_hist`; desbloqueia sozinho com done≥1.
-- **Onboarding/navegação guiada** (13/07): helpers `irParaAba` (setMode + scrollTo topo), `IntroAba` e `BotaoProxima` em App.js (replicados inline em Grade.js/Relatorio.js — sem import circular); intro no topo de cada aba + botão "próxima etapa" no fim; aba 0 reestruturada (headline, 4 passos, credibilidade, "Comece aqui"); `GradeHoraria` ganhou prop `onProxima`; Grade auto-expande a 1ª matéria do plano na inicialização (useRef, só 1x); legenda do hover no rodapé (desktop/planejamento); paddingBottom do container 100→140px.
-- **Cores/interação da aba Planejar** (`src/App.js`): estados = concluido(cinza)/planejado(rosa)/disponivel(verde)/trancado(branco); no **mobile** ainda existe selecionado(azul) como etapa intermediária. Preview de dependências: **hover só no desktop** via memo `hoverPreview` — amarelo = trava direto (`tree[hover]`), laranja = trava indireto (`getIndiretos`), vermelho (`#fca5a5`) = pré-req recursivo não feito (`walk` sobe `req` parando em quem já tem req satisfeito). Preview nunca recolore concluido/planejado. Clique: **desktop confirma em 1 clique**; **mobile** mantém 2 toques (azul→rosa). `grafo` (tree+byId) é memo compartilhado (deriva só do `db`).
-- **Dados de turmas**: JSON estático do MatrUFSC — `https://matrufsc.github.io/data/index.json` e `data/<ano>/<semestre>-<campus>.json`. Formato: `[id, horasAula, vagasTotal, matriculados, _, vagasLivres, _, ["dia.HHMM-nAulas / SALA"], [profs]]`; dia 2=Seg…7=Sáb. Crédito ao MatrUFSC visível na aba. Risco: dependência de terceiro (plano B no backlog: copiar JSONs p/ `public/data/`).
-- **PDFs do CAGR**: endpoint público `https://cagr.sistemas.ufsc.br/relatorios/curriculoCurso?curso=NNN[&curriculo=YYYYS]`. Sandbox NÃO alcança (403) → download sempre manual na máquina do Gabriel (usar o HTML de links).
-- localStorage: prefs da Grade por `curso+semestre+campus`; snapshot da grade em `ufsc_<curso>_grade_snapshot`; dica do histórico em `ufsc_<curso>_dica_hist`; override do gate do Planejar em `ufsc_<curso>_planejar_sem_hist`.
-- **Pré-requisito de horas JÁ é contado** (verificado 13/07): parser v3 lê "Pré CH" → `reqHoras` (108 matérias >0), App.js gate `horasFeitas >= reqHoras` na disponibilidade (`horasFeitas` = créditos done × 18, exposto em `stats`). Feedback visual (13/07): selo "⏱ Nh" stone `#78716c` no card não-concluído/planejado com horas insuficientes + linha no rodapé do hover desktop.
-- **Esp (créditos esperados/semestre) é data-driven por curso (14/07)**: `espCredDoCurso(db, limites)` em `src/sugestao.js` = `ceil((credObrigTotal + ceil(cargaOptativas/18)) / nFases)`, fallback 18; calculado por useMemo no wrapper `App()` e passado como prop. **Não voltar ao 18 hardcoded** — nenhum curso tem essa média (reais: 20,0–25,6; prod_plena 23, prod_mecanica 25, mec_novo 24, cco 25) e a previsão de conclusão inflava (11+ semestres p/ cursos de 10 fases). Esp alimenta previsão (`semPadrao`/`semRitmo`/`saldo`), tooltip Mín/Esp/Máx (Mín 14 e Máx 31 seguem fixos) e o alvo do greedy da sugestão.
-- **Sugestão de matérias (13/07, 3ª sessão)**: botão "✨ Sugerir matérias" no Planejar. Score em `src/sugestao.js` (pesos nomeados): destrava direto +3/matéria não feita, indireto +1, atraso de fase +2×(faseEstimada−fase), obrigatória +2; `faseEstimada` = maior fase com >50% das obrigatórias concluídas; optativas (fase 0) sem bônus de atraso. Greedy complementa `credPlan` até ≥ `ESP_CRED` (para na 1ª que atinge). Incompatibilidade **100%** (toda turma × toda turma via MatrUFSC) corta com aviso "incompatível com X" (transparência = exigência do Gabriel); sem turmas no semestre = não sugere (com motivo); fetch falha = sugere só por score com aviso. Semestre/campus: prefs mais novas da Grade → snapshot (campus extenso→sigla) → default (index.json[0]+FLO). UX: contorno rosa `#db2777` + motivo no card `disponivel`; confirmar não limpa a lista, mudar `done` limpa; nada persiste em localStorage; 2º clique no botão = limpar.
-- Matérias inalcançáveis conhecidas (fiéis aos PDFs, não são bug): EMC5520, ENS5182, ECV5308+EPS7067, EMC5321, DAS5306, EGC5017/EGC5038/INE5628/INE5640 (sin).
+- **Pré-requisitos e equivalências em DNF:** `req`/`equivalentes` são listas de grupos-E: `(A e B) ou C` → `[["A","B"],["C"]]`. Está satisfeito se ALGUM grupo tiver TODOS cumpridos. A avaliação usa equivalência reversa.
+- **O plano é a fonte única de verdade** entre Planejar, Grade e Relatório. Adicionar uma matéria na Grade põe ela no plano.
+- **Histórico:** não feita = branco, concluída = cinza, troca no clique. O Planejar fica bloqueado enquanto o histórico está vazio (mensagem para calouro + botão "continuar", que fica salvo em `ufsc_<curso>_planejar_sem_hist`).
+- **Cores do Planejar:**
+  - Estados: concluído (cinza), planejado (rosa), disponível (verde), trancado (branco). No celular existe ainda o selecionado (azul) como etapa intermediária: dois toques.
+  - Preview no hover (só desktop): amarelo = destrava direto, laranja = destrava depois, vermelho = pré-requisito que falta. O preview nunca recolore concluído ou planejado.
+  - No desktop, confirma com 1 clique.
+- **Pré-requisito de horas:**
+  - O parser lê "Pré CH" → `reqHoras` (108 matérias).
+  - A matéria só fica disponível com `horasFeitas >= reqHoras`, onde `horasFeitas` = créditos concluídos × 18.
+  - Hoje o único aviso é o selo "⏱ Nh" e uma linha no rodapé do hover (desktop).
+- **Esp (créditos esperados por semestre) é calculado por curso:** `ceil((créditos obrigatórios + ceil(carga de optativas/18)) / nº de fases)`, com 18 como reserva. **Não voltar ao 18 fixo**: os valores reais vão de 20 a 25,6. O Esp alimenta a previsão de formatura, o Mín/Esp/Máx (Mín 14 e Máx 31 são fixos) e o alvo da sugestão.
+- **Sugestão de matérias:**
+  - Pontuação (pesos nomeados em `sugestao.js`): destrava direto +3 por matéria, destrava depois +1, atraso de fase +2 × (faseEstimada − fase), obrigatória +2. `faseEstimada` = maior fase com mais de 50% das obrigatórias concluídas.
+  - O algoritmo vai completando até atingir o Esp.
+  - Matérias **100%** incompatíveis (toda turma × toda turma) são cortadas com aviso "incompatível com X". Transparência é exigência do Gabriel: nada some em silêncio.
+  - Sem turmas no semestre = não sugere (mostra o motivo). Se o MatrUFSC falhar, sugere só pela pontuação, com aviso.
+  - Semestre e campus: das preferências da Grade → do snapshot → padrão (semestre mais novo do `index.json` + FLO).
+- **Dados de turmas (MatrUFSC):**
+  - Fonte: JSON estático em `https://matrufsc.github.io/data/index.json` e `data/<ano>/<semestre>-<campus>.json`, por exemplo `data/2027/20271-FLO.json`. Topo: `{campus, cursos, data_extracao, disciplinas}`.
+  - **Disciplina mudou de formato:** `[codigo, ?, nome, turmas]` (até meados de 2026) → `[codigo, nome, turmas]` (dez/2026). Toda leitura passa por `lerDisciplinaMatrufsc`. Se nenhuma turma for lida, é formato desconhecido e vira **erro visível**, nunca "sem turmas".
+  - Turma: `[id, horasAula, vagasTotal, matriculados, _, vagasLivres, _, ["dia.HHMM-nAulas / SALA"], [profs], ?, status]`. `status` "Cancelada" é descartado. Dias: 2 = segunda … 7 = sábado.
+  - É dependência de terceiro: ter dados próprios é prioridade do Gabriel, depois da UX.
+- **PDFs do CAGR:** `https://cagr.sistemas.ufsc.br/relatorios/curriculoCurso?curso=NNN[&curriculo=YYYYS]`. A nuvem não alcança (403), então o download é manual, na máquina do Gabriel (usar o HTML de links).
+- **localStorage:**
+  - `ufsc_<curso>_done` e `_plan`;
+  - preferências da Grade por curso + semestre + campus;
+  - `ufsc_<curso>_grade_snapshot`, `_dica_hist` e `_planejar_sem_hist`.
+- **Matérias inalcançáveis (fiéis aos PDFs, não é bug):** EMC5520, ENS5182, ECV5308+EPS7067, EMC5321, DAS5306, EGC5017/EGC5038/INE5628/INE5640 (sin).
 
-## Estado atual (14/07/2026) e próximos passos
+## Estado atual (02/12/2026)
 
-- Funcional e validado no celular do Gabriel. Responsividade e Relatório 2.0 entregues.
-- **NOVO (14/07, 5ª sessão — migração de pasta + GitHub no ar):** Gabriel **tirou o projeto do OneDrive** → agora em `C:\Projetos Dev\Antigravity\Facilitador de Matrículas`, reconectado no Cowork. **Verificação de integridade da migração: tudo íntegro.** Prova mais forte: `preview/bundle.js` com md5 `8b00f5bfab4a4f0c733473418c0a5d6a`, **idêntico** ao da 4ª sessão (build compilado veio byte a byte). Linhas conferidas: App.js 1814, Grade.js 912, Relatorio.js 703, sugestao.js 275, useMedia 41; database.js 740KB; `package.json`/`package-lock.json`/scripts/public/curriculos/node_modules (881 pacotes, react-scripts + .bin) todos presentes. **npm renovado:** Gabriel rodou `npm ci` (apaga node_modules e reinstala do lock) — `npm start` abriu o sistema OK. **`apagar/` deletado** por ele no Windows (o mount ainda mostrava a entrada estagnada no cache, mas o conteúdo sumiu de fato — confirmado). **Git no ar (testado e validado):** fora do OneDrive o git funciona na máquina do Gabriel; repo **privado** `plangrad-dev` criado via GitHub CLI (`gh`) e conectado como `origin` — commit `af7cf5e`, branch `main`, upstream fixado no privado (`git push -u origin main`). **Convenção de remotes (decisão do Gabriel):** `git push` genérico = **privado**; público só quando ele disser "**push público**" (repo público `plangrad` ainda a criar; estratégia A = mesma `main` nos dois, o público recebe o histórico ao publicar — dá pra migrar pra branch `dev` depois se quiser esconder WIP). **Público + site no ar (fechado nesta sessão):** repo público `plangrad` publicado (`gh repo create plangrad --public --source=. --remote=public --push`) e **deploy na Vercel feito** — site live em **https://plangrad.vercel.app** (build CRA automático, redeploy a cada `git push public main`). Testado por Gabriel no ultrawide e no mobile, OK (16:9 pendente, sem risco esperado). Conector oficial da Vercel (`mcp.vercel.com`) existe mas **não foi conectado** — opcional, só serviria p/ ler logs de deploy; o comando `npx plugins add vercel/vercel-plugin` sugerido a ele foi **descartado** (não verificado/não é o caminho oficial). Guia atualizado em `COMO_SUBIR_NO_GITHUB.md`.
-- **NOVO (14/07, 4ª sessão — responsividade 16:9 do Planejar desktop, pedido do Gabriel):** O mapa de fases do Planejar (desktop) foi desenhado num ultrawide e rolava de lado em telas 16:9. **Diagnóstico:** o container raiz não tinha largura máxima e as colunas de fase (flex `overflowX:auto`, `minWidth:180px`) somavam ~2100px → cabia no ultrawide, estourava no 1920/1366. **Decisão do Gabriel (com alternativas apresentadas):** manter o mapa horizontal e só otimizar — **descartado accordion no desktop porque mataria o hover preview** (feature central; já é limitação do mobile). Entregue: **(1) cards/colunas menores** — colunas de fase `180→150px`, optativas `200→165px`, gap `12→10`, card padding `10→8`, fonte do código `0.75→0.8rem` (legibilidade). Resultado: **1920 agora cabe curso de 10 fases inteiro (11 colunas, ~1777px < 1800)**; 1366 melhorou (~8 vs ~6 fases visíveis) mas ainda rola — eliminar exigiria accordion (vetado). **(2) Indicador de scroll minimalista** — fade de 32px na borda direita do mapa (wrapper `position:relative`; `mapaRef` + estado `mapaTemMais` atualizado por `onScroll`/`resize`; efeito com `// eslint-disable-next-line`). Desktop-only, cor = fundo `#f8f9fa`, aparece **só** com overflow e antes do fim; some sozinho quando cabe. **(3) Largura máxima central** — wrapper `maxWidth:1840px` centralizado envolvendo todo o conteúdo do `Planejador` (dentro do root). 1840 é proposital: preserva o fit do mapa (todo curso ≤10 fases cabe) e só centraliza de fato em telas largas/ultrawide. **Efeito colateral consciente (Gabriel ciente):** no ultrawide o conteúdo agora centraliza com margens em vez de espalhar full-bleed — se ele quiser manter o mapa espalhando só no ultrawide, fica aberta a opção de uma exceção full-bleed só pro mapa. `useRef` adicionado ao import do App.js. **App.js=1814 linhas**, Grade.js=912. **Testes 71/71** (28+13+30) contra build fresco. Bundle regenerado e sincronizado, **md5 `8b00f5bfab4a4f0c733473418c0a5d6a`**. **Gotcha do mount PIOROU:** cortou o App.js em **1690** (antes 1700) → a âncora antiga "Destrava depois" caiu na parte truncada; reconstruí com âncora nova **"Simular (Azul)" (linha real 1675)** + cauda via Read (140 linhas). `esbuild` global falha por EACCES no sandbox → instalado local em `/tmp/tools` (`npm i esbuild`, v0.28.1) e buildado de lá com `node_modules` do mount via symlink.
-- **NOVO (14/07, 3ª sessão — avisos de MVP + auditoria pré-publicação):** Adicionados 4 avisos de "versão de testes" — **todos texto, nenhuma feature nova** (decisão do Gabriel): (1) bloco roadmap azul "🚧 Versão de testes (MVP)" na aba Início cobrindo optativas em V0, planejador do curso inteiro (o "tipo SisACAD" do Gabriel = montar a grade de todos os semestres até formar, extensão da sugestão atual), salvar/alternar versões da grade, e "só CTC por enquanto, outros centros depois"; (2) nota "⚠ Versão inicial (V0)" nas optativas do Planejar (mobile+desktop, ~App.js 1339/1438); (3) linha "💾 Em breve: salvar e alternar entre várias versões da grade" na aba Grade (abaixo do navegador de combinações, ~Grade.js 787). **Resolvida a pendência da sessão anterior:** o `preview/bundle.js` estava desatualizado (pós-redesign do Relatório) — **regenerado e sincronizado**, e os **testes 71/71** rodaram contra o build fresco (28 responsivo + 13 relatório + 30 sugestão; md5 novo `e3b533778abf5b79092e318b52d12732`). App.js=1769 / Grade.js=912 linhas. Gotcha do mount recorreu (bash serviu App.js truncado em 1699 e Grade.js em 900) — reconstruído com `head` do mount + cauda via Read (workaround já documentado). **Verificação MatrUFSC (pergunta do Gabriel):** a atualização de horários é `fetch` client-side de `matrufsc.github.io/data/index.json` e `.../<ano>/<sem>-<campus>.json` — consumimos os JSONs prontos que o **próprio projeto MatrUFSC** publica (não temos scraper nem servidor); no GitHub Pages continua funcionando (CORS `*`, roda do navegador de qualquer um); risco = dependência de terceiro (plano B no backlog: copiar JSONs p/ `public/data/`). A feature de versões da grade fica para depois — Gabriel gosta do modelo antigo do MatrUFSC (palavra-chave), decidir a abordagem numa próxima. **Pré-publicação:** falta só (Windows) deletar `apagar/` e fazer o push (backup da raiz já resolvido — `backup_*.zip` entrou no `.gitignore` na 4ª sessão) (git não roda daqui — ver `COMO_SUBIR_NO_GITHUB.md` atualizado).
-- **NOVO (14/07, 2ª sessão) — Bug Grade→Relatório + redesign do Relatório (detalhes em `COMPILADO_SESSAO_2026-07-14_relatorio.md`):**
-  - **Unificação Grade↔Planejar (decisão do Gabriel):** adicionar matéria na aba Grade agora entra no `plan` (igual a confirmar no Planejar). `App.js` passa `onAdicionarAoPlan` ao `GradeHoraria`; `Grade.js` `adicionarMateria`→plano + effect de migração dos `prefs.extras` legados para o plano (roda 1×). `removerMateria` já sincronizava via `onRemoverDoPlan`. Efeito colateral consciente: matéria sem pré-req adicionada na Grade aparece rosa no Planejar e conta na previsão.
-  - **Relatório lista TODO o plano:** `materiasPlan` = `plan.map(id => db ?? snapshot ?? {id})` — matérias fora do currículo (`db`) puxam nome/créditos do snapshot da Grade. Novo `credPlanTotal` (soma das listadas, inclui fora do currículo) substitui `stats.credPlan` no total da tabela/card "Selecionado"/.txt/PDF. **Previsão e "Faltam" seguem no `stats` (base curricular)** — decisão de domínio em aberto: se as de fora do currículo devem contar na previsão, ele decide depois.
-  - **Redesign (página + PDF):** `SecaoTitulo` (nº em pílula) e `StatCard`; cabeçalho com curso+data; seções numeradas 1/2/3; Análise virou 4 cards; PDF com faixa de cabeçalho, cards de resumo no topo, barras de acento nas seções, tabela zebrada, removida a tabela de análise duplicada.
-  - **ESLint:** após `npm install` no Windows, CRA acusou `react-hooks/exhaustive-deps not found`; troquei os 2 disables nomeados por `// eslint-disable-next-line` genéricos (`Grade.js:408`, `Relatorio.js:138`).
-  - **⚠ NÃO VERIFICADO AUTOMATICAMENTE:** sandbox Linux caiu (`RPC ... useradd ... input/output error`) e não voltou — **testes NÃO rodados** e **`preview/bundle.js` NÃO regenerado (está desatualizado)**. Validação foi via `npm start` do Gabriel (ele confirmou OK). Pendente na próxima: regenerar bundle + rodar 71 asserções (checar `teste_relatorio.js` com a unificação).
-  - **Infra:** Gabriel vai **tirar o projeto do OneDrive** (fim das armadilhas de mount) e subir no GitHub numa próxima sessão; depois reconectar a pasta nova no Cowork.
-- **NOVO (14/07) — Fix da previsão de conclusão (bug reportado pelo Gabriel):** Esp=18 hardcoded substituído pelo Esp data-driven (ver Regras de domínio). App.js=1722 linhas, sugestao.js=276, teste_sugestao.js=285 (30 asserções, +7 do Esp). Testes **71/71** (28 responsivo + 13 relatório + 30 sugestão). Bundle md5 `bffac8d9626ae53346f35ad9b49d418d`. Sessão foi interrompida por limite no meio do agente executor — as edições estavam completas; um 2º agente fez build+testes. Gotcha do mount de novo, com variante nova: `teste_relatorio.js` truncava NO MEIO da linha 101 (splice ingênuo gera SyntaxError — validar fronteira sempre). Simulação sanidade (prod_plena, 40 cr feitos, plano 26): semPadrao 9, semRitmo 8, saldo +3 (antes: 11).
-- **NOVO (13/07, 3ª sessão — features via subagentes, Gabriel como cliente/Claude como gerente):** (1) feedback minimalista de `reqHoras` (a checagem já existia — a impressão de bug era falta de feedback visual); (2) motor de sugestão de matérias (detalhes na seção "Regras de domínio"). App.js=1712 linhas, `src/sugestao.js`=247 (novo), `scripts/teste_sugestao.js`=242 (novo). Testes **64/64** (28 responsivo + 13 relatório + 23 sugestão). Bundle regenerado (md5 `9dabf148fedb6b3f1524670463dde1eb`). Gotcha do mount confirmado 2× (App.js/Grade.js/Relatorio.js/testes truncados no bash sem terem sido editados; splice prefixo-mount + cauda-Read funcionou nas duas vezes). Lixo novo movido para `apagar/build_horas_temp/`. Pendente de decisão do Gabriel: validar/tunar os pesos do score usando o próprio histórico.
-- **NOVO (13/07) — Onboarding e fluxo guiado (feedbacks de uso):** (1) Histórico sem verde — branco/cinza; (2) gate do Planejar com mensagem para calouros + override persistido; (3) Grade auto-expande a 1ª matéria; (4) aba 0 profissionalizada, IntroAba em todas as abas, botões "próxima etapa", legenda do hover, separador "›" na nav, estados vazios, tooltip Mín/Esp/Máx. Detalhes na seção "Regras de domínio". App.js=1455 / Grade.js=890 / Relatorio.js=553 linhas. Testes ampliados: **35/35** (22 responsivo + 13 relatório). Bundle regenerado (md5 `f0741dd8c3fe9598a7c1fda65b94d207`). ATENÇÃO: uma sessão interrompida (limite) tinha deixado App.js sem compilar (IntroAba/BotaoProxima usados sem definição) — corrigido.
-- **Gotcha do mount AGRAVADO (13/07):** além do truncamento, o bash pode servir versões **estagnadas** de arquivos EXISTENTES editados via Read/Edit (edições não propagam para a leitura do mount; App.js aparecia com 1089 de 1455 linhas). Arquivos NOVOS aparecem frescos. Workaround para compilar/testar: escrever cópias com NOMES NOVOS (via bash heredoc em /tmp, com conteúdo obtido pelo Read) e compilar a partir delas. A verdade é sempre o que o Read mostra.
-- **NOVO (12/07) — Preview de pré-requisitos no hover (aba Planejar, desktop):** passar o mouse numa matéria mostra o que ela **trava** (amarelo=direto, laranja=indireto) e **vermelho** = pré-requisitos ainda não feitos (recursivo) da matéria em foco. O preview **não** recolore matérias já concluídas (cinza) nem confirmadas (rosa). Desktop passou a **confirmar em 1 clique** (removida a etapa azul intermediária). **Mobile inalterado** (sem hover; toque segue no fluxo azul→rosa). Implementação em `src/App.js`: memo `grafo` (tree+byId) compartilhado + memo `hoverPreview` (só desktop/planejamento); cor nova `vermelho` = `#fca5a5`. `preview/bundle.js` regenerado; `teste_responsivo.js` 12/12 passando.
-- **Git: repo privado no ar (atualizado 14/07, 5ª sessão).** Fora do OneDrive, o git funciona na máquina do Gabriel (Windows) e o repo **privado** `plangrad-dev` já está publicado (`origin`, branch `main`, commit `af7cf5e`). Convenção: `git push` = privado; público só sob pedido explícito ("push público" → repo `plangrad`, ainda a criar). **A partir do sandbox/Cowork o git continua inviável** — o mount ainda bloqueia unlink (`rm` deu "Operation not permitted" nesta sessão), o que trava as operações de lock/rename do git. Todo push é feito na máquina do Gabriel. Passo a passo e fluxo entre máquinas em `COMO_SUBIR_NO_GITHUB.md`.
-- **Gotcha do relógio do sandbox:** o comando `date` retorna **08/07/2026** (errado), então arquivos criados pelo sandbox saem datados 08/07 mesmo em sessões posteriores. Por isso o lixo `backup_codigo_2026-07-08_1328.zip` colide de nome a cada tentativa de zip (fica 0 bytes; o mount não deixa sobrescrever).
-- **Cuidado — App.js pode aparecer truncado:** o bash/esbuild leem via mount do OneDrive e, logo após editar, podem ver o `src/App.js` **cortado** (visto nesta sessão: parava na linha ~965). As ferramentas Read/Edit veem a versão completa. Foi reparado (1107 linhas, compila). Se reaparecer truncado, reconstruir: bash enxerga lines 1-964 íntegras; pegar a cauda via ferramenta Read.
-- **Zips/backups pelo bash:** `zip` usa rename atômico que o mount bloqueia → gerar em `/tmp` e **copiar** (`cp`, sem rename) para o destino.
-- **Auditoria 12/07 (2ª sessão): projeto saudável.** App.js íntegro (1107 linhas), esbuild compila, `preview/bundle.js` em sincronia perfeita com o src (md5 idêntico), database com 17 cursos, testes 24/24. Mistério resolvido: `ziOrTwr0` (2MB, raiz) era o zip do backup de 08/07 preso no nome temporário (rename bloqueado pelo mount).
-- **Lixo já isolado na pasta `apagar/`** (`.git`, `test_git_probe`, `build/`, `ziOrTwr0`, zip de 0 bytes, `teste_escrita_2.txt`, `teste_espaco.txt`, e em `apagar/aux_sessao_1307/` as cópias de build `_b*.js` e probes `__*.txt` da sessão de 13/07). Gabriel só precisa deletar a pasta `apagar/` no Windows. Nota: `mv` simples FUNCIONA no mount — o bloqueio é específico dos renames atômicos do git/zip. `backup_baseline_2026-07-05.zip` fica (garantia, decisão do Gabriel).
-- Pendências do Gabriel: **nenhuma crítica** — a 5ª sessão fechou o ciclo (fora do OneDrive, `apagar/` deletado, `npm ci` renovado, repo privado + público no ar, **site publicado na Vercel**). Ciclo de atualização daqui pra frente: editar → `git push` (privado) → quando quiser publicar, `git push public main` (republica o site sozinho).
-- **Deploy: FEITO** — https://plangrad.vercel.app no ar (Vercel, redeploy automático no push público). Aberto p/ depois: domínio próprio, se quiser.
-- Backlog: **barra de progresso do curso (créditos concluídos/total, dados já existem em `stats`) — proposta da ideação UX de 13/07, aguardando decisão do Gabriel**; optativas otimizadas na Grade, filtro turmas lotadas, dark mode (mais fácil migrando p/ CSS classes), CRA→Vite, lazy loading do database, verificar EMC5959/EMC7000. (Legenda do hover: feita em 13/07.)
-- Monitorar: currículos 20271 (Civil/Elétrica/Química) incompletos no CAGR — PDFs guardados em `public/curriculos/`; trocar no `CURSOS_CONFIG` quando completarem (comentário marca o ponto).
+- **Uso (PostHog, 15/07 a 01/12):**
+  - 130 pessoas no total, ~100 delas na semana do lançamento (matrícula de 2026.2). Depois, poucas por semana: o uso se concentra na época de matrícula.
+  - **Cuidado ao ler:** o lançamento foi divulgado como projeto em desenvolvimento, pedindo feedback. Muitos acessos devem ter sido curiosidade, sem intenção real de usar, o que infla a fatia do celular e as desistências. O relançamento de 2027.1 vai ser oficial (Jornal da UFSC e fóruns): comparar com cautela.
+  - Metade no celular.
+  - Só ~12 pessoas baixaram o PDF.
+- **Grade e sugestão estavam quebradas** pela mudança de formato do MatrUFSC. Corrigido e no ar em 02/12 (PR #1), conferido em produção com turmas de 2027.1.
+- **Prioridades do Gabriel, em ordem:**
+  1. Forma de trabalho (este arquivo).
+  2. Revisar as funcionalidades com base em feedbacks e dados.
+  3. Optativas.
+  4. Facilitação: buscas tolerantes; simplificar, assumindo que o estudante não lê.
+  5. Planejador do curso inteiro ("tipo SisACAD").
+  6. Demais cursos.
+  7. Demais campi.
+
+  Depois, melhorias técnicas: Vite, dados próprios de turmas, carregar o database por curso.
+- **Monitorar:** currículos 20271 de Civil, Elétrica e Química (em julho estavam incompletos no CAGR; o app usa 2020.1, 2005.1 e 1991.1).
 
 ## Fim de sessão
 
-Atualizar a seção "Estado atual" acima + gerar `COMPILADO_SESSAO_<data>.md` se a sessão for grande.
+Atualizar o "Estado atual", registrar decisões novas no `DECISOES.md` e fechar ou abrir issues.

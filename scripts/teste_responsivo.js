@@ -29,6 +29,8 @@ function makeDom({ mobile, touch, seed }) {
       ["CAD8008", 0, "Gestão Ambiental", [["08208A", 72, 40, 10, 0, 30, 0, ["3.0820-2 / SALA3"], ["Prof C"]]]],
       ["ENS7043", 0, "Gestão Ambiental", [["09208A", 54, 40, 10, 0, 30, 0, ["6.0820-3 / SALA4"], ["Prof D"]]]],
       ["EPS7060", 0, "Gestão Ambiental", [["07208A", 36, 40, 10, 0, 30, 0, ["5.0820-2 / SALA5"], ["Prof E"]]]],
+      // Todas as turmas canceladas: a matéria fica, sem turmas
+      ["XYZ9999", 0, "Matéria Toda Cancelada", [["99208A", 72, 0, 0, 0, 0, 0, ["2.0820-2 / SALA6"], ["Prof F"], null, "Cancelada"]]],
     ] }) });
   };
   // seed opcional: injeta localStorage ANTES do app montar (ex.: plano pré-existente)
@@ -239,6 +241,9 @@ const ok = (cond, msg) => { console.log((cond ? "PASS" : "FAIL") + " - " + msg);
     ok(linhas.map((b) => b.textContent.slice(0, 7)).join() === "EPS7060,CAD8008,ENS7043", `busca (${lado}): Gestão Ambiental de Produção primeiro (${linhas.map((b) => b.textContent.slice(0, 7)).join()})`);
     ok(linhas[0] && linhas[0].textContent.includes("Do seu currículo · 5ª fase") && linhas[0].textContent.includes("2 cr"), `busca (${lado}): EPS7060 marcada 'Do seu currículo · 5ª fase', 2 cr`);
     ok(linhas.length === 3 && !linhas[1].textContent.includes("currículo") && linhas[1].textContent.includes("4 cr · 1 turma") && linhas[2].textContent.includes("3 cr"), `busca (${lado}): as de outros cursos sem marca, com os créditos de cada uma`);
+    await digitar(w, doc, "Buscar matéria", "toda cancelada");
+    const cancelada = [...doc.querySelectorAll("button")].find((b) => b.textContent.includes("XYZ9999"));
+    ok(cancelada && cancelada.textContent.includes("sem turmas neste semestre") && !cancelada.textContent.includes("0 turmas"), `busca (${lado}): matéria sem turmas diz 'sem turmas neste semestre', não '0 turmas'`);
   }
   console.log(falhas === 0 ? "\nTODOS OS TESTES PASSARAM" : "\n" + falhas + " FALHAS");
   process.exit(falhas === 0 ? 0 : 1);

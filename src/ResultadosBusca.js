@@ -39,7 +39,9 @@ export default function ResultadosBusca({ busca, resultados, jaNaGrade, onEscolh
           <span className={styles.rodape}>
             <span className={styles.detalhes}>
               {r.cred > 0 ? `${r.cred} cr · ` : ""}
-              {r.nTurmas} {r.nTurmas === 1 ? "turma" : "turmas"}
+              {r.nTurmas === 0
+                ? "sem turmas neste semestre"
+                : `${r.nTurmas} ${r.nTurmas === 1 ? "turma" : "turmas"}`}
             </span>
             <Marca relacao={r.relacao} />
           </span>

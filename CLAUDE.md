@@ -53,7 +53,7 @@ App React (Create React App) que lê os currículos oficiais do CAGR (PDF), deix
 | `CI=true npm run build` | build igual ao da Vercel (warning do ESLint vira erro) |
 | `npm run db` | regenera o database (`gerar_db_v3` + `merge_db`) |
 | `node scripts/teste_sugestao.js` | 35 asserções da lógica pura de `src/sugestao.js` |
-| `node scripts/teste_responsivo.js` | 50 asserções jsdom contra `preview/bundle.js` (inclui as buscas no celular e no PC e as matérias de mesmo nome na Grade) |
+| `node scripts/teste_responsivo.js` | 52 asserções jsdom contra `preview/bundle.js` (inclui as buscas no celular e no PC e as matérias de mesmo nome na Grade) |
 | `node scripts/teste_busca.js` | 49 asserções da busca tolerante (`src/busca.js`), com casos da rodada de testes, o database real e a marca do currículo |
 | `node scripts/teste_relatorio.js` | 13 asserções do Relatório contra `preview/bundle.js` |
 | `node scripts/teste_database.js` | 88 asserções de sanidade do `database.js` gerado: optativas na fase 0, fases sem buraco, código e currículo lidos da capa, inalcançáveis, fatos da última atualização dos PDFs (exceções documentadas no próprio teste) |

@@ -54,7 +54,7 @@ async function addMateria(w, doc) {
   setter.call(inp, "EPS5222");
   inp.dispatchEvent(new w.Event("input", { bubbles: true }));
   await espera(60);
-  const res = [...doc.querySelectorAll("div")].find((d) => d.textContent.includes("turmas)") && d.textContent.includes("EPS5222") && !d.querySelector("div"));
+  const res = [...doc.querySelectorAll("button")].find((b) => b.textContent.includes("EPS5222") && b.textContent.includes("turma"));
   clique(w, res);
   await espera(100);
 }

@@ -14,7 +14,7 @@ const carregar = (arquivo, nomes) => {
   vm.runInContext(`${codigo}\n;__x = { ${nomes.join(", ")} };`, ctx);
   return ctx.__x;
 };
-const B = carregar("busca.js", ["normalizarBusca", "raizPalavra", "casaBusca", "filtrarBusca"]);
+const B = carregar("busca.js", ["normalizarBusca", "raizPalavra", "casaBusca", "filtrarBusca", "indiceDoCurriculo", "prioridadeNoCurriculo"]);
 const { CURSOS } = carregar("database.js", ["CURSOS"]);
 
 let falhas = 0;
@@ -105,6 +105,32 @@ const todos = Object.values(CURSOS).flatMap((c) => c.disciplinas);
 ok(todos.every((m) => B.casaBusca(m.id, m.id, m.nome)), "toda matéria do database se acha pelo próprio código");
 ok(todos.every((m) => B.casaBusca(m.nome, m.id, m.nome)), "toda matéria do database se acha pelo próprio nome");
 ok(todos.every((m) => B.casaBusca(m.id.slice(0, 3) + " " + m.id.slice(3), m.id, m.nome)), "toda matéria se acha pelo código com espaço no meio");
+
+// --- matérias de mesmo nome: marcar o que é do aluno, sem juntar (caso real
+// de 2027.1: "Gestão Ambiental" em Produção, Sanitária e Administração) ---
+const idx = B.indiceDoCurriculo(CURSOS.prod_plena.disciplinas);
+ok(idx.EPS7060 && idx.EPS7060.tipo === "curriculo" && idx.EPS7060.fase === 5 && idx.EPS7060.cred === 2, "Produção: EPS7060 é do currículo, 5ª fase, 2 cr");
+ok(!idx.CAD8008 && !idx.ENS7043, "Produção: Gestão Ambiental de Administração e de Sanitária não são do currículo nem equivalentes");
+ok(idx.EPS5222 && idx.EPS5222.tipo === "equivalente" && idx.EPS5222.vale.id === "EPS2330" && idx.EPS5222.junto.length === 0, "Produção: EPS5222 vale pela EPS2330");
+ok(idx.EPS7029 && idx.EPS7029.vale.id === "EPS2302" && idx.EPS7029.junto.join() === "EPS5120", "Produção: EPS7029 vale pela EPS2302 junto com EPS5120");
+ok(idx.EPS2330.tipo === "curriculo", "matéria do currículo continua 'do currículo' mesmo sendo equivalente de outra");
+const idxDuplo = B.indiceDoCurriculo([
+  { id: "X1", nome: "X1", fase: 1, cred: 4, equivalentes: [["A", "B"]] },
+  { id: "X2", nome: "X2", fase: 2, cred: 4, equivalentes: [["A"]] },
+]);
+ok(idxDuplo.A.vale.id === "X2" && idxDuplo.A.junto.length === 0, "código em duas equivalências: vale a mais simples (sozinho)");
+ok(Object.keys(B.indiceDoCurriculo(undefined)).length === 0, "índice sem currículo não quebra");
+const gestoes = [
+  { codigo: "CAD8008", nome: "Gestão Ambiental" },
+  { codigo: "ENS7043", nome: "Gestão Ambiental" },
+  { codigo: "EPS7060", nome: "Gestão Ambiental" },
+  { codigo: "EPS5222", nome: "Gestão de Algo" },
+];
+const ordemGestao = B.filtrarBusca(gestoes, "gestao", (d) => [d.codigo, d.nome], (d) => B.prioridadeNoCurriculo(idx[d.codigo])).map((d) => d.codigo).join();
+ok(ordemGestao === "EPS7060,EPS5222,CAD8008,ENS7043", `'gestao' em Produção: do currículo, depois equivalente, depois o resto (${ordemGestao})`);
+const comCodigo = [...gestoes, { codigo: "GES1234", nome: "Outra Coisa" }];
+const ordemCodigo = B.filtrarBusca(comCodigo, "ges", (d) => [d.codigo, d.nome], (d) => B.prioridadeNoCurriculo(idx[d.codigo])).map((d) => d.codigo).join();
+ok(ordemCodigo.startsWith("GES1234,EPS7060"), `código digitado ganha do currículo: 'ges' traz GES1234 antes de EPS7060 (${ordemCodigo})`);
 
 console.log(falhas === 0 ? "\nTODOS OS TESTES PASSARAM" : `\n${falhas} FALHA(S)`);
 process.exit(falhas === 0 ? 0 : 1);

@@ -25,6 +25,10 @@ function makeDom({ mobile, touch, seed }) {
         ["01208A", 72, 30, 10, 0, 20, 0, ["3.1010-2 / SALA1"], ["Prof A"]],
         ["01208B", 72, 30, 30, 0, 0, 0, ["5.1330-2 / SALA2"], ["Prof B"]],
       ]],
+      // Mesmo nome em três cursos (como em 2027.1): só a EPS7060 é de Produção
+      ["CAD8008", 0, "Gestão Ambiental", [["08208A", 72, 40, 10, 0, 30, 0, ["3.0820-2 / SALA3"], ["Prof C"]]]],
+      ["ENS7043", 0, "Gestão Ambiental", [["09208A", 54, 40, 10, 0, 30, 0, ["6.0820-3 / SALA4"], ["Prof D"]]]],
+      ["EPS7060", 0, "Gestão Ambiental", [["07208A", 36, 40, 10, 0, 30, 0, ["5.0820-2 / SALA5"], ["Prof E"]]]],
     ] }) });
   };
   // seed opcional: injeta localStorage ANTES do app montar (ex.: plano pré-existente)
@@ -55,9 +59,12 @@ async function digitar(w, doc, parte, texto) {
   await espera(60);
   return inp;
 }
+let marcaEquivalente = null;
 async function addMateria(w, doc, texto = "EPS5222") {
   await digitar(w, doc, "Buscar matéria", texto);
-  const res = [...doc.querySelectorAll("div")].find((d) => d.textContent.includes("turmas)") && d.textContent.includes("EPS5222") && !d.querySelector("div"));
+  const linha = [...doc.querySelectorAll("button")].find((b) => b.textContent.includes("EPS5222") && b.textContent.includes("turma"));
+  marcaEquivalente = linha ? linha.textContent : null;
+  const res = [...doc.querySelectorAll("button")].find((b) => b.textContent.includes("EPS5222") && b.textContent.includes("turma"));
   clique(w, res);
   await espera(100);
 }
@@ -220,11 +227,18 @@ const ok = (cond, msg) => { console.log((cond ? "PASS" : "FAIL") + " - " + msg);
     clique(w, botaoPorTexto(doc, "3. Grade"));
     await espera(150);
     await addMateria(w, doc, "eps 5222");
+    ok(marcaEquivalente && marcaEquivalente.includes("Vale pela EPS2330"), `busca (${lado}): EPS5222 marcada 'Vale pela EPS2330' (equivalência do currículo)`);
     ok([...doc.querySelectorAll("tr")].some((tr) => tr.textContent.includes("Prof")), `busca (${lado}): Grade adiciona pela busca 'eps 5222'`);
     await digitar(w, doc, "Buscar matéria", "PESQUISA operacional");
     ok(texto().includes("Já está na sua grade: EPS5222"), `busca (${lado}): matéria que já está na grade avisa em vez de sumir`);
     await digitar(w, doc, "Buscar matéria", "zzqq");
     ok(texto().includes("Nenhuma matéria encontrada para “zzqq” neste semestre"), `busca (${lado}): Grade sem resultado avisa`);
+    // Mesmo nome em cursos diferentes: o do currículo vem primeiro e marcado
+    await digitar(w, doc, "Buscar matéria", "gestao ambiental");
+    const linhas = [...doc.querySelectorAll("button")].filter((b) => b.textContent.includes("Gestão Ambiental"));
+    ok(linhas.map((b) => b.textContent.slice(0, 7)).join() === "EPS7060,CAD8008,ENS7043", `busca (${lado}): Gestão Ambiental de Produção primeiro (${linhas.map((b) => b.textContent.slice(0, 7)).join()})`);
+    ok(linhas[0] && linhas[0].textContent.includes("Do seu currículo · 5ª fase") && linhas[0].textContent.includes("2 cr"), `busca (${lado}): EPS7060 marcada 'Do seu currículo · 5ª fase', 2 cr`);
+    ok(linhas.length === 3 && !linhas[1].textContent.includes("currículo") && linhas[1].textContent.includes("4 cr · 1 turma") && linhas[2].textContent.includes("3 cr"), `busca (${lado}): as de outros cursos sem marca, com os créditos de cada uma`);
   }
   console.log(falhas === 0 ? "\nTODOS OS TESTES PASSARAM" : "\n" + falhas + " FALHAS");
   process.exit(falhas === 0 ? 0 : 1);

@@ -84,6 +84,8 @@ function relevancia(item, consultaNorm) {
 }
 
 // Filtra e ordena uma lista. `campos(item)` devolve [codigo, nome].
+// `prioridade(item)` (opcional) sobe itens inteiros: menor = mais para cima,
+// logo depois do código digitado (usada para pôr o currículo do aluno no topo).
 // Busca vazia devolve a lista na ordem original.
 // Empate pelo nome: primeiro o nome com menos palavras (o mais próximo do que
 // foi digitado), depois a ordem alfabética com número como número. Assim
@@ -93,7 +95,7 @@ function relevancia(item, consultaNorm) {
 const desempateNome = (a, b) =>
   a.raizes.length - b.raizes.length ||
   a.nome.localeCompare(b.nome, "pt-BR", { numeric: true });
-export function filtrarBusca(lista, consulta, campos) {
+export function filtrarBusca(lista, consulta, campos, prioridade = () => 0) {
   const consultaNorm = normalizarBusca(consulta);
   if (!consultaNorm) return lista;
   return lista
@@ -102,12 +104,47 @@ export function filtrarBusca(lista, consulta, campos) {
       return { original, i, item: preparar(codigo, nome) };
     })
     .filter(({ item }) => casaPreparado(item, consultaNorm))
-    .map((x) => ({ ...x, rel: relevancia(x.item, consultaNorm) }))
+    .map((x) => ({ ...x, rel: relevancia(x.item, consultaNorm), prio: prioridade(x.original) }))
     .sort(
       (a, b) =>
+        (a.rel === 0 ? 0 : 1) - (b.rel === 0 ? 0 : 1) ||
+        a.prio - b.prio ||
         a.rel - b.rel ||
         (a.rel > 0 ? desempateNome(a.item, b.item) : 0) ||
         a.i - b.i
     )
     .map((x) => x.original);
 }
+
+// Relação de cada código com o currículo do aluno, para a busca da Grade
+// separar matérias de mesmo nome: "Gestão Ambiental" existe em Produção,
+// Sanitária e Administração, com cargas diferentes, e só uma conta para o
+// aluno. Não são equivalentes, então nada é juntado; só marcado.
+// Índice código → { tipo: "curriculo", fase, cred }
+//              | { tipo: "equivalente", vale: { id, nome }, junto: [códigos] }
+// "equivalente" vem do campo `equivalentes` do currículo: o código, sozinho
+// ou junto com os de `junto`, vale pela matéria `vale`.
+export function indiceDoCurriculo(db) {
+  const indice = {};
+  (db || []).forEach((m) => {
+    (m.equivalentes || []).forEach((grupo) => {
+      grupo.forEach((codigo) => {
+        const junto = grupo.filter((c) => c !== codigo);
+        const atual = indice[codigo];
+        // Se o código aparece em mais de uma equivalência, vale a mais simples
+        if (!atual || (atual.junto.length > 0 && junto.length === 0))
+          indice[codigo] = { tipo: "equivalente", vale: { id: m.id, nome: m.nome }, junto };
+      });
+    });
+  });
+  // Ser do currículo ganha de ser equivalente
+  (db || []).forEach((m) => {
+    indice[m.id] = { tipo: "curriculo", fase: m.fase, cred: m.cred };
+  });
+  return indice;
+}
+
+const ORDEM_RELACAO = { curriculo: 0, equivalente: 1 };
+// Prioridade para `filtrarBusca`: do currículo, depois equivalente, depois o resto.
+export const prioridadeNoCurriculo = (relacao) =>
+  relacao ? ORDEM_RELACAO[relacao.tipo] : 2;

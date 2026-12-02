@@ -54,7 +54,7 @@ App React (Create React App) que lê os currículos oficiais do CAGR (PDF), deix
 | `npm run db` | regenera o database (`gerar_db_v3` + `merge_db`) |
 | `node scripts/teste_sugestao.js` | 35 asserções da lógica pura de `src/sugestao.js` |
 | `node scripts/teste_responsivo.js` | 42 asserções jsdom contra `preview/bundle.js` (inclui as buscas no celular e no PC) |
-| `node scripts/teste_busca.js` | 37 asserções da busca tolerante (`src/busca.js`), com casos da rodada de testes e o database real |
+| `node scripts/teste_busca.js` | 39 asserções da busca tolerante (`src/busca.js`), com casos da rodada de testes e o database real |
 | `node scripts/teste_relatorio.js` | 13 asserções do Relatório contra `preview/bundle.js` |
 | `node scripts/teste_database.js` | 88 asserções de sanidade do `database.js` gerado: optativas na fase 0, fases sem buraco, código e currículo lidos da capa, inalcançáveis, fatos da última atualização dos PDFs (exceções documentadas no próprio teste) |
 | `node scripts/teste_cursos.js` | 40 asserções do catálogo da página inicial (`src/cursos.js`): faixas de entrada de cada curso, escolha salva, e-mail |
@@ -102,7 +102,7 @@ Scripts obsoletos: `gerar_db.js`, `gerar_db_v2.js`, `leitor_pdf.js`, `debug_pdf.
   - Produção (plena) antes de 2023.1: era três cursos; a tela oferece Produção Civil, Elétrica e Mecânica.
   - Elétrica e Química 2027.1 aparecem como faixa "incompleto no CAGR", usando o currículo atual por enquanto.
   - Onde o aluno confere: CAGR (cagr.sistemas.ufsc.br/modules/aluno) → **Currículo do Curso**.
-- **Buscas (02/12):** ignoram acento, maiúscula e espaços; no código também espaço, hífen e ponto ("eps 0523"); no nome, as palavras valem em qualquer ordem e o fim de gênero/número não importa ("logistica" acha "Logísticos", "material" acha "Materiais"). Resultado por relevância (código > nome que começa > palavra do nome). Sem resultado, sempre há aviso; na Grade, matéria que já está na grade avisa "Já está na sua grade". Busca nova usa `filtrarBusca`, nunca `toLowerCase().includes`.
+- **Buscas (02/12):** ignoram acento, maiúscula e espaços; no código também espaço, hífen e ponto ("eps 0523"); no nome, as palavras valem em qualquer ordem e o fim de gênero/número não importa ("logistica" acha "Logísticos", "material" acha "Materiais"). Resultado por relevância (código > nome que começa > palavra do nome; no empate pelo nome, o mais curto primeiro, senão a Grade, que mostra 12, escondia o Cálculo 2). Sem resultado, sempre há aviso; na Grade, matéria que já está na grade avisa "Já está na sua grade". Busca nova usa `filtrarBusca`, nunca `toLowerCase().includes`.
 - **O plano é a fonte única de verdade** entre Planejar, Grade e Relatório. Adicionar uma matéria na Grade põe ela no plano.
 - **Histórico:** não feita = branco, concluída = cinza, troca no clique. O Planejar fica bloqueado enquanto o histórico está vazio (mensagem para calouro + botão "continuar", que fica salvo em `ufsc_<curso>_planejar_sem_hist`).
 - **Cores do Planejar:**

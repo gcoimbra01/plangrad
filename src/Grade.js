@@ -13,6 +13,7 @@
 import React, { useState, useMemo, useEffect, useRef } from "react";
 import { useIsMobile, useIsTouch } from "./useMedia";
 import { lerDisciplinaMatrufsc, formatoMatrufscValido } from "./sugestao";
+import { EVENTOS, rastreio } from "./rastreio";
 
 // Onboarding local (mesmo padrão do App.js, replicado inline para evitar import
 // circular): faixa de introdução e botão "próximo passo".
@@ -353,6 +354,26 @@ export default function GradeHoraria({ plan, db, cursoKey, onRemoverDoPlan, onAd
       })
     );
   }, [comb, ativas.length, dados, semestre, campus, cursoKey, idxSeguro, combinacoes.length, diagnostico, materias]);
+
+  // Evento do funil (#25): grade calculada com turmas reais. Sai quando o
+  // resultado para de mudar (a pessoa pode estar adicionando matérias). Conta
+  // também quem chega à aba com o plano pronto, porque a grade aparece sozinha.
+  // A chave em texto evita reagendar o evento a cada render.
+  const resumoGrade =
+    dados && semestre && materias.length > 0
+      ? JSON.stringify({
+          materias: ativas.length,
+          sem_oferta: materias.filter((m) => m.semOferta).length,
+          com_conflito: ativas.length > 0 && combinacoes.length === 0,
+          combinacoes: combinacoes.length, // limitado a 5000 pelo gerarCombinacoes
+          semestre,
+          campus,
+        })
+      : "";
+  useEffect(() => {
+    if (resumoGrade) rastreio.registrarQuandoParar(EVENTOS.GRADE_MONTADA, JSON.parse(resumoGrade));
+    else rastreio.descartar(EVENTOS.GRADE_MONTADA);
+  }, [resumoGrade]);
 
   // célula "dia-slot" -> { codigo, sala, conflito?, excluida? }
   const gradeCelulas = useMemo(() => {

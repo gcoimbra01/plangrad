@@ -9,7 +9,10 @@ App React (Create React App) que lê os currículos oficiais do CAGR (PDF), deix
 - **No ar:** https://plangrad.vercel.app. A Vercel publica sozinha a cada push na `main` do repositório público `gcoimbra01/plangrad`.
 - **Abas:** 0 Início · 1 Histórico · 2 Planejar · 3 Grade · 4 Relatório.
 - **E-mail exibido no site:** `ogabriel.coimbra@gmail.com`.
-- **Analytics:** PostHog (projeto 512973, host US). Chave em `REACT_APP_PUBLIC_POSTHOG_KEY` / `_HOST`: configurada na Vercel e no `.env` local (fora do git). Sem a chave, o app funciona sem analytics.
+- **Analytics:** PostHog (projeto 512973, host US). Chave em `REACT_APP_PUBLIC_POSTHOG_KEY` / `_HOST`: configurada na Vercel **só em produção** (os links de teste rodam sem PostHog) e no `.env` local (fora do git). Sem a chave, o app funciona sem analytics.
+  - **Eventos próprios (#25)** em `src/rastreio.js`: `curso_escolhido`, `aba_aberta`, `historico_marcado`, `sugestao_usada`, `plano_confirmado`, `grade_montada`, `pdf_baixado`, `txt_baixado`. Só contagens e o código do curso, **nunca códigos de matérias**. Histórico, plano e grade saem 4 s depois do último clique (ou na hora, se a aba do navegador for escondida).
+  - Todo evento leva `curso`, `ambiente` (`producao` / `teste` / `local`) e, nos navegadores marcados com `?interno=1`, `interno: true` (`?interno=0` desmarca).
+  - Conferir sem PostHog: no console, `localStorage.setItem("plangrad_debug_eventos", "1")` e recarregar. Cada evento aparece como `[PlanGrad evento]`.
 
 ## Como trabalhamos (desde 02/12/2026)
 
@@ -52,10 +55,12 @@ App React (Create React App) que lê os currículos oficiais do CAGR (PDF), deix
 | `node scripts/teste_responsivo.js` | 28 asserções jsdom contra `preview/bundle.js` |
 | `node scripts/teste_relatorio.js` | 13 asserções do Relatório contra `preview/bundle.js` |
 | `node scripts/teste_database.js` | sanidade do `database.js` gerado: optativas na fase 0, fases sem buraco (exceções documentadas no próprio teste) |
+| `node scripts/teste_rastreio.js` | 28 asserções da lógica pura dos eventos (`src/rastreio.js`) |
+| `node scripts/teste_eventos.js` | 25 asserções jsdom do funil de eventos com um PostHog falso (gera um bundle próprio com o esbuild) |
 | Regenerar preview | `npx esbuild src/index.js --bundle --loader:.js=jsx --jsx=automatic --minify --define:process.env.NODE_ENV='"production"' --define:process.env.REACT_APP_PUBLIC_POSTHOG_KEY='""' --define:process.env.REACT_APP_PUBLIC_POSTHOG_HOST='""' --outfile=preview/bundle.js` |
 
 - O jsdom não está no `package.json`. Instale à parte e aponte o `NODE_PATH` para ele.
-- **Sempre regenerar `preview/bundle.js` depois de mudar o `src` e rodar as quatro suítes.** Depois de `npm run db`, o `teste_database.js` é obrigatório.
+- **Sempre regenerar `preview/bundle.js` depois de mudar o `src` e rodar todas as suítes.** Depois de `npm run db`, o `teste_database.js` é obrigatório.
 - Sem `--jsx=automatic` dá "React is not defined". Sem os `--define` do PostHog dá "process is not defined".
 - O "Not implemented: navigation" do jsdom no teste do relatório é ruído conhecido.
 
@@ -68,6 +73,7 @@ App React (Create React App) que lê os currículos oficiais do CAGR (PDF), deix
 | `src/Relatorio.js` | Aba Relatório: página, PDF (jsPDF/autotable), .txt, limpar dados |
 | `src/sugestao.js` | Lógica pura, sem React: sugestão de matérias, Esp por curso e **leitura do JSON do MatrUFSC** (`lerDisciplinaMatrufsc`, `formatoMatrufscValido`, `extrairTurmas`) |
 | `src/useMedia.js` | Hooks `useIsMobile()` (≤760px) e `useIsTouch()`. O estilo ainda é quase todo inline (ver "Estilo" acima) |
+| `src/rastreio.js` | Eventos do PostHog, lógica pura sem import (o `index.js` conecta o PostHog). `src/useRastreio.js`: hook dos eventos de "parou de mexer" |
 | `src/database.js` | **Gerado, nunca editar à mão** (~740 KB, 17 cursos). Regenerar com `npm run db` |
 | `scripts/gerar_db_v3.js` | Parser dos PDFs do CAGR (pdf2json com coordenadas x,y; calibra as colunas pelo cabeçalho). `CURSOS_CONFIG` lista os cursos |
 | `scripts/merge_db.js` | JSON → `database.js` (gera os CENTROS) |

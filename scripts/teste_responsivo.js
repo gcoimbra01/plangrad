@@ -46,12 +46,17 @@ const temVerde = (doc) =>
     return s.includes("dcfce7") || s.includes("220, 252, 231") ||
       s.includes("22c55e") || s.includes("34, 197, 94");
   });
-async function addMateria(w, doc) {
-  const inp = [...doc.querySelectorAll("input[type=text]")].find((i) => i.placeholder.includes("Buscar matéria"));
+// Digita no campo de busca cujo placeholder contém `parte`
+async function digitar(w, doc, parte, texto) {
+  const inp = [...doc.querySelectorAll("input[type=text]")].find((i) => i.placeholder.includes(parte));
   const setter = Object.getOwnPropertyDescriptor(w.HTMLInputElement.prototype, "value").set;
-  setter.call(inp, "EPS5222");
+  setter.call(inp, texto);
   inp.dispatchEvent(new w.Event("input", { bubbles: true }));
   await espera(60);
+  return inp;
+}
+async function addMateria(w, doc, texto = "EPS5222") {
+  await digitar(w, doc, "Buscar matéria", texto);
   const res = [...doc.querySelectorAll("div")].find((d) => d.textContent.includes("turmas)") && d.textContent.includes("EPS5222") && !d.querySelector("div"));
   clique(w, res);
   await espera(100);
@@ -191,6 +196,35 @@ const ok = (cond, msg) => { console.log((cond ? "PASS" : "FAIL") + " - " + msg);
     // Com o mock do MatrUFSC (só EPS5222 tem turmas), as disponíveis da fase 1
     // caem todas em "sem turmas neste semestre" — a transparência aparece nos cards
     ok(doc.body.textContent.includes("sem turmas neste semestre"), "sugestao: transparência — card sem oferta mostra o motivo");
+  }
+  // ===== BUSCAS TOLERANTES (acento, maiúscula, espaço no código) =====
+  for (const mobile of [false, true]) {
+    const lado = mobile ? "celular" : "PC";
+    const dom = makeDom({ mobile, touch: mobile });
+    const w = dom.window, doc = w.document;
+    await espera(80);
+    clique(w, botaoPorTexto(doc, "2. Planejar"));
+    await espera(60);
+    clique(w, botaoPorTexto(doc, "continuar"));
+    await espera(60);
+    if (mobile) { clique(w, botaoPorTexto(doc, "Optativas Extras")); await espera(60); }
+    const texto = () => doc.body.textContent;
+    await digitar(w, doc, "Buscar optativa", "gestao");
+    ok(texto().includes("Gestão da Cadeia de Suprimentos") && !texto().includes("Modelagem de Sistemas Logísticos"), `busca (${lado}): 'gestao' acha Gestão e esconde o resto`);
+    await digitar(w, doc, "Buscar optativa", "logistica");
+    ok(texto().includes("Planejamento de Sistemas Logísticos") && texto().includes("Modelagem de Sistemas Logísticos") && !texto().includes("Gestão da Cadeia"), `busca (${lado}): 'logistica' acha os dois Logísticos`);
+    await digitar(w, doc, "Buscar optativa", "EPS 0523");
+    ok(texto().includes("Planejamento de Sistemas Logísticos") && !texto().includes("Modelagem de Sistemas Logísticos"), `busca (${lado}): 'EPS 0523' com espaço acha EPS0523`);
+    await digitar(w, doc, "Buscar optativa", "zzqq");
+    ok(texto().includes("Nenhuma optativa encontrada para “zzqq”"), `busca (${lado}): optativa sem resultado avisa`);
+    clique(w, botaoPorTexto(doc, "3. Grade"));
+    await espera(150);
+    await addMateria(w, doc, "eps 5222");
+    ok([...doc.querySelectorAll("tr")].some((tr) => tr.textContent.includes("Prof")), `busca (${lado}): Grade adiciona pela busca 'eps 5222'`);
+    await digitar(w, doc, "Buscar matéria", "PESQUISA operacional");
+    ok(texto().includes("Já está na sua grade: EPS5222"), `busca (${lado}): matéria que já está na grade avisa em vez de sumir`);
+    await digitar(w, doc, "Buscar matéria", "zzqq");
+    ok(texto().includes("Nenhuma matéria encontrada para “zzqq” neste semestre"), `busca (${lado}): Grade sem resultado avisa`);
   }
   console.log(falhas === 0 ? "\nTODOS OS TESTES PASSARAM" : "\n" + falhas + " FALHAS");
   process.exit(falhas === 0 ? 0 : 1);

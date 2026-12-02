@@ -10,7 +10,7 @@ App React (Create React App) que lê os currículos oficiais do CAGR (PDF), deix
 - **Abas:** 0 Início · 1 Histórico · 2 Planejar · 3 Grade · 4 Relatório.
 - **E-mail exibido no site:** `ogabriel.coimbra@gmail.com`.
 - **Analytics:** PostHog (projeto 512973, host US). Chave em `REACT_APP_PUBLIC_POSTHOG_KEY` / `_HOST`: configurada na Vercel **só em produção** (os links de teste rodam sem PostHog) e no `.env` local (fora do git). Sem a chave, o app funciona sem analytics.
-  - **Eventos próprios (#25)** em `src/rastreio.js`: `curso_escolhido` (curso, currículo e situação: ok/falta/incompleto), `aba_aberta`, `historico_marcado`, `sugestao_usada`, `plano_confirmado`, `grade_montada`, `pdf_baixado`, `txt_baixado`, `curriculo_pedido` (clicou para pedir um currículo que falta). Só contagens e o código do curso, **nunca códigos de matérias**. Histórico, plano e grade saem 4 s depois do último clique (ou na hora, se a aba do navegador for escondida).
+  - **Eventos próprios (#25)** em `src/rastreio.js`: `curso_escolhido` (curso, currículo e situação: ok/falta/incompleto), `aba_aberta`, `historico_marcado`, `sugestao_usada`, `plano_confirmado`, `grade_montada`, `pdf_baixado`, `txt_baixado`, `curriculo_pedido` (clicou para pedir um currículo que falta), `historico_importado` e `historico_importacao_erro` (importar pelo PDF), `fase_marcada_inteira` (fase, marcar/desmarcar, quantas). Só contagens e o código do curso, **nunca códigos de matérias**. Histórico, plano e grade saem 4 s depois do último clique (ou na hora, se a aba do navegador for escondida).
   - Todo evento leva `curso`, `ambiente` (`producao` / `teste` / `local`) e, nos navegadores marcados com `?interno=1`, `interno: true` (`?interno=0` desmarca).
   - **Filtro de tráfego interno ligado no PostHog (02/12)**, padrão dos gráficos novos: lista "Internal / Test users" + `ambiente` diferente de teste/local + `interno` não definido. Conferido: os dados antigos (sem `ambiente`) continuam contando.
   - Conferir sem PostHog: no console, `localStorage.setItem("plangrad_debug_eventos", "1")` e recarregar. Cada evento aparece como `[PlanGrad evento]`.
@@ -64,6 +64,7 @@ App React (Create React App) que lê os currículos oficiais do CAGR (PDF), deix
 | `node scripts/teste_historico.js` | 41 asserções da leitura do Histórico Síntese (`src/historico.js`) com um histórico INVENTADO (`scripts/historico_falso.js`): colunas, quebra de página, pedaços colados, regra de aprovação, e um PDF falso gerado pelo jsPDF e lido pelo pdf.js de verdade |
 | `node scripts/teste_importacao.js` | 26 asserções da importação (`src/importacao.js`): o que marcar, equivalências, "Confira", fora do currículo, troca de curso, currículo que falta, erros |
 | `node scripts/teste_importar.js` | 78 asserções jsdom do fluxo de importar no celular e no PC (página inicial, mesmo curso, outro curso, arrastar no PC, erros), com o gancho `window.__plangradLerPdfTeste` no lugar do pdf.js |
+| `node scripts/teste_marcar_fase.js` | 15 asserções jsdom do botão "Marcar a fase inteira" no Histórico, no celular e no PC (marca só a fase, desmarca sem mexer nas outras, some no Planejar) |
 | `node scripts/comparar_curriculos.js <pasta>` | compara PDFs recém-baixados do CAGR com os do repositório (curso e versão lidos da capa) e diz o que mudou. Só informa |
 | `node scripts/teste_rastreio.js` | 28 asserções da lógica pura dos eventos (`src/rastreio.js`) |
 | `node scripts/teste_eventos.js` | 28 asserções jsdom do funil de eventos com um PostHog falso (gera um bundle próprio com o esbuild) |
@@ -95,6 +96,7 @@ App React (Create React App) que lê os currículos oficiais do CAGR (PDF), deix
 | `src/importacao.js` | Importar o histórico, lógica pura: junta leitura + catálogo + currículo e diz o que marcar (`prepararImportacao`, `idsParaMarcar`, `juntarFeitas`) |
 | `src/lerPdf.js` | Lê o PDF no navegador com o pdf.js (`pdfjs-dist`, build legacy), carregado só quando alguém importa; o worker vai como asset via `new URL(..., import.meta.url)`. Gancho de teste: `window.__plangradLerPdfTeste` |
 | `src/ImportarHistorico.js` + `.module.css` | Tela de importar: `useImportacao`, `ZonaImportar` (área pontilhada "Opcional"; no PC aceita o PDF arrastado), `PainelImportacao` (lendo, erros, conferência), `AvisoImportado` |
+| `src/MarcarFase.js` + `.module.css` | Botão "Marcar a fase inteira" / "Desmarcar a fase" de cada fase da aba Histórico (no celular, dentro da fase aberta) |
 | `src/rastreio.js` | Eventos do PostHog, lógica pura sem import (o `index.js` conecta o PostHog). `src/useRastreio.js`: hook dos eventos de "parou de mexer" |
 | `src/database.js` | **Gerado, nunca editar à mão** (~840 KB, 20 currículos; cada um com `codigoCurso` e `curriculo` lidos da capa). Regenerar com `npm run db` |
 | `scripts/gerar_db_v3.js` | Parser dos PDFs do CAGR (pdf2json com coordenadas x,y; calibra as colunas pelo cabeçalho). `CURSOS_CONFIG` lista os cursos |
@@ -125,7 +127,7 @@ Scripts obsoletos: `gerar_db.js`, `gerar_db_v2.js`, `leitor_pdf.js`, `debug_pdf.
   - O curso vem de `escolhaDoHistorico` (código do curso + currículo): ok, falta (usa o mais novo anterior) ou incompleto. Histórico de outro curso: avisa e troca, sem perder o que estava marcado no anterior.
   - Aplicar grava `ufsc_<curso>_done` e recria o Planejador (chave `curso#versão`) já no Histórico, com o aviso de pronto.
 - **O plano é a fonte única de verdade** entre Planejar, Grade e Relatório. Adicionar uma matéria na Grade põe ela no plano.
-- **Histórico:** não feita = branco, concluída = cinza, troca no clique. O Planejar fica bloqueado enquanto o histórico está vazio (mensagem para calouro + botão "continuar", que fica salvo em `ufsc_<curso>_planejar_sem_hist`).
+- **Histórico:** não feita = branco, concluída = cinza, troca no clique. Cada fase tem um botão discreto "Marcar a fase inteira" (vira "Desmarcar a fase" quando a fase está toda marcada; desmarcar tira também da seleção e do plano, como o clique); não existe nas optativas nem no Planejar. O Planejar fica bloqueado enquanto o histórico está vazio (mensagem para calouro + botão "continuar", que fica salvo em `ufsc_<curso>_planejar_sem_hist`).
 - **Cores do Planejar:**
   - Estados: concluído (cinza), planejado (rosa), disponível (verde), trancado (branco). No celular existe ainda o selecionado (azul) como etapa intermediária: dois toques.
   - Preview no hover (só desktop): amarelo = destrava direto, laranja = destrava depois, vermelho = pré-requisito que falta. O preview nunca recolore concluído ou planejado.
@@ -167,7 +169,7 @@ Scripts obsoletos: `gerar_db.js`, `gerar_db_v2.js`, `leitor_pdf.js`, `debug_pdf.
 A **Entrega 1 está toda no ar** (desenvolvimento concluído em 02/12). Pelo plano (#31), ela só fecha depois de:
 
 1. **Revisão 1:** o Gabriel testa tudo junto, no celular e no PC, em https://plangrad.vercel.app. Cada problema ou ideia vira issue.
-2. **Decidir o #11** (marcar várias matérias de uma vez): com a importação pelo PDF, ainda vale? A opção mais leve é só um "marcar fase inteira" para quem não usar o PDF.
+2. ~~Decidir o #11~~: o Gabriel pediu o "marcar a fase inteira" (02/12, PR #48, em aprovação no fim da sessão; se ainda não estiver no ar, confirmar com ele e fazer o merge).
 3. **Replanejar a Entrega 2** (milestone "Entrega 2 · Optativas e o que falta": #30, #10, #6, #36). Ela **começa com um rascunho visual** para o Gabriel decidir antes de programar.
 
 ### O que está no ar
@@ -199,7 +201,7 @@ A **Entrega 1 está toda no ar** (desenvolvimento concluído em 02/12). Pelo pla
 
 No ar até meados de janeiro de 2027, antes da matrícula de 2027.1:
 
-1. Entrega 1, primeiros minutos: **no ar**; falta a Revisão 1 e a decisão do #11.
+1. Entrega 1, primeiros minutos: **no ar**; falta a Revisão 1.
 2. Entrega 2, optativas e "o que falta para formar": começa com rascunho visual.
 3. Entrega 3, clareza e Grade: cores, jargão, fases concluídas, vagas, filtros, compartilhar, Google Agenda.
 4. Entrega 4, mais cursos: com o database carregado por curso.

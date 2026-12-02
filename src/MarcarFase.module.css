@@ -1,0 +1,30 @@
+/* Discreto: ajuda, mas não compete com as matérias */
+.botao {
+  width: 100%;
+  min-height: 32px;
+  padding: 4px 8px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #374151;
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.botao:hover,
+.botao:focus-visible {
+  background: #f3f4f6;
+}
+
+.desmarcar {
+  color: #6b7280;
+}
+
+/* No celular: alvo de toque de 44px, dentro da fase aberta */
+@media (max-width: 760px) {
+  .botao {
+    min-height: 44px;
+    font-size: 0.85rem;
+  }
+}

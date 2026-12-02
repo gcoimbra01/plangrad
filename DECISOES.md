@@ -5,6 +5,7 @@ Uma ou duas linhas por decisão, com data. As mais novas ficam no topo. O detalh
 ## 2026-12-02 — Entrega 1 no ar
 
 - **Desenvolvimento da Entrega 1 concluído** (eventos, SIN, currículos, página inicial, buscas, importar o histórico). A entrega fecha com a Revisão 1 do Gabriel e a decisão do #11, que abrem a próxima sessão.
+- **Marcar várias de uma vez = "Marcar a fase inteira"** (decisão do Gabriel, a opção mais leve): um botão discreto por fase no Histórico, que vira "Desmarcar a fase". O "estou na fase X" ficou de fora: a importação pelo PDF já resolve quem quer marcar tudo de uma vez.
 
 ## 2026-12-02 — Importar o histórico pelo PDF do CAGR
 

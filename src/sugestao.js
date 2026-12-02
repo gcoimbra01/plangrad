@@ -65,16 +65,45 @@ export function parseHorarioCelulas(str) {
   );
 }
 
-// JSON do MatrUFSC (disciplinas: [codigo, ?, nome, turmas]) -> mapa
-// { CODIGO: [{ id, celulas }] }, só dos códigos de interesse (Set).
-// Turma sem horário (ex.: EAD) fica com celulas [] = compatível com tudo.
+// O MatrUFSC já publicou dois formatos de disciplina no JSON:
+//   antigo (até meados de 2026): [codigo, ?, nome, turmas]
+//   atual  (visto em dez/2026):  [codigo, nome, turmas]
+// Esta função lê os dois e devolve { codigo, nome, turmas }, sem as turmas
+// canceladas (status "Cancelada" na posição 10 da turma, só no formato atual).
+// Fonte única de leitura: Grade.js e extrairTurmas usam ela.
+export function lerDisciplinaMatrufsc(disc) {
+  if (!Array.isArray(disc) || typeof disc[0] !== "string") return null;
+  const posTurmas = Array.isArray(disc[2]) ? 2 : 3;
+  const nome = posTurmas === 2 ? disc[1] : disc[2];
+  const turmas = (Array.isArray(disc[posTurmas]) ? disc[posTurmas] : []).filter(
+    (t) => Array.isArray(t) && t[10] !== "Cancelada"
+  );
+  return { codigo: disc[0], nome: typeof nome === "string" ? nome : "", turmas };
+}
+
+// Alarme contra nova mudança de formato: um JSON com disciplinas mas sem
+// NENHUMA turma lida significa que não entendemos o formato. Quem chama deve
+// tratar como falha (mensagem de erro), e não como "sem turmas no semestre".
+export function formatoMatrufscValido(json) {
+  const discs = (json && json.disciplinas) || [];
+  if (discs.length === 0) return false;
+  return discs.some((d) => {
+    const lida = lerDisciplinaMatrufsc(d);
+    return lida && lida.turmas.length > 0;
+  });
+}
+
+// JSON do MatrUFSC -> mapa { CODIGO: [{ id, celulas }] }, só dos códigos de
+// interesse (Set). Turma sem horário (ex.: EAD) fica com celulas [] = compatível com tudo.
 export function extrairTurmas(json, codigos) {
   const out = {};
   for (const disc of (json && json.disciplinas) || []) {
-    const codigo = disc[0];
+    const lida = lerDisciplinaMatrufsc(disc);
+    if (!lida) continue;
+    const codigo = lida.codigo;
     if (!codigos.has(codigo)) continue;
     if (!out[codigo]) out[codigo] = [];
-    for (const t of disc[3] || []) {
+    for (const t of lida.turmas) {
       out[codigo].push({
         id: t[0],
         celulas: (t[7] || []).flatMap(parseHorarioCelulas),

@@ -19,7 +19,8 @@ vm.createContext(ctx);
 vm.runInContext(
   codigo +
     "\n;__exports = { PESO_DESTRAVA_DIRETO, PESO_DESTRAVA_INDIRETO, PESO_ATRASO_FASE, PESO_OBRIGATORIA," +
-    " espCredDoCurso, parseHorarioCelulas, extrairTurmas, turmasCompativeis, faseEstimada, pontuar," +
+    " espCredDoCurso, parseHorarioCelulas, lerDisciplinaMatrufsc, formatoMatrufscValido," +
+    " extrairTurmas, turmasCompativeis, faseEstimada, pontuar," +
     " ranquearDisponiveis, selecionarSugestoes, montarMotivo, inferirSemestreCampus };",
   ctx
 );
@@ -205,6 +206,47 @@ ok(
         "completa os créditos",
     "motivo: 'destrava 8 · fase 2' e fallback 'completa os créditos'"
   );
+}
+
+// --- 6b) formato atual do MatrUFSC (dez/2026): [codigo, nome, turmas] ---
+// Fixture copiada do JSON real (data/2027/20271-FLO.json): turma com 11
+// posições, a última é o status ("Cancelada" ou null).
+{
+  const atual = {
+    disciplinas: [
+      ["ACL5134", "Atenção à Saúde IV", [
+        ["08102A", 54, 12, 0, 0, 12, 0, ["2.1330-3 / CCS-J006"], ["Jussara"], 102, null],
+        ["08102Q", 54, 0, 0, 0, 0, 0, [], [], 102, "Cancelada"],
+      ]],
+      ["ZZZ9999", "Fora", [["T9", 72, 30, 0, 0, 30, 0, ["2.0730-2"], ["P"], 1, null]]],
+    ],
+  };
+  const lida = S.lerDisciplinaMatrufsc(atual.disciplinas[0]);
+  ok(
+    lida.codigo === "ACL5134" && lida.nome === "Atenção à Saúde IV" &&
+      lida.turmas.length === 1 && lida.turmas[0][0] === "08102A",
+    "formato atual: lê código, nome e turmas, e descarta a turma cancelada"
+  );
+  const antigo = S.lerDisciplinaMatrufsc(["AAA1001", 0, "A1", [["T1", 72, 30, 0, 0, 30, 0, ["2.0730-2"], ["P"]]]]);
+  ok(
+    antigo.codigo === "AAA1001" && antigo.nome === "A1" && antigo.turmas.length === 1,
+    "formato antigo continua sendo lido"
+  );
+  const t = S.extrairTurmas(atual, new Set(["ACL5134"]));
+  ok(
+    t.ACL5134 && t.ACL5134.length === 1 &&
+      t.ACL5134[0].celulas.join(",") === "2-1330,2-1420,2-1510" && !t.ZZZ9999,
+    "extrairTurmas no formato atual: só a turma ativa, horário convertido em células"
+  );
+  ok(
+    S.formatoMatrufscValido(atual) === true &&
+      S.formatoMatrufscValido({ disciplinas: [["X", 1, 2, 3, 4, 5]] }) === false &&
+      S.formatoMatrufscValido({ disciplinas: [] }) === false &&
+      S.formatoMatrufscValido(null) === false,
+    "alarme de formato: reconhece o atual e acusa formato desconhecido/vazio"
+  );
+  ok(S.lerDisciplinaMatrufsc(null) === null && S.lerDisciplinaMatrufsc([1, 2]) === null,
+    "lerDisciplinaMatrufsc ignora entradas inválidas");
 }
 
 // --- 7) inferirSemestreCampus (localStorage injetado) ---

@@ -12,6 +12,7 @@
 //   - Combinações sem conflito com paginador editável; escolhas persistidas
 import React, { useState, useMemo, useEffect, useRef } from "react";
 import { useIsMobile, useIsTouch } from "./useMedia";
+import { lerDisciplinaMatrufsc, formatoMatrufscValido } from "./sugestao";
 
 // Onboarding local (mesmo padrão do App.js, replicado inline para evitar import
 // circular): faixa de introdução e botão "próximo passo".
@@ -179,8 +180,14 @@ export default function GradeHoraria({ plan, db, cursoKey, onRemoverDoPlan, onAd
         return r.json();
       })
       .then((j) => {
+        // Formato desconhecido (o MatrUFSC já mudou uma vez): falha visível,
+        // em vez de mostrar todas as matérias "sem turmas".
+        if (!formatoMatrufscValido(j)) throw new Error("formato MatrUFSC não reconhecido");
         const map = {};
-        for (const [codigo, , nome, turmas] of j.disciplinas) {
+        for (const disc of j.disciplinas) {
+          const lida = lerDisciplinaMatrufsc(disc);
+          if (!lida) continue;
+          const { codigo, nome, turmas } = lida;
           if (!map[codigo]) map[codigo] = { codigo, nome, turmas: [] };
           for (const t of turmas) {
             const horarios = (t[7] || []).map(parseHorario).filter(Boolean);

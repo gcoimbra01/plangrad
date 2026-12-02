@@ -10,6 +10,7 @@ import {
   espCredDoCurso,
   extrairTurmas,
   faseEstimada,
+  formatoMatrufscValido,
   inferirSemestreCampus,
   montarMotivo,
   ranquearDisponiveis,
@@ -350,6 +351,8 @@ function Planejador({
       );
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
       const json = await r.json();
+      // Formato desconhecido = trata como falha (sugere só pelo score, com aviso)
+      if (!formatoMatrufscValido(json)) throw new Error("formato MatrUFSC não reconhecido");
       turmasPorCodigo = extrairTurmas(json, new Set([...disponiveis, ...plan]));
     } catch (e) {
       turmasPorCodigo = null;

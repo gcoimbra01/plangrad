@@ -75,8 +75,10 @@ const ok = (cond, msg) => { console.log((cond ? "PASS" : "FAIL") + " - " + msg);
     {
       const w = makeDom({ mobile, lerPdf }).window, doc = w.document;
       await espera(60);
-      ok(texto(doc).includes("Já fez algum semestre? Se quiser,") && botao(doc, "importe o PDF do Histórico Síntese"),
-        `1ª visita (${lado}): linha discreta de importar na página inicial`);
+      const zona = doc.querySelector('section[aria-label="Importar o histórico do CAGR (opcional)"]');
+      ok(zona && zona.textContent.includes("Opcional") && zona.textContent.includes("Já fez algum semestre?") && botao(doc, "Escolher o PDF"),
+        `1ª visita (${lado}): área pontilhada marcada "Opcional" na página inicial`);
+      ok(zona && zona.textContent.includes("o site descobre o seu curso"), `1ª visita (${lado}): na página inicial, diz que descobre o curso`);
       ok(!doc.querySelector("[aria-labelledby=importar-titulo]"), `1ª visita (${lado}): nenhum painel antes de escolher o PDF`);
       // "Lendo…" enquanto o PDF não terminou
       let soltar;
@@ -125,9 +127,12 @@ const ok = (cond, msg) => { console.log((cond ? "PASS" : "FAIL") + " - " + msg);
       await espera(60);
       clique(w, botao(doc, "1. Histórico"));
       await espera(40);
-      ok(texto(doc).includes("Atalho opcional:") && botao(doc, "importe o PDF do Histórico Síntese"),
-        `Histórico (${lado}): linha discreta dentro do texto da aba`);
+      const zonaH = () => doc.querySelector('section[aria-label="Importar o histórico do CAGR (opcional)"]');
+      ok(zonaH() && zonaH().textContent.includes("Opcional") && botao(doc, "Escolher o PDF"), `Histórico (${lado}): área pontilhada "Opcional"`);
+      ok(mobile ? !zonaH().textContent.includes("arraste") : zonaH().textContent.includes("ou arraste o arquivo para cá"),
+        `Histórico (${lado}): ${mobile ? "sem" : "com"} a dica de arrastar`);
       await escolherArquivo(w, pdf(w));
+      ok(!zonaH(), `Histórico (${lado}): a área some enquanto a conferência está aberta`);
       ok(texto(doc).includes("É o mesmo curso que você escolheu.") && texto(doc).includes("1 você já tinha marcado"),
         `Histórico (${lado}): mesmo curso e o que já estava marcado`);
       clique(w, botao(doc, "Marcar 5 matérias"));
@@ -142,7 +147,17 @@ const ok = (cond, msg) => { console.log((cond ? "PASS" : "FAIL") + " - " + msg);
         `Histórico (${lado}): importar de novo diz que não há nada novo`);
       clique(w, botao(doc, "Cancelar"));
       await espera(20);
-      ok(!doc.querySelector("[aria-labelledby=importar-titulo]"), `Histórico (${lado}): Cancelar fecha a conferência`);
+      ok(!doc.querySelector("[aria-labelledby=importar-titulo]") && zonaH(), `Histórico (${lado}): Cancelar fecha a conferência e a área volta`);
+      if (!mobile) {
+        // No PC, arrastar o PDF para a área também importa
+        const soltar = new w.Event("drop", { bubbles: true, cancelable: true });
+        Object.defineProperty(soltar, "dataTransfer", { value: { types: ["Files"], files: [pdf(w)] } });
+        zonaH().dispatchEvent(soltar);
+        await espera(40);
+        ok(texto(doc).includes("Confira antes de marcar"), `Histórico (${lado}): arrastar o PDF para a área abre a conferência`);
+        clique(w, botao(doc, "Cancelar"));
+        await espera(20);
+      }
     }
 
     // ===== Histórico de outro curso: troca, sem perder o anterior =====
@@ -183,11 +198,17 @@ const ok = (cond, msg) => { console.log((cond ? "PASS" : "FAIL") + " - " + msg);
       lerPdf.atual = async () => historicoFalso({ curso: "999", nomeCurso: "MEDICINA", semestres: [{ titulo: "2030/1", aprov: 72, linhas: [["MED0001", "Anatomia", "7.0", 72, "FS", "Ob"]] }] });
       await escolherArquivo(w, pdf(w));
       ok(texto(doc).includes("Seu curso ainda não está no site") && texto(doc).includes("MEDICINA"), `erros (${lado}): curso que o site não tem`);
+      ok(!botao(doc, "Escolher outro PDF") && botao(doc, "Fechar"), `erros (${lado}): curso que o site não tem só oferece Fechar`);
+      clique(w, botao(doc, "Fechar"));
+      await espera(20);
+      ok(doc.querySelector('section[aria-label="Importar o histórico do CAGR (opcional)"]'), `erros (${lado}): depois de fechar, a área volta`);
       // Horas que não batem com o total do CAGR: avisa para conferir
       lerPdf.atual = async () => PROD.map((i) => (i.texto === "396" ? { ...i, texto: "450" } : i));
       await escolherArquivo(w, pdf(w));
       ok(texto(doc).includes("não batem com as do CAGR (450") && !texto(doc).includes("As horas aprovadas batem"),
         `erros (${lado}): horas que não batem com o CAGR geram aviso`);
+      clique(w, botao(doc, "Cancelar"));
+      await espera(20);
       lerPdf.atual = async () => { throw new Error("PDF quebrado"); };
       await escolherArquivo(w, pdf(w));
       ok(texto(doc).includes("Não deu para abrir esse PDF"), `erros (${lado}): PDF que não abre`);

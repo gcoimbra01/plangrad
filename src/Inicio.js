@@ -16,7 +16,7 @@ import {
 } from "./cursos";
 import { EVENTOS, rastreio } from "./rastreio";
 import Cabecalho from "./Cabecalho";
-import { useImportacao, LinkImportar, PainelImportacao } from "./ImportarHistorico";
+import { useImportacao, ZonaImportar, PainelImportacao } from "./ImportarHistorico";
 import s from "./Inicio.module.css";
 
 const PASSOS = [
@@ -278,7 +278,7 @@ export default function Inicio({
               onConfirmar(nova);
             }}
             onCancelar={cursoKey ? () => setTrocando(false) : null}
-            importar={onImportar ? <LinkImportar variante="inicio" onArquivo={importacao.ler} /> : null}
+            importar={onImportar ? <ZonaImportar variante="inicio" onArquivo={importacao.ler} /> : null}
           />
         ) : (
           <Continuar

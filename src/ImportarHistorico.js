@@ -1,9 +1,10 @@
 // Importar o histórico pelo PDF do CAGR (Histórico Síntese). É um ATALHO
-// OPCIONAL: na tela é só uma linha com um link (pedido do Gabriel, 02/12), e
-// marcar à mão continua sendo o caminho principal.
+// OPCIONAL: na tela, uma área pontilhada compacta marcada "Opcional"; marcar à
+// mão continua sendo o caminho principal.
 //
 // - useImportacao: os estados (parado → lendo → conferir | erro).
-// - LinkImportar: a linha discreta, com o seletor de arquivo escondido.
+// - ZonaImportar: a área pontilhada "Opcional", com o seletor de arquivo
+//   escondido (e, no PC, o PDF arrastado).
 // - PainelImportacao: "lendo", os erros e a conferência antes de marcar.
 // - AvisoImportado: o aviso de pronto, no topo do Histórico.
 // A regra de o que marcar fica em src/importacao.js (lógica pura).
@@ -14,6 +15,7 @@ import { lerItensDoPdf } from "./lerPdf";
 import { prepararImportacao, idsParaMarcar } from "./importacao";
 import { mailtoCurriculo, itemDaChave, EMAIL_CONTATO, LINK_CAGR } from "./cursos";
 import { EVENTOS, rastreio } from "./rastreio";
+import { useIsTouch } from "./useMedia";
 
 const ehPdf = (arquivo) => /pdf/i.test(arquivo.type || "") || /\.pdf$/i.test(arquivo.name || "");
 
@@ -96,19 +98,56 @@ function EscolherPdf({ onArquivo, className, children }) {
   );
 }
 
-// A linha discreta. variante "historico" (dentro do texto da aba) ou "inicio".
-export function LinkImportar({ variante = "historico", onArquivo }) {
-  const link = (
-    <EscolherPdf onArquivo={onArquivo} className={s.link}>
-      importe o PDF do Histórico Síntese
-    </EscolherPdf>
-  );
-  return variante === "inicio" ? (
-    <p className={s.linha}>
-      Já fez algum semestre? Se quiser, {link} do CAGR: o site descobre o seu curso e marca o que você já passou.
-    </p>
-  ) : (
-    <p className={s.linha}>Atalho opcional: {link} do CAGR e o site marca tudo de uma vez.</p>
+// Área pontilhada, compacta e marcada "Opcional": dá para ver que existe sem
+// parecer etapa obrigatória (pedido do Gabriel, 02/12: a linha só de texto
+// ficou escondida demais; o quadro grande parecia obrigatório).
+// variante "historico" (embaixo do texto da aba) ou "inicio" (no cartão do
+// curso). No PC, também aceita o PDF arrastado para dentro dela.
+export function ZonaImportar({ variante = "historico", onArquivo }) {
+  const toque = useIsTouch();
+  const [arrastando, setArrastando] = useState(false);
+  const arrastoComArquivo = (e) => e.dataTransfer && Array.from(e.dataTransfer.types || []).includes("Files");
+  const soltar = (e) => {
+    e.preventDefault();
+    setArrastando(false);
+    const arquivo = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if (arquivo) onArquivo(arquivo);
+  };
+  return (
+    <section
+      className={`${s.zona} ${variante === "inicio" ? s.zonaInicio : ""} ${arrastando ? s.zonaArrastando : ""}`}
+      aria-label="Importar o histórico do CAGR (opcional)"
+      onDragOver={(e) => {
+        if (!arrastoComArquivo(e)) return;
+        e.preventDefault();
+        setArrastando(true);
+      }}
+      onDragLeave={() => setArrastando(false)}
+      onDrop={soltar}
+    >
+      <svg className={s.zonaIcone} width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" />
+        <path d="M14 3v5h5" />
+        <path d="M12 18v-6" />
+        <path d="M9 15l3 3 3-3" />
+      </svg>
+      <div className={s.zonaTexto}>
+        <span className={s.zonaTitulo}>
+          <span className={s.opcional}>Opcional</span> Já fez algum semestre?
+        </span>
+        <span>
+          {variante === "inicio"
+            ? "Importe o PDF do Histórico Síntese do CAGR: o site descobre o seu curso e marca o que você já passou."
+            : "Importe o PDF do Histórico Síntese do CAGR e o site marca tudo de uma vez."}
+        </span>
+        <span className={s.zonaAcoes}>
+          <EscolherPdf onArquivo={onArquivo} className={s.zonaBotao}>
+            Escolher o PDF
+          </EscolherPdf>
+          {!toque && <span className={s.zonaArraste}>ou arraste o arquivo para cá</span>}
+        </span>
+      </div>
+    </section>
   );
 }
 

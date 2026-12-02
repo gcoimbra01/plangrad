@@ -23,7 +23,7 @@ import SemResultado from "./SemResultado";
 import Cabecalho from "./Cabecalho";
 import Inicio, { PaginaSemCurso } from "./Inicio";
 import { formatarCurriculo, itemDaChave, lerEscolhaSalva, salvarEscolha } from "./cursos";
-import { useImportacao, LinkImportar, PainelImportacao, AvisoImportado } from "./ImportarHistorico";
+import { useImportacao, ZonaImportar, PainelImportacao, AvisoImportado } from "./ImportarHistorico";
 import { juntarFeitas } from "./importacao";
 
 const FASES = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
@@ -886,8 +886,10 @@ function Planejador({
               que você já foi aprovado — elas ficam cinza. É esse histórico que
               destrava as matérias que você pode cursar a seguir. Não precisa
               caprichar na ordem, só marcar.
-              <LinkImportar variante="historico" onArquivo={importacao.ler} />
             </IntroAba>
+          )}
+          {mode === "historico" && importacao.fase === "parado" && (
+            <ZonaImportar variante="historico" onArquivo={importacao.ler} />
           )}
           {mode === "historico" && <PainelImportacao imp={importacao} nomeCursoAtual={cursoNome} />}
           {mode === "planejamento" && !planejarBloqueado && (

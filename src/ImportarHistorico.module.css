@@ -1,14 +1,98 @@
 /* Importar o histórico pelo PDF do CAGR. A entrada é uma linha discreta (é um
    atalho opcional); o painel de conferência aparece só depois de escolher o PDF. */
 
-.linha {
-  margin: 6px 0 0;
+.zona {
+  max-width: 1000px;
+  margin: 0 auto 16px;
+  box-sizing: border-box;
+  border: 1.5px dashed #93c5fd;
+  border-radius: 10px;
+  background: #f8fafc;
+  padding: 12px 14px;
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
   font-size: 0.85rem;
   line-height: 1.45;
+  color: #4b5563;
+  text-align: left;
+}
+
+/* Dentro do cartão da página inicial */
+.zonaInicio {
+  max-width: none;
+  margin: 2px 0 0;
+}
+
+.zonaArrastando {
+  border-style: solid;
+  border-color: #1e3a8a;
+  background: #eff6ff;
+}
+
+.zonaIcone {
+  flex: none;
+  margin-top: 2px;
+  color: #1e3a8a;
+}
+
+.zonaTexto {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.zonaTitulo {
+  font-weight: 600;
+  color: #111827;
+}
+
+.opcional {
+  display: inline-block;
+  margin-right: 4px;
+  padding: 0 6px;
+  border-radius: 4px;
+  background: #e5e7eb;
+  color: #4b5563;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.6;
+  vertical-align: 1px;
+}
+
+.zonaAcoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  margin-top: 4px;
+}
+
+.zonaBotao {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1.5px solid #1e3a8a;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #1e3a8a;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.zonaBotao:hover,
+.zonaBotao:focus-visible {
+  background: #eff6ff;
+}
+
+.zonaArraste {
+  font-size: 0.8rem;
   color: #6b7280;
 }
 
-.link,
 .linkSolto {
   padding: 0;
   border: 0;
@@ -18,9 +102,6 @@
   font-weight: 600;
   text-decoration: underline;
   cursor: pointer;
-}
-
-.linkSolto {
   align-self: flex-start;
   font-size: 0.9rem;
 }

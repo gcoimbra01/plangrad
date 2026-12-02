@@ -19,6 +19,7 @@ export const EVENTOS = {
   GRADE_MONTADA: "grade_montada", // grade calculada com turmas reais
   PDF_BAIXADO: "pdf_baixado",
   TXT_BAIXADO: "txt_baixado",
+  CURRICULO_PEDIDO: "curriculo_pedido", // clicou em "pedir o meu currículo por e-mail"
 };
 
 // Nomes das abas como aparecem no site (o `mode` interno do App.js é outro)

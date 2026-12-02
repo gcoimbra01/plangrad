@@ -4,14 +4,15 @@
 
 ## O que é
 
-App React (Create React App) que lê os currículos oficiais do CAGR (PDF), deixa o aluno marcar o histórico, planejar o semestre, montar a grade com as turmas do MatrUFSC e gerar um relatório em PDF. **17 cursos do CTC.** Projeto solo do Gabriel, com dois objetivos: produto útil e aprender programação.
+App React (Create React App) que lê os currículos oficiais do CAGR (PDF), deixa o aluno marcar o histórico, planejar o semestre, montar a grade com as turmas do MatrUFSC e gerar um relatório em PDF. **16 cursos do CTC, 20 currículos** (alguns cursos têm a versão dos alunos atuais e a de quem entra em 2027.1). Projeto solo do Gabriel, com dois objetivos: produto útil e aprender programação.
 
 - **No ar:** https://plangrad.vercel.app. A Vercel publica sozinha a cada push na `main` do repositório público `gcoimbra01/plangrad`.
 - **Abas:** 0 Início · 1 Histórico · 2 Planejar · 3 Grade · 4 Relatório.
 - **E-mail exibido no site:** `ogabriel.coimbra@gmail.com`.
 - **Analytics:** PostHog (projeto 512973, host US). Chave em `REACT_APP_PUBLIC_POSTHOG_KEY` / `_HOST`: configurada na Vercel **só em produção** (os links de teste rodam sem PostHog) e no `.env` local (fora do git). Sem a chave, o app funciona sem analytics.
-  - **Eventos próprios (#25)** em `src/rastreio.js`: `curso_escolhido`, `aba_aberta`, `historico_marcado`, `sugestao_usada`, `plano_confirmado`, `grade_montada`, `pdf_baixado`, `txt_baixado`. Só contagens e o código do curso, **nunca códigos de matérias**. Histórico, plano e grade saem 4 s depois do último clique (ou na hora, se a aba do navegador for escondida).
+  - **Eventos próprios (#25)** em `src/rastreio.js`: `curso_escolhido` (curso, currículo e situação: ok/falta/incompleto), `aba_aberta`, `historico_marcado`, `sugestao_usada`, `plano_confirmado`, `grade_montada`, `pdf_baixado`, `txt_baixado`, `curriculo_pedido` (clicou para pedir um currículo que falta). Só contagens e o código do curso, **nunca códigos de matérias**. Histórico, plano e grade saem 4 s depois do último clique (ou na hora, se a aba do navegador for escondida).
   - Todo evento leva `curso`, `ambiente` (`producao` / `teste` / `local`) e, nos navegadores marcados com `?interno=1`, `interno: true` (`?interno=0` desmarca).
+  - **Filtro de tráfego interno ligado no PostHog (02/12)**, padrão dos gráficos novos: lista "Internal / Test users" + `ambiente` diferente de teste/local + `interno` não definido. Conferido: os dados antigos (sem `ambiente`) continuam contando.
   - Conferir sem PostHog: no console, `localStorage.setItem("plangrad_debug_eventos", "1")` e recarregar. Cada evento aparece como `[PlanGrad evento]`.
 
 ## Como trabalhamos (desde 02/12/2026)
@@ -54,16 +55,20 @@ App React (Create React App) que lê os currículos oficiais do CAGR (PDF), deix
 | `node scripts/teste_sugestao.js` | 35 asserções da lógica pura de `src/sugestao.js` |
 | `node scripts/teste_responsivo.js` | 28 asserções jsdom contra `preview/bundle.js` |
 | `node scripts/teste_relatorio.js` | 13 asserções do Relatório contra `preview/bundle.js` |
-| `node scripts/teste_database.js` | sanidade do `database.js` gerado: optativas na fase 0, fases sem buraco, lista de inalcançáveis, fatos da última atualização dos PDFs (exceções documentadas no próprio teste) |
+| `node scripts/teste_database.js` | 88 asserções de sanidade do `database.js` gerado: optativas na fase 0, fases sem buraco, código e currículo lidos da capa, inalcançáveis, fatos da última atualização dos PDFs (exceções documentadas no próprio teste) |
+| `node scripts/teste_cursos.js` | 40 asserções do catálogo da página inicial (`src/cursos.js`): faixas de entrada de cada curso, escolha salva, e-mail |
 | `node scripts/comparar_curriculos.js <pasta>` | compara PDFs recém-baixados do CAGR com os do repositório (curso e versão lidos da capa) e diz o que mudou. Só informa |
 | `node scripts/teste_rastreio.js` | 28 asserções da lógica pura dos eventos (`src/rastreio.js`) |
-| `node scripts/teste_eventos.js` | 25 asserções jsdom do funil de eventos com um PostHog falso (gera um bundle próprio com o esbuild) |
+| `node scripts/teste_eventos.js` | 28 asserções jsdom do funil de eventos com um PostHog falso (gera um bundle próprio com o esbuild) |
+| `node scripts/teste_inicio.js` | 42 asserções jsdom da página inicial contra `preview/bundle.js` (1ª visita, faixas, volta ao site, currículo que falta, Produção antes de 2023.1) |
 | Regenerar preview | `npx esbuild src/index.js --bundle --loader:.js=jsx --jsx=automatic --minify --define:process.env.NODE_ENV='"production"' --define:process.env.REACT_APP_PUBLIC_POSTHOG_KEY='""' --define:process.env.REACT_APP_PUBLIC_POSTHOG_HOST='""' --outfile=preview/bundle.js` |
 
 - O jsdom não está no `package.json`. Instale à parte e aponte o `NODE_PATH` para ele.
 - **Sempre regenerar `preview/bundle.js` depois de mudar o `src` e rodar todas as suítes.** Depois de `npm run db`, o `teste_database.js` é obrigatório.
 - Sem `--jsx=automatic` dá "React is not defined". Sem os `--define` do PostHog dá "process is not defined".
 - O "Not implemented: navigation" do jsdom no teste do relatório é ruído conhecido.
+- As suítes jsdom antigas gravam `plangrad_curso` = Produção Plena antes de montar o app (o site não tem mais curso padrão).
+- CSS Modules no preview: o esbuild gera `preview/bundle.css` sozinho; o jsdom ignora o CSS.
 
 ## Arquitetura
 
@@ -74,8 +79,11 @@ App React (Create React App) que lê os currículos oficiais do CAGR (PDF), deix
 | `src/Relatorio.js` | Aba Relatório: página, PDF (jsPDF/autotable), .txt, limpar dados |
 | `src/sugestao.js` | Lógica pura, sem React: sugestão de matérias, Esp por curso e **leitura do JSON do MatrUFSC** (`lerDisciplinaMatrufsc`, `formatoMatrufscValido`, `extrairTurmas`) |
 | `src/useMedia.js` | Hooks `useIsMobile()` (≤760px) e `useIsTouch()`. O estilo ainda é quase todo inline (ver "Estilo" acima) |
+| `src/Inicio.js` + `.module.css` | Aba 0: escolher curso e faixa de entrada, cartão "Continuar", rodapé. `PaginaSemCurso` = 1ª visita, sem Planejador |
+| `src/Cabecalho.js` + `.module.css` | Título (curso · currículo) e abas; travadas sem curso |
+| `src/cursos.js` | Catálogo da página inicial, lógica pura: cursos como o aluno conhece, versões do database, faixas de entrada, escolha salva, e-mail de currículo |
 | `src/rastreio.js` | Eventos do PostHog, lógica pura sem import (o `index.js` conecta o PostHog). `src/useRastreio.js`: hook dos eventos de "parou de mexer" |
-| `src/database.js` | **Gerado, nunca editar à mão** (~740 KB, 17 cursos). Regenerar com `npm run db` |
+| `src/database.js` | **Gerado, nunca editar à mão** (~840 KB, 20 currículos; cada um com `codigoCurso` e `curriculo` lidos da capa). Regenerar com `npm run db` |
 | `scripts/gerar_db_v3.js` | Parser dos PDFs do CAGR (pdf2json com coordenadas x,y; calibra as colunas pelo cabeçalho). `CURSOS_CONFIG` lista os cursos |
 | `scripts/merge_db.js` | JSON → `database.js` (gera os CENTROS) |
 | `public/curriculos/` | PDFs-fonte + `baixar_curriculos_ctc.html` (links do CAGR para baixar de novo) |
@@ -85,6 +93,13 @@ Scripts obsoletos: `gerar_db.js`, `gerar_db_v2.js`, `leitor_pdf.js`, `debug_pdf.
 ## Regras de domínio (não reaprender do zero)
 
 - **Pré-requisitos e equivalências em DNF:** `req`/`equivalentes` são listas de grupos-E: `(A e B) ou C` → `[["A","B"],["C"]]`. Está satisfeito se ALGUM grupo tiver TODOS cumpridos. A avaliação usa equivalência reversa.
+- **Página inicial e currículo (02/12):**
+  - Sem curso padrão. Escolher o curso é a primeira coisa da tela; as abas 1 a 4 ficam travadas até lá. A escolha fica em `plangrad_curso`; quem já usava o site e tem dados em **um** curso só cai nele direto.
+  - O currículo vem de "Quando você entrou no curso?", com só as faixas que mudam algo (regra: vale o currículo mais novo que começou até a entrada). Curso com um currículo antigo e único não pergunta nada.
+  - Currículo que começou depois de `LIMITE_ENTRADA` (2018.1) gera a faixa "Antes de X". O site não tem esse currículo: aviso, "Usar o X mesmo" e e-mail pronto para o Gabriel. Hoje: Arquitetura (antes de 2026.1), Automação (antes de 2024.1), Civil (antes de 2020.1).
+  - Produção (plena) antes de 2023.1: era três cursos; a tela oferece Produção Civil, Elétrica e Mecânica.
+  - Elétrica e Química 2027.1 aparecem como faixa "incompleto no CAGR", usando o currículo atual por enquanto.
+  - Onde o aluno confere: CAGR (cagr.sistemas.ufsc.br/modules/aluno) → **Currículo do Curso**.
 - **O plano é a fonte única de verdade** entre Planejar, Grade e Relatório. Adicionar uma matéria na Grade põe ela no plano.
 - **Histórico:** não feita = branco, concluída = cinza, troca no clique. O Planejar fica bloqueado enquanto o histórico está vazio (mensagem para calouro + botão "continuar", que fica salvo em `ufsc_<curso>_planejar_sem_hist`).
 - **Cores do Planejar:**
@@ -111,14 +126,15 @@ Scripts obsoletos: `gerar_db.js`, `gerar_db_v2.js`, `leitor_pdf.js`, `debug_pdf.
   - O título da seção de optativas varia por curso ("Rol de…", "Disciplinas Optativas", "Atividades…"). Nos currículos de 2027.1 (SIN, Civil 20271) é só **"Outras"**, na posição de "Fase NN" (#26).
   - **O CAGR muda o conteúdo sem mudar o número da versão** (em 02/12, 8 cursos tinham mudado desde julho). Antes de cada matrícula: baixar tudo pela página de links e rodar `comparar_curriculos.js`.
   - O link sem `&curriculo=` traz a versão que o CAGR mostra por padrão, nem sempre a mais nova (SIN trouxe 2011.1).
-  - **Versões em uso (02/12):** o currículo dos alunos atuais. SIN usa **2011.1** (o 2027.1 é de quem entra em 2027.1; as matérias exclusivas dele nem têm turma em 2027.1). Guardados para a escolha do ano: CCO 2027.1 e Civil 2027.1 (completos, para calouros), Elétrica 2027.1 e Química 2027.1 (ainda incompletos no CAGR).
+  - **Versões no site (02/12):** a dos alunos atuais e, onde existe completa, a de quem entra em 2027.1: `cco_2027`, `civil_2027`, `sin_2027` (a página inicial escolhe pela faixa de entrada). Mecânica tem `mec_antigo` (2006.1) e `mec_novo` (2025.1). Elétrica 2027.1 e Química 2027.1 ainda incompletos no CAGR (PDFs guardados, fora do site).
   - A capa nem sempre traz "Optativas Profissionais: N H/A". Sem ela, o parser usa **288** (padrão), o que afeta o Esp: hoje Produção Civil, Produção Elétrica e Materiais (a conferir no #30). Produção Plena passou a informar (378h).
   - Fase que no PDF só tem vagas de optativa, sem código (Automação, fase 9), fica vazia e o app a esconde.
 - **localStorage:**
+  - `plangrad_curso` (escolha da página inicial: `{key, situacao, faixa}`);
   - `ufsc_<curso>_done` e `_plan`;
   - preferências da Grade por curso + semestre + campus;
   - `ufsc_<curso>_grade_snapshot`, `_dica_hist` e `_planejar_sem_hist`.
-- **Matérias inalcançáveis (fiéis aos PDFs, não é bug, conferidas pelo `teste_database.js`):** EMC5520 (mec_antigo), ENS5182 (sanitária), ECV5229/ECV5260/ECV5308/EPS7067 (prod_civil; as duas primeiras desde que o CAGR tirou uma equivalência em dez/2026), EMC5321 (prod_mecânica), DAS5306 (eletrônica).
+- **Matérias inalcançáveis (fiéis aos PDFs, não é bug, conferidas pelo `teste_database.js`):** EMC5520 (mec_antigo), ENS5182 (sanitária), ECV5229/ECV5260/ECV5308/EPS7067 (prod_civil; as duas primeiras desde que o CAGR tirou uma equivalência em dez/2026), EMC5321 (prod_mecânica), DAS5306 (eletrônica), EGC5017/EGC5038/INE5628/INE5640 (sin_2027).
 
 ## Estado atual (02/12/2026)
 
@@ -133,8 +149,10 @@ Scripts obsoletos: `gerar_db.js`, `gerar_db_v2.js`, `leitor_pdf.js`, `debug_pdf.
   - Optativas de SIN na seção certa (PR #33).
   - Currículos atualizados com os PDFs do CAGR de 02/12, SIN de volta ao 2011.1, e `comparar_curriculos.js` (PR #37).
 - **Melhoria registrada para a Entrega 2:** equivalências no histórico (#36): obrigatória substituída conta em dobro e matéria que mudou de código some.
-- **Pendente:** ligar no PostHog o filtro "internal and test users" (`ambiente = producao` e `interno` não definido), como padrão dos gráficos. Gabriel ainda não respondeu se Claude configura pelo navegador.
-- **Próximos da Entrega 1:** página inicial (#3), seletor com ano (#4, que também põe o ano no evento `curso_escolhido`), buscas tolerantes (#7), importar o histórico (#27).
+- **PostHog:** filtro de tráfego interno ligado em 02/12 (ver Analytics).
+- **Em aprovação:** página inicial com curso primeiro + ano do currículo (#3 e #4).
+- **Aguardando:** Gabriel vai perguntar a amigos de Automação que entraram antes de 2024.1 o ano do currículo deles, para baixar o PDF com `&curriculo=`.
+- **Próximos da Entrega 1:** buscas tolerantes (#7), importar o histórico (#27).
 - **Plano da v2.0 (issue #31), no ar até meados de janeiro de 2027, antes da matrícula de 2027.1:**
   1. Entrega 1, primeiros minutos: eventos do PostHog, bug de SIN, currículos, página inicial, seletor com ano, buscas tolerantes, importar o histórico pelo PDF.
   2. Entrega 2, optativas e "o que falta para formar": começa com rascunho visual para o Gabriel decidir.

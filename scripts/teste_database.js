@@ -110,6 +110,15 @@ for (const [key, curso] of Object.entries(CURSOS)) {
   );
 }
 
+// 8. Todo curso sabe de qual código e currículo veio (lidos da capa do PDF).
+//    A página inicial usa o currículo para montar as perguntas de "quando você entrou".
+for (const [key, curso] of Object.entries(CURSOS)) {
+  ok(
+    /^\d{3}$/.test(curso.codigoCurso || "") && /^\d{4}[12]$/.test(curso.curriculo || ""),
+    `${key}: código do curso e currículo lidos da capa (${curso.codigoCurso} / ${curso.curriculo})`
+  );
+}
+
 // 7. Matérias inalcançáveis: pré-requisito fora do currículo, sem equivalência.
 //    São fiéis aos PDFs (ver CLAUDE.md). Se a lista mudar, conferir no PDF e
 //    atualizar aqui e no CLAUDE.md.
@@ -120,6 +129,7 @@ for (const [key, curso] of Object.entries(CURSOS)) {
     prod_civil: ["ECV5229", "ECV5260", "ECV5308", "EPS7067"],
     prod_mecanica: ["EMC5321"],
     eletronica: ["DAS5306"],
+    sin_2027: ["EGC5017", "EGC5038", "INE5628", "INE5640"],
   };
   const achadas = {};
   for (const [key, curso] of Object.entries(CURSOS)) {

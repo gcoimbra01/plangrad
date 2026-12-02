@@ -2,6 +2,14 @@
 
 Uma ou duas linhas por decisão, com data. As mais novas ficam no topo. O detalhe técnico fica no PR ou na issue citada.
 
+## 2026-12-02 — Página inicial: curso primeiro e ano do currículo
+
+- **Sem curso padrão; o curso é a primeira coisa da tela**, e as abas ficam travadas até a escolha. O site lembra o curso. Os dois avisos ("sou estudante aprendendo…", "versão de testes") viraram um rodapé curto.
+- **O currículo vem de "Quando você entrou no curso?", em botões com só as faixas que mudam algo** (ideia do Gabriel, no lugar da lista de semestres do 1º rascunho). Escolhida no lugar de "escolher o currículo direto" porque todo aluno sabe quando entrou, e assim o site consegue avisar quando não tem o currículo dele.
+- **Currículo que falta: aviso + "Usar mesmo assim" + e-mail pronto para o Gabriel** adicionar. Produção antes de 2023.1 leva aos três cursos antigos (Civil, Elétrica, Mecânica).
+- **Versões de calouro entram no site** (CCO, Civil e SIN 2027.1). Mecânica vira um curso só, com dois currículos.
+- **PostHog: tráfego interno marcado e filtrado** (`ambiente` ≠ teste/local, `interno` não definido), ligado como padrão dos gráficos novos; os existentes ficaram como estavam.
+
 ## 2026-12-02 — Currículos atualizados com os PDFs baixados em 02/12
 
 - **Versão do currículo no site = a dos alunos atuais**, porque é quem planeja a matrícula. As versões de calouro (2027.1) ficam guardadas até existir a escolha do ano. Por isso SIN voltou do 2027.1 para o 2011.1.

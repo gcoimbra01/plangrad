@@ -91,21 +91,24 @@ const ok = (cond, msg) => { console.log((cond ? "PASS" : "FAIL") + " - " + msg);
     const dom = makeDom();
     const w = dom.window, doc = w.document;
     await espera(80);
-    ok(w.__super.ambiente === "producao" && w.__super.curso === "prod_plena", "início: ambiente e curso ativo registrados");
+    ok(w.__super.ambiente === "producao" && !w.__super.curso, "1ª visita: ambiente registrado, nenhum curso ainda");
     ok(w.__eventos.length === 0, "início: abrir o site não gera evento próprio");
 
-    // Curso
-    const sel = [...doc.querySelectorAll("select")].find((s) => s.value === "prod_plena");
+    // Curso: escolher no seletor e na faixa de entrada não gera evento; confirmar gera
+    const sel = doc.querySelector("#inicio-curso");
     Object.getOwnPropertyDescriptor(w.HTMLSelectElement.prototype, "value").set.call(sel, "sin");
     sel.dispatchEvent(new w.Event("change", { bubbles: true }));
-    await espera(50);
-    ok(ultimo(w, "curso_escolhido") && ultimo(w, "curso_escolhido").props.curso === "sin", "curso_escolhido: {curso: sin}");
+    await espera(30);
+    clique(w, botao(doc, "Até 2026.2"));
+    await espera(30);
+    ok(eventos(w, "curso_escolhido").length === 0, "curso_escolhido: escolher sem confirmar não conta");
+    clique(w, botao(doc, "Começar pelo histórico"));
+    await espera(80);
+    const ce = ultimo(w, "curso_escolhido");
+    ok(ce && ce.props.curso === "sin" && ce.props.curriculo === "20111" && ce.props.situacao === "ok",
+      `curso_escolhido: {curso: sin, curriculo: 20111, situacao: ok} (veio ${ce && JSON.stringify(ce.props)})`);
     ok(w.__super.curso === "sin", "curso_escolhido: os próximos eventos levam curso = sin");
-
-    // Histórico (pelo botão de próximo passo, não pelo menu)
-    clique(w, botao(doc, "Começar pelo Histórico"));
-    await espera(50);
-    ok(ultimo(w, "aba_aberta") && ultimo(w, "aba_aberta").props.aba === "historico", "aba_aberta: botão 'Começar pelo Histórico' conta");
+    ok(ultimo(w, "aba_aberta") && ultimo(w, "aba_aberta").props.aba === "historico", "aba_aberta: confirmar o curso abre o Histórico e conta");
     const c = cards(doc);
     for (const card of c.slice(0, 3)) { clique(w, card); await espera(20); }
     ok(eventos(w, "historico_marcado").length === 0, "historico_marcado: não sai a cada clique");
@@ -178,7 +181,7 @@ const ok = (cond, msg) => { console.log((cond ? "PASS" : "FAIL") + " - " + msg);
 
   // ===== DESMARCAR TUDO CANCELA =====
   {
-    const dom = makeDom();
+    const dom = makeDom({ seed: (w) => w.localStorage.setItem("plangrad_curso", JSON.stringify({ key: "prod_plena", situacao: "ok" })) });
     const w = dom.window, doc = w.document;
     await espera(80);
     clique(w, botao(doc, "1. Histórico"));
@@ -206,6 +209,28 @@ const ok = (cond, msg) => { console.log((cond ? "PASS" : "FAIL") + " - " + msg);
     esconderAba(w);
     ok(eventos(w, "historico_marcado").length === 1, "historico_marcado: um evento depois de mexer no histórico");
     ok(eventos(w, "plano_confirmado").length === 0, "plano_confirmado: desmarcar no Histórico sem mudar o plano não gera evento");
+  }
+
+  // ===== PEDIDO DE CURRÍCULO QUE FALTA =====
+  {
+    const dom = makeDom();
+    const w = dom.window, doc = w.document;
+    await espera(60);
+    const sel = doc.querySelector("#inicio-curso");
+    Object.getOwnPropertyDescriptor(w.HTMLSelectElement.prototype, "value").set.call(sel, "arq");
+    sel.dispatchEvent(new w.Event("change", { bubbles: true }));
+    await espera(30);
+    clique(w, botao(doc, "Antes de 2026.1"));
+    await espera(30);
+    const link = [...doc.querySelectorAll('a[href^="mailto:"]')].find((a) => a.textContent.includes("ogabriel.coimbra@gmail.com"));
+    link.addEventListener("click", (e) => e.preventDefault()); // jsdom não navega para mailto
+    clique(w, link);
+    const p = ultimo(w, "curriculo_pedido");
+    ok(p && p.props.curso === "arq" && p.props.faixa === "antes de 2026.1", "curriculo_pedido: {curso: arq, faixa: antes de 2026.1}");
+    clique(w, botao(doc, "Usar o 2026.1 mesmo"));
+    await espera(60);
+    const ce = ultimo(w, "curso_escolhido");
+    ok(ce && ce.props.curso === "arq" && ce.props.situacao === "falta", "curso_escolhido: usar mesmo assim registra situacao = falta");
   }
 
   // ===== TRÁFEGO INTERNO E LINK DE TESTE =====

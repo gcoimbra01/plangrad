@@ -85,6 +85,9 @@ function relevancia(item, consultaNorm) {
 
 // Filtra e ordena uma lista. `campos(item)` devolve [codigo, nome].
 // Busca vazia devolve a lista na ordem original.
+// Empate pelo nome: o mais curto primeiro, porque é o mais parecido com o que
+// foi digitado ("calculo" traz Cálculo 1, 2, 3, 4 antes de "Cálculo 1 Aplicado
+// à Engenharia Mecânica"). Empate pelo código fica na ordem original.
 export function filtrarBusca(lista, consulta, campos) {
   const consultaNorm = normalizarBusca(consulta);
   if (!consultaNorm) return lista;
@@ -95,6 +98,11 @@ export function filtrarBusca(lista, consulta, campos) {
     })
     .filter(({ item }) => casaPreparado(item, consultaNorm))
     .map((x) => ({ ...x, rel: relevancia(x.item, consultaNorm) }))
-    .sort((a, b) => a.rel - b.rel || a.i - b.i)
+    .sort(
+      (a, b) =>
+        a.rel - b.rel ||
+        (a.rel > 0 ? a.item.nome.length - b.item.nome.length : 0) ||
+        a.i - b.i
+    )
     .map((x) => x.original);
 }

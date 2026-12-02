@@ -76,6 +76,22 @@ ok(
   `relevância: código > nome que começa > palavra do nome (${B.filtrarBusca(lista, "cal", campos).map((m) => m.id).join()})`
 );
 
+// Empate pelo nome: o mais curto primeiro (caso real da Grade de 2027.1, que
+// mostra só 12: "calculo" escondia o Cálculo 2 atrás dos "Aplicado à Mecânica")
+const calculos = [
+  { id: "DAS5103", nome: "Cálculo Numérico para Controle e Automação" },
+  { id: "EMC5000", nome: "Cálculo 1 Aplicado à Engenharia Mecânica" },
+  { id: "EMC5510", nome: "Cálculo 2 Aplicado à Engenharia Mecânica" },
+  { id: "MTM3101", nome: "Cálculo 1" },
+  { id: "MTM3102", nome: "Cálculo 2" },
+];
+ok(
+  B.filtrarBusca(calculos, "calculo", campos).slice(0, 2).map((m) => m.id).join() === "MTM3101,MTM3102",
+  "empate pelo nome: 'calculo' traz Cálculo 1 e 2 primeiro"
+);
+const eps = [{ id: "EPS7001", nome: "Um nome bem comprido" }, { id: "EPS5001", nome: "Curto" }];
+ok(B.filtrarBusca(eps, "eps", campos).map((m) => m.id).join() === "EPS7001,EPS5001", "empate pelo código: mantém a ordem original");
+
 // --- contra o database real ---
 const optativas = (k) => CURSOS[k].disciplinas.filter((m) => m.fase === 0);
 const ids = (k, q) => B.filtrarBusca(optativas(k), q, (m) => [m.id, m.nome]).map((m) => m.id);

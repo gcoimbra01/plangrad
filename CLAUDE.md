@@ -29,7 +29,9 @@ App React (Create React App) que lê os currículos oficiais do CAGR (PDF), deix
   - Buscas ignoram acento, maiúscula e espaço no código.
   - Teste automático novo para a mudança.
   - Nada depende de ler instrução.
-- **Backlog:** issues do GitHub. Etiquetas de tipo (`bug`, `feedback`, `funcionalidade`, `técnico`) e a ordem de prioridades do Gabriel (`P3 · optativas` … `P7 · campi`). Cada PR fecha a(s) issue(s) que resolve.
+- **Backlog:** issues do GitHub. Etiquetas de tipo (`bug`, `feedback`, `funcionalidade`, `técnico`) e de área (`P3 · optativas` … `P7 · campi`). Cada PR fecha a(s) issue(s) que resolve.
+- **Plano:** issue **#31** ("Plano da v2.0") + um milestone por entrega. Sem prazo por semana: objetivos e tarefas, com uma **revisão e replanejamento ao fim de cada entrega**.
+- **Dados pessoais:** o repositório é público. **Nunca** colocar histórico, notas ou dados reais de aluno em código, testes, issues ou PRs: testes só com dados inventados. Documento pessoal enviado pelo Gabriel serve só para entender o formato e não é guardado.
 - **Decisões:** uma ou duas linhas com data no `DECISOES.md`.
 - **Estilo (CSS):** migração **gradual** para CSS Modules (`Componente.module.css`). Componente novo ou mexido migra **inteiro**: estilo inline sempre ganha do CSS, e misturar os dois no mesmo elemento gera conflito. O resto continua inline até ser mexido. Testado em 02/12: funciona no CRA, no esbuild do preview e no Vite.
 - **Repositórios:** hoje se trabalha no público (`plangrad`). O privado (`plangrad-dev`) está parado em 14/07 e fica guardado. Com o site em uso pleno (2027.1), a ideia é copiar a `main` para o privado, ligar a Vercel ao privado e deixar o público como vitrine, atualizado a cada lançamento.
@@ -111,16 +113,13 @@ Scripts obsoletos: `gerar_db.js`, `gerar_db_v2.js`, `leitor_pdf.js`, `debug_pdf.
   - Metade no celular.
   - Só ~12 pessoas baixaram o PDF.
 - **Grade e sugestão estavam quebradas** pela mudança de formato do MatrUFSC. Corrigido e no ar em 02/12 (PR #1), conferido em produção com turmas de 2027.1.
-- **Prioridades do Gabriel, em ordem:**
-  1. Forma de trabalho (este arquivo).
-  2. Revisar as funcionalidades com base em feedbacks e dados.
-  3. Optativas.
-  4. Facilitação: buscas tolerantes; simplificar, assumindo que o estudante não lê.
-  5. Planejador do curso inteiro ("tipo SisACAD").
-  6. Demais cursos.
-  7. Demais campi.
+- **Plano da v2.0 (issue #31), no ar até meados de janeiro de 2027, antes da matrícula de 2027.1:**
+  1. Entrega 1, primeiros minutos: eventos do PostHog, bug de SIN, currículos, página inicial, seletor com ano, buscas tolerantes, importar o histórico pelo PDF.
+  2. Entrega 2, optativas e "o que falta para formar": começa com rascunho visual para o Gabriel decidir.
+  3. Entrega 3, clareza e Grade: cores, jargão, fases concluídas, vagas, filtros, compartilhar, Google Agenda.
+  4. Entrega 4, mais cursos: com o database carregado por curso.
 
-  Depois, melhorias técnicas: Vite, dados próprios de turmas, carregar o database por curso.
+  Depois do relançamento: SisACAD, campi, dados próprios de turmas, Vite.
 - **Monitorar:** currículos 20271 de Civil, Elétrica e Química (em julho estavam incompletos no CAGR; o app usa 2020.1, 2005.1 e 1991.1).
 
 ## Fim de sessão

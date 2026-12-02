@@ -153,7 +153,7 @@ function Escolher({ cursoKey, onConfirmar, onCancelar }) {
       )}
 
       <button type="button" className={s.principal} disabled={!pronto} onClick={confirmar}>
-        {usarMesmo ? `Usar o ${formatarCurriculo(faixa.curriculo)} mesmo →` : "Começar: marcar o que já cursei →"}
+        {usarMesmo ? `Usar o ${formatarCurriculo(faixa.curriculo)} mesmo →` : "Começar pelo histórico →"}
       </button>
       {onCancelar && (
         <button type="button" className={s.link} onClick={onCancelar}>

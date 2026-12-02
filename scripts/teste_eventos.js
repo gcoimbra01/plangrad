@@ -102,7 +102,7 @@ const ok = (cond, msg) => { console.log((cond ? "PASS" : "FAIL") + " - " + msg);
     clique(w, botao(doc, "Até 2026.2"));
     await espera(30);
     ok(eventos(w, "curso_escolhido").length === 0, "curso_escolhido: escolher sem confirmar não conta");
-    clique(w, botao(doc, "Começar: marcar o que já cursei"));
+    clique(w, botao(doc, "Começar pelo histórico"));
     await espera(80);
     const ce = ultimo(w, "curso_escolhido");
     ok(ce && ce.props.curso === "sin" && ce.props.curriculo === "20111" && ce.props.situacao === "ok",

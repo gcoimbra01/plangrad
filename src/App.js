@@ -16,6 +16,8 @@ import {
   ranquearDisponiveis,
   selecionarSugestoes,
 } from "./sugestao";
+import { EVENTOS, NOME_ABA, rastreio } from "./rastreio";
+import { useEventoAoParar } from "./useRastreio";
 
 const FASES = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
 
@@ -145,6 +147,17 @@ function Planejador({
     localStorage.setItem(`ufsc_${cursoKey}_done`, JSON.stringify(done));
     localStorage.setItem(`ufsc_${cursoKey}_plan`, JSON.stringify(plan));
   }, [done, plan, cursoKey]);
+
+  // Eventos do funil (#25): saem alguns segundos depois do último clique, com
+  // contagens apenas (nunca os códigos das matérias).
+  const creditosDe = (ids) =>
+    ids.reduce((s, id) => s + ((db.find((m) => m.id === id) || {}).cred || 0), 0);
+  useEventoAoParar(EVENTOS.HISTORICO_MARCADO, done.join(","), () =>
+    done.length > 0 ? { quantidade: done.length, creditos: creditosDe(done) } : null
+  );
+  useEventoAoParar(EVENTOS.PLANO_CONFIRMADO, plan.join(","), () =>
+    plan.length > 0 ? { quantidade: plan.length, creditos: creditosDe(plan) } : null
+  );
 
   // Mexer no Histórico invalida as sugestões (disponibilidade e scores mudam).
   // Mexer no PLANO não limpa: o fluxo é justamente ir confirmando as sugeridas.
@@ -384,6 +397,14 @@ function Planejador({
       avisoHorarios,
     });
     setSugerindo(false);
+    rastreio.registrar(EVENTOS.SUGESTAO_USADA, {
+      sugeridas: resultado.sugeridas.length,
+      creditos: resultado.credSugeridos,
+      cortadas: resultado.cortadas.length,
+      sem_turmas: resultado.semTurmas.length,
+      ja_completo: resultado.jaCompleto,
+      sem_horarios: avisoHorarios, // MatrUFSC falhou: sugeriu só pela pontuação
+    });
   };
 
   const toggle = (id, stAtual) => {
@@ -440,6 +461,7 @@ function Planejador({
 
   // Navegação guiada: troca de aba sempre voltando ao topo (suave)
   const irParaAba = (m) => {
+    if (m !== mode) rastreio.registrar(EVENTOS.ABA_ABERTA, { aba: NOME_ABA[m] || m });
     setMode(m);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
@@ -1802,6 +1824,19 @@ export default function App() {
     return espCredDoCurso(c.disciplinas || [], c.limites || {});
   }, [inicial]);
 
+  // Todo evento (inclusive os automáticos do PostHog) leva o curso ativo
+  useEffect(() => {
+    rastreio.definirCurso(inicial);
+  }, [inicial]);
+
+  const trocarCurso = (novo) => {
+    // Eventos agendados ainda são do curso anterior: envia antes de trocar
+    rastreio.descarregar();
+    rastreio.definirCurso(novo);
+    rastreio.registrar(EVENTOS.CURSO_ESCOLHIDO, { curso: novo });
+    setInicial(novo);
+  };
+
   return (
     <Planejador
       key={inicial}
@@ -1811,7 +1846,7 @@ export default function App() {
       limites={cursoInfo.limites || {}}
       espCred={espCred}
       listaCursos={CURSOS}
-      onCursoChange={setInicial}
+      onCursoChange={trocarCurso}
     />
   );
 }

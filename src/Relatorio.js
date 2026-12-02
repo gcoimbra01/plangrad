@@ -9,6 +9,7 @@ import React, { useMemo, useState } from "react";
 import { jsPDF } from "jspdf";
 import autoTable from "jspdf-autotable";
 import { useIsMobile } from "./useMedia";
+import { EVENTOS, rastreio } from "./rastreio";
 
 const DIA_ABREV = { 2: "Seg", 3: "Ter", 4: "Qua", 5: "Qui", 6: "Sex", 7: "Sáb" };
 const DIAS = [2, 3, 4, 5, 6, 7];
@@ -194,6 +195,13 @@ export default function Relatorio({ cursoKey, cursoNome, db, plan, stats, espCre
   const hoje = new Date().toLocaleDateString("pt-BR");
 
   // ---------- Downloads ----------
+  // Evento do funil (#25): só contagens, nunca os códigos das matérias
+  const resumoDownload = () => ({
+    materias: materiasPlan.length,
+    creditos: credPlanTotal,
+    com_grade: !!snapshot,
+  });
+
   const baixarBlob = (conteudo, nomeArq, tipo) => {
     const url = URL.createObjectURL(new Blob([conteudo], { type: tipo }));
     const a = document.createElement("a");
@@ -228,6 +236,7 @@ export default function Relatorio({ cursoKey, cursoNome, db, plan, stats, espCre
         .join("\n");
     }
     baixarBlob(txt, `planejamento-${cursoKey}.txt`, "text/plain");
+    rastreio.registrar(EVENTOS.TXT_BAIXADO, resumoDownload());
   };
 
   const baixarPDF = () => {
@@ -352,6 +361,7 @@ export default function Relatorio({ cursoKey, cursoNome, db, plan, stats, espCre
     }
 
     doc.save(`planejamento-${cursoKey}.pdf`);
+    rastreio.registrar(EVENTOS.PDF_BAIXADO, resumoDownload());
   };
 
   const limpar = () => {

@@ -25,6 +25,7 @@ import Inicio, { PaginaSemCurso } from "./Inicio";
 import { formatarCurriculo, itemDaChave, lerEscolhaSalva, salvarEscolha } from "./cursos";
 import { useImportacao, ZonaImportar, PainelImportacao, AvisoImportado } from "./ImportarHistorico";
 import { juntarFeitas } from "./importacao";
+import MarcarFase from "./MarcarFase";
 
 const FASES = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
 
@@ -425,6 +426,18 @@ function Planejador({
       ja_completo: resultado.jaCompleto,
       sem_horarios: avisoHorarios, // MatrUFSC falhou: sugeriu só pela pontuação
     });
+  };
+
+  // Histórico: marcar ou desmarcar a fase inteira de uma vez. Desmarcar tira
+  // também da seleção e do plano, como o clique em uma matéria.
+  const marcarFase = (fase, ids, marcar) => {
+    if (marcar) setDone(juntarFeitas(done, ids));
+    else {
+      setDone(done.filter((c) => !ids.includes(c)));
+      setSel(sel.filter((c) => !ids.includes(c)));
+      setPlan(plan.filter((c) => !ids.includes(c)));
+    }
+    rastreio.registrar(EVENTOS.FASE_INTEIRA, { fase, acao: marcar ? "marcar" : "desmarcar", materias: ids.length });
   };
 
   const toggle = (id, stAtual) => {
@@ -990,6 +1003,11 @@ function Planejador({
                         borderTop: "1px solid #eee",
                       }}
                     >
+                      {mode === "historico" && (
+                        <div style={{ gridColumn: "1 / -1" }}>
+                          <MarcarFase fase={f} ids={matsDaFase.map((m) => m.id)} feitas={done} onMarcar={marcarFase} />
+                        </div>
+                      )}
                       {matsDaFase.map(cardMateria)}
                     </div>
                   )}
@@ -1104,6 +1122,9 @@ function Planejador({
                   >
                     {f}ª Fase
                   </h4>
+                  {mode === "historico" && (
+                    <MarcarFase fase={f} ids={matsDaFase.map((m) => m.id)} feitas={done} onMarcar={marcarFase} />
+                  )}
                   {matsDaFase.map(cardMateria)}
                 </div>
               );

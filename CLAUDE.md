@@ -131,8 +131,10 @@ Scripts obsoletos: `gerar_db.js`, `gerar_db_v2.js`, `leitor_pdf.js`, `debug_pdf.
 - **Entrega 1, feito em 02/12 (no ar e conferido em produção):**
   - Eventos próprios no PostHog (PR #34): a partir daqui, a medição de uso é por eventos, não por cliques.
   - Optativas de SIN na seção certa (PR #33).
+  - Currículos atualizados com os PDFs do CAGR de 02/12, SIN de volta ao 2011.1, e `comparar_curriculos.js` (PR #37).
+- **Melhoria registrada para a Entrega 2:** equivalências no histórico (#36): obrigatória substituída conta em dobro e matéria que mudou de código some.
 - **Pendente:** ligar no PostHog o filtro "internal and test users" (`ambiente = producao` e `interno` não definido), como padrão dos gráficos. Gabriel ainda não respondeu se Claude configura pelo navegador.
-- **Próximos da Entrega 1:** currículos 20271 (#5), página inicial (#3), seletor com ano (#4, que também põe o ano no evento `curso_escolhido`), buscas tolerantes (#7), importar o histórico (#27).
+- **Próximos da Entrega 1:** página inicial (#3), seletor com ano (#4, que também põe o ano no evento `curso_escolhido`), buscas tolerantes (#7), importar o histórico (#27).
 - **Plano da v2.0 (issue #31), no ar até meados de janeiro de 2027, antes da matrícula de 2027.1:**
   1. Entrega 1, primeiros minutos: eventos do PostHog, bug de SIN, currículos, página inicial, seletor com ano, buscas tolerantes, importar o histórico pelo PDF.
   2. Entrega 2, optativas e "o que falta para formar": começa com rascunho visual para o Gabriel decidir.
@@ -140,7 +142,7 @@ Scripts obsoletos: `gerar_db.js`, `gerar_db_v2.js`, `leitor_pdf.js`, `debug_pdf.
   4. Entrega 4, mais cursos: com o database carregado por curso.
 
   Depois do relançamento: SisACAD, campi, dados próprios de turmas, Vite.
-- **Monitorar:** Elétrica e Química 2027.1 continuam incompletos no CAGR (02/12); o app usa 2005.1 e 1991.1. Repetir a comparação dos PDFs no início de janeiro, antes do relançamento.
+- **Monitorar:** Elétrica e Química 2027.1 continuam incompletos no CAGR (02/12); o app usa 2005.1 e 1991.1. Repetir a comparação dos PDFs no início de janeiro, antes do relançamento (Gabriel já marcou na agenda).
 
 ## Fim de sessão
 

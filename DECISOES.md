@@ -2,6 +2,12 @@
 
 Uma ou duas linhas por decisão, com data. As mais novas ficam no topo. O detalhe técnico fica no PR ou na issue citada.
 
+## 2026-12-03 — Ícone do site
+
+- **Ícone "P de grade"** (versão B3, escolhida pelo Gabriel no canvas do ícone): um P quadrado feito de blocos de grade, com o miolo rosa, sobre o azul-marinho do site. Substitui o emoji 🎓, que o Safari não mostrava e mudava de cara em cada sistema.
+- **Rosa e verde um tom mais claros sobre o azul-marinho** (`#ec4899` no lugar de `#db2777`): os originais ficam com pouco contraste no fundo escuro. Só no ícone; o site não muda.
+- **Pacote completo, não só o favicon:** SVG + ICO de reserva + ícone da tela inicial (iPhone e Android) + manifest sem `display` (o site não vira "app instalável", só ganha ícone ao ser salvo na tela inicial).
+
 ## 2026-12-03 — Domínio próprio
 
 - **Endereço oficial: www.plangrad.com.br** (Registro.br, DNS do próprio Registro.br). O www é o principal por recomendação da Vercel; `plangrad.com.br` e o antigo `plangrad.vercel.app` redirecionam para ele com 308, então os links já divulgados continuam funcionando.

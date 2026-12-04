@@ -13101,7 +13101,7 @@ export const CURSOS = {
       },
       {
         "id": "ARQ2014",
-        "nome": "PROCESSOS ARTÍSTICOS CONTEMPORÂNEOS NA EXPERIÊNCIA",
+        "nome": "PROCESSOS ARTÍSTICOS CONTEMPORÂNEOS NA EXPERIÊNCIA CORPORAL DA ARQUITETURA E DA CIDADE",
         "cred": 4,
         "req": [],
         "reqHoras": 0,
@@ -13451,7 +13451,7 @@ export const CURSOS = {
       },
       {
         "id": "ARQ2000",
-        "nome": "Atividades de extensão: Ações de Extensão em Cursos, Projetos e Eventos",
+        "nome": "Atividades de extensão: Ações de Extensão em Cursos, Projetos e Eventos (EXT 90h-a)",
         "cred": 5,
         "req": [],
         "reqHoras": 0,
@@ -26480,7 +26480,7 @@ export const CURSOS = {
       },
       {
         "id": "EQA5533",
-        "nome": "Laboratório de Fenômenos de Transporte e Operações Unitárias para Engenharia de",
+        "nome": "Laboratório de Fenômenos de Transporte e Operações Unitárias para Engenharia de Alimentos",
         "cred": 4,
         "req": [
           [
@@ -29026,7 +29026,7 @@ export const CURSOS = {
       },
       {
         "id": "EAS5332",
-        "nome": "Introdução aos Sistemas Microcontrolados, Embarcados e",
+        "nome": "Introdução aos Sistemas Microcontrolados, Embarcados e Ciberfísicos",
         "cred": 4,
         "req": [
           [
@@ -29965,7 +29965,7 @@ export const CURSOS = {
       },
       {
         "id": "EAS5955",
-        "nome": "Tópicos Avançados em Controle e",
+        "nome": "Tópicos Avançados em Controle e Automação V",
         "cred": 2,
         "req": [],
         "reqHoras": 0,
@@ -31132,7 +31132,7 @@ export const CURSOS = {
       },
       {
         "id": "EEL7094",
-        "nome": "Metodologia Científica e Processo de Design Tecnológico e Universal em",
+        "nome": "Metodologia Científica e Processo de Design Tecnológico e Universal em Engenharia",
         "cred": 2,
         "req": [],
         "reqHoras": 700,

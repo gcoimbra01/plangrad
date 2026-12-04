@@ -5,17 +5,18 @@
    Quem manda no topo é o cabeçalho (curso e abas). */
 .faixaRaiz {
   position: relative;
-  margin-top: 8px;
+  margin-top: 4px;
+  margin-bottom: -4px; /* come parte do respiro do cabeçalho embaixo (pedido do Gabriel) */
 }
 .faixa {
   display: inline-flex;
-  align-items: baseline;
+  align-items: center;
   flex-wrap: wrap;
   column-gap: 10px;
   row-gap: 2px;
   max-width: 100%;
-  min-height: 36px;
-  padding: 4px 2px;
+  min-height: 28px;
+  padding: 2px 2px;
   border: none;
   border-radius: 6px;
   background: none;
@@ -49,7 +50,7 @@
 }
 @media (max-width: 760px) {
   .faixa {
-    min-height: 44px;
+    min-height: 40px;
     font-size: 0.8rem;
   }
 }

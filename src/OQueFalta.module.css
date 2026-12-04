@@ -58,7 +58,7 @@
   position: fixed;
   inset: 0;
   background: rgba(17, 24, 39, 0.45);
-  z-index: 300;
+  z-index: 3000;
 }
 .folha {
   position: fixed;
@@ -71,7 +71,8 @@
   border-radius: 16px 16px 0 0;
   box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.15);
   padding: 10px 16px 22px;
-  z-index: 301;
+  z-index: 3001;
+  font-family: sans-serif; /* fora do #root (portal): herda do <body>, não do app */
   box-sizing: border-box;
 }
 .alca {
@@ -178,6 +179,22 @@
 }
 
 /* ---------- Obrigatórias que faltam, por fase (Relatório) ---------- */
+.detalhes {
+  margin-top: 12px;
+}
+.resumoDetalhes {
+  cursor: pointer;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #1e3a8a;
+}
+.resumoDetalhes:focus-visible {
+  outline: 2px solid #1e3a8a;
+  outline-offset: 2px;
+}
 .porFase {
   display: flex;
   flex-direction: column;

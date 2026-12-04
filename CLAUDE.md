@@ -13,7 +13,7 @@ App React (Create React App) que lê os currículos oficiais do CAGR (PDF), deix
 - **Abas:** 0 Início · 1 Histórico · 2 Planejar · 3 Grade · 4 Relatório.
 - **E-mail exibido no site:** `ogabriel.coimbra@gmail.com`.
 - **Analytics:** PostHog (projeto 512973, host US). Chave em `REACT_APP_PUBLIC_POSTHOG_KEY` / `_HOST`: configurada na Vercel **só em produção** (os links de teste rodam sem PostHog) e no `.env` local (fora do git). Sem a chave, o app funciona sem analytics.
-  - **Eventos próprios (#25)** em `src/rastreio.js`: `curso_escolhido` (curso, currículo e situação: ok/falta/incompleto), `aba_aberta`, `historico_marcado`, `sugestao_usada`, `plano_confirmado`, `grade_montada`, `pdf_baixado`, `txt_baixado`, `curriculo_pedido` (clicou para pedir um currículo que falta), `historico_importado` e `historico_importacao_erro` (importar pelo PDF), `fase_marcada_inteira` (fase, marcar/desmarcar, quantas). Só contagens e o código do curso, **nunca códigos de matérias**. Histórico, plano e grade saem 4 s depois do último clique (ou na hora, se a aba do navegador for escondida).
+  - **Eventos próprios (#25)** em `src/rastreio.js`: `curso_escolhido` (curso, currículo e situação: ok/falta/incompleto), `aba_aberta`, `historico_marcado`, `sugestao_usada`, `plano_confirmado`, `grade_montada`, `pdf_baixado`, `txt_baixado`, `curriculo_pedido` (clicou para pedir um currículo que falta), `historico_importado` e `historico_importacao_erro` (importar pelo PDF), `fase_marcada_inteira` (fase, marcar/desmarcar, quantas), `optativa_marcada` (de onde veio: lista, equivalente, outro curso, manual, vaga de pós), `falta_aberta` (abriu o painel da faixa "Falta para se formar", com a aba). Só contagens e o código do curso, **nunca códigos de matérias**. Histórico, plano e grade saem 4 s depois do último clique (ou na hora, se a aba do navegador for escondida).
   - Todo evento leva `curso`, `ambiente` (`producao` / `teste` / `local`) e, nos navegadores marcados com `?interno=1`, `interno: true` (`?interno=0` desmarca).
   - **Filtro de tráfego interno ligado no PostHog (02/12)**, padrão dos gráficos novos: lista "Internal / Test users" + `ambiente` diferente de teste/local + `interno` não definido. Conferido: os dados antigos (sem `ambiente`) continuam contando.
   - Conferir sem PostHog: no console, `localStorage.setItem("plangrad_debug_eventos", "1")` e recarregar. Cada evento aparece como `[PlanGrad evento]`.
@@ -70,8 +70,9 @@ App React (Create React App) que lê os currículos oficiais do CAGR (PDF), deix
 | `node scripts/teste_importacao.js` | 26 asserções da importação (`src/importacao.js`): o que marcar, equivalências, "Confira", fora do currículo, troca de curso, currículo que falta, erros |
 | `node scripts/teste_importar.js` | 78 asserções jsdom do fluxo de importar no celular e no PC (página inicial, mesmo curso, outro curso, arrastar no PC, erros), com o gancho `window.__plangradLerPdfTeste` no lugar do pdf.js |
 | `node scripts/teste_marcar_fase.js` | 15 asserções jsdom do botão "Marcar a fase inteira" no Histórico, no celular e no PC (marca só a fase, desmarca sem mexer nas outras, some no Planejar) |
+| `node scripts/teste_falta.js` | 45 asserções do "o que falta para se formar": a conta de `src/falta.js` com um aluno inventado de Produção (obrigatórias, optativas, estágio e TCC, atividades, textos da faixa) e, em jsdom no celular e no PC, a faixa em todas as abas menos o Início, o painel, o evento e a seção do Relatório com e sem plano |
 | `node scripts/comparar_curriculos.js <pasta>` | compara PDFs recém-baixados do CAGR com os do repositório (curso e versão lidos da capa) e diz o que mudou. Só informa |
-| `node scripts/teste_rastreio.js` | 28 asserções da lógica pura dos eventos (`src/rastreio.js`) |
+| `node scripts/teste_rastreio.js` | 31 asserções da lógica pura dos eventos (`src/rastreio.js`) |
 | `node scripts/teste_eventos.js` | 28 asserções jsdom do funil de eventos com um PostHog falso (gera um bundle próprio com o esbuild) |
 | `node scripts/teste_inicio.js` | 42 asserções jsdom da página inicial contra `preview/bundle.js` (1ª visita, faixas, volta ao site, currículo que falta, Produção antes de 2023.1) |
 | `node scripts/teste_icones.js` | 40 asserções do ícone do site: links do `public/index.html` apontam para arquivos que existem, tamanhos do ICO e dos PNGs, manifest, SVG só com formas (sem fonte nem emoji) |
@@ -91,7 +92,9 @@ App React (Create React App) que lê os currículos oficiais do CAGR (PDF), deix
 |---|---|
 | `src/App.js` | Componente principal: Histórico/Planejar, accordion no celular, navegação, sugestão (orquestração) |
 | `src/Grade.js` | Aba Grade: turmas do MatrUFSC, combinações (backtracking ≤5000), diagnóstico de conflito, snapshot para o Relatório |
-| `src/Relatorio.js` | Aba Relatório: página, PDF (jsPDF/autotable), .txt, limpar dados |
+| `src/Relatorio.js` | Aba Relatório: página, PDF (jsPDF/autotable), .txt, limpar dados. Seção "O que falta para se formar" na página, no PDF e no .txt |
+| `src/falta.js` | "O que falta para se formar", lógica pura: `oQueFalta` (obrigatórias por fase, horas de optativas do cartão, estágio e TCC das fases, atividades), `textoFaixa`, `linhasResumo` (cada linha diz para onde leva no Histórico). Uma conta só para a faixa, o Relatório, o PDF e o .txt |
+| `src/OQueFalta.js` + `.module.css` | `FaixaFalta` (faixa abaixo do cabeçalho em todas as abas menos o Início; no PC abre um painel embaixo, no celular uma folha por baixo, via portal no `<body>` para ficar acima da legenda fixa), `ResumoFalta` e `FaltaPorFase` (lista recolhida) |
 | `src/sugestao.js` | Lógica pura, sem React: sugestão de matérias, Esp por curso e **leitura do JSON do MatrUFSC** (`lerDisciplinaMatrufsc`, `formatoMatrufscValido`, `extrairTurmas`) |
 | `src/useMedia.js` | Hooks `useIsMobile()` (≤760px) e `useIsTouch()`. O estilo ainda é quase todo inline (ver "Estilo" acima) |
 | `src/Inicio.js` + `.module.css` | Aba 0: escolher curso e faixa de entrada, cartão "Continuar", rodapé. `PaginaSemCurso` = 1ª visita, sem Planejador |
@@ -141,6 +144,11 @@ Scripts obsoletos: `gerar_db.js`, `gerar_db_v2.js`, `leitor_pdf.js`, `debug_pdf.
   - Matéria de outro curso fica em `ufsc_<curso>_livres` (fora do `done`, que só tem códigos do currículo) e conta até o `livreMax` da regra. Proibido (Mecânica 2025.1, Civil 2020.1): o bloco some e uma frase explica. Não informado (8 currículos): aparece com "confirme com a coordenação". Matéria de fora que é equivalente a uma optativa da lista aparece no bloco de cima com "↔ Vale pela X" e marca a do currículo.
   - **Atividades** (seções do PDF de atividades complementares, extensão e estágio curricular) não contam como optativa: vão para o cartão "Outros requisitos", junto com estágio e TCC lidos das fases (só leitura: marca-se na fase). Exceções conhecidas, ainda não tratadas: Civil (até 54h de atividades complementares contam como optativa), Elétrica (até 144h no lugar das livres), Automação (as 36h livres) e Mecânica 2025.1 (monitoria no Bloco Especial).
   - O "restante" da previsão de formatura usa as horas do cartão (`contagemOpt`), não mais todos os créditos da fase 0.
+- **O que falta para se formar (04/12):**
+  - É informação, sem nada para marcar: o aluno marca no Histórico (fases, cartão de optativas). Estágio e TCC vêm das próprias matérias das fases, então marcar a matéria já tira da lista.
+  - Seção no Relatório **sempre** (página, PDF e .txt; com o número 1 quando ainda não há plano). Faixa "Falta para se formar: …" em todas as abas menos o Início (opção C do rascunho), **em teste**: se o Gabriel não gostar, fica só no Relatório.
+  - Cada linha do painel leva ao lugar do Histórico (fases, cartão de optativas, "Outros requisitos"). Atividades complementares e extensão: o site não sabe as horas de cada uma, então só diz "você marca" e manda conferir no currículo.
+  - Previsão: (créditos obrigatórios que faltam + horas de optativas/18) ÷ Esp, arredondada para cima ("uns N semestres").
 - **O plano é a fonte única de verdade** entre Planejar, Grade e Relatório. Adicionar uma matéria na Grade põe ela no plano.
 - **Histórico:** não feita = branco, concluída = cinza, troca no clique. Cada fase tem um botão discreto "Marcar a fase inteira" (vira "Desmarcar a fase" quando a fase está toda marcada; desmarcar tira também da seleção e do plano, como o clique); não existe nas optativas nem no Planejar. O Planejar fica bloqueado enquanto o histórico está vazio (mensagem para calouro + botão "continuar", que fica salvo em `ufsc_<curso>_planejar_sem_hist`).
 - **Cores do Planejar:**
@@ -185,7 +193,7 @@ Scripts obsoletos: `gerar_db.js`, `gerar_db_v2.js`, `leitor_pdf.js`, `debug_pdf.
 
 1. ✅ Carga de optativas certa (Materiais, Produções de 2007.1, Automação) e regras dos 20 currículos (`docs/regras_integralizacao.md`).
 2. ✅ Optativas no Histórico + cartão "Outros requisitos" (no ar desde 04/12).
-3. **Próximo:** seção "O que falta para se formar" no Relatório e no PDF (sempre) + faixa "Falta:" em todas as abas (opção C; vai para o link de teste e só entra se o Gabriel gostar).
+3. **Em teste com o Gabriel:** seção "O que falta para se formar" no Relatório, no PDF e no .txt (sempre) + faixa "Falta para se formar" em todas as abas (opção C; só entra se ele gostar, senão sai o commit da faixa e fica o Relatório).
 4. Depois: equivalências no histórico (#36), com o estágio de Elétrica como "1 longo ou 2 curtos" e, na Grade, "sem turmas com este código; a equivalente X tem turma: usar ela?". Por fim, o pré-requisito de horas visível no celular (#6).
 5. **Pendente com o Gabriel:** confirmar com o coordenador de Produção se as 108h de optativas livres ainda valem (hoje o site mostra com "confirme com a coordenação").
 6. Ainda não tratado: atividades que contam como optativa até um limite (Civil, Elétrica, Automação, monitoria na Mecânica 2025.1) e as optativas no Planejar (lista antiga).

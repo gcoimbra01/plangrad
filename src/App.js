@@ -29,6 +29,7 @@ import MarcarFase from "./MarcarFase";
 import { CartaoOptativas, ColunaOptativas, OutrosRequisitos } from "./CartoesHistorico";
 import { cargaTipica, classificarOptativas, contarOptativas, lerLivres, regraOptativas } from "./optativas";
 import { linhasResumo, oQueFalta } from "./falta";
+import { FaixaFalta } from "./OQueFalta";
 
 const FASES = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
 
@@ -497,6 +498,18 @@ function Planejador({
     }
   };
 
+  // Linha do painel "Falta para se formar": leva ao Histórico, no cartão certo.
+  // (O scroll suave do irParaAba vai ao topo; o cartão vem logo depois.)
+  const irParaFalta = (destino) => {
+    irParaAba("historico");
+    const alvo = { optativas: "[data-cartao-optativas]", requisitos: "[data-cartao-requisitos]" }[destino];
+    if (alvo)
+      setTimeout(() => {
+        const el = document.querySelector(alvo);
+        if (el && el.scrollIntoView) el.scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 150);
+  };
+
   // Cartões de optativas e de outros requisitos (aba Histórico)
   const alternarOptativa = (id, origem) => {
     if (!id) return;
@@ -760,6 +773,18 @@ function Planejador({
           mode={mode}
           onAba={irParaAba}
         />
+        {/* Faixa "Falta para se formar" em todas as abas (opção C, em teste) */}
+        {mode !== "detalhes" && (
+          <FaixaFalta
+            falta={falta}
+            linhas={linhasFalta}
+            esp={ESP_CRED}
+            semestres={stats.semPadrao}
+            mobile={isMobile}
+            onIr={irParaFalta}
+            onAbrir={() => rastreio.registrar(EVENTOS.FALTA_ABERTA, { aba: NOME_ABA[mode] || mode })}
+          />
+        )}
         {mode === "planejamento" && (
           <div
             style={{

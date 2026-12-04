@@ -6,6 +6,7 @@
 // - FaltaPorFase: lista das obrigatórias que faltam, por fase (Relatório).
 // A conta fica em falta.js; as linhas, em linhasResumo.
 import React, { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import s from "./OQueFalta.module.css";
 import { textoFaixa } from "./falta";
 
@@ -56,8 +57,13 @@ export function ResumoFalta({ falta, linhas, esp, semestres, onIr }) {
 
 export function FaltaPorFase({ falta }) {
   if (falta.obrigatorias.porFase.length === 0) return null;
+  const n = falta.obrigatorias.faltam;
   return (
-    <div className={s.porFase} data-falta-por-fase>
+    <details className={s.detalhes} data-falta-por-fase>
+      <summary className={s.resumoDetalhes}>
+        Ver {n === 1 ? "a obrigatória que falta" : `as ${n} obrigatórias que faltam`}, por fase
+      </summary>
+      <div className={s.porFase}>
       {falta.obrigatorias.porFase.map((g) => (
         <div key={g.fase} className={s.fase}>
           <strong className={s.faseTitulo}>
@@ -72,7 +78,8 @@ export function FaltaPorFase({ falta }) {
           </ul>
         </div>
       ))}
-    </div>
+      </div>
+    </details>
   );
 }
 
@@ -95,6 +102,20 @@ export function FaixaFalta({ falta, linhas, esp, semestres, mobile, onIr, onAbri
     setAberto(false);
     onIr(destino);
   };
+  const painel = (
+    <section id="painel-falta" role="dialog" aria-labelledby="painel-falta-titulo" className={mobile ? s.folha : s.painel} data-painel-falta>
+      {mobile && <span className={s.alca} aria-hidden="true" />}
+      <div className={s.painelTopo}>
+        <h2 id="painel-falta-titulo" className={s.painelTitulo}>
+          Para se formar, falta
+        </h2>
+        <button type="button" className={s.fechar} onClick={() => setAberto(false)} aria-label="Fechar">
+          ×
+        </button>
+      </div>
+      <ResumoFalta falta={falta} linhas={linhas} esp={esp} semestres={semestres} onIr={ir} />
+    </section>
+  );
 
   return (
     <div className={s.faixaRaiz} ref={raiz} data-faixa-falta>
@@ -107,22 +128,15 @@ export function FaixaFalta({ falta, linhas, esp, semestres, mobile, onIr, onAbri
           {mobile ? "" : aberto ? "Fechar" : "Ver detalhes"} <span aria-hidden="true">{aberto ? "▲" : "▼"}</span>
         </span>
       </button>
-      {aberto && (
+      {aberto && !mobile && painel}
+      {/* No celular a folha vai para o <body>: dentro do cabeçalho fixo ela
+          ficaria atrás da legenda do rodapé (z-index de outro contexto) */}
+      {aberto && mobile && createPortal(
         <>
-          {mobile && <div className={s.fundo} onClick={() => setAberto(false)} aria-hidden="true" />}
-          <section id="painel-falta" role="dialog" aria-labelledby="painel-falta-titulo" className={mobile ? s.folha : s.painel} data-painel-falta>
-            {mobile && <span className={s.alca} aria-hidden="true" />}
-            <div className={s.painelTopo}>
-              <h2 id="painel-falta-titulo" className={s.painelTitulo}>
-                Para se formar, falta
-              </h2>
-              <button type="button" className={s.fechar} onClick={() => setAberto(false)} aria-label="Fechar">
-                ×
-              </button>
-            </div>
-            <ResumoFalta falta={falta} linhas={linhas} esp={esp} semestres={semestres} onIr={ir} />
-          </section>
-        </>
+          <div className={s.fundo} onClick={() => setAberto(false)} aria-hidden="true" />
+          {painel}
+        </>,
+        document.body
       )}
     </div>
   );

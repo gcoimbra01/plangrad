@@ -8,6 +8,7 @@
 import React, { useMemo, useState } from "react";
 import { jsPDF } from "jspdf";
 import autoTable from "jspdf-autotable";
+import { FaltaPorFase, ResumoFalta } from "./OQueFalta";
 import { useIsMobile } from "./useMedia";
 import { EVENTOS, rastreio } from "./rastreio";
 
@@ -120,7 +121,7 @@ function StatCard({ label, valor, sub, cor, bg }) {
   );
 }
 
-export default function Relatorio({ cursoKey, cursoNome, db, plan, stats, espCred, onLimpar }) {
+export default function Relatorio({ cursoKey, cursoNome, db, plan, stats, espCred, falta, linhasFalta, onLimpar }) {
   const isMobile = useIsMobile();
 
   // Lido a cada entrada na aba (o componente desmonta ao trocar de aba);
@@ -234,6 +235,13 @@ export default function Relatorio({ cursoKey, cursoNome, db, plan, stats, espCre
             `  Horários: ${m.horarios.map(fmtHorario).join("; ")}`
         )
         .join("\n");
+    }
+    if (falta) {
+      txt += `\n\nO QUE FALTA PARA SE FORMAR (${falta.pct}% do curso feito):\n`;
+      txt += (linhasFalta || []).map((l) => `- ${l.titulo}: ${l.detalhe}`).join("\n");
+      falta.obrigatorias.porFase.forEach((g) => {
+        txt += `\n${g.fase}ª fase: ` + g.materias.map((m) => `[${m.id}] ${m.nome} (${m.cred} cr)`).join("; ");
+      });
     }
     baixarBlob(txt, `planejamento-${cursoKey}.txt`, "text/plain");
     rastreio.registrar(EVENTOS.TXT_BAIXADO, resumoDownload());
@@ -351,6 +359,45 @@ export default function Relatorio({ cursoKey, cursoNome, db, plan, stats, espCre
     // (A antiga tabela "Análise" virou os cards de resumo do topo — evita repetir
     // a mesma informação no fim do PDF.)
 
+    // --- Seção final: o que falta para se formar ---
+    if (falta) {
+      const semMarca = (t) => String(t).replace(/\s*✓/g, "").trim(); // a fonte padrão do jsPDF não tem ✓
+      let y = (doc.lastAutoTable && doc.lastAutoTable.finalY ? doc.lastAutoTable.finalY : 60) + 14;
+      if (y > 245) {
+        doc.addPage();
+        y = 20;
+      }
+      secao(snapshot ? 3 : 2, "O que falta para se formar", azul, y);
+      autoTable(doc, {
+        startY: y + 4,
+        head: [["Item", "Situação"]],
+        body: [
+          ["Curso feito", `${falta.pct}%`],
+          ...(linhasFalta || []).map((l) => [semMarca(l.titulo), semMarca(l.detalhe)]),
+          ...(falta.tudoCalculadoFeito ? [] : [["Previsão", `uns ${stats.semPadrao} semestres no ritmo de ${espCred} créditos`]]),
+        ],
+        headStyles: { fillColor: azul },
+        styles: { fontSize: 9, cellPadding: 2.5 },
+        columnStyles: { 0: { fontStyle: "bold", cellWidth: 70 } },
+      });
+      const linhasFase = falta.obrigatorias.porFase.flatMap((g) => g.materias.map((m) => [`${g.fase}ª`, m.id, m.nome, m.cred]));
+      if (linhasFase.length > 0)
+        autoTable(doc, {
+          startY: doc.lastAutoTable.finalY + 6,
+          head: [["Fase", "Código", "Obrigatória que falta", "Créditos"]],
+          body: linhasFase,
+          headStyles: { fillColor: [75, 85, 99] },
+          styles: { fontSize: 8, cellPadding: 2 },
+          alternateRowStyles: { fillColor: [249, 250, 251] },
+        });
+      doc.setFontSize(7.5).setFont(undefined, "normal").setTextColor(110);
+      doc.text(
+        "Atividades complementares e extensão: confira as horas exigidas no currículo do curso (CAGR).",
+        14,
+        Math.min(doc.lastAutoTable.finalY + 6, 284)
+      );
+    }
+
     // Rodapé em todas as páginas
     const paginas = doc.getNumberOfPages();
     for (let p = 1; p <= paginas; p++) {
@@ -420,7 +467,15 @@ export default function Relatorio({ cursoKey, cursoNome, db, plan, stats, espCre
           Nenhuma matéria selecionada. Confirme matérias na aba <strong>2. Planejar</strong> e escolha turmas na aba{" "}
           <strong>3. Grade</strong>.
         </p>
-      ) : (
+      ) : null}
+      {vazio && falta && (
+        <section style={{ marginTop: "28px" }} data-secao-falta>
+          <SecaoTitulo num="1" cor="#1e3a8a" titulo="O que falta para se formar" sub="Obrigatórias, optativas, estágio e TCC" />
+          <ResumoFalta falta={falta} linhas={linhasFalta || []} esp={espCred} semestres={stats.semPadrao} />
+          <FaltaPorFase falta={falta} />
+        </section>
+      )}
+      {vazio ? null : (
         <>
           {/* Disciplinas do plano */}
           {materiasPlan.length > 0 && (
@@ -623,6 +678,14 @@ export default function Relatorio({ cursoKey, cursoNome, db, plan, stats, espCre
               />
             </div>
           </section>
+
+          {falta && (
+            <section style={{ marginTop: "34px" }} data-secao-falta>
+              <SecaoTitulo num="4" cor="#1e3a8a" titulo="O que falta para se formar" sub="Obrigatórias, optativas, estágio e TCC" />
+              <ResumoFalta falta={falta} linhas={linhasFalta || []} esp={espCred} semestres={stats.semPadrao} />
+              <FaltaPorFase falta={falta} />
+            </section>
+          )}
 
           {/* Ações */}
           <div style={{ marginTop: "30px", display: "flex", flexDirection: "column", gap: "12px", alignItems: "center" }}>

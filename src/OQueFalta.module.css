@@ -1,0 +1,205 @@
+/* "O que falta para se formar": faixa nas abas, painel e seção do Relatório */
+
+/* ---------- Faixa ---------- */
+.faixaRaiz {
+  position: relative;
+  margin-top: 10px;
+}
+.faixa {
+  width: 100%;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 14px;
+  border: 1px solid #bfdbfe;
+  border-radius: 8px;
+  background: #eff6ff;
+  color: #1e3a8a;
+  font-size: 0.85rem;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.faixa:focus-visible,
+.linhaBotao:focus-visible,
+.fechar:focus-visible {
+  outline: 2px solid #1e3a8a;
+  outline-offset: 2px;
+}
+.faixaTexto {
+  flex: 1;
+  min-width: 0;
+  line-height: 1.35;
+}
+.faixaAcao {
+  white-space: nowrap;
+  font-weight: 600;
+  font-size: 0.8rem;
+}
+
+/* PC: painel embaixo da faixa, à direita */
+.painel {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  width: 420px;
+  max-width: calc(100vw - 32px);
+  background: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.18);
+  padding: 16px;
+  z-index: 200;
+  box-sizing: border-box;
+}
+
+/* Celular: folha que sobe de baixo, com fundo escurecido */
+.fundo {
+  position: fixed;
+  inset: 0;
+  background: rgba(17, 24, 39, 0.45);
+  z-index: 300;
+}
+.folha {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  max-height: 85vh;
+  overflow-y: auto;
+  background: #ffffff;
+  border-radius: 16px 16px 0 0;
+  box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.15);
+  padding: 10px 16px 22px;
+  z-index: 301;
+  box-sizing: border-box;
+}
+.alca {
+  display: block;
+  width: 40px;
+  height: 4px;
+  border-radius: 99px;
+  background: #d1d5db;
+  margin: 0 auto 8px;
+}
+.painelTopo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+.painelTitulo {
+  margin: 0;
+  font-size: 1.05rem;
+  color: #111827;
+}
+.fechar {
+  width: 44px;
+  height: 36px;
+  border: none;
+  background: none;
+  font-size: 1.4rem;
+  color: #6b7280;
+  cursor: pointer;
+}
+
+/* ---------- Resumo ---------- */
+.resumo {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: #374151;
+  text-align: left;
+}
+.barra {
+  height: 10px;
+  background: #e5e7eb;
+  border-radius: 99px;
+  overflow: hidden;
+}
+.barraFeita {
+  height: 100%;
+  background: #1e3a8a;
+}
+.pct {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #1e3a8a;
+}
+.linhas {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.linhas li + li {
+  border-top: 1px solid #f3f4f6;
+}
+.linha,
+.linhaBotao {
+  width: 100%;
+  min-height: 44px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0;
+  font-size: 0.92rem;
+  color: #111827;
+  text-align: left;
+  box-sizing: border-box;
+}
+.linhaBotao {
+  border: none;
+  background: none;
+  font-family: inherit;
+  cursor: pointer;
+}
+.tituloFeito {
+  color: #065f46;
+}
+.detalhe {
+  color: #6b7280;
+  font-size: 0.82rem;
+  font-weight: 400;
+}
+.seta {
+  color: #9ca3af;
+}
+.previsao {
+  font-size: 0.85rem;
+  background: #eff6ff;
+  border-radius: 8px;
+  padding: 8px 10px;
+  color: #374151;
+}
+.nota {
+  font-size: 0.75rem;
+  color: #6b7280;
+}
+
+/* ---------- Obrigatórias que faltam, por fase (Relatório) ---------- */
+.porFase {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 12px;
+}
+.fase {
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 8px 12px;
+}
+.faseTitulo {
+  font-size: 0.9rem;
+  color: #111827;
+}
+.faseLista {
+  margin: 6px 0 0;
+  padding-left: 18px;
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+.codigo {
+  font-weight: 700;
+  font-size: 0.8rem;
+}

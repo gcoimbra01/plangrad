@@ -56,6 +56,14 @@ export function classificarOptativas(db) {
   return { escolhas, contadores: Object.values(porChave), atividades };
 }
 
+// "umas 6 optativas de 54h": a carga mais comum entre as optativas do curso
+export function cargaTipica(escolhas) {
+  const conta = {};
+  for (const m of escolhas || []) if (m.cred > 0) conta[m.cred] = (conta[m.cred] || 0) + 1;
+  const [cred] = Object.entries(conta).sort((a, b) => b[1] - a[1])[0] || [3];
+  return Number(cred) * HORAS_POR_CREDITO;
+}
+
 // Grupos para "Não lembra o nome? Veja a lista do seu currículo", na ordem do PDF
 export function gruposDeEscolhas(escolhas) {
   const grupos = [];

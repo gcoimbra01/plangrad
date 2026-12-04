@@ -27,7 +27,8 @@ import { useImportacao, ZonaImportar, PainelImportacao, AvisoImportado } from ".
 import { juntarFeitas } from "./importacao";
 import MarcarFase from "./MarcarFase";
 import { CartaoOptativas, ColunaOptativas, OutrosRequisitos } from "./CartoesHistorico";
-import { classificarOptativas, contarOptativas, lerLivres, regraOptativas } from "./optativas";
+import { cargaTipica, classificarOptativas, contarOptativas, lerLivres, regraOptativas } from "./optativas";
+import { linhasResumo, oQueFalta } from "./falta";
 
 const FASES = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
 
@@ -194,6 +195,12 @@ function Planejador({
       }),
     [classifOpt, done, livres, limites, regraOpt]
   );
+  // "O que falta para se formar" (Relatório e faixa): mesma conta para tudo
+  const falta = useMemo(
+    () => oQueFalta({ db, feitas: done, classif: classifOpt, contagemOpt }),
+    [db, done, classifOpt, contagemOpt]
+  );
+  const linhasFalta = useMemo(() => linhasResumo(falta, cargaTipica(classifOpt.escolhas)), [falta, classifOpt]);
 
   // Eventos do funil (#25): saem alguns segundos depois do último clique, com
   // contagens apenas (nunca os códigos das matérias).
@@ -994,6 +1001,8 @@ function Planejador({
           plan={plan}
           stats={stats}
           espCred={ESP_CRED}
+          falta={falta}
+          linhasFalta={linhasFalta}
           onLimpar={limparDados}
         />
       ) : (

@@ -167,15 +167,16 @@ Scripts obsoletos: `gerar_db.js`, `gerar_db_v2.js`, `leitor_pdf.js`, `debug_pdf.
   - `ufsc_<curso>_grade_snapshot`, `_dica_hist` e `_planejar_sem_hist`.
 - **Matérias inalcançáveis (fiéis aos PDFs, não é bug, conferidas pelo `teste_database.js`):** EMC5520 (mec_antigo), ENS5182 (sanitária), ECV5229/ECV5260/ECV5308/EPS7067 (prod_civil; as duas primeiras desde que o CAGR tirou uma equivalência em dez/2026), EMC5321 (prod_mecânica), DAS5306 (eletrônica), EGC5017/EGC5038/INE5628/INE5640 (sin_2027).
 
-## Estado atual (02/12/2026, Entrega 1 fechada)
+## Estado atual (04/12/2026, Entrega 2 em andamento)
 
 ### Próxima sessão começa por aqui
 
-A **Entrega 1 está fechada** (02/12/2026): tudo no ar, cada item testado pelo Gabriel no link de teste, milestone fechado. O próximo passo é a **Entrega 2** (milestone "Entrega 2 · Optativas e o que falta": #30, #10, #6, #36):
+A **Entrega 2** foi replanejada em 04/12 (decisões no `DECISOES.md`, plano na issue #31):
 
-1. **Replanejar a Entrega 2 com o Gabriel:** o que entra, em que ordem, e o que fica para depois (o plano está na issue #31).
-2. **Começar por um rascunho visual** (canvas de Design, como os da página inicial e da importação) para ele decidir antes de programar. O assunto central é "o que falta para eu me formar" e as optativas.
-3. Sugestão para abrir a conversa: uma passada rápida pelo site oficial no celular, já que o "testar tudo junto" da Revisão 1 virou teste item por item.
+1. **Rascunho visual** (https://claude.ai/artifact/7k3SV4HEf5zBCfF5nnkGXG): optativas dentro do Histórico (cartão com horas feitas/exigidas, "Já fiz", busca, lista por grupo, contador de pós-graduação; no PC, coluna fixa ao lado das fases) e três jeitos do "o que falta para formar": **A** resumo no topo do Histórico (inclinação do Claude), **B** aba nova "Falta", **C** faixa em todas as abas. **Pendente: o Gabriel escolher A, B ou C** e aprovar o cartão de optativas.
+2. **Carga de optativas certa** em Materiais e nas três Produções de 2007.1 (branch `fix/carga-optativas`, PR #53): no link de teste, testada pelo Claude. **Pendente: aprovação do Gabriel para o merge.**
+3. **Regras dos 20 currículos** em `docs/regras_integralizacao.md`. **Pendente com o Gabriel:** em Produção 2023.1, a regra das 108h de optativas livres (de qualquer departamento) continua valendo com as 378h?
+4. Depois da escolha: implementar optativas no Histórico + "o que falta" + equivalências no histórico (#36) + pré-requisito de horas visível (#6). Decidir ainda: como marcar uma optativa "livre" (matéria de fora da lista do curso).
 
 ### O que está no ar
 

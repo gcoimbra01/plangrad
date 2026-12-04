@@ -1,7 +1,9 @@
 // CartoesHistorico.js — cartão de optativas e cartão "Outros requisitos" da aba
-// Histórico (rascunho aprovado em 04/12: https://claude.ai/artifact/7k3SV4HEf5zBCfF5nnkGXG).
+// Histórico, dentro de uma gaveta (opção A do rascunho, escolhida em 04/12:
+// https://claude.ai/artifact/7k3SV4HEf5zBCfF5nnkGXG, seção 4).
 // A lógica (classificar, contar, buscar) fica em optativas.js; aqui só a tela.
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import s from "./CartoesHistorico.module.css";
 import {
   HORAS_POR_CREDITO,
@@ -68,9 +70,20 @@ function useMateriasUfsc(ativo) {
 
 const horas = (m) => (m.cred || 0) * HORAS_POR_CREDITO;
 
+// Texto apagadinho embaixo de "Marcar uma optativa que já fiz" (pedido do
+// Gabriel, 04/12): avisa que vale matéria de outro curso, conforme a regra do
+// currículo. Onde não vale (Mecânica 2025.1, Civil 2020.1), diz o contrário.
+export function dicaDaBusca(regra) {
+  if (regra.livre === "proibido") return "No seu currículo, só contam as optativas da lista do curso.";
+  const base = "Vale até matéria de outro curso, desde que você já tenha feito.";
+  if (regra.livre === "nao_informado") return `${base} Confirme com a coordenação se ela conta.`;
+  if (regra.livreMax != null) return `${base} Contam até ${regra.livreMax}h.`;
+  return base;
+}
+
 export function CartaoOptativas({ db, cursos, classif, contagem, regra, feitas, livres, onAlternar, onAdicionarLivre, onTirarLivre }) {
   const [busca, setBusca] = useState("");
-  const [abertos, setAbertos] = useState({});
+  const [listaAberta, setListaAberta] = useState(false);
   const [manual, setManual] = useState(null); // { nome, horas } enquanto o formulário está aberto
   const feitasSet = useMemo(() => new Set(feitas), [feitas]);
   const aceitaLivre = regra.livre !== "proibido";
@@ -90,7 +103,11 @@ export function CartaoOptativas({ db, cursos, classif, contagem, regra, feitas, 
   const tipica = cargaTipica(classif.escolhas);
   const temBusca = busca.trim().length > 0;
   const feitasDaLista = classif.escolhas.filter((m) => feitasSet.has(m.id));
-  const mostrarLegenda = aceitaLivre && (livre > 0 || regra.livreMax != null || regra.rolMin != null);
+  // A legenda das duas cores só aparece quando há matéria de outro curso: antes
+  // disso ela é uma regra a mais para ler logo de cara (pedido do Gabriel, 04/12)
+  const mostrarLegenda = aceitaLivre && livre > 0;
+  const nEscolhas = grupos.reduce((n, g) => n + g.materias.length, 0);
+  const nFeitasLista = feitasDaLista.length;
 
   const marcarAchado = (r) => {
     if (r.marca && idsDoCurso.has(r.marca)) onAlternar(r.marca, r.valePela ? "equivalente" : "lista");
@@ -140,46 +157,17 @@ export function CartaoOptativas({ db, cursos, classif, contagem, regra, feitas, 
       </div>
 
       <div className={s.bloco}>
-        <h3 className={s.rotulo}>Já fiz</h3>
-        {feitasDaLista.length === 0 && livres.length === 0 && (
-          <span className={s.vazio}>Nenhuma ainda. Ache a sua abaixo.</span>
-        )}
-        {feitasDaLista.map((m) => (
-          <div key={m.id} className={s.feita}>
-            <span className={s.textoMateria}>
-              <strong>
-                {m.id} · {horas(m)}h
-              </strong>
-              <span>{m.nome}</span>
-            </span>
-            <button type="button" className={s.tirar} onClick={() => onAlternar(m.id)} aria-label={`Desmarcar ${m.nome}`}>
-              Tirar
-            </button>
-          </div>
-        ))}
-        {livres.map((m) => (
-          <div key={m.id} className={s.feita}>
-            <span className={s.textoMateria}>
-              <strong>
-                {m.manual ? "Sem código" : m.id} · {horas(m)}h <span className={s.etiquetaLivre}>· de outro curso</span>
-              </strong>
-              <span>{m.nome}</span>
-            </span>
-            <button type="button" className={s.tirar} onClick={() => onTirarLivre(m.id)} aria-label={`Desmarcar ${m.nome}`}>
-              Tirar
-            </button>
-          </div>
-        ))}
-      </div>
-
-      <div className={s.bloco}>
         <label htmlFor="busca-optativa" className={s.rotulo}>
           Marcar uma optativa que já fiz
         </label>
+        <span id="busca-optativa-dica" className={s.dicaBusca} data-dica-busca>
+          {dicaDaBusca(regra)}
+        </span>
         <input
           id="busca-optativa"
           type="text"
           className={s.campo}
+          aria-describedby="busca-optativa-dica"
           value={busca}
           onChange={(e) => {
             setBusca(e.target.value);
@@ -300,30 +288,65 @@ export function CartaoOptativas({ db, cursos, classif, contagem, regra, feitas, 
         )}
       </div>
 
+      {(feitasDaLista.length > 0 || livres.length > 0) && (
+      <div className={s.bloco}>
+        <h3 className={s.rotulo}>Já fiz</h3>
+        {feitasDaLista.map((m) => (
+          <div key={m.id} className={s.feita}>
+            <span className={s.textoMateria}>
+              <strong>
+                {m.id} · {horas(m)}h
+              </strong>
+              <span>{m.nome}</span>
+            </span>
+            <button type="button" className={s.tirar} onClick={() => onAlternar(m.id)} aria-label={`Desmarcar ${m.nome}`}>
+              Tirar
+            </button>
+          </div>
+        ))}
+        {livres.map((m) => (
+          <div key={m.id} className={s.feita}>
+            <span className={s.textoMateria}>
+              <strong>
+                {m.manual ? "Sem código" : m.id} · {horas(m)}h <span className={s.etiquetaLivre}>· de outro curso</span>
+              </strong>
+              <span>{m.nome}</span>
+            </span>
+            <button type="button" className={s.tirar} onClick={() => onTirarLivre(m.id)} aria-label={`Desmarcar ${m.nome}`}>
+              Tirar
+            </button>
+          </div>
+        ))}
+      </div>
+      )}
+
       {(grupos.length > 0 || classif.contadores.length > 0) && (
-        <div className={s.bloco}>
-          <span className={s.dica}>Não lembra o nome? Veja a lista do seu currículo:</span>
-          {grupos.map((g) => {
-            const aberto = !!abertos[g.nome];
-            const nFeitas = g.materias.filter((m) => feitasSet.has(m.id)).length;
-            return (
-              <div key={g.nome} className={s.grupo}>
-                <button
-                  type="button"
-                  className={s.grupoBotao}
-                  aria-expanded={aberto}
-                  onClick={() => setAbertos({ ...abertos, [g.nome]: !aberto })}
-                >
-                  <span>
-                    <strong>{g.nome}</strong>{" "}
-                    <span className={s.grupoConta}>
-                      · {g.materias.length} {g.materias.length === 1 ? "matéria" : "matérias"}
-                      {nFeitas > 0 && `, ${nFeitas} ${nFeitas === 1 ? "feita" : "feitas"}`}
-                    </span>
-                  </span>
-                  <span aria-hidden="true">{aberto ? "▲" : "▼"}</span>
-                </button>
-                {aberto && (
+        <div className={s.grupo}>
+          <button
+            type="button"
+            className={s.grupoBotao}
+            aria-expanded={listaAberta}
+            onClick={() => setListaAberta(!listaAberta)}
+            data-lista-curriculo
+          >
+            <span>
+              <strong>Ver a lista do seu currículo</strong>{" "}
+              {nEscolhas > 0 && (
+                <span className={s.grupoConta}>
+                  · {nEscolhas} {nEscolhas === 1 ? "optativa" : "optativas"}
+                  {nFeitasLista > 0 && `, ${nFeitasLista} ${nFeitasLista === 1 ? "feita" : "feitas"}`}
+                </span>
+              )}
+            </span>
+            <span aria-hidden="true">{listaAberta ? "▲" : "▼"}</span>
+          </button>
+          {listaAberta && (
+            <div className={s.areas}>
+              {grupos.map((g) => (
+                <div key={g.nome} className={s.area}>
+                  <h4 className={s.areaTitulo}>
+                    {g.nome} <span className={s.grupoConta}>· {g.materias.length}</span>
+                  </h4>
                   <div className={s.grupoLista}>
                     {g.materias.map((m) => (
                       <button
@@ -340,53 +363,63 @@ export function CartaoOptativas({ db, cursos, classif, contagem, regra, feitas, 
                       </button>
                     ))}
                   </div>
-                )}
-              </div>
-            );
-          })}
-          {classif.contadores.map((c) => {
-            const marcados = c.ids.filter((id) => feitasSet.has(id));
-            const proximo = c.ids.find((id) => !feitasSet.has(id));
-            return (
-              <div key={c.chave} className={s.contador} data-contador-pos>
-                <span className={s.textoMateria}>
-                  <strong>{c.nome}</strong>
-                  <span className={s.grupoConta}>
-                    Vale qualquer uma · {c.cred * HORAS_POR_CREDITO}h cada · quantas você fez?
-                  </span>
-                </span>
-                <button
-                  type="button"
-                  className={s.passo}
-                  aria-label="Uma a menos"
-                  disabled={marcados.length === 0}
-                  onClick={() => onAlternar(marcados[marcados.length - 1], "pos")}
-                >
-                  −
-                </button>
-                <strong className={s.contagem}>{marcados.length}</strong>
-                <button
-                  type="button"
-                  className={s.passo}
-                  aria-label="Uma a mais"
-                  disabled={!proximo}
-                  onClick={() => onAlternar(proximo, "pos")}
-                >
-                  +
-                </button>
-              </div>
-            );
-          })}
+                </div>
+              ))}
+              {classif.contadores.map((c) => {
+                const marcados = c.ids.filter((id) => feitasSet.has(id));
+                const proximo = c.ids.find((id) => !feitasSet.has(id));
+                return (
+                  <div key={c.chave} className={s.contador} data-contador-pos>
+                    <span className={s.textoMateria}>
+                      <strong>{c.nome}</strong>
+                      <span className={s.grupoConta}>
+                        Vale qualquer uma · {c.cred * HORAS_POR_CREDITO}h cada · quantas você fez?
+                      </span>
+                    </span>
+                    <button
+                      type="button"
+                      className={s.passo}
+                      aria-label="Uma a menos"
+                      disabled={marcados.length === 0}
+                      onClick={() => onAlternar(marcados[marcados.length - 1], "pos")}
+                    >
+                      −
+                    </button>
+                    <strong className={s.contagem}>{marcados.length}</strong>
+                    <button
+                      type="button"
+                      className={s.passo}
+                      aria-label="Uma a mais"
+                      disabled={!proximo}
+                      onClick={() => onAlternar(proximo, "pos")}
+                    >
+                      +
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          )}
         </div>
       )}
     </section>
   );
 }
 
-export function OutrosRequisitos({ db, classif, feitas, onAlternar }) {
+// Fechado por padrão (pedido do Gabriel, 04/12: a gaveta mostrava coisa demais
+// de cara); o painel "Falta" abre a gaveta já com ele aberto (abertoInicial).
+export function OutrosRequisitos({ db, classif, feitas, onAlternar, abertoInicial = false }) {
   const feitasSet = useMemo(() => new Set(feitas), [feitas]);
   const req = useMemo(() => requisitosDoCurso(db, classif), [db, classif]);
+  const [aberto, setAberto] = useState(abertoInicial);
   if (req.estagio.length === 0 && req.tcc.length === 0 && req.atividades.length === 0) return null;
+  const partes = [
+    req.estagio.length > 0 && "estágio",
+    req.tcc.length > 0 && "TCC",
+    ...req.atividades.map((g) => g.nome.toLowerCase()),
+  ].filter(Boolean);
+  const resumo = (partes.length > 1 ? `${partes.slice(0, -1).join(", ")} e ${partes[partes.length - 1]}` : partes[0])
+    .replace(/^./, (c) => c.toUpperCase());
   const linhaDaFase = (m) => (
     <div key={m.id} className={s.reqLinha}>
       <span className={s.textoMateria}>
@@ -401,24 +434,30 @@ export function OutrosRequisitos({ db, classif, feitas, onAlternar }) {
   return (
     <section className={s.cartaoReq} aria-labelledby="requisitos-titulo" data-cartao-requisitos>
       <h2 id="requisitos-titulo" className={s.tituloReq}>
-        Outros requisitos para se formar
+        <button type="button" className={s.reqBotao} aria-expanded={aberto} onClick={() => setAberto(!aberto)}>
+          <span className={s.textoMateria}>
+            <span>Outros requisitos para se formar</span>
+            <span className={s.grupoConta}>{resumo}</span>
+          </span>
+          <span aria-hidden="true">{aberto ? "▲" : "▼"}</span>
+        </button>
       </h2>
-      {req.estagio.length > 0 && (
+      {aberto && req.estagio.length > 0 && (
         <div className={s.bloco}>
           <h3 className={s.rotulo}>Estágio</h3>
           {req.estagio.map(linhaDaFase)}
         </div>
       )}
-      {req.tcc.length > 0 && (
+      {aberto && req.tcc.length > 0 && (
         <div className={s.bloco}>
           <h3 className={s.rotulo}>TCC</h3>
           {req.tcc.map(linhaDaFase)}
         </div>
       )}
-      {(req.estagio.length > 0 || req.tcc.length > 0) && (
-        <span className={s.dica}>Estágio e TCC você marca na própria fase, lá em cima.</span>
+      {aberto && (req.estagio.length > 0 || req.tcc.length > 0) && (
+        <span className={s.dica}>Estágio e TCC você marca na própria fase.</span>
       )}
-      {req.atividades.map((g) => (
+      {aberto && req.atividades.map((g) => (
         <div key={g.nome} className={s.bloco}>
           <h3 className={s.rotulo}>{g.nome}</h3>
           {g.materias.map((m) => (
@@ -443,11 +482,94 @@ export function OutrosRequisitos({ db, classif, feitas, onAlternar }) {
   );
 }
 
-// Coluna fixa ao lado do mapa de fases (PC): fica à vista enquanto o mapa rola
-export function ColunaOptativas({ children }) {
+// Quadro "Optativas" no topo da aba Histórico (opção C do rascunho, 04/12): ao
+// lado da instrução e da importação no PC, logo abaixo da instrução no celular.
+// Tocar abre a gaveta. (A opção A, uma alça presa na borda da tela, ficou
+// escondida demais e o texto em pé estranho, segundo o Gabriel.)
+export function QuadroOptativas({ contagem, onAbrir }) {
+  const { total, alvo } = contagem;
+  const pct = alvo > 0 ? Math.min(100, (total / alvo) * 100) : 0;
   return (
-    <aside className={s.coluna} aria-label="Optativas e outros requisitos" data-coluna-optativas>
-      {children}
-    </aside>
+    <button
+      type="button"
+      className={s.quadro}
+      onClick={onAbrir}
+      aria-haspopup="dialog"
+      aria-label={`Optativas: ${total} de ${alvo} horas. Marcar as que já fiz`}
+      data-abrir-optativas
+    >
+      <span className={s.quadroLinha}>
+        <strong className={s.quadroTitulo}>Optativas</strong>
+        <span>
+          <strong>{total}h</strong> de {alvo}h
+        </span>
+      </span>
+      <span className={s.quadroBarra} aria-hidden="true">
+        <span style={{ width: `${pct}%` }} />
+      </span>
+      <span className={s.quadroAcao}>
+        Marcar as que já fiz <span aria-hidden="true">›</span>
+      </span>
+    </button>
+  );
+}
+
+// Gaveta das optativas e outros requisitos (aba Histórico). Aberta pelo quadro
+// do topo ou pelo painel "Falta". No PC vem da direita; no celular sobe de
+// baixo. Vai para o <body> (portal), como a folha do "Falta", para ficar acima
+// do cabeçalho fixo e da legenda.
+// foco: "optativas" | "requisitos" (o painel "Falta" abre direto no cartão certo).
+export function GavetaOptativas({ mobile, aberta, foco, onFechar, children }) {
+  const painel = useRef(null);
+  const voltar = useRef(null);
+  // Em ref: o pai recria a função a cada render, e o efeito abaixo não pode
+  // rodar de novo por isso (roubaria o foco do campo de busca a cada marcação)
+  const fechar = useRef(onFechar);
+  fechar.current = onFechar;
+
+  useEffect(() => {
+    if (!aberta) return;
+    // Quem abriu (o quadro ou o painel "Falta") recebe o foco de volta ao fechar;
+    // se sumiu da tela, vai para o quadro
+    voltar.current = document.activeElement;
+    const el = painel.current;
+    if (el) {
+      const alvo = foco === "requisitos" ? el.querySelector("[data-cartao-requisitos]") : null;
+      if (alvo && alvo.scrollIntoView) alvo.scrollIntoView({ block: "start" });
+      el.focus();
+    }
+    const tecla = (e) => e.key === "Escape" && fechar.current();
+    document.addEventListener("keydown", tecla);
+    return () => {
+      document.removeEventListener("keydown", tecla);
+      const antes = voltar.current;
+      const destino = antes && document.body.contains(antes) && antes !== document.body ? antes : document.querySelector("[data-abrir-optativas]");
+      if (destino && destino.focus) destino.focus();
+    };
+  }, [aberta, foco]);
+
+  if (!aberta) return null;
+  return createPortal(
+    <>
+      <div className={s.fundoGaveta} onClick={onFechar} aria-hidden="true" />
+      <section
+        ref={painel}
+        tabIndex={-1}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Optativas e outros requisitos"
+        className={mobile ? s.gavetaCel : s.gavetaPc}
+        data-gaveta-optativas
+      >
+        <div className={s.gavetaTopo}>
+          {mobile && <span className={s.gavetaAlca} aria-hidden="true" />}
+          <button type="button" className={s.gavetaFechar} onClick={onFechar} aria-label="Fechar as optativas">
+            ×
+          </button>
+        </div>
+        <div className={s.gavetaConteudo}>{children}</div>
+      </section>
+    </>,
+    document.body
   );
 }

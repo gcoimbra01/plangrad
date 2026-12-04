@@ -130,7 +130,27 @@ const botoes = (raizEl, txt) => [...raizEl.querySelectorAll("button")].filter((b
     ok(painel.textContent.includes("uns 5 semestres"), `${lado}: previsão de uns 5 semestres no ritmo de 24`);
     clique(w, painel.querySelector('[data-linha-falta="optativas"]'));
     await espera(60);
-    ok(!doc.querySelector("[data-painel-falta]") && !!doc.querySelector("[data-cartao-optativas]"), `${lado}: tocar em optativas fecha o painel e abre o Histórico, com o cartão`);
+    ok(!doc.querySelector("[data-painel-falta]") && !!doc.querySelector("[data-gaveta-optativas] [data-cartao-optativas]")
+      && botoes(doc, "1. Histórico")[0].getAttribute("aria-current") === "page",
+      `${lado}: tocar em optativas fecha o painel, vai ao Histórico e abre a gaveta das optativas`);
+    let abertas = w.__eventos.filter((e) => e.evento === "optativas_abertas");
+    ok(abertas.length === 1 && abertas[0].props.origem === "faixa", `${lado}: evento "optativas_abertas" com origem "faixa"`);
+    doc.dispatchEvent(new w.KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    await espera(30);
+    clique(w, doc.querySelector("[data-faixa-falta] > button"));
+    await espera(30);
+    clique(w, doc.querySelector('[data-painel-falta] [data-linha-falta="estagio_tcc"]'));
+    await espera(60);
+    ok(!!doc.querySelector('[data-gaveta-optativas] [data-cartao-requisitos] button[aria-expanded="true"]'),
+      `${lado}: tocar em estágio e TCC abre a gaveta com "Outros requisitos" já aberto`);
+    doc.dispatchEvent(new w.KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    await espera(30);
+    clique(w, doc.querySelector("[data-abrir-optativas]"));
+    await espera(30);
+    abertas = w.__eventos.filter((e) => e.evento === "optativas_abertas");
+    ok(abertas.length === 3 && abertas[2].props.origem === "cartao", `${lado}: abrir pelo quadro do topo registra origem "cartao"`);
+    doc.dispatchEvent(new w.KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    await espera(30);
 
     // Fechar pelo ×
     clique(w, doc.querySelector("[data-faixa-falta] > button"));

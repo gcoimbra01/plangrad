@@ -58,11 +58,11 @@ App React (Create React App) que lê os currículos oficiais do CAGR (PDF), deix
 | `npm ci` | instala as dependências do lock |
 | `CI=true npm run build` | build igual ao da Vercel (warning do ESLint vira erro) |
 | `npm run db` | regenera o database (`gerar_db_v3` + `merge_db`) |
-| `node scripts/teste_sugestao.js` | 35 asserções da lógica pura de `src/sugestao.js` |
+| `node scripts/teste_sugestao.js` | 37 asserções da lógica pura de `src/sugestao.js` (inclui o Esp de cursos reais) |
 | `node scripts/teste_responsivo.js` | 52 asserções jsdom contra `preview/bundle.js` (inclui as buscas no celular e no PC e as matérias de mesmo nome na Grade) |
 | `node scripts/teste_busca.js` | 49 asserções da busca tolerante (`src/busca.js`), com casos da rodada de testes, o database real e a marca do currículo |
 | `node scripts/teste_relatorio.js` | 13 asserções do Relatório contra `preview/bundle.js` |
-| `node scripts/teste_database.js` | 88 asserções de sanidade do `database.js` gerado: optativas na fase 0, fases sem buraco, código e currículo lidos da capa, inalcançáveis, fatos da última atualização dos PDFs (exceções documentadas no próprio teste) |
+| `node scripts/teste_database.js` | 104 asserções de sanidade do `database.js` gerado: optativas na fase 0, fases sem buraco, código e currículo lidos da capa, inalcançáveis, fatos da última atualização dos PDFs, carga de optativas e de onde veio (exceções documentadas no próprio teste) |
 | `node scripts/teste_cursos.js` | 47 asserções do catálogo da página inicial (`src/cursos.js`): faixas de entrada de cada curso, escolha salva, e-mail, curso a partir do histórico |
 | `node scripts/teste_historico.js` | 41 asserções da leitura do Histórico Síntese (`src/historico.js`) com um histórico INVENTADO (`scripts/historico_falso.js`): colunas, quebra de página, pedaços colados, regra de aprovação, e um PDF falso gerado pelo jsPDF e lido pelo pdf.js de verdade |
 | `node scripts/teste_importacao.js` | 26 asserções da importação (`src/importacao.js`): o que marcar, equivalências, "Confira", fora do currículo, troca de curso, currículo que falta, erros |
@@ -104,6 +104,7 @@ App React (Create React App) que lê os currículos oficiais do CAGR (PDF), deix
 | `src/rastreio.js` | Eventos do PostHog, lógica pura sem import (o `index.js` conecta o PostHog). `src/useRastreio.js`: hook dos eventos de "parou de mexer" |
 | `src/database.js` | **Gerado, nunca editar à mão** (~840 KB, 20 currículos; cada um com `codigoCurso` e `curriculo` lidos da capa). Regenerar com `npm run db` |
 | `scripts/gerar_db_v3.js` | Parser dos PDFs do CAGR (pdf2json com coordenadas x,y; calibra as colunas pelo cabeçalho). `CURSOS_CONFIG` lista os cursos |
+| `scripts/regras_curriculos.js` | Regras de integralização que estão em texto livre no PDF, cada número com o trecho de onde saiu. O `gerar_db_v3` só aplica se achar o trecho no PDF (senão avisa e cai na capa). Hoje: carga de optativas de Materiais e das três Produções de 2007.1 |
 | `scripts/merge_db.js` | JSON → `database.js` (gera os CENTROS) |
 | `public/curriculos/` | PDFs-fonte + `baixar_curriculos_ctc.html` (links do CAGR para baixar de novo) |
 | `public/favicon.svg` e cia. | Ícone "P de grade" (B3 do canvas do ícone). O `favicon.svg` é o desenho-mestre, alinhado ao pixel em 32 px. O `favicon.ico` (16/32/48) é a reserva para Safari e buscadores; o 16 e o 32 são desenhados à mão no pixel. `apple-touch-icon.png` (180) e `icon-maskable-512.png` são de fundo inteiro, sem cantos, com o P dentro da zona segura (o iOS e o Android arredondam). `icon-192/512.png` e `manifest.webmanifest` (sem `display`: o site continua abrindo no navegador). Para mudar: redesenhar o SVG e gerar de novo os PNGs e o ICO |
@@ -158,7 +159,7 @@ Scripts obsoletos: `gerar_db.js`, `gerar_db_v2.js`, `leitor_pdf.js`, `debug_pdf.
   - **O CAGR muda o conteúdo sem mudar o número da versão** (em 02/12, 8 cursos tinham mudado desde julho). Antes de cada matrícula: baixar tudo pela página de links e rodar `comparar_curriculos.js`.
   - O link sem `&curriculo=` traz a versão que o CAGR mostra por padrão, nem sempre a mais nova (SIN trouxe 2011.1).
   - **Versões no site (02/12):** a dos alunos atuais e, onde existe completa, a de quem entra em 2027.1: `cco_2027`, `civil_2027`, `sin_2027` (a página inicial escolhe pela faixa de entrada). Mecânica tem `mec_antigo` (2006.1) e `mec_novo` (2025.1). Elétrica 2027.1 e Química 2027.1 ainda incompletos no CAGR (PDFs guardados, fora do site).
-  - A capa nem sempre traz "Optativas Profissionais: N H/A". Sem ela, o parser usa **288** (padrão), o que afeta o Esp: hoje Produção Civil, Produção Elétrica e Materiais (a conferir no #30). Produção Plena passou a informar (378h).
+  - **Carga de optativas** (`limites.cargaOptativas`, com `limites.fonteCargaOptativas`): texto do PDF via `regras_curriculos.js` > "Optativas Profissionais: N H/A" da capa > **288** (palpite). Desde 04/12: Materiais 474, Produção Civil 108, Produção Elétrica 198 e Produção Mecânica 126 vêm do texto (na Mecânica a capa diz 270; o texto bate com as vagas de optativa nas fases e com o total da capa, por isso vence). Os três currículos de 2027.1 não informam a carga em lugar nenhum e ficam no palpite. Computação 2007.1 segue com a capa (432): o texto tem uma regra por ano de entrada, para a tabela de regras.
   - Fase que no PDF só tem vagas de optativa, sem código (Automação, fase 9), fica vazia e o app a esconde.
 - **localStorage:**
   - `plangrad_curso` (escolha da página inicial: `{key, situacao, faixa}`);

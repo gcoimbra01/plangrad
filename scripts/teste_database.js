@@ -149,5 +149,59 @@ for (const [key, curso] of Object.entries(CURSOS)) {
   );
 }
 
+// 9. Carga de optativas (04/12/2026): o número e de onde veio.
+//     "texto" = scripts/regras_curriculos.js (trecho achado no PDF); "capa"; "padrao" = 288 de palpite.
+{
+  const fonte = {};
+  for (const [key, curso] of Object.entries(CURSOS)) {
+    const f = curso.limites.fonteCargaOptativas;
+    (fonte[f] = fonte[f] || []).push(key);
+  }
+  const lista = (f) => (fonte[f] || []).sort().join(",");
+  ok(
+    lista("texto") === "materiais,prod_civil,prod_eletrica,prod_mecanica",
+    `carga de optativas tirada do texto do PDF só nos 4 conhecidos (achei: ${lista("texto")})`
+  );
+  ok(
+    lista("padrao") === "cco_2027,civil_2027,sin_2027",
+    `só os currículos de 2027.1 ficam com o palpite de 288h (achei: ${lista("padrao")})`
+  );
+  ok(Object.keys(CURSOS).every((k) => ["texto", "capa", "padrao"].includes(CURSOS[k].limites.fonteCargaOptativas)), "todo currículo diz de onde veio a carga de optativas");
+
+  const carga = (k) => CURSOS[k].limites.cargaOptativas;
+  ok(carga("materiais") === 474, "materiais: 474h de optativas (texto do PDF; a capa não informa)");
+  ok(carga("prod_civil") === 108, "prod_civil: 108h (texto; antes ficava no padrão 288)");
+  ok(carga("prod_eletrica") === 198, "prod_eletrica: 198h (texto; antes ficava no padrão 288)");
+  ok(carga("prod_mecanica") === 126, "prod_mecanica: 126h (texto vence a capa, que diz 270)");
+  ok(carga("cco") === 432, "cco: continua 432h da capa (a regra do texto depende do ano de entrada; fica para a tabela de regras)");
+
+  // Prova de que o texto está certo nas três Produções de 2007.1: obrigatórias + optativas
+  // dão exatamente a "Carga Horária Obrigatória: UFSC: 4338 H/A" da capa dos três PDFs.
+  for (const k of ["prod_civil", "prod_eletrica", "prod_mecanica"]) {
+    const credOb = CURSOS[k].disciplinas.filter((d) => d.tipo === "obrigatoria").reduce((s, d) => s + d.cred, 0);
+    ok(credOb * 18 + carga(k) === 4338, `${k}: ${credOb} créditos obrigatórios × 18 + ${carga(k)}h de optativas = 4338h-a da capa`);
+  }
+}
+
+// 10. A regra só vale se o trecho estiver no PDF (o CAGR muda texto sem mudar a versão).
+{
+  const { aplicarCargaOptativas } = require("./gerar_db_v3");
+  const regra = { cargaOptativas: { valor: 126, trecho: "carga horária mínima de 126h-a de disciplinas optativas" } };
+  const rodar = (capa, regraDoCurso, linhas) => {
+    const limites = { cargaOptativas: 288 };
+    const avisos = [];
+    aplicarCargaOptativas(limites, capa, regraDoCurso, linhas, avisos);
+    return { ...limites, avisos };
+  };
+  let r = rodar(270, regra, ["uma carga horária mínima de 144h-a de disciplinas optativas, conforme"]);
+  ok(r.cargaOptativas === 270 && r.fonteCargaOptativas === "capa" && /não está mais no PDF/.test(r.avisos[0] || ""), "o CAGR mudou o número no texto: a regra não vale, fica a capa, com aviso");
+  r = rodar(270, regra, ["uma Carga  Horária MÍNIMA de 126h-a de disciplinas", "optativas, conforme"]);
+  ok(r.cargaOptativas === 126 && r.fonteCargaOptativas === "texto" && /capa diz 270h/.test(r.avisos[0] || ""), "trecho achado (maiúscula, espaço e quebra de linha não importam): vale o texto e avisa do conflito com a capa");
+  r = rodar(null, regra, ["outro texto qualquer"]);
+  ok(r.cargaOptativas === 288 && r.fonteCargaOptativas === "padrao" && r.avisos.length === 1, "sem capa e sem trecho: padrão 288, com aviso");
+  r = rodar(162, undefined, []);
+  ok(r.cargaOptativas === 162 && r.fonteCargaOptativas === "capa" && r.avisos.length === 0, "curso sem regra: vale a capa, sem aviso");
+}
+
 console.log(falhas === 0 ? "\nTODOS OS TESTES PASSARAM" : "\n" + falhas + " FALHAS");
 process.exit(falhas === 0 ? 0 : 1);

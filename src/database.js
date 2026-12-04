@@ -12,7 +12,8 @@ export const CURSOS = {
     "limites": {
       "cargaOptativas": 288,
       "horasEstagio": 324,
-      "horasTCC": 126
+      "horasTCC": 126,
+      "fonteCargaOptativas": "capa"
     },
     "disciplinas": [
       {
@@ -2348,7 +2349,8 @@ export const CURSOS = {
     "limites": {
       "cargaOptativas": 576,
       "horasEstagio": 324,
-      "horasTCC": 126
+      "horasTCC": 126,
+      "fonteCargaOptativas": "capa"
     },
     "disciplinas": [
       {
@@ -5942,7 +5944,8 @@ export const CURSOS = {
     "limites": {
       "cargaOptativas": 378,
       "horasEstagio": 216,
-      "horasTCC": 126
+      "horasTCC": 126,
+      "fonteCargaOptativas": "capa"
     },
     "disciplinas": [
       {
@@ -7306,7 +7309,8 @@ export const CURSOS = {
     "limites": {
       "cargaOptativas": 432,
       "horasEstagio": 540,
-      "horasTCC": 126
+      "horasTCC": 126,
+      "fonteCargaOptativas": "capa"
     },
     "disciplinas": [
       {
@@ -9074,7 +9078,8 @@ export const CURSOS = {
     "limites": {
       "cargaOptativas": 432,
       "horasEstagio": 360,
-      "horasTCC": 126
+      "horasTCC": 126,
+      "fonteCargaOptativas": "capa"
     },
     "disciplinas": [
       {
@@ -12022,7 +12027,8 @@ export const CURSOS = {
     "limites": {
       "cargaOptativas": 162,
       "horasEstagio": 180,
-      "horasTCC": 126
+      "horasTCC": 126,
+      "fonteCargaOptativas": "capa"
     },
     "disciplinas": [
       {
@@ -13429,7 +13435,8 @@ export const CURSOS = {
     "limites": {
       "cargaOptativas": 432,
       "horasEstagio": 324,
-      "horasTCC": 126
+      "horasTCC": 126,
+      "fonteCargaOptativas": "capa"
     },
     "disciplinas": [
       {
@@ -14922,7 +14929,8 @@ export const CURSOS = {
     "limites": {
       "cargaOptativas": 162,
       "horasEstagio": 360,
-      "horasTCC": 126
+      "horasTCC": 126,
+      "fonteCargaOptativas": "capa"
     },
     "disciplinas": [
       {
@@ -16799,9 +16807,10 @@ export const CURSOS = {
     "codigoCurso": "212",
     "curriculo": "20071",
     "limites": {
-      "cargaOptativas": 288,
+      "cargaOptativas": 108,
       "horasEstagio": 324,
-      "horasTCC": 126
+      "horasTCC": 126,
+      "fonteCargaOptativas": "texto"
     },
     "disciplinas": [
       {
@@ -19505,9 +19514,10 @@ export const CURSOS = {
     "codigoCurso": "213",
     "curriculo": "20071",
     "limites": {
-      "cargaOptativas": 288,
+      "cargaOptativas": 198,
       "horasEstagio": 324,
-      "horasTCC": 126
+      "horasTCC": 126,
+      "fonteCargaOptativas": "texto"
     },
     "disciplinas": [
       {
@@ -22143,9 +22153,10 @@ export const CURSOS = {
     "codigoCurso": "214",
     "curriculo": "20071",
     "limites": {
-      "cargaOptativas": 270,
+      "cargaOptativas": 126,
       "horasEstagio": 324,
-      "horasTCC": 126
+      "horasTCC": 126,
+      "fonteCargaOptativas": "texto"
     },
     "disciplinas": [
       {
@@ -25184,7 +25195,8 @@ export const CURSOS = {
     "limites": {
       "cargaOptativas": 108,
       "horasEstagio": 324,
-      "horasTCC": 126
+      "horasTCC": 126,
+      "fonteCargaOptativas": "capa"
     },
     "disciplinas": [
       {
@@ -26911,7 +26923,8 @@ export const CURSOS = {
     "limites": {
       "cargaOptativas": 216,
       "horasEstagio": 720,
-      "horasTCC": 126
+      "horasTCC": 126,
+      "fonteCargaOptativas": "capa"
     },
     "disciplinas": [
       {
@@ -28711,7 +28724,8 @@ export const CURSOS = {
     "limites": {
       "cargaOptativas": 432,
       "horasEstagio": 324,
-      "horasTCC": 126
+      "horasTCC": 126,
+      "fonteCargaOptativas": "capa"
     },
     "disciplinas": [
       {
@@ -30559,7 +30573,8 @@ export const CURSOS = {
     "limites": {
       "cargaOptativas": 720,
       "horasEstagio": 360,
-      "horasTCC": 126
+      "horasTCC": 126,
+      "fonteCargaOptativas": "capa"
     },
     "disciplinas": [
       {
@@ -32301,9 +32316,10 @@ export const CURSOS = {
     "codigoCurso": "236",
     "curriculo": "20181",
     "limites": {
-      "cargaOptativas": 288,
+      "cargaOptativas": 474,
       "horasEstagio": 324,
-      "horasTCC": 126
+      "horasTCC": 126,
+      "fonteCargaOptativas": "texto"
     },
     "disciplinas": [
       {
@@ -33654,7 +33670,8 @@ export const CURSOS = {
     "limites": {
       "cargaOptativas": 288,
       "horasEstagio": 324,
-      "horasTCC": 126
+      "horasTCC": 126,
+      "fonteCargaOptativas": "capa"
     },
     "disciplinas": [
       {
@@ -35095,7 +35112,8 @@ export const CURSOS = {
     "limites": {
       "cargaOptativas": 288,
       "horasEstagio": 324,
-      "horasTCC": 126
+      "horasTCC": 126,
+      "fonteCargaOptativas": "padrao"
     },
     "disciplinas": [
       {
@@ -36832,7 +36850,8 @@ export const CURSOS = {
     "limites": {
       "cargaOptativas": 288,
       "horasEstagio": 324,
-      "horasTCC": 126
+      "horasTCC": 126,
+      "fonteCargaOptativas": "padrao"
     },
     "disciplinas": [
       {
@@ -37822,7 +37841,8 @@ export const CURSOS = {
     "limites": {
       "cargaOptativas": 288,
       "horasEstagio": 324,
-      "horasTCC": 126
+      "horasTCC": 126,
+      "fonteCargaOptativas": "padrao"
     },
     "disciplinas": [
       {

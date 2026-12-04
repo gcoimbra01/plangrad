@@ -19,6 +19,7 @@
 const fs = require("fs");
 const path = require("path");
 const PDFParser = require("pdf2json");
+const REGRAS = require("./regras_curriculos");
 
 const curriculosDir = path.join(__dirname, "..", "public", "curriculos");
 const CODE_RE = /^[A-Z]{2,4}\d{4}$/;
@@ -149,6 +150,34 @@ function exprToDNF(str) {
   return toDNF(parseExpr(tokenize(str)));
 }
 
+// ---------- Carga de optativas ----------
+
+// Decide limites.cargaOptativas e registra de onde veio (limites.fonteCargaOptativas):
+//   "texto"  = regra de regras_curriculos.js, com o trecho achado no PDF
+//   "capa"   = "Optativas Profissionais: N H/A" da capa
+//   "padrao" = nenhum dos dois: 288h, um palpite (hoje, os currículos de 2027.1)
+// A regra só vale se o trecho estiver no PDF; senão avisa e cai na capa/padrão.
+const normTrecho = (t) => t.normalize("NFC").replace(/\s+/g, " ").trim().toLowerCase();
+
+function aplicarCargaOptativas(limites, cargaDaCapa, regraDoCurso, textoDoPdf, warnings) {
+  limites.cargaOptativas = cargaDaCapa ?? limites.cargaOptativas;
+  limites.fonteCargaOptativas = cargaDaCapa != null ? "capa" : "padrao";
+  const regra = regraDoCurso && regraDoCurso.cargaOptativas;
+  if (!regra) return;
+  if (!normTrecho(textoDoPdf.join("\n")).includes(normTrecho(regra.trecho))) {
+    warnings.push(
+      `regras_curriculos: trecho da carga de optativas (${regra.valor}h) não está mais no PDF; ` +
+        `ficou ${limites.cargaOptativas}h (${limites.fonteCargaOptativas}). Conferir o texto novo.`
+    );
+    return;
+  }
+  if (cargaDaCapa != null && cargaDaCapa !== regra.valor) {
+    warnings.push(`carga de optativas: a capa diz ${cargaDaCapa}h e o texto diz ${regra.valor}h; vale o texto`);
+  }
+  limites.cargaOptativas = regra.valor;
+  limites.fonteCargaOptativas = "texto";
+}
+
 // ---------- Parser principal ----------
 
 function parseCurriculum(pdfData, cursoKey, nomeCurso, centro) {
@@ -172,6 +201,9 @@ function parseCurriculum(pdfData, cursoKey, nomeCurso, centro) {
     return "preCH"; // inclui coluna Conjunto (vazia nos PDFs analisados)
   };
 
+  let cargaDaCapa = null; // "Optativas Profissionais: N H/A", quando a capa traz
+  const textoDoPdf = []; // todas as linhas, para conferir os trechos de regras_curriculos.js
+
   for (const page of pdfData.Pages) {
     const rows = buildRows(page);
     current = null; // expressão não continua entre páginas com segurança? Continua sim —
@@ -179,6 +211,7 @@ function parseCurriculum(pdfData, cursoKey, nomeCurso, centro) {
 
     for (const row of rows) {
       const text = rowText(row);
+      textoDoPdf.push(text);
 
       // Lixo estrutural (cabeçalhos/rodapés)
       if (/SeTIC|Página:|CURRÍCULO DO CURSO|^Curso:|^Currículo:|^Habilitação:|Data da consulta|^Disciplina\s+Tipo/.test(text.trim()) ||
@@ -212,7 +245,7 @@ function parseCurriculum(pdfData, cursoKey, nomeCurso, centro) {
       const estagioMatch = text.match(/Estágio:\s*(\d+)\s*H\/A/i);
       if (estagioMatch) limites.horasEstagio = parseInt(estagioMatch[1], 10);
       const optMatch = text.match(/Optativas[^:]*:\s*(\d+)\s*H\/A/i);
-      if (optMatch) limites.cargaOptativas = parseInt(optMatch[1], 10);
+      if (optMatch) cargaDaCapa = parseInt(optMatch[1], 10);
 
       // Cabeçalhos de seção de optativas (formato varia por curso):
       //   mec_novo: "Rol de Disciplinas Optativas..."  | mec_antigo: "Disciplinas Optativas", "Área de Fabricação"...
@@ -333,6 +366,8 @@ function parseCurriculum(pdfData, cursoKey, nomeCurso, centro) {
   const capa = lerCapa(pdfData);
   if (!/^\d{5}$/.test(capa.versao)) warnings.push(`capa: versão do currículo não lida ("${capa.versao}")`);
 
+  aplicarCargaOptativas(limites, cargaDaCapa, REGRAS[cursoKey], textoDoPdf, warnings);
+
   return {
     curso: {
       id: cursoKey,
@@ -406,4 +441,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { loadPdf, parseCurriculum, lerCapa, CURSOS_CONFIG, curriculosDir };
+module.exports = { loadPdf, parseCurriculum, lerCapa, aplicarCargaOptativas, CURSOS_CONFIG, curriculosDir };

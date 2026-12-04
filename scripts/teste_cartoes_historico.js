@@ -94,7 +94,14 @@ const ok = (cond, msg) => { console.log((cond ? "PASS" : "FAIL") + " - " + msg);
     let cartao = doc.querySelector("[data-cartao-optativas]");
     ok(!!cartao, `${lado}: o cartão de optativas aparece na gaveta`);
     ok(cartao.textContent.includes("144h de 288h"), `${lado}: placar 144h de 288h`);
-    ok(cartao.textContent.includes("mínimo 216h") && cartao.textContent.includes("até 72h"), `${lado}: legenda com o mínimo da lista e o limite de outros cursos`);
+    ok(!cartao.textContent.includes("mínimo 216h"), `${lado}: sem matéria de outro curso, a legenda das duas cores não aparece`);
+    const ordem = [...cartao.querySelectorAll("[data-busca-optativa], h3, [data-lista-curriculo]")].map((el) => el.matches("[data-busca-optativa]") ? "busca" : el.matches("[data-lista-curriculo]") ? "lista" : el.textContent);
+    ok(ordem.join(",") === "busca,Já fiz,lista", `${lado}: ordem da gaveta: busca, "Já fiz", lista do currículo (achei ${ordem.join(",")})`);
+    ok(!cartao.querySelector("button[aria-pressed]") && cartao.querySelector("[data-lista-curriculo]").getAttribute("aria-expanded") === "false",
+      `${lado}: a lista do currículo começa fechada`);
+    let reqSin = doc.querySelector("[data-cartao-requisitos]");
+    ok(reqSin && reqSin.querySelector("button[aria-expanded]").getAttribute("aria-expanded") === "false" && !reqSin.querySelector("[data-atividade]"),
+      `${lado}: "Outros requisitos" começa fechado, só com o título e o resumo`);
     ok(doc.querySelector("[data-falta-optativas]").textContent.startsWith("Faltam 144h"), `${lado}: "Faltam 144h"`);
     ok(cartao.textContent.includes("Grafos") && cartao.textContent.includes("Psicologia Organizacional"), `${lado}: "Já fiz" lista as duas`);
 
@@ -124,6 +131,7 @@ const ok = (cond, msg) => { console.log((cond ? "PASS" : "FAIL") + " - " + msg);
     ok(!ls(w, "ufsc_sin_done").includes("ZZZ1234"), `${lado}: e não mistura com o histórico do currículo`);
     cartao = doc.querySelector("[data-cartao-optativas]");
     ok(cartao.textContent.includes("288h de 288h") && cartao.textContent.includes("de outro curso"), `${lado}: 216h + 72h = 288h, com a etiqueta "de outro curso"`);
+    ok(cartao.textContent.includes("mínimo 216h") && cartao.textContent.includes("até 72h"), `${lado}: com matéria de outro curso, a legenda mostra o mínimo da lista e o limite de outros cursos`);
     ok(doc.querySelector("[data-falta-optativas]").textContent.includes("completas"), `${lado}: "Optativas completas"`);
 
     // À mão
@@ -146,12 +154,14 @@ const ok = (cond, msg) => { console.log((cond ? "PASS" : "FAIL") + " - " + msg);
     await espera(40);
     ok(!ls(w, "ufsc_sin_livres").some((m) => m.id === "ZZZ1234"), `${lado}: "Tirar" remove a matéria de outro curso`);
 
-    // Lista por grupo
+    // Lista do currículo: um bloco só, com as áreas dentro
     cartao = doc.querySelector("[data-cartao-optativas]");
-    clique(w, botoes(cartao, "Optativas do currículo")[0]);
+    clique(w, cartao.querySelector("[data-lista-curriculo]"));
     await espera(30);
+    ok(cartao.querySelector("[data-lista-curriculo]").getAttribute("aria-expanded") === "true" && cartao.querySelectorAll("h4").length >= 1,
+      `${lado}: "Ver a lista do seu currículo" abre um bloco só, com as áreas separadas por título`);
     const itemCad = [...cartao.querySelectorAll("button[aria-pressed]")].find((b) => b.textContent.includes("CAD5106"));
-    ok(!!itemCad && itemCad.getAttribute("aria-pressed") === "false", `${lado}: o grupo abre com as optativas do currículo`);
+    ok(!!itemCad && itemCad.getAttribute("aria-pressed") === "false", `${lado}: a lista mostra as optativas do currículo`);
     clique(w, itemCad);
     await espera(30);
     ok(ls(w, "ufsc_sin_done").includes("CAD5106"), `${lado}: tocar no item da lista marca a optativa`);
@@ -170,12 +180,18 @@ const ok = (cond, msg) => { console.log((cond ? "PASS" : "FAIL") + " - " + msg);
     await espera(40);
     await abrirGaveta(w, doc);
     cartao = doc.querySelector("[data-cartao-optativas]");
+    ok(!cartao.querySelector("[data-contador-pos]"), `${lado}: Produção: a pós-graduação fica dentro da lista fechada`);
+    clique(w, cartao.querySelector("[data-lista-curriculo]"));
+    await espera(30);
     const mais = cartao.querySelector('[data-contador-pos] button[aria-label="Uma a mais"]');
     clique(w, mais);
     await espera(30);
     ok(ls(w, "ufsc_prod_plena_done").includes("EPS3023"), `${lado}: Produção: "+" na pós-graduação marca uma vaga`);
     ok(doc.querySelector("[data-cartao-optativas]").textContent.includes("54h de 378h"), `${lado}: Produção: uma vaga de pós = 54h de 378h`);
     const req = doc.querySelector("[data-cartao-requisitos]");
+    ok(req.textContent.includes("Estágio, TCC, atividades complementares e extensão"), `${lado}: Produção: o título fechado resume o que tem dentro`);
+    clique(w, req.querySelector("button[aria-expanded]"));
+    await espera(30);
     ok(!!req && req.textContent.includes("EPS2310") && req.textContent.includes("Projeto Final Curso II"), `${lado}: Produção: requisitos com estágio e TCC`);
     const linhaTcc2 = [...req.querySelectorAll("div")].find((d) => d.textContent.startsWith("EPS2391"));
     const linhaTcc1 = [...req.querySelectorAll("div")].find((d) => d.textContent.startsWith("EPS2384"));

@@ -264,6 +264,7 @@
 .tirar:focus-visible,
 .passo:focus-visible,
 .link:focus-visible,
+.reqBotao:focus-visible,
 .grupoBotao:focus-visible,
 .item:focus-visible,
 .itemFeito:focus-visible {
@@ -330,6 +331,26 @@
   color: #6b7280;
   font-size: 0.8rem;
   font-weight: 400;
+}
+/* Lista do currículo: um bloco só, com uma área embaixo da outra */
+.areas {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 10px 8px;
+}
+.area {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.areaTitulo {
+  margin: 0 4px;
+  font-size: 0.85rem;
+  color: #111827;
+}
+.areas .grupoLista {
+  padding: 0;
 }
 .grupoLista {
   padding: 8px;
@@ -539,6 +560,24 @@
 .gavetaConteudo .cartaoReq {
   background: #f9fafb;
   scroll-margin-top: 64px;
+}
+/* Título de "Outros requisitos" que abre e fecha */
+.reqBotao {
+  width: 100%;
+  min-height: 44px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: #111827;
+  font-family: inherit;
+  font-size: 1.05rem;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
 }
 .gavetaConteudo .grupoLista {
   grid-template-columns: 1fr;

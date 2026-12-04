@@ -141,7 +141,8 @@ const botoes = (raizEl, txt) => [...raizEl.querySelectorAll("button")].filter((b
     await espera(30);
     clique(w, doc.querySelector('[data-painel-falta] [data-linha-falta="estagio_tcc"]'));
     await espera(60);
-    ok(!!doc.querySelector("[data-gaveta-optativas] [data-cartao-requisitos]"), `${lado}: tocar em estágio e TCC abre a gaveta (em "Outros requisitos")`);
+    ok(!!doc.querySelector('[data-gaveta-optativas] [data-cartao-requisitos] button[aria-expanded="true"]'),
+      `${lado}: tocar em estágio e TCC abre a gaveta com "Outros requisitos" já aberto`);
     doc.dispatchEvent(new w.KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
     await espera(30);
     clique(w, doc.querySelector("[data-abrir-optativas]"));

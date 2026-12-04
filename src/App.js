@@ -540,7 +540,13 @@ function Planejador({
         onAdicionarLivre={adicionarLivre}
         onTirarLivre={tirarLivre}
       />
-      <OutrosRequisitos db={db} classif={classifOpt} feitas={done} onAlternar={alternarOptativa} />
+      <OutrosRequisitos
+        db={db}
+        classif={classifOpt}
+        feitas={done}
+        onAlternar={alternarOptativa}
+        abertoInicial={gaveta === "requisitos"}
+      />
     </>
   );
 

@@ -7,6 +7,7 @@ Uma ou duas linhas por decisão, com data. As mais novas ficam no topo. O detalh
 - **Cabeçalho mais forte, faixa "Falta" discreta:** na 1ª versão a faixa (caixa azul) chamava mais atenção que o cabeçalho. Agora o cabeçalho tem o ícone do site antes do curso (ideia do Gabriel), título e abas maiores, e no celular as abas viram uma barra de 5 botões; a faixa virou uma linha de texto, com menos espaço em cima e embaixo.
 - **Sem o aviso verde depois de importar o histórico:** a conferência já mostra o que vai ser marcado. No PC, instrução e importação lado a lado.
 - **Optativas saem do cartão/coluna e vão para uma gaveta.** Primeiro a opção A do rascunho (alça presa na borda da tela): o Gabriel testou e recusou, porque ficou escondida e o texto em pé ficou estranho. Ficou a **opção C**: um quadro "Optativas" no topo do Histórico, ao lado da instrução e da importação (no celular, logo abaixo da instrução), que abre a mesma gaveta. O mapa de fases continua com a largura toda no PC. O evento `optativas_abertas` (origem quadro/faixa) mostra por onde as pessoas chegam.
+- **Gaveta enxuta:** ao abrir aparecia informação demais (Gabriel). Agora: horas, busca, "Já fiz", e duas seções fechadas, "Ver a lista do seu currículo" (as áreas num bloco só, ideia dele) e "Outros requisitos" (ideia dele). A legenda de duas cores só aparece quando há matéria de outro curso.
 - **Optativas no Planejar ficam para depois** (Gabriel), usando a mesma gaveta com "Planejar" no lugar de "Já fiz".
 
 ## 2026-12-04 — Entrega 2: optativas no ar e próximas decisões

@@ -181,12 +181,14 @@ Scripts obsoletos: `gerar_db.js`, `gerar_db_v2.js`, `leitor_pdf.js`, `debug_pdf.
 
 ### Próxima sessão começa por aqui
 
-A **Entrega 2** foi replanejada em 04/12 (decisões no `DECISOES.md`, plano na issue #31):
+**Entrega 2 em andamento** (decisões no `DECISOES.md`, plano na issue #31, rascunho em https://claude.ai/artifact/7k3SV4HEf5zBCfF5nnkGXG):
 
-1. **Rascunho visual** (https://claude.ai/artifact/7k3SV4HEf5zBCfF5nnkGXG): optativas dentro do Histórico (cartão com horas feitas/exigidas, "Já fiz", busca, lista por grupo, contador de pós-graduação; no PC, coluna fixa ao lado das fases) e três jeitos do "o que falta para formar": **A** resumo no topo do Histórico (inclinação do Claude), **B** aba nova "Falta", **C** faixa em todas as abas. **Pendente: o Gabriel escolher A, B ou C** e aprovar o cartão de optativas.
-2. **Carga de optativas certa** em Materiais e nas três Produções de 2007.1 (branch `fix/carga-optativas`, PR #53): no link de teste, testada pelo Claude. **Pendente: aprovação do Gabriel para o merge.**
-3. **Regras dos 20 currículos** em `docs/regras_integralizacao.md`. **Pendente com o Gabriel:** em Produção 2023.1, a regra das 108h de optativas livres (de qualquer departamento) continua valendo com as 378h?
-4. Depois da escolha: implementar optativas no Histórico + "o que falta" + equivalências no histórico (#36) + pré-requisito de horas visível (#6). Decidir ainda: como marcar uma optativa "livre" (matéria de fora da lista do curso).
+1. ✅ Carga de optativas certa (Materiais, Produções de 2007.1, Automação) e regras dos 20 currículos (`docs/regras_integralizacao.md`).
+2. ✅ Optativas no Histórico + cartão "Outros requisitos" (no ar desde 04/12).
+3. **Próximo:** seção "O que falta para se formar" no Relatório e no PDF (sempre) + faixa "Falta:" em todas as abas (opção C; vai para o link de teste e só entra se o Gabriel gostar).
+4. Depois: equivalências no histórico (#36), com o estágio de Elétrica como "1 longo ou 2 curtos" e, na Grade, "sem turmas com este código; a equivalente X tem turma: usar ela?". Por fim, o pré-requisito de horas visível no celular (#6).
+5. **Pendente com o Gabriel:** confirmar com o coordenador de Produção se as 108h de optativas livres ainda valem (hoje o site mostra com "confirme com a coordenação").
+6. Ainda não tratado: atividades que contam como optativa até um limite (Civil, Elétrica, Automação, monitoria na Mecânica 2025.1) e as optativas no Planejar (lista antiga).
 
 ### O que está no ar
 
@@ -198,6 +200,7 @@ A **Entrega 2** foi replanejada em 04/12 (decisões no `DECISOES.md`, plano na i
   - Buscas tolerantes (PR #41) e, na Grade, matéria do currículo do aluno primeiro e marcada, com créditos (PR #43).
   - Importar o histórico pelo PDF do CAGR, atalho opcional numa área pontilhada "Opcional" (PR #45). Conferido em produção: o worker do pdf.js sai como `application/javascript`.
   - Botão "Marcar a fase inteira" no Histórico (PR #48).
+- **Entrega 2 (em andamento):** carga de optativas certa (PR #53); optativas no Histórico com matérias de outros cursos e cartão "Outros requisitos" (PR #56).
 - **Fora das entregas:** ícone do site, o "P de grade" (no lugar do emoji 🎓), com ícone da tela inicial no celular.
 - **Antes:** Grade e sugestão consertadas depois da mudança de formato do MatrUFSC (PR #1).
 

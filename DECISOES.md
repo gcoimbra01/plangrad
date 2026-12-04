@@ -2,6 +2,15 @@
 
 Uma ou duas linhas por decisão, com data. As mais novas ficam no topo. O detalhe técnico fica no PR ou na issue citada.
 
+## 2026-12-04 — Entrega 2: optativas no ar e próximas decisões
+
+- **Optativas no Histórico aprovadas e no ar** (PR #56). Matéria de fora da lista: **opção A** do rascunho (uma busca só, em dois blocos, "Da lista do seu curso" e "De outros cursos", com títulos maiores a pedido do Gabriel; "Informar nome e horas" quando não acha). No PC, coluna fixa mais estreita (300 px).
+- **Currículo que não diz se matéria de outro curso conta** (8 currículos): mostrar e contar, com "confirme com a coordenação" (opção A).
+- **Automação: 468h de optativas** (432 profissionalizantes + 36 livres, pelas regras do PDF; a capa só traz 432).
+- **"O que falta para formar":** o Gabriel achou que, sendo só informação, talvez coubesse no Relatório. Combinado: seção completa no Relatório e no PDF **sempre**; a faixa "Falta:" em todas as abas (opção C do rascunho) vai para o link de teste, e só entra se ele gostar.
+- **Estágio de Elétrica 2005.1** (Curto I + Curto II + Longo, os três hoje obrigatórios): vira uma vaga com dois caminhos, "1 longo **ou** 2 curtos", contada uma vez (opção A). Sai junto com as equivalências (#36), que é o mesmo mecanismo.
+- **Grade: matéria sem turmas com equivalente que tem turma** oferece usar o equivalente (ex.: Computação 2027.1, INE5820 sem turma em 2027.1 ↔ INE5421 com turma). Também junto com as equivalências.
+
 ## 2026-12-04 — Entrega 2: replanejamento
 
 - **Ordem:** primeiro o rascunho visual (optativas + "o que falta para formar"), depois a implementação. Correções de dado que não mudam a tela vão antes, em melhorias pequenas e separadas.

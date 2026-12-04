@@ -222,10 +222,17 @@ function parseCurriculum(pdfData, cursoKey, nomeCurso, centro) {
   let cargaDaCapa = null; // "Optativas Profissionais: N H/A", quando a capa traz
   const textoDoPdf = []; // todas as linhas, para conferir os trechos de regras_curriculos.js
 
+  // Nome que termina em "e", "de", "em"… ficou pela metade: continua na próxima linha ou página
+  const NOME_INCOMPLETO = /(\s(e|de|da|do|das|dos|em|para|com|a|o|à|ao|aos)|,)$/i;
+
   for (const page of pdfData.Pages) {
     const rows = buildRows(page);
-    current = null; // expressão não continua entre páginas com segurança? Continua sim —
-    // mas o cabeçalho da página seguinte separa; mantemos current nulo e avisamos se sobrar expressão aberta.
+    // Expressões não continuam entre páginas com segurança (o cabeçalho separa), então
+    // a disciplina corrente é encerrada. Exceção: o nome que quebrou na virada da página
+    // (ex.: EAS5955 "Tópicos Avançados em Controle e" | "Automação V"), que é a 1ª linha da página.
+    const nomeQuebrado = current && NOME_INCOMPLETO.test(current.nome) ? current : null;
+    let primeiraLinha = true;
+    current = null;
 
     for (const row of rows) {
       const text = rowText(row);
@@ -249,6 +256,14 @@ function parseCurriculum(pdfData, cursoKey, nomeCurso, centro) {
           col.nome = col.code + 2.6;
         }
         continue;
+      }
+
+      if (primeiraLinha) {
+        primeiraLinha = false;
+        if (nomeQuebrado && row.frags.every((f) => zone(f.x) === "nome")) {
+          nomeQuebrado.nome = (nomeQuebrado.nome + " " + text).replace(/\s+/g, " ").trim();
+          continue;
+        }
       }
 
       // Marcadores de seção
@@ -310,7 +325,7 @@ function parseCurriculum(pdfData, cursoKey, nomeCurso, centro) {
           _preCHStr: row.frags.filter((f) => zone(f.x) === "preCH").map((f) => f.s).join(" "),
         };
         current = d;
-        currentMainY = row.y;
+        currentMainY = row.y; // última linha do nome (o nome pode ter 3 linhas: EAS5332, EQA5533)
 
         if (!disciplinasObj[id]) {
           disciplinasObj[id] = d;
@@ -337,6 +352,7 @@ function parseCurriculum(pdfData, cursoKey, nomeCurso, centro) {
           // nome pode quebrar na mesma linha da continuação de expressão
           if (nomeFrags.length && row.y - currentMainY < 0.85) {
             current.nome = (current.nome + " " + nomeFrags.map((f) => f.s).join(" ")).replace(/\s+/g, " ").trim();
+            currentMainY = row.y;
           }
           continue;
         }
@@ -347,6 +363,7 @@ function parseCurriculum(pdfData, cursoKey, nomeCurso, centro) {
         if (isFootnote) { current = null; continue; }
         if (nomeFrags.length && row.frags.length === nomeFrags.length && row.y - currentMainY < 0.85) {
           current.nome = (current.nome + " " + nomeFrags.map((f) => f.s).join(" ")).replace(/\s+/g, " ").trim();
+          currentMainY = row.y; // linhas do nome ficam a ~0,58 uma da outra; a ementa, a ~0,92
           continue;
         }
         // Caso contrário: ementa (da próxima disciplina) — encerra continuações da atual

@@ -52,7 +52,7 @@ const MATRUFSC = { data_extracao: "06/07/2026", disciplinas: [
   ]],
 ] };
 
-function makeDom({ url = "https://plangrad.vercel.app/", seed } = {}) {
+function makeDom({ url = "https://www.plangrad.com.br/", seed } = {}) {
   const dom = new JSDOM('<!doctype html><html><body><div id="root"></div></body></html>', {
     url, runScripts: "outside-only", pretendToBeVisual: true,
   });
@@ -235,7 +235,7 @@ const ok = (cond, msg) => { console.log((cond ? "PASS" : "FAIL") + " - " + msg);
 
   // ===== TRÁFEGO INTERNO E LINK DE TESTE =====
   {
-    const w1 = makeDom({ url: "https://plangrad.vercel.app/?interno=1" }).window;
+    const w1 = makeDom({ url: "https://www.plangrad.com.br/?interno=1" }).window;
     await espera(50);
     ok(w1.__super.interno === true, "?interno=1: marca o navegador como interno");
     const w2 = makeDom({ url: "https://plangrad-git-feat-25-gabriel-coimbra.vercel.app/" }).window;

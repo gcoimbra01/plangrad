@@ -26,7 +26,7 @@ import { formatarCurriculo, itemDaChave, lerEscolhaSalva, salvarEscolha } from "
 import { useImportacao, ZonaImportar, PainelImportacao } from "./ImportarHistorico";
 import { juntarFeitas } from "./importacao";
 import MarcarFase from "./MarcarFase";
-import { CartaoOptativas, ColunaOptativas, OutrosRequisitos } from "./CartoesHistorico";
+import { CartaoOptativas, GavetaOptativas, OutrosRequisitos } from "./CartoesHistorico";
 import { cargaTipica, classificarOptativas, contarOptativas, lerLivres, regraOptativas } from "./optativas";
 import { linhasResumo, oQueFalta } from "./falta";
 import { FaixaFalta } from "./OQueFalta";
@@ -176,6 +176,8 @@ function Planejador({
   // Optativas de outros cursos (as de fora da lista do currículo): ficam à
   // parte do `done`, que só guarda códigos do currículo. ufsc_<curso>_livres
   const [livres, setLivres] = useState(() => lerLivres(cursoKey));
+  // Gaveta das optativas (aba Histórico): null = fechada; "optativas" | "requisitos" = aberta nesse cartão
+  const [gaveta, setGaveta] = useState(null);
   useEffect(() => {
     if (livres.length > 0) localStorage.setItem(`ufsc_${cursoKey}_livres`, JSON.stringify(livres));
     else localStorage.removeItem(`ufsc_${cursoKey}_livres`);
@@ -497,16 +499,18 @@ function Planejador({
     }
   };
 
-  // Linha do painel "Falta para se formar": leva ao Histórico, no cartão certo.
-  // (O scroll suave do irParaAba vai ao topo; o cartão vem logo depois.)
+  // Gaveta das optativas: a alça abre; o painel "Falta" também (origem no evento,
+  // para saber se a alça é achada sozinha)
+  const abrirGaveta = (foco, origem) => {
+    setGaveta(foco);
+    rastreio.registrar(EVENTOS.OPTATIVAS_ABERTAS, { origem });
+  };
+
+  // Linha do painel "Falta para se formar": leva ao Histórico; optativas e
+  // outros requisitos abrem a gaveta no cartão certo.
   const irParaFalta = (destino) => {
     irParaAba("historico");
-    const alvo = { optativas: "[data-cartao-optativas]", requisitos: "[data-cartao-requisitos]" }[destino];
-    if (alvo)
-      setTimeout(() => {
-        const el = document.querySelector(alvo);
-        if (el && el.scrollIntoView) el.scrollIntoView({ behavior: "smooth", block: "start" });
-      }, 150);
+    if (destino === "optativas" || destino === "requisitos") abrirGaveta(destino, "faixa");
   };
 
   // Cartões de optativas e de outros requisitos (aba Histórico)
@@ -572,6 +576,7 @@ function Planejador({
   // Navegação guiada: troca de aba sempre voltando ao topo (suave)
   const irParaAba = (m) => {
     if (m !== mode) rastreio.registrar(EVENTOS.ABA_ABERTA, { aba: NOME_ABA[m] || m });
+    if (m !== "historico") setGaveta(null);
     setMode(m);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
@@ -986,7 +991,7 @@ function Planejador({
             const instrucao = (
               <IntroAba cor="#374151" estilo={lado ? { margin: 0, maxWidth: "none" } : undefined}>
                 <strong>Marque tudo que você já passou</strong>, inclusive as
-                optativas ({isMobile ? "lá embaixo, depois das fases" : "na coluna ao lado"}).
+                optativas ({isMobile ? "na barra Optativas, embaixo da tela" : "no botão Optativas, na borda direita da tela"}).
                 Toque nas matérias em que você foi aprovado: elas ficam cinza. É esse
                 histórico que destrava as matérias que você pode cursar a seguir.
               </IntroAba>
@@ -1013,6 +1018,19 @@ function Planejador({
             );
           })()}
           {mode === "historico" && <PainelImportacao imp={importacao} nomeCursoAtual={cursoNome} />}
+          {/* Optativas e outros requisitos: gaveta com alça fixa (opção A, 04/12) */}
+          {mode === "historico" && (
+            <GavetaOptativas
+              contagem={contagemOpt}
+              mobile={isMobile}
+              aberta={!!gaveta}
+              foco={gaveta}
+              onAbrir={() => abrirGaveta("optativas", "alca")}
+              onFechar={() => setGaveta(null)}
+            >
+              {cartoesOptativas}
+            </GavetaOptativas>
+          )}
           {mode === "planejamento" && !planejarBloqueado && (
             <IntroAba cor="#db2777">
               {isMobile ? (
@@ -1125,10 +1143,10 @@ function Planejador({
               );
             })}
 
-            {/* OPTATIVAS (mobile): no Histórico, os cartões novos; no Planejar, a lista antiga */}
-            {mode === "historico" && (
-              <div style={{ display: "flex", flexDirection: "column", gap: "10px", marginTop: "8px" }}>{cartoesOptativas}</div>
-            )}
+            {/* OPTATIVAS (mobile): no Histórico, ficam na gaveta (a barra fixa
+                embaixo; o espaço abaixo impede que ela cubra a última fase);
+                no Planejar, a lista antiga */}
+            {mode === "historico" && <div aria-hidden="true" style={{ height: "64px" }} />}
             {mode !== "historico" && db.some((m) => m.fase === 0) && (
               <div
                 key="optativas"
@@ -1305,7 +1323,6 @@ function Planejador({
             />
           )}
           </div>
-          {mode === "historico" && <ColunaOptativas>{cartoesOptativas}</ColunaOptativas>}
           </div>
         ))
       )}

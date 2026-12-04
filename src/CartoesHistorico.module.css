@@ -402,19 +402,159 @@
 }
 
 /* Coluna fixa ao lado das fases (PC) */
-.coluna {
-  width: 300px;
+/* ---------- Gaveta (opção A, 04/12) ---------- */
+/* Alça do PC: presa na borda direita, no meio da altura da tela */
+.alcaPc {
+  position: fixed;
+  right: 0;
+  top: 42vh;
+  z-index: 150;
+  writing-mode: vertical-rl;
+  padding: 16px 0;
+  width: 48px;
+  border: none;
+  border-radius: 12px 0 0 12px;
+  background: #1e3a8a;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 0.95rem;
+  cursor: pointer;
+  box-shadow: -2px 2px 10px rgba(0, 0, 0, 0.2);
+}
+.alcaPc:hover {
+  background: #172554;
+}
+/* Alça do celular: barra embaixo, logo acima da legenda fixa */
+.alcaCel {
+  position: fixed;
+  left: 10px;
+  right: 10px;
+  bottom: 36px;
+  z-index: 150;
+  height: 54px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 14px;
+  border: 1.5px solid #1e3a8a;
+  border-radius: 12px;
+  background: #ffffff;
+  color: #111827;
+  font-family: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15);
+}
+.alcaTitulo {
+  color: #1e3a8a;
+}
+.alcaBarra {
+  flex: 1;
+  height: 8px;
+  background: #e5e7eb;
+  border-radius: 99px;
+  overflow: hidden;
+}
+.alcaBarra > span {
+  display: block;
+  height: 100%;
+  background: #1e3a8a;
+}
+.alcaHoras {
+  white-space: nowrap;
+}
+.alcaSeta {
+  color: #1e3a8a;
+}
+.alcaPc:focus-visible,
+.alcaCel:focus-visible,
+.gavetaFechar:focus-visible {
+  outline: 2px solid #1e3a8a;
+  outline-offset: 2px;
+}
+
+.fundoGaveta {
+  position: fixed;
+  inset: 0;
+  background: rgba(17, 24, 39, 0.35);
+  z-index: 3000;
+}
+.gavetaPc,
+.gavetaCel {
+  position: fixed;
+  z-index: 3001;
+  background: #ffffff;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  box-sizing: border-box;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; /* portal: fora do #root */
+  outline: none;
+}
+.gavetaPc {
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 400px;
+  max-width: 100vw;
+  box-shadow: -8px 0 24px rgba(0, 0, 0, 0.18);
+}
+.gavetaCel {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  max-height: 88vh;
+  border-radius: 16px 16px 0 0;
+  box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.18);
+}
+/* Topo de altura zero: o × fica preso no canto enquanto a gaveta rola */
+.gavetaTopo {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  height: 0;
+  display: flex;
+  justify-content: flex-end;
+}
+.gavetaAlca {
+  position: absolute;
+  left: 50%;
+  top: 8px;
+  width: 40px;
+  height: 4px;
+  margin-left: -20px;
+  border-radius: 2px;
+  background: #d1d5db;
+}
+.gavetaFechar {
   flex: none;
+  width: 44px;
+  height: 44px;
+  margin: 6px 8px 0 0;
+  border: none;
+  border-radius: 22px;
+  background: #f3f4f6;
+  color: #374151;
+  font-size: 1.4rem;
+  cursor: pointer;
+}
+.gavetaConteudo {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  position: sticky;
-  top: 12px;
-  align-self: flex-start;
-  max-height: calc(100vh - 24px);
-  overflow-y: auto;
-  padding-bottom: 60px; /* não fica atrás da legenda fixa do rodapé */
+  padding: 20px 14px 28px;
 }
-.coluna .grupoLista {
+/* Dentro da gaveta os cartões não precisam de moldura; o título abre espaço para o × */
+.gavetaConteudo .cartao {
+  border: none;
+  padding: 0 2px;
+}
+.gavetaConteudo .linhaTitulo {
+  padding-right: 54px;
+}
+.gavetaConteudo .cartaoReq {
+  background: #f9fafb;
+  scroll-margin-top: 64px;
+}
+.gavetaConteudo .grupoLista {
   grid-template-columns: 1fr;
 }

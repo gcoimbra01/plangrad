@@ -1,7 +1,9 @@
 // CartoesHistorico.js — cartão de optativas e cartão "Outros requisitos" da aba
-// Histórico (rascunho aprovado em 04/12: https://claude.ai/artifact/7k3SV4HEf5zBCfF5nnkGXG).
+// Histórico, dentro de uma gaveta (opção A do rascunho, escolhida em 04/12:
+// https://claude.ai/artifact/7k3SV4HEf5zBCfF5nnkGXG, seção 4).
 // A lógica (classificar, contar, buscar) fica em optativas.js; aqui só a tela.
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import s from "./CartoesHistorico.module.css";
 import {
   HORAS_POR_CREDITO,
@@ -443,11 +445,100 @@ export function OutrosRequisitos({ db, classif, feitas, onAlternar }) {
   );
 }
 
-// Coluna fixa ao lado do mapa de fases (PC): fica à vista enquanto o mapa rola
-export function ColunaOptativas({ children }) {
+// Gaveta das optativas (aba Histórico). Fechada, mostra só a alça com as horas:
+// no PC, presa na borda direita da tela; no celular, uma barra embaixo, acima
+// da legenda. Aberta: no PC, uma gaveta que vem da direita; no celular, uma
+// tela que sobe de baixo. As duas vão para o <body> (portal), como a folha do
+// "Falta", para ficar acima do cabeçalho fixo e da legenda.
+// foco: "optativas" | "requisitos" (o painel "Falta" abre direto no cartão certo).
+export function GavetaOptativas({ contagem, mobile, aberta, foco, onAbrir, onFechar, children }) {
+  const painel = useRef(null);
+  const alca = useRef(null);
+  const estavaAberta = useRef(false);
+  // Em ref: o pai recria a função a cada render, e o efeito abaixo não pode
+  // rodar de novo por isso (roubaria o foco do campo de busca a cada marcação)
+  const fechar = useRef(onFechar);
+  fechar.current = onFechar;
+
+  useEffect(() => {
+    if (!aberta) {
+      // Fechou: o foco volta para a alça (teclado e leitor de tela não se perdem)
+      if (estavaAberta.current && alca.current) alca.current.focus();
+      estavaAberta.current = false;
+      return;
+    }
+    estavaAberta.current = true;
+    const el = painel.current;
+    if (el) {
+      const alvo = foco === "requisitos" ? el.querySelector("[data-cartao-requisitos]") : null;
+      if (alvo && alvo.scrollIntoView) alvo.scrollIntoView({ block: "start" });
+      el.focus();
+    }
+    const tecla = (e) => e.key === "Escape" && fechar.current();
+    document.addEventListener("keydown", tecla);
+    return () => document.removeEventListener("keydown", tecla);
+  }, [aberta, foco]);
+
+  const { total, alvo } = contagem;
+  const pct = alvo > 0 ? Math.min(100, (total / alvo) * 100) : 0;
+  const rotulo = `Optativas: ${total} de ${alvo} horas. Abrir`;
+
   return (
-    <aside className={s.coluna} aria-label="Optativas e outros requisitos" data-coluna-optativas>
-      {children}
-    </aside>
+    <>
+      {!aberta && (
+        <button
+          ref={alca}
+          type="button"
+          className={mobile ? s.alcaCel : s.alcaPc}
+          onClick={onAbrir}
+          aria-label={rotulo}
+          aria-haspopup="dialog"
+          data-abrir-optativas
+        >
+          {mobile ? (
+            <>
+              <strong className={s.alcaTitulo}>Optativas</strong>
+              <span className={s.alcaBarra} aria-hidden="true">
+                <span style={{ width: `${pct}%` }} />
+              </span>
+              <span className={s.alcaHoras}>
+                {total} de {alvo}h
+              </span>
+              <span aria-hidden="true" className={s.alcaSeta}>
+                ▲
+              </span>
+            </>
+          ) : (
+            <>
+              <span aria-hidden="true">‹</span> <strong>Optativas</strong> · {total} de {alvo}h
+            </>
+          )}
+        </button>
+      )}
+      {aberta &&
+        createPortal(
+          <>
+            <div className={s.fundoGaveta} onClick={onFechar} aria-hidden="true" />
+            <section
+              ref={painel}
+              tabIndex={-1}
+              role="dialog"
+              aria-modal="true"
+              aria-label="Optativas e outros requisitos"
+              className={mobile ? s.gavetaCel : s.gavetaPc}
+              data-gaveta-optativas
+            >
+              <div className={s.gavetaTopo}>
+                {mobile && <span className={s.gavetaAlca} aria-hidden="true" />}
+                <button type="button" className={s.gavetaFechar} onClick={onFechar} aria-label="Fechar as optativas">
+                  ×
+                </button>
+              </div>
+              <div className={s.gavetaConteudo}>{children}</div>
+            </section>
+          </>,
+          document.body
+        )}
+    </>
   );
 }

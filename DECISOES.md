@@ -2,6 +2,13 @@
 
 Uma ou duas linhas por decisão, com data. As mais novas ficam no topo. O detalhe técnico fica no PR ou na issue citada.
 
+## 2026-12-04 (tarde) — Cabeçalho, faixa "Falta" e optativas em gaveta
+
+- **Cabeçalho mais forte, faixa "Falta" discreta:** na 1ª versão a faixa (caixa azul) chamava mais atenção que o cabeçalho. Agora o cabeçalho tem o ícone do site antes do curso (ideia do Gabriel), título e abas maiores, e no celular as abas viram uma barra de 5 botões; a faixa virou uma linha de texto, com menos espaço em cima e embaixo.
+- **Sem o aviso verde depois de importar o histórico:** a conferência já mostra o que vai ser marcado. No PC, instrução e importação lado a lado.
+- **Optativas saem do cartão/coluna e vão para uma gaveta (opção A do rascunho, seção 4):** alça fixa com as horas (borda direita no PC, barra embaixo no celular), que abre a gaveta com optativas e outros requisitos. A favor: o mapa de fases ganha a largura toda no PC. Risco: a alça passar despercebida; a linha "optativas" do painel "Falta" também abre a gaveta, e o evento `optativas_abertas` (origem alça/faixa) vai dizer se a alça é achada.
+- **Optativas no Planejar ficam para depois** (Gabriel), usando a mesma gaveta com "Planejar" no lugar de "Já fiz".
+
 ## 2026-12-04 — Entrega 2: optativas no ar e próximas decisões
 
 - **Optativas no Histórico aprovadas e no ar** (PR #56). Matéria de fora da lista: **opção A** do rascunho (uma busca só, em dois blocos, "Da lista do seu curso" e "De outros cursos", com títulos maiores a pedido do Gabriel; "Informar nome e horas" quando não acha). No PC, coluna fixa mais estreita (300 px).

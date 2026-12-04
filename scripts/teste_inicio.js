@@ -73,6 +73,12 @@ const ok = (cond, msg) => { console.log((cond ? "PASS" : "FAIL") + " - " + msg);
     ok(titulo(doc).includes("Ciências da Computação") && titulo(doc).includes("currículo 2027.1"),
       `depois de começar: cabeçalho com curso e currículo ("${titulo(doc).trim()}")`);
     ok(botao(doc, "1. Histórico").getAttribute("aria-current") === "page", "depois de começar: abre no Histórico");
+    const icone = doc.querySelector("h1").previousElementSibling;
+    ok(icone && icone.tagName.toLowerCase() === "svg" && icone.getAttribute("aria-hidden") === "true" && icone.querySelectorAll("rect").length === 13,
+      "cabeçalho: o ícone do site (P de grade, 13 quadrados) antes do nome do curso, escondido do leitor de tela");
+    const aba = botao(doc, "2. Planejar");
+    ok(aba.textContent === "2. Planejar" && aba.children.length === 3 && aba.children[0].textContent === "2" && aba.children[2].textContent === "Planejar",
+      "cabeçalho: cada aba continua \"N. Nome\" para quem lê, com número e nome separados (no celular, um em cima do outro)");
     ok(texto(doc).includes("INE5801"), "Histórico mostra as matérias do currículo 2027.1");
     const s = salvo(w);
     ok(s && s.key === "cco_2027" && s.situacao === "ok" && s.faixa === "em 2027.1 ou depois", "escolha salva no navegador");

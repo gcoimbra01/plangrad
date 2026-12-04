@@ -1,25 +1,32 @@
 /* "O que falta para se formar": faixa nas abas, painel e seção do Relatório */
 
 /* ---------- Faixa ---------- */
+/* Discreta de propósito: uma linha de texto embaixo das abas, sem caixa.
+   Quem manda no topo é o cabeçalho (curso e abas). */
 .faixaRaiz {
   position: relative;
-  margin-top: 10px;
+  margin-top: 8px;
 }
 .faixa {
-  width: 100%;
-  min-height: 44px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 6px 14px;
-  border: 1px solid #bfdbfe;
-  border-radius: 8px;
-  background: #eff6ff;
-  color: #1e3a8a;
+  display: inline-flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  column-gap: 10px;
+  row-gap: 2px;
+  max-width: 100%;
+  min-height: 36px;
+  padding: 4px 2px;
+  border: none;
+  border-radius: 6px;
+  background: none;
+  color: #4b5563;
   font-size: 0.85rem;
   font-family: inherit;
   text-align: left;
   cursor: pointer;
+}
+.faixa:hover .faixaAcao {
+  text-decoration: underline;
 }
 .faixa:focus-visible,
 .linhaBotao:focus-visible,
@@ -28,20 +35,29 @@
   outline-offset: 2px;
 }
 .faixaTexto {
-  flex: 1;
   min-width: 0;
-  line-height: 1.35;
+  line-height: 1.4;
+}
+.faixaRotulo {
+  font-weight: 600;
+  color: #374151;
 }
 .faixaAcao {
   white-space: nowrap;
   font-weight: 600;
-  font-size: 0.8rem;
+  color: #1e3a8a;
+}
+@media (max-width: 760px) {
+  .faixa {
+    min-height: 44px;
+    font-size: 0.8rem;
+  }
 }
 
-/* PC: painel embaixo da faixa, à direita */
+/* PC: painel embaixo da faixa, alinhado com o texto */
 .painel {
   position: absolute;
-  right: 0;
+  left: 0;
   top: calc(100% + 6px);
   width: 420px;
   max-width: calc(100vw - 32px);

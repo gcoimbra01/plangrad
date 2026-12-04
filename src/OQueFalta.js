@@ -121,11 +121,11 @@ export function FaixaFalta({ falta, linhas, esp, semestres, mobile, onIr, onAbri
     <div className={s.faixaRaiz} ref={raiz} data-faixa-falta>
       <button type="button" className={s.faixa} aria-expanded={aberto} aria-controls="painel-falta" onClick={alternar}>
         <span className={s.faixaTexto}>
-          <strong>{falta.tudoCalculadoFeito ? "" : "Falta para se formar: "}</strong>
+          {!falta.tudoCalculadoFeito && <span className={s.faixaRotulo}>Falta para se formar: </span>}
           {textoFaixa(falta)}
         </span>
         <span className={s.faixaAcao}>
-          {mobile ? "" : aberto ? "Fechar" : "Ver detalhes"} <span aria-hidden="true">{aberto ? "▲" : "▼"}</span>
+          {aberto ? "Fechar" : "Ver detalhes"} <span aria-hidden="true">{aberto ? "▲" : "›"}</span>
         </span>
       </button>
       {aberto && !mobile && painel}

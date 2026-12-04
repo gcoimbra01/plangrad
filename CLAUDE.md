@@ -42,7 +42,7 @@ App React (Create React App) que lê os currículos oficiais do CAGR (PDF), deix
 - **Dados pessoais:** o repositório é público. **Nunca** colocar histórico, notas ou dados reais de aluno em código, testes, issues ou PRs: testes só com dados inventados. Documento pessoal enviado pelo Gabriel serve só para entender o formato e não é guardado.
 - **Decisões:** uma ou duas linhas com data no `DECISOES.md`.
 - **Mensagens para o Gabriel:** em português simples, dizendo o que mudou e o que testar, **sem depender de números de issue/PR** (eles o confundem). Ele aprova o merge com uma frase ("pode fazer o merge"). Ele usa ditado por voz: "dar margem" = "dar merge".
-- **Rascunhos visuais:** canvas de Design no claude.ai do Gabriel (privados). Página inicial: https://claude.ai/artifact/7RhNsEiT97L9xKApJyMLaV · importação: https://claude.ai/artifact/BBCbvZ24CEUeXMUBuGumTz. Exemplos sempre inventados, nunca parecidos com o histórico dele.
+- **Rascunhos visuais:** canvas de Design no claude.ai do Gabriel (privados). Página inicial: https://claude.ai/artifact/7RhNsEiT97L9xKApJyMLaV · importação: https://claude.ai/artifact/BBCbvZ24CEUeXMUBuGumTz · ícone: https://claude.ai/artifact/V9jRHTj8FDse3eVKBvWQWv. Exemplos sempre inventados, nunca parecidos com o histórico dele.
 - **Ajuste pequeno de tela já aprovada** (texto, tamanho, destaque) pode ir direto para o link de teste, que serve de rascunho.
 - **Estilo (CSS):** migração **gradual** para CSS Modules (`Componente.module.css`). Componente novo ou mexido migra **inteiro**: estilo inline sempre ganha do CSS, e misturar os dois no mesmo elemento gera conflito. O resto continua inline até ser mexido. Testado em 02/12: funciona no CRA, no esbuild do preview e no Vite.
 - **Repositórios:** hoje se trabalha no público (`plangrad`). O privado (`plangrad-dev`) está parado em 14/07 e fica guardado. Com o site em uso pleno (2027.1), a ideia é copiar a `main` para o privado, ligar a Vercel ao privado e deixar o público como vitrine, atualizado a cada lançamento.
@@ -72,6 +72,7 @@ App React (Create React App) que lê os currículos oficiais do CAGR (PDF), deix
 | `node scripts/teste_rastreio.js` | 28 asserções da lógica pura dos eventos (`src/rastreio.js`) |
 | `node scripts/teste_eventos.js` | 28 asserções jsdom do funil de eventos com um PostHog falso (gera um bundle próprio com o esbuild) |
 | `node scripts/teste_inicio.js` | 42 asserções jsdom da página inicial contra `preview/bundle.js` (1ª visita, faixas, volta ao site, currículo que falta, Produção antes de 2023.1) |
+| `node scripts/teste_icones.js` | 40 asserções do ícone do site: links do `public/index.html` apontam para arquivos que existem, tamanhos do ICO e dos PNGs, manifest, SVG só com formas (sem fonte nem emoji) |
 | Regenerar preview | `npx esbuild src/index.js --bundle --loader:.js=jsx --jsx=automatic --minify --define:process.env.NODE_ENV='"production"' --define:process.env.REACT_APP_PUBLIC_POSTHOG_KEY='""' --define:process.env.REACT_APP_PUBLIC_POSTHOG_HOST='""' --external:pdfjs-dist --log-override:empty-import-meta=silent --outfile=preview/bundle.js` |
 
 - O jsdom não está no `package.json`. Instale à parte e aponte o `NODE_PATH` para ele.
@@ -105,6 +106,7 @@ App React (Create React App) que lê os currículos oficiais do CAGR (PDF), deix
 | `scripts/gerar_db_v3.js` | Parser dos PDFs do CAGR (pdf2json com coordenadas x,y; calibra as colunas pelo cabeçalho). `CURSOS_CONFIG` lista os cursos |
 | `scripts/merge_db.js` | JSON → `database.js` (gera os CENTROS) |
 | `public/curriculos/` | PDFs-fonte + `baixar_curriculos_ctc.html` (links do CAGR para baixar de novo) |
+| `public/favicon.svg` e cia. | Ícone "P de grade" (B3 do canvas do ícone). O `favicon.svg` é o desenho-mestre, alinhado ao pixel em 32 px. O `favicon.ico` (16/32/48) é a reserva para Safari e buscadores; o 16 e o 32 são desenhados à mão no pixel. `apple-touch-icon.png` (180) e `icon-maskable-512.png` são de fundo inteiro, sem cantos, com o P dentro da zona segura (o iOS e o Android arredondam). `icon-192/512.png` e `manifest.webmanifest` (sem `display`: o site continua abrindo no navegador). Para mudar: redesenhar o SVG e gerar de novo os PNGs e o ICO |
 
 Scripts obsoletos: `gerar_db.js`, `gerar_db_v2.js`, `leitor_pdf.js`, `debug_pdf.js`, `coletor_curriculos.js`.
 
@@ -185,6 +187,7 @@ A **Entrega 1 está fechada** (02/12/2026): tudo no ar, cada item testado pelo G
   - Buscas tolerantes (PR #41) e, na Grade, matéria do currículo do aluno primeiro e marcada, com créditos (PR #43).
   - Importar o histórico pelo PDF do CAGR, atalho opcional numa área pontilhada "Opcional" (PR #45). Conferido em produção: o worker do pdf.js sai como `application/javascript`.
   - Botão "Marcar a fase inteira" no Histórico (PR #48).
+- **Fora das entregas:** ícone do site, o "P de grade" (no lugar do emoji 🎓), com ícone da tela inicial no celular.
 - **Antes:** Grade e sugestão consertadas depois da mudança de formato do MatrUFSC (PR #1).
 
 ### Pendências e o que monitorar

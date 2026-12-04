@@ -295,8 +295,13 @@ ok(
   const espDe = (k) =>
     S.espCredDoCurso(CURSOS[k].disciplinas || [], CURSOS[k].limites || {});
 
-  // prod_mecanica: 234 cr obrig + ceil(270/18)=15 opt = 249 / 10 fases = 24,9 -> 25
-  ok(espDe("prod_mecanica") === 25, "Esp: prod_mecanica = 25 (234 obrig + 15 opt / 10 fases)");
+  // prod_mecanica: 234 cr obrig + ceil(126/18)=7 opt = 241 / 10 fases = 24,1 -> 25 (126h do texto do PDF, 04/12)
+  ok(espDe("prod_mecanica") === 25, "Esp: prod_mecanica = 25 (234 obrig + 7 opt / 10 fases)");
+  // Cargas corrigidas em 04/12 (texto do PDF no lugar do padrão 288):
+  // materiais: 206 + ceil(474/18)=27 = 233 / 10 = 23,3 -> 24 (era 23)
+  ok(espDe("materiais") === 24, "Esp: materiais = 24 com 474h de optativas (era 23 com o padrão 288)");
+  // prod_civil: 235 + ceil(108/18)=6 = 241 / 10 = 24,1 -> 25 (era 26)
+  ok(espDe("prod_civil") === 25, "Esp: prod_civil = 25 com 108h de optativas (era 26 com o padrão 288)");
   // cco: 176 cr obrig + ceil(432/18)=24 opt = 200 / 8 fases = 25,0 -> 25
   ok(espDe("cco") === 25, "Esp: cco = 25 (176 obrig + 24 opt / 8 fases)");
   // mec_novo: 220 cr obrig + ceil(288/18)=16 opt = 236 / 10 fases = 23,6 -> 24

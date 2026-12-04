@@ -159,8 +159,8 @@ for (const [key, curso] of Object.entries(CURSOS)) {
   }
   const lista = (f) => (fonte[f] || []).sort().join(",");
   ok(
-    lista("texto") === "materiais,prod_civil,prod_eletrica,prod_mecanica",
-    `carga de optativas tirada do texto do PDF só nos 4 conhecidos (achei: ${lista("texto")})`
+    lista("texto") === "automacao,materiais,prod_civil,prod_eletrica,prod_mecanica",
+    `carga de optativas tirada do texto do PDF só nos 5 conhecidos (achei: ${lista("texto")})`
   );
   ok(
     lista("padrao") === "cco_2027,civil_2027,sin_2027",
@@ -174,6 +174,7 @@ for (const [key, curso] of Object.entries(CURSOS)) {
   ok(carga("prod_eletrica") === 198, "prod_eletrica: 198h (texto; antes ficava no padrão 288)");
   ok(carga("prod_mecanica") === 126, "prod_mecanica: 126h (texto vence a capa, que diz 270)");
   ok(carga("cco") === 432, "cco: continua 432h da capa (a regra do texto depende do ano de entrada; fica para a tabela de regras)");
+  ok(carga("automacao") === 468, "automacao: 468h (432 profissionalizantes + 36 livres, pelas regras do PDF; a capa diz 432)");
 
   // Prova de que o texto está certo nas três Produções de 2007.1: obrigatórias + optativas
   // dão exatamente a "Carga Horária Obrigatória: UFSC: 4338 H/A" da capa dos três PDFs.
@@ -201,6 +202,25 @@ for (const [key, curso] of Object.entries(CURSOS)) {
   ok(r.cargaOptativas === 288 && r.fonteCargaOptativas === "padrao" && r.avisos.length === 1, "sem capa e sem trecho: padrão 288, com aviso");
   r = rodar(162, undefined, []);
   ok(r.cargaOptativas === 162 && r.fonteCargaOptativas === "capa" && r.avisos.length === 0, "curso sem regra: vale a capa, sem aviso");
+}
+
+// 11. Regra do que conta como optativa (curso.regras.optativas), vinda de regras_curriculos.js
+{
+  const livre = (k) => (CURSOS[k].regras && CURSOS[k].regras.optativas || {}).livre;
+  ok(Object.keys(CURSOS).every((k) => ["permitido", "proibido", "nao_informado"].includes(livre(k))), "todo currículo diz se matéria de outro curso conta");
+  const com = (v) => Object.keys(CURSOS).filter((k) => livre(k) === v).sort().join(",");
+  ok(com("proibido") === "civil,mec_novo", `proíbem matéria de outro curso: civil e mec_novo (achei ${com("proibido")})`);
+  ok(com("nao_informado") === "arq,cco_2027,civil_2027,eletronica,prod_civil,prod_eletrica,prod_mecanica,sin_2027",
+    `não dizem nada: 8 currículos (achei ${com("nao_informado")})`);
+  ok(Object.values(CURSOS).every((c) => !("trecho" in c.regras.optativas) && !("nota" in c.regras.optativas)), "trecho e nota ficam fora do database (só o que a tela usa)");
+  const { aplicarRegraOptativas } = require("./gerar_db_v3");
+  const regra = { optativas: { livre: "permitido", livreMax: 72, trecho: "as demais 72horas-aula podem ser de livre escolha", nota: "x" } };
+  let r = aplicarRegraOptativas(regra, ["blá", "as demais 72horas-aula  podem ser de LIVRE escolha dentre"], []);
+  ok(r.livre === "permitido" && r.livreMax === 72 && !r.trecho && !r.nota, "regra de optativas com trecho achado: vale, sem trecho nem nota");
+  const avisos = [];
+  r = aplicarRegraOptativas(regra, ["as demais 54horas-aula podem ser de livre escolha"], avisos);
+  ok(r.livre === "nao_informado" && avisos.length === 1, "trecho sumiu do PDF: vira não informado, com aviso");
+  ok(aplicarRegraOptativas(undefined, [], []).livre === "nao_informado", "curso sem regra: não informado");
 }
 
 console.log(falhas === 0 ? "\nTODOS OS TESTES PASSARAM" : "\n" + falhas + " FALHAS");

@@ -12,6 +12,16 @@
 // Por quê: nesses cursos a capa não traz o número, ou traz um que o resto do
 // PDF desmente (ver as notas). Levantamento de 04/12/2026.
 //
+// optativas: o que conta como optativa, para o cartão de optativas do Histórico.
+//   livre: "permitido" (matéria de qualquer curso da UFSC conta) | "proibido".
+//          Sem regra aqui = "nao_informado": o PDF não diz; o site deixa marcar
+//          e avisa para confirmar com a coordenação.
+//   livreMax: horas-aula máximas de matéria de outro curso (sem = até a carga toda).
+//   rolMin: horas-aula mínimas da lista do curso (sem = carga − livreMax).
+//   confirmar: true quando o próprio PDF deixa dúvida; aviso: a frase curta que o
+//   site mostra ao aluno nesse caso (com "Confirme com a coordenação.").
+//   nota: o porquê, para quem lê o código (não vai para o site).
+//
 // Fora daqui de propósito: Ciências da Computação 2007.1. O texto fala em
 // "mínimo de 288" de optativas, mas dentro de um bloco de 432h-a (quem entrou
 // até 2018.2) ou 672h-a (a partir de 2019.1) que soma optativas,
@@ -26,6 +36,11 @@ module.exports = {
       nota:
         "A capa não informa. O resumo de carga horária do próprio PDF repete 474. " +
         "Exceção da mesma portaria: quem foi aprovado em MTM3100 (Pré-Cálculo) precisa de 402h-a.",
+    },
+    optativas: {
+      livre: "permitido",
+      trecho: "de disciplinas optativas dentre as oferecidas pelos cursos de graduação da UFSC",
+      nota: "Vale qualquer matéria de graduação da UFSC; a lista do curso é só sugestão.",
     },
   },
   prod_civil: {
@@ -54,6 +69,117 @@ module.exports = {
         "CONFLITO: a capa diz 270 H/A. Vale o texto, porque bate com as vagas de optativa nas fases " +
         "(72h na 8ª + 54h na 10ª) e com o total da capa: 234 créditos obrigatórios × 18 + 126 = 4338h-a. " +
         "Confirmar com a coordenação quando possível.",
+    },
+  },
+
+  // ---------- Só a regra de optativas (a carga vem da capa) ----------
+  mec_novo: {
+    optativas: {
+      livre: "proibido",
+      trecho: "Disciplinas de outros cursos da UFSC não serão consideradas no cálculo da carga de optativas",
+      nota: "Matéria de outro curso da UFSC não conta (Portaria 139/2024).",
+    },
+  },
+  mec_antigo: {
+    optativas: {
+      livre: "permitido",
+      livreMax: 108,
+      trecho: "máximo 108 a de disciplinas Extracurso (EX), de livre escolha",
+      nota: "Até 108h de matérias de outros cursos (Portaria 298/2013).",
+    },
+  },
+  prod_plena: {
+    optativas: {
+      livre: "permitido",
+      livreMax: 108,
+      confirmar: true,
+      aviso: "Não está claro se as 108h de outros cursos ainda valem.",
+      trecho: "pode ser cursada em disciplinas extracurriculares de qualquer departamento",
+      nota:
+        "O PDF diz 378h de optativas no resumo mais recente (Portaria 109/2025), mas um parágrafo da " +
+        "Portaria 045/2024 fala em 432h, com 108h de qualquer departamento. Não está claro se as 108h " +
+        "livres continuam valendo: o site deixa marcar e pede para confirmar com a coordenação.",
+    },
+  },
+  civil: {
+    optativas: {
+      livre: "proibido",
+      trecho: "deverão cumprir 432h-a em disciplinas pertencentes ao rol de Disciplinas Optativas",
+      nota: "As 432h são da lista do curso (até 54h podem ser atividades complementares).",
+    },
+  },
+  cco: {
+    optativas: {
+      livre: "permitido",
+      livreMax: 144,
+      trecho: "extracurriculares ( com carga horária máxima limitada a 144 horas-aula)",
+      nota:
+        "Até 144h de matérias de outros cursos para quem entrou até 2018.2; quem entrou a partir de " +
+        "2019.1 pode até 348h (Portaria 076/2022). O site usa o limite menor.",
+    },
+  },
+  sanitaria: {
+    optativas: {
+      livre: "permitido",
+      livreMax: 54,
+      rolMin: 108,
+      trecho: "as demais 54h-a podem ser de livre escolha dentro as disciplinas oferecidas na UFSC",
+      nota: "Pelo menos 108h da lista do curso; até 54h de outros cursos (Portaria 343/2018).",
+    },
+  },
+  alimentos: {
+    optativas: {
+      livre: "permitido",
+      livreMax: 54,
+      trecho: "das quais 54 horas-aula podem ser de livre escolha",
+      nota: "Até 54h de matérias de outros cursos.",
+    },
+  },
+  quimica: {
+    optativas: {
+      livre: "permitido",
+      livreMax: 54,
+      rolMin: 162,
+      trecho: "no mínimo 162 horas-aula devem ser do rol definido na matriz curricular e as demais 54 horas-aula podem",
+      nota: "Pelo menos 162h da lista do curso; até 54h de outros cursos (Portaria 171/2011).",
+    },
+  },
+  automacao: {
+    cargaOptativas: {
+      valor: 468,
+      trecho: "O estudante deverá cumprir 468h-a (390 horas) em disciplinas optativas",
+      nota:
+        "A capa diz 432 H/A, que são só as optativas profissionalizantes. As regras de integralização " +
+        "do próprio PDF somam 468h-a: 432h profissionalizantes + 36h livres.",
+    },
+    optativas: {
+      livre: "permitido",
+      livreMax: 36,
+      rolMin: 432,
+      trecho:
+        "36h-a deverão ser cursadas em disciplinas optativas livres do rol de optativas do currículo ou " +
+        "atividades complementares ou qualquer disciplina da UFSC",
+      nota: "432h de optativas profissionalizantes + 36h livres (qualquer matéria da UFSC ou atividades complementares).",
+    },
+  },
+  eletrica: {
+    optativas: {
+      livre: "permitido",
+      livreMax: 144,
+      rolMin: 288,
+      trecho: "As demais 144 horas-aula podem ser de livre escolha dentre as disciplinas",
+      nota:
+        "Pelo menos 288h em 4 das 6 áreas de especialização; até 144h de outros cursos, que podem ser " +
+        "trocadas por atividades complementares (Portaria 347/2014).",
+    },
+  },
+  sin: {
+    optativas: {
+      livre: "permitido",
+      livreMax: 72,
+      rolMin: 216,
+      trecho: "as demais 72horas-aula podem ser de livre escolha dentre as disciplinas oferecidas pela UFSC",
+      nota: "Pelo menos 216h da lista do curso; até 72h de outros cursos.",
     },
   },
 };

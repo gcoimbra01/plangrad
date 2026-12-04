@@ -23,6 +23,7 @@ export const EVENTOS = {
   HISTORICO_IMPORTADO: "historico_importado", // marcou o histórico pelo PDF do CAGR (só contagens)
   HISTORICO_IMPORTACAO_ERRO: "historico_importacao_erro", // o PDF não deu certo (qual erro)
   FASE_INTEIRA: "fase_marcada_inteira", // botão "marcar/desmarcar a fase inteira" no Histórico
+  OPTATIVA_MARCADA: "optativa_marcada", // cartão de optativas: origem lista | equivalente | outro_curso | manual | pos
 };
 
 // Nomes das abas como aparecem no site (o `mode` interno do App.js é outro)

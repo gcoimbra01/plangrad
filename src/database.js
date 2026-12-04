@@ -15,6 +15,11 @@ export const CURSOS = {
       "horasTCC": 126,
       "fonteCargaOptativas": "capa"
     },
+    "regras": {
+      "optativas": {
+        "livre": "proibido"
+      }
+    },
     "disciplinas": [
       {
         "id": "EGR5213",
@@ -2351,6 +2356,12 @@ export const CURSOS = {
       "horasEstagio": 324,
       "horasTCC": 126,
       "fonteCargaOptativas": "capa"
+    },
+    "regras": {
+      "optativas": {
+        "livre": "permitido",
+        "livreMax": 108
+      }
     },
     "disciplinas": [
       {
@@ -5947,6 +5958,14 @@ export const CURSOS = {
       "horasTCC": 126,
       "fonteCargaOptativas": "capa"
     },
+    "regras": {
+      "optativas": {
+        "livre": "permitido",
+        "livreMax": 108,
+        "confirmar": true,
+        "aviso": "Não está claro se as 108h de outros cursos ainda valem."
+      }
+    },
     "disciplinas": [
       {
         "id": "EGR5213",
@@ -7311,6 +7330,11 @@ export const CURSOS = {
       "horasEstagio": 540,
       "horasTCC": 126,
       "fonteCargaOptativas": "capa"
+    },
+    "regras": {
+      "optativas": {
+        "livre": "proibido"
+      }
     },
     "disciplinas": [
       {
@@ -9080,6 +9104,13 @@ export const CURSOS = {
       "horasEstagio": 360,
       "horasTCC": 126,
       "fonteCargaOptativas": "capa"
+    },
+    "regras": {
+      "optativas": {
+        "livre": "permitido",
+        "livreMax": 144,
+        "rolMin": 288
+      }
     },
     "disciplinas": [
       {
@@ -12030,6 +12061,11 @@ export const CURSOS = {
       "horasTCC": 126,
       "fonteCargaOptativas": "capa"
     },
+    "regras": {
+      "optativas": {
+        "livre": "nao_informado"
+      }
+    },
     "disciplinas": [
       {
         "id": "ARQ2101",
@@ -13437,6 +13473,12 @@ export const CURSOS = {
       "horasEstagio": 324,
       "horasTCC": 126,
       "fonteCargaOptativas": "capa"
+    },
+    "regras": {
+      "optativas": {
+        "livre": "permitido",
+        "livreMax": 144
+      }
     },
     "disciplinas": [
       {
@@ -14931,6 +14973,13 @@ export const CURSOS = {
       "horasEstagio": 360,
       "horasTCC": 126,
       "fonteCargaOptativas": "capa"
+    },
+    "regras": {
+      "optativas": {
+        "livre": "permitido",
+        "livreMax": 54,
+        "rolMin": 108
+      }
     },
     "disciplinas": [
       {
@@ -16811,6 +16860,11 @@ export const CURSOS = {
       "horasEstagio": 324,
       "horasTCC": 126,
       "fonteCargaOptativas": "texto"
+    },
+    "regras": {
+      "optativas": {
+        "livre": "nao_informado"
+      }
     },
     "disciplinas": [
       {
@@ -19519,6 +19573,11 @@ export const CURSOS = {
       "horasTCC": 126,
       "fonteCargaOptativas": "texto"
     },
+    "regras": {
+      "optativas": {
+        "livre": "nao_informado"
+      }
+    },
     "disciplinas": [
       {
         "id": "EGR5619",
@@ -22157,6 +22216,11 @@ export const CURSOS = {
       "horasEstagio": 324,
       "horasTCC": 126,
       "fonteCargaOptativas": "texto"
+    },
+    "regras": {
+      "optativas": {
+        "livre": "nao_informado"
+      }
     },
     "disciplinas": [
       {
@@ -25198,6 +25262,12 @@ export const CURSOS = {
       "horasTCC": 126,
       "fonteCargaOptativas": "capa"
     },
+    "regras": {
+      "optativas": {
+        "livre": "permitido",
+        "livreMax": 54
+      }
+    },
     "disciplinas": [
       {
         "id": "EGR5617",
@@ -26925,6 +26995,13 @@ export const CURSOS = {
       "horasEstagio": 720,
       "horasTCC": 126,
       "fonteCargaOptativas": "capa"
+    },
+    "regras": {
+      "optativas": {
+        "livre": "permitido",
+        "livreMax": 54,
+        "rolMin": 162
+      }
     },
     "disciplinas": [
       {
@@ -28722,10 +28799,17 @@ export const CURSOS = {
     "codigoCurso": "220",
     "curriculo": "20241",
     "limites": {
-      "cargaOptativas": 432,
+      "cargaOptativas": 468,
       "horasEstagio": 324,
       "horasTCC": 126,
-      "fonteCargaOptativas": "capa"
+      "fonteCargaOptativas": "texto"
+    },
+    "regras": {
+      "optativas": {
+        "livre": "permitido",
+        "livreMax": 36,
+        "rolMin": 432
+      }
     },
     "disciplinas": [
       {
@@ -30576,6 +30660,11 @@ export const CURSOS = {
       "horasTCC": 126,
       "fonteCargaOptativas": "capa"
     },
+    "regras": {
+      "optativas": {
+        "livre": "nao_informado"
+      }
+    },
     "disciplinas": [
       {
         "id": "EEL7011",
@@ -32321,6 +32410,11 @@ export const CURSOS = {
       "horasTCC": 126,
       "fonteCargaOptativas": "texto"
     },
+    "regras": {
+      "optativas": {
+        "livre": "permitido"
+      }
+    },
     "disciplinas": [
       {
         "id": "EMC6711",
@@ -33672,6 +33766,13 @@ export const CURSOS = {
       "horasEstagio": 324,
       "horasTCC": 126,
       "fonteCargaOptativas": "capa"
+    },
+    "regras": {
+      "optativas": {
+        "livre": "permitido",
+        "livreMax": 72,
+        "rolMin": 216
+      }
     },
     "disciplinas": [
       {
@@ -35114,6 +35215,11 @@ export const CURSOS = {
       "horasEstagio": 324,
       "horasTCC": 126,
       "fonteCargaOptativas": "padrao"
+    },
+    "regras": {
+      "optativas": {
+        "livre": "nao_informado"
+      }
     },
     "disciplinas": [
       {
@@ -36853,6 +36959,11 @@ export const CURSOS = {
       "horasTCC": 126,
       "fonteCargaOptativas": "padrao"
     },
+    "regras": {
+      "optativas": {
+        "livre": "nao_informado"
+      }
+    },
     "disciplinas": [
       {
         "id": "ECV2101",
@@ -37843,6 +37954,11 @@ export const CURSOS = {
       "horasEstagio": 324,
       "horasTCC": 126,
       "fonteCargaOptativas": "padrao"
+    },
+    "regras": {
+      "optativas": {
+        "livre": "nao_informado"
+      }
     },
     "disciplinas": [
       {

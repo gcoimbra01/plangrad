@@ -1,0 +1,415 @@
+/* Cartão de optativas e cartão "Outros requisitos" da aba Histórico.
+   Cores do site: azul-marinho #1e3a8a, cinza de feita #e5e7eb. */
+
+.cartao,
+.cartaoReq {
+  background: #ffffff;
+  border-radius: 12px;
+  padding: 16px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  box-sizing: border-box;
+  color: #374151;
+  text-align: left;
+}
+.cartao {
+  border: 2px solid #1e3a8a;
+}
+.cartaoReq {
+  border: 1px solid #d1d5db;
+}
+
+.topo,
+.bloco {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.linhaTitulo {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+.titulo {
+  margin: 0;
+  font-size: 1.15rem;
+  color: #1e3a8a;
+}
+.tituloReq {
+  margin: 0;
+  font-size: 1.05rem;
+  color: #111827;
+}
+.placar {
+  font-size: 0.95rem;
+  color: #111827;
+  white-space: nowrap;
+}
+
+.barra {
+  height: 10px;
+  background: #e5e7eb;
+  border-radius: 99px;
+  overflow: hidden;
+  display: flex;
+}
+.barraLista {
+  height: 100%;
+  background: #1e3a8a;
+}
+.barraLivre {
+  height: 100%;
+  background: #60a5fa;
+}
+
+.legenda {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 0.8rem;
+}
+.corLista,
+.corLivre {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  margin-right: 6px;
+  vertical-align: -1px;
+}
+.corLista {
+  background: #1e3a8a;
+}
+.corLivre {
+  background: #60a5fa;
+}
+
+.falta {
+  font-size: 0.85rem;
+  color: #4b5563;
+}
+
+.aviso {
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  background: #fef9c3;
+  border: 1px solid #fde68a;
+  border-radius: 6px;
+  padding: 7px 9px;
+  color: #713f12;
+}
+.nota {
+  margin: 0;
+  font-size: 0.85rem;
+  color: #4b5563;
+}
+
+.rotulo {
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #111827;
+}
+.vazio,
+.dica {
+  font-size: 0.82rem;
+  color: #6b7280;
+}
+
+.textoMateria {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  font-size: 0.88rem;
+  line-height: 1.3;
+}
+.textoMateria strong {
+  font-size: 0.75rem;
+}
+
+.feita {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #e5e7eb;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  padding: 7px 10px;
+  color: #4b5563;
+}
+.etiquetaLivre {
+  color: #2563eb;
+  font-weight: 600;
+}
+
+.campo {
+  height: 44px;
+  border: 1.5px solid #9ca3af;
+  border-radius: 8px;
+  padding: 0 12px;
+  font-size: 15px; /* 16px no celular evita o zoom automático do iOS */
+  box-sizing: border-box;
+  width: 100%;
+  background: #ffffff;
+  color: #111827;
+}
+.campo:focus {
+  outline: 2px solid #1e3a8a;
+  outline-offset: 1px;
+}
+@media (max-width: 760px) {
+  .campo {
+    font-size: 16px;
+  }
+}
+
+.resultados {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+/* Títulos dos dois blocos maiores, para parecerem coisas diferentes (pedido do Gabriel) */
+.secaoLista,
+.secaoOutros {
+  margin: 6px 0 0;
+  font-size: 0.98rem;
+  font-weight: 800;
+  padding-left: 8px;
+  border-left: 4px solid;
+}
+.secaoLista {
+  color: #1e3a8a;
+  border-color: #1e3a8a;
+}
+.secaoOutros {
+  color: #1d4ed8;
+  border-color: #60a5fa;
+  margin-top: 12px;
+}
+.secaoDetalhe {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #4b5563;
+}
+
+.achado {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  padding: 7px 10px;
+}
+.achadoOutro {
+  border-style: dashed;
+  border-color: #93c5fd;
+}
+.vale {
+  font-size: 0.78rem;
+  color: #065f46;
+}
+
+.jaFiz,
+.jaFizContorno,
+.tirar,
+.passo {
+  min-height: 40px;
+  min-width: 44px;
+  padding: 0 12px;
+  border-radius: 6px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+}
+.jaFiz {
+  border: none;
+  background: #1e3a8a;
+  color: #ffffff;
+}
+.jaFizContorno {
+  border: 1.5px solid #1e3a8a;
+  background: #ffffff;
+  color: #1e3a8a;
+}
+.tirar,
+.passo {
+  border: 1px solid #d1d5db;
+  background: #ffffff;
+  color: #4b5563;
+  font-weight: 500;
+}
+.passo {
+  padding: 0;
+  width: 40px;
+  font-size: 1.1rem;
+}
+.passo:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.jaFiz:focus-visible,
+.jaFizContorno:focus-visible,
+.tirar:focus-visible,
+.passo:focus-visible,
+.link:focus-visible,
+.grupoBotao:focus-visible,
+.item:focus-visible,
+.itemFeito:focus-visible {
+  outline: 2px solid #1e3a8a;
+  outline-offset: 2px;
+}
+
+.link {
+  align-self: flex-start;
+  background: none;
+  border: none;
+  padding: 6px 0;
+  min-height: 36px;
+  color: #1e3a8a;
+  font-size: 0.88rem;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.manual {
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: #f9fafb;
+}
+.campoRotulo {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.82rem;
+}
+.acoesManual {
+  display: flex;
+  gap: 8px;
+}
+
+.grupo {
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  overflow: hidden;
+}
+.grupoBotao {
+  width: 100%;
+  min-height: 44px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border: none;
+  background: #f9fafb;
+  font-size: 0.88rem;
+  color: #111827;
+  cursor: pointer;
+  text-align: left;
+  font-family: inherit;
+}
+.grupoConta {
+  color: #6b7280;
+  font-size: 0.8rem;
+  font-weight: 400;
+}
+.grupoLista {
+  padding: 8px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 6px;
+}
+
+.item,
+.itemFeito {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  text-align: left;
+  padding: 7px 8px;
+  border-radius: 6px;
+  cursor: pointer;
+  min-height: 44px;
+  font-family: inherit;
+  font-size: 0.82rem;
+  line-height: 1.25;
+  border: 1px solid #d1d5db;
+}
+.item strong,
+.itemFeito strong {
+  font-size: 0.72rem;
+}
+.item {
+  background: #ffffff;
+  color: #111827;
+}
+.itemFeito {
+  background: #e5e7eb;
+  color: #4b5563;
+}
+
+.contador {
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 8px 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.contagem {
+  min-width: 18px;
+  text-align: center;
+  font-size: 1rem;
+}
+
+.reqLinha {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  border-bottom: 1px solid #f3f4f6;
+  padding-bottom: 6px;
+}
+.reqFeito,
+.reqPendente {
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+.reqFeito {
+  color: #065f46;
+  font-weight: 700;
+}
+.reqPendente {
+  color: #6b7280;
+}
+
+/* Coluna fixa ao lado das fases (PC) */
+.coluna {
+  width: 300px;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  position: sticky;
+  top: 12px;
+  align-self: flex-start;
+  max-height: calc(100vh - 24px);
+  overflow-y: auto;
+  padding-bottom: 60px; /* não fica atrás da legenda fixa do rodapé */
+}
+.coluna .grupoLista {
+  grid-template-columns: 1fr;
+}

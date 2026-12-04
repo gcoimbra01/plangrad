@@ -26,6 +26,8 @@ import { formatarCurriculo, itemDaChave, lerEscolhaSalva, salvarEscolha } from "
 import { useImportacao, ZonaImportar, PainelImportacao, AvisoImportado } from "./ImportarHistorico";
 import { juntarFeitas } from "./importacao";
 import MarcarFase from "./MarcarFase";
+import { CartaoOptativas, ColunaOptativas, OutrosRequisitos } from "./CartoesHistorico";
+import { classificarOptativas, contarOptativas, lerLivres, regraOptativas } from "./optativas";
 
 const FASES = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
 
@@ -85,6 +87,7 @@ function Planejador({
   curriculo,
   db,
   limites,
+  regras,
   espCred,
   escolha,
   abaInicial,
@@ -169,6 +172,29 @@ function Planejador({
     localStorage.setItem(`ufsc_${cursoKey}_plan`, JSON.stringify(plan));
   }, [done, plan, cursoKey]);
 
+  // Optativas de outros cursos (as de fora da lista do currículo): ficam à
+  // parte do `done`, que só guarda códigos do currículo. ufsc_<curso>_livres
+  const [livres, setLivres] = useState(() => lerLivres(cursoKey));
+  useEffect(() => {
+    if (livres.length > 0) localStorage.setItem(`ufsc_${cursoKey}_livres`, JSON.stringify(livres));
+    else localStorage.removeItem(`ufsc_${cursoKey}_livres`);
+  }, [livres, cursoKey]);
+  // Seção de optativas do PDF separada em escolhas, vagas de pós e atividades;
+  // horas contadas com a regra do currículo (curso.regras.optativas)
+  const classifOpt = useMemo(() => classificarOptativas(db), [db]);
+  const regraOpt = useMemo(() => regraOptativas({ regras }), [regras]);
+  const contagemOpt = useMemo(
+    () =>
+      contarOptativas({
+        classif: classifOpt,
+        feitas: done,
+        livres,
+        carga: (limites && limites.cargaOptativas) || 0,
+        regra: regraOpt,
+      }),
+    [classifOpt, done, livres, limites, regraOpt]
+  );
+
   // Eventos do funil (#25): saem alguns segundos depois do último clique, com
   // contagens apenas (nunca os códigos das matérias).
   const creditosDe = (ids) =>
@@ -229,7 +255,6 @@ function Planejador({
     let totalObrig = 0;
     let credFeitos = 0;
     let credFeitosObrig = 0;
-    let credFeitosOpt = 0;
     let credPlan = 0;
     let horasFeitas = 0;
 
@@ -239,7 +264,6 @@ function Planejador({
         credFeitos += m.cred;
         horasFeitas += m.cred * 18; // 1 crédito = 18 horas-aula
         if (m.tipo === "obrigatoria") credFeitosObrig += m.cred;
-        else credFeitosOpt += m.cred;
         (m.equivalentes || []).flat().forEach((e) => equivCobertos.add(e));
       } else if (plan.includes(m.id)) {
         credPlan += m.cred;
@@ -270,11 +294,12 @@ function Planejador({
       map[m.id] = st;
     });
 
-    // Restante = obrigatórias que faltam + carga mínima de optativas que falta
-    const credOptAlvo = Math.ceil((limites?.cargaOptativas || 0) / 18);
+    // Restante = obrigatórias que faltam + optativas que faltam. As optativas
+    // vêm da mesma conta do cartão do Histórico: atividades complementares e
+    // extensão não contam; matéria de outro curso conta até o limite do currículo.
     const restante =
       Math.max(0, totalObrig - credFeitosObrig) +
-      Math.max(0, credOptAlvo - credFeitosOpt);
+      Math.ceil(Math.max(contagemOpt.falta, contagemOpt.faltaRol) / 18);
     const semPadrao = Math.ceil(restante / ESP_CRED);
     const ritmo = credPlan > 0 ? credPlan : ESP_CRED;
     const semRitmo = Math.ceil(restante / ritmo);
@@ -284,7 +309,7 @@ function Planejador({
       map,
       stats: { credPlan, credFeitos, restante, semPadrao, semRitmo, saldo, horasFeitas },
     };
-  }, [done, sel, plan, db, ESP_CRED, limites, grafo]);
+  }, [done, sel, plan, db, ESP_CRED, contagemOpt, grafo]);
 
   // Preview de hover (só desktop, aba Planejar): ao passar o mouse numa matéria,
   // calcula o que ela TRANCA (amarelo = direto, laranja = indireto) e o que a
@@ -465,17 +490,50 @@ function Planejador({
     }
   };
 
+  // Cartões de optativas e de outros requisitos (aba Histórico)
+  const alternarOptativa = (id, origem) => {
+    if (!id) return;
+    const marcando = !done.includes(id);
+    toggle(id);
+    if (marcando && origem !== "atividade")
+      rastreio.registrar(EVENTOS.OPTATIVA_MARCADA, { origem: origem || "lista" });
+  };
+  const adicionarLivre = (m, origem) => {
+    setLivres((l) => (l.some((x) => x.id === m.id) ? l : [...l, m]));
+    rastreio.registrar(EVENTOS.OPTATIVA_MARCADA, { origem });
+  };
+  const tirarLivre = (id) => setLivres((l) => l.filter((x) => x.id !== id));
+  const cartoesOptativas = (
+    <>
+      <CartaoOptativas
+        db={db}
+        cursos={CURSOS}
+        classif={classifOpt}
+        contagem={contagemOpt}
+        regra={regraOpt}
+        feitas={done}
+        livres={livres}
+        onAlternar={alternarOptativa}
+        onAdicionarLivre={adicionarLivre}
+        onTirarLivre={tirarLivre}
+      />
+      <OutrosRequisitos db={db} classif={classifOpt} feitas={done} onAlternar={alternarOptativa} />
+    </>
+  );
+
   // Limpeza total do curso (chamada pela aba Relatório, que faz a confirmação):
   // além do histórico/plano, remove as preferências e o snapshot da Grade
   const limparDados = () => {
     localStorage.removeItem(`ufsc_${cursoKey}_done`);
     localStorage.removeItem(`ufsc_${cursoKey}_plan`);
+    localStorage.removeItem(`ufsc_${cursoKey}_livres`);
     Object.keys(localStorage)
       .filter((k) => k.startsWith(`ufsc_${cursoKey}_grade`))
       .forEach((k) => localStorage.removeItem(k));
     setDone([]);
     setPlan([]);
     setSel([]);
+    setLivres([]);
   };
 
   const getColor = (st) => {
@@ -895,10 +953,10 @@ function Planejador({
           )}
           {mode === "historico" && (
             <IntroAba cor="#374151">
-              <strong>Marque tudo que você já passou.</strong> Toque nas matérias
-              que você já foi aprovado — elas ficam cinza. É esse histórico que
-              destrava as matérias que você pode cursar a seguir. Não precisa
-              caprichar na ordem, só marcar.
+              <strong>Marque tudo que você já passou</strong>, inclusive as
+              optativas ({isMobile ? "lá embaixo, depois das fases" : "na coluna ao lado"}).
+              Toque nas matérias em que você foi aprovado: elas ficam cinza. É esse
+              histórico que destrava as matérias que você pode cursar a seguir.
             </IntroAba>
           )}
           {mode === "historico" && importacao.fase === "parado" && (
@@ -1015,8 +1073,11 @@ function Planejador({
               );
             })}
 
-            {/* OPTATIVAS (mobile) */}
-            {db.some((m) => m.fase === 0) && (
+            {/* OPTATIVAS (mobile): no Histórico, os cartões novos; no Planejar, a lista antiga */}
+            {mode === "historico" && (
+              <div style={{ display: "flex", flexDirection: "column", gap: "10px", marginTop: "8px" }}>{cartoesOptativas}</div>
+            )}
+            {mode !== "historico" && db.some((m) => m.fase === 0) && (
               <div
                 key="optativas"
                 style={{
@@ -1089,7 +1150,8 @@ function Planejador({
           /* DESKTOP: colunas por fase com scroll horizontal. Wrapper relative
              para ancorar o fade minimalista da borda direita (indicador de que
              há mais fases fora da tela). */
-          <div style={{ position: "relative" }}>
+          <div style={{ display: "flex", gap: "16px", alignItems: "flex-start" }}>
+          <div style={{ position: "relative", flex: 1, minWidth: 0 }}>
           <div
             ref={mapaRef}
             onScroll={checarScrollMapa}
@@ -1130,8 +1192,8 @@ function Planejador({
               );
             })}
 
-            {/* ABA DE OPTATIVAS (desktop) */}
-            {db.some((m) => m.fase === 0) && (
+            {/* ABA DE OPTATIVAS (desktop): só no Planejar; no Histórico é a coluna fixa */}
+            {mode !== "historico" && db.some((m) => m.fase === 0) && (
               <div
                 key="optativas"
                 style={{
@@ -1190,6 +1252,8 @@ function Planejador({
               }}
             />
           )}
+          </div>
+          {mode === "historico" && <ColunaOptativas>{cartoesOptativas}</ColunaOptativas>}
           </div>
         ))
       )}
@@ -1509,6 +1573,7 @@ export default function App() {
       curriculo={cursoInfo.curriculo}
       db={cursoInfo.disciplinas || []}
       limites={cursoInfo.limites || {}}
+      regras={cursoInfo.regras || {}}
       espCred={espCred}
       escolha={escolha}
       abaInicial={abaInicial}

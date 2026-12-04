@@ -95,6 +95,10 @@ const ok = (cond, msg) => { console.log((cond ? "PASS" : "FAIL") + " - " + msg);
     ok(!!cartao, `${lado}: o cartão de optativas aparece na gaveta`);
     ok(cartao.textContent.includes("144h de 288h"), `${lado}: placar 144h de 288h`);
     ok(!cartao.textContent.includes("mínimo 216h"), `${lado}: sem matéria de outro curso, a legenda das duas cores não aparece`);
+    const dicaSin = cartao.querySelector("[data-dica-busca]");
+    ok(dicaSin && dicaSin.textContent === "Vale até matéria de outro curso, desde que você já tenha feito. Contam até 72h."
+      && cartao.querySelector("[data-busca-optativa]").getAttribute("aria-describedby") === dicaSin.id,
+      `${lado}: SIN: texto apagadinho embaixo do título da busca ("outro curso... até 72h"), ligado ao campo`);
     const ordem = [...cartao.querySelectorAll("[data-busca-optativa], h3, [data-lista-curriculo]")].map((el) => el.matches("[data-busca-optativa]") ? "busca" : el.matches("[data-lista-curriculo]") ? "lista" : el.textContent);
     ok(ordem.join(",") === "busca,Já fiz,lista", `${lado}: ordem da gaveta: busca, "Já fiz", lista do currículo (achei ${ordem.join(",")})`);
     ok(!cartao.querySelector("button[aria-pressed]") && cartao.querySelector("[data-lista-curriculo]").getAttribute("aria-expanded") === "false",
@@ -219,6 +223,8 @@ const ok = (cond, msg) => { console.log((cond ? "PASS" : "FAIL") + " - " + msg);
     cartao = doc.querySelector("[data-cartao-optativas]");
     ok(!cartao.textContent.includes("De outros cursos") && cartao.textContent.includes("não conta como optativa"),
       `${lado}: Mecânica 2025.1: sem bloco de outros cursos, com a explicação`);
+    ok(cartao.querySelector("[data-dica-busca]").textContent === "No seu currículo, só contam as optativas da lista do curso.",
+      `${lado}: Mecânica 2025.1: o texto da busca diz que só valem as da lista`);
 
     // --- Arquitetura: o currículo não diz ---
     w = makeDom({ mobile, curso: "arq" }).window;
@@ -232,6 +238,8 @@ const ok = (cond, msg) => { console.log((cond ? "PASS" : "FAIL") + " - " + msg);
     cartao = doc.querySelector("[data-cartao-optativas]");
     ok(cartao.textContent.includes("o seu currículo não diz se contam") && cartao.textContent.includes("Confirme com a coordenação"),
       `${lado}: Arquitetura: mostra outros cursos com o aviso de confirmar`);
+    ok(cartao.querySelector("[data-dica-busca]").textContent === "Vale até matéria de outro curso, desde que você já tenha feito. Confirme com a coordenação se ela conta.",
+      `${lado}: Arquitetura: o texto da busca pede para confirmar com a coordenação`);
   }
 
   console.log(falhas === 0 ? "\nTODOS OS TESTES PASSARAM" : "\n" + falhas + " FALHAS");

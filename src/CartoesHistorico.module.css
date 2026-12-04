@@ -119,6 +119,12 @@
   font-weight: 700;
   color: #111827;
 }
+.dicaBusca {
+  margin-top: -4px;
+  font-size: 0.8rem;
+  line-height: 1.35;
+  color: #6b7280;
+}
 .vazio,
 .dica {
   font-size: 0.82rem;

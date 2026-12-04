@@ -70,6 +70,17 @@ function useMateriasUfsc(ativo) {
 
 const horas = (m) => (m.cred || 0) * HORAS_POR_CREDITO;
 
+// Texto apagadinho embaixo de "Marcar uma optativa que já fiz" (pedido do
+// Gabriel, 04/12): avisa que vale matéria de outro curso, conforme a regra do
+// currículo. Onde não vale (Mecânica 2025.1, Civil 2020.1), diz o contrário.
+export function dicaDaBusca(regra) {
+  if (regra.livre === "proibido") return "No seu currículo, só contam as optativas da lista do curso.";
+  const base = "Vale até matéria de outro curso, desde que você já tenha feito.";
+  if (regra.livre === "nao_informado") return `${base} Confirme com a coordenação se ela conta.`;
+  if (regra.livreMax != null) return `${base} Contam até ${regra.livreMax}h.`;
+  return base;
+}
+
 export function CartaoOptativas({ db, cursos, classif, contagem, regra, feitas, livres, onAlternar, onAdicionarLivre, onTirarLivre }) {
   const [busca, setBusca] = useState("");
   const [listaAberta, setListaAberta] = useState(false);
@@ -149,10 +160,14 @@ export function CartaoOptativas({ db, cursos, classif, contagem, regra, feitas, 
         <label htmlFor="busca-optativa" className={s.rotulo}>
           Marcar uma optativa que já fiz
         </label>
+        <span id="busca-optativa-dica" className={s.dicaBusca} data-dica-busca>
+          {dicaDaBusca(regra)}
+        </span>
         <input
           id="busca-optativa"
           type="text"
           className={s.campo}
+          aria-describedby="busca-optativa-dica"
           value={busca}
           onChange={(e) => {
             setBusca(e.target.value);

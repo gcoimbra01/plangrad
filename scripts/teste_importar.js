@@ -108,12 +108,8 @@ const ok = (cond, msg) => { console.log((cond ? "PASS" : "FAIL") + " - " + msg);
       ok(JSON.parse(w.localStorage.getItem("plangrad_curso")).key === "prod_plena", `1ª visita (${lado}): escolha do curso salva`);
       ok([...feitas(w, "prod_plena")].sort().join() === "EGR5213,EPS2302,EPS2330,FSC5101,MTM3110,MTM3121",
         `1ª visita (${lado}): as 6 matérias ficaram marcadas`);
-      ok(texto(doc).includes("6 matérias marcadas a partir do seu histórico") && texto(doc).includes("Toque na matéria para desmarcar"),
-        `1ª visita (${lado}): aviso de pronto`);
+      ok(!texto(doc).includes("marcadas a partir do seu histórico"), `1ª visita (${lado}): sem aviso verde de pronto (as matérias já aparecem cinza)`);
       if (mobile) ok(texto(doc).includes("5/7 feitas"), `1ª visita (${lado}): 1ª fase com 5 de 7 feitas`);
-      clique(w, doc.querySelector('button[aria-label="Fechar o aviso"]'));
-      await espera(20);
-      ok(!texto(doc).includes("marcadas a partir do seu histórico"), `1ª visita (${lado}): aviso fecha`);
     }
 
     // ===== Histórico do mesmo curso: só acrescenta =====
@@ -129,6 +125,9 @@ const ok = (cond, msg) => { console.log((cond ? "PASS" : "FAIL") + " - " + msg);
       await espera(40);
       const zonaH = () => doc.querySelector('section[aria-label="Importar o histórico do CAGR (opcional)"]');
       ok(zonaH() && zonaH().textContent.includes("Opcional") && botao(doc, "Escolher o PDF"), `Histórico (${lado}): área pontilhada "Opcional"`);
+      const topo = doc.querySelector("[data-topo-historico]");
+      ok(mobile ? !topo : !!topo && topo.contains(zonaH()) && topo.textContent.includes("Marque tudo que você já passou"),
+        `Histórico (${lado}): ${mobile ? "instrução e importação uma embaixo da outra" : "instrução e importação lado a lado"}`);
       ok(mobile ? !zonaH().textContent.includes("arraste") : zonaH().textContent.includes("ou arraste o arquivo para cá"),
         `Histórico (${lado}): ${mobile ? "sem" : "com"} a dica de arrastar`);
       await escolherArquivo(w, pdf(w));
@@ -139,7 +138,7 @@ const ok = (cond, msg) => { console.log((cond ? "PASS" : "FAIL") + " - " + msg);
       await espera(80);
       ok([...feitas(w, "prod_plena")].sort().join() === "EGR5213,EPS2302,EPS2330,EPS2340,FSC5101,MTM3110",
         `Histórico (${lado}): acrescentou sem desmarcar a EPS2340`);
-      ok(texto(doc).includes("5 matérias marcadas a partir do seu histórico"), `Histórico (${lado}): aviso de pronto`);
+      ok(!texto(doc).includes("marcadas a partir do seu histórico") && !!zonaH(), `Histórico (${lado}): sem aviso de pronto; a área de importar volta`);
 
       // De novo: tudo já está marcado
       await escolherArquivo(w, pdf(w));

@@ -23,7 +23,7 @@ import SemResultado from "./SemResultado";
 import Cabecalho from "./Cabecalho";
 import Inicio, { PaginaSemCurso } from "./Inicio";
 import { formatarCurriculo, itemDaChave, lerEscolhaSalva, salvarEscolha } from "./cursos";
-import { useImportacao, ZonaImportar, PainelImportacao, AvisoImportado } from "./ImportarHistorico";
+import { useImportacao, ZonaImportar, PainelImportacao } from "./ImportarHistorico";
 import { juntarFeitas } from "./importacao";
 import MarcarFase from "./MarcarFase";
 import { CartaoOptativas, ColunaOptativas, OutrosRequisitos } from "./CartoesHistorico";
@@ -38,7 +38,7 @@ const FASES = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
 // explicando em uma frase o que fazer ali. Definidos no módulo (fora do
 // Planejador) para reuso; Grade.js e Relatorio.js replicam o padrão localmente
 // para não criar import circular.
-function IntroAba({ cor, children }) {
+function IntroAba({ cor, children, estilo }) {
   return (
     <div
       style={{
@@ -51,6 +51,7 @@ function IntroAba({ cor, children }) {
         fontSize: "0.9rem",
         color: "#374151",
         lineHeight: "1.5",
+        ...estilo,
       }}
     >
       {children}
@@ -96,8 +97,6 @@ function Planejador({
   onConfirmarCurso,
   onImportar,
   feitasDe,
-  avisoImportacao,
-  onFecharAviso,
 }) {
   // Importar o histórico pelo PDF do CAGR (atalho opcional na aba Histórico)
   const importacao = useImportacao({ cursoAtual: cursoKey, feitasDe, onAplicar: onImportar });
@@ -980,20 +979,39 @@ function Planejador({
 
       {(mode === "historico" || mode === "planejamento") && (
         <>
-          {mode === "historico" && avisoImportacao && (
-            <AvisoImportado marcadas={avisoImportacao.marcadas} onFechar={onFecharAviso} />
-          )}
-          {mode === "historico" && (
-            <IntroAba cor="#374151">
-              <strong>Marque tudo que você já passou</strong>, inclusive as
-              optativas ({isMobile ? "lá embaixo, depois das fases" : "na coluna ao lado"}).
-              Toque nas matérias em que você foi aprovado: elas ficam cinza. É esse
-              histórico que destrava as matérias que você pode cursar a seguir.
-            </IntroAba>
-          )}
-          {mode === "historico" && importacao.fase === "parado" && (
-            <ZonaImportar variante="historico" onArquivo={importacao.ler} />
-          )}
+          {/* Instrução + importar: no PC lado a lado (a importação some
+              enquanto a conferência está aberta e a instrução ocupa a linha) */}
+          {mode === "historico" && (() => {
+            const lado = !isMobile && importacao.fase === "parado";
+            const instrucao = (
+              <IntroAba cor="#374151" estilo={lado ? { margin: 0, maxWidth: "none" } : undefined}>
+                <strong>Marque tudo que você já passou</strong>, inclusive as
+                optativas ({isMobile ? "lá embaixo, depois das fases" : "na coluna ao lado"}).
+                Toque nas matérias em que você foi aprovado: elas ficam cinza. É esse
+                histórico que destrava as matérias que você pode cursar a seguir.
+              </IntroAba>
+            );
+            const zona = importacao.fase === "parado" && (
+              <ZonaImportar variante="historico" lado={lado} onArquivo={importacao.ler} />
+            );
+            if (!lado) return <>{instrucao}{zona}</>;
+            return (
+              <div
+                data-topo-historico
+                style={{
+                  maxWidth: "1000px",
+                  margin: "0 auto 16px auto",
+                  display: "grid",
+                  gridTemplateColumns: "minmax(0, 1.15fr) minmax(0, 1fr)",
+                  gap: "14px",
+                  alignItems: "stretch",
+                }}
+              >
+                {instrucao}
+                {zona}
+              </div>
+            );
+          })()}
           {mode === "historico" && <PainelImportacao imp={importacao} nomeCursoAtual={cursoNome} />}
           {mode === "planejamento" && !planejarBloqueado && (
             <IntroAba cor="#db2777">
@@ -1572,9 +1590,10 @@ export default function App() {
   };
 
   // Importar o histórico: grava no curso do PDF, somando ao que já estava
-  // marcado (nunca desmarca), e recria o Planejador já na aba Histórico com o
-  // aviso de pronto. Recriar é mais simples e seguro que sincronizar o estado.
-  const [avisoImportacao, setAvisoImportacao] = useState(null);
+  // marcado (nunca desmarca), e recria o Planejador já na aba Histórico.
+  // Recriar é mais simples e seguro que sincronizar o estado. Sem aviso de
+  // pronto (04/12): a conferência já mostrou o que seria marcado, e as matérias
+  // aparecem cinza na hora.
   const [versao, setVersao] = useState(0);
   const feitasDe = (key) => {
     try {
@@ -1588,9 +1607,8 @@ export default function App() {
     try {
       armazenamento().setItem(`ufsc_${nova.key}_done`, JSON.stringify(juntarFeitas(feitasDe(nova.key), marcar)));
     } catch (e) {
-      // localStorage cheio ou bloqueado: o aviso abaixo ainda aparece
+      // localStorage cheio ou bloqueado: nada a fazer, o Planejador recriado mostra o que ficou salvo
     }
-    setAvisoImportacao({ marcadas: marcar.length });
     setVersao((v) => v + 1);
     if (nova.key !== cursoKey) confirmarCurso(nova);
     else setAbaInicial("historico");
@@ -1614,8 +1632,6 @@ export default function App() {
       onConfirmarCurso={confirmarCurso}
       onImportar={aplicarImportacao}
       feitasDe={feitasDe}
-      avisoImportacao={avisoImportacao}
-      onFecharAviso={() => setAvisoImportacao(null)}
     />
   );
 }

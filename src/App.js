@@ -26,7 +26,7 @@ import { formatarCurriculo, itemDaChave, lerEscolhaSalva, salvarEscolha } from "
 import { useImportacao, ZonaImportar, PainelImportacao } from "./ImportarHistorico";
 import { juntarFeitas } from "./importacao";
 import MarcarFase from "./MarcarFase";
-import { CartaoOptativas, GavetaOptativas, OutrosRequisitos } from "./CartoesHistorico";
+import { CartaoOptativas, GavetaOptativas, OutrosRequisitos, QuadroOptativas } from "./CartoesHistorico";
 import { cargaTipica, classificarOptativas, contarOptativas, lerLivres, regraOptativas } from "./optativas";
 import { linhasResumo, oQueFalta } from "./falta";
 import { FaixaFalta } from "./OQueFalta";
@@ -499,8 +499,8 @@ function Planejador({
     }
   };
 
-  // Gaveta das optativas: a alça abre; o painel "Falta" também (origem no evento,
-  // para saber se a alça é achada sozinha)
+  // Gaveta das optativas: o quadro do topo do Histórico abre; o painel "Falta"
+  // também (origem no evento: "cartao" ou "faixa")
   const abrirGaveta = (foco, origem) => {
     setGaveta(foco);
     rastreio.registrar(EVENTOS.OPTATIVAS_ABERTAS, { origem });
@@ -984,50 +984,53 @@ function Planejador({
 
       {(mode === "historico" || mode === "planejamento") && (
         <>
-          {/* Instrução + importar: no PC lado a lado (a importação some
-              enquanto a conferência está aberta e a instrução ocupa a linha) */}
+          {/* Topo do Histórico: instrução, importar e o quadro "Optativas" (opção C,
+              04/12). No PC lado a lado; no celular um embaixo do outro. A
+              importação some enquanto a conferência está aberta. */}
           {mode === "historico" && (() => {
-            const lado = !isMobile && importacao.fase === "parado";
+            const comZona = importacao.fase === "parado";
             const instrucao = (
-              <IntroAba cor="#374151" estilo={lado ? { margin: 0, maxWidth: "none" } : undefined}>
+              <IntroAba cor="#374151" estilo={isMobile ? undefined : { margin: 0, maxWidth: "none" }}>
                 <strong>Marque tudo que você já passou</strong>, inclusive as
-                optativas ({isMobile ? "na barra Optativas, embaixo da tela" : "no botão Optativas, na borda direita da tela"}).
+                optativas ({isMobile ? "no quadro Optativas, logo abaixo" : "no quadro Optativas, aqui ao lado"}).
                 Toque nas matérias em que você foi aprovado: elas ficam cinza. É esse
                 histórico que destrava as matérias que você pode cursar a seguir.
               </IntroAba>
             );
-            const zona = importacao.fase === "parado" && (
-              <ZonaImportar variante="historico" lado={lado} onArquivo={importacao.ler} />
-            );
-            if (!lado) return <>{instrucao}{zona}</>;
+            const quadro = <QuadroOptativas contagem={contagemOpt} onAbrir={() => abrirGaveta("optativas", "cartao")} />;
+            const zona = comZona && <ZonaImportar variante="historico" lado={!isMobile} onArquivo={importacao.ler} />;
+            if (isMobile)
+              return (
+                <>
+                  {instrucao}
+                  <div style={{ maxWidth: "1000px", margin: "0 auto 16px auto" }}>{quadro}</div>
+                  {zona}
+                </>
+              );
             return (
               <div
                 data-topo-historico
                 style={{
-                  maxWidth: "1000px",
+                  maxWidth: "1280px",
                   margin: "0 auto 16px auto",
                   display: "grid",
-                  gridTemplateColumns: "minmax(0, 1.15fr) minmax(0, 1fr)",
+                  gridTemplateColumns: comZona
+                    ? "minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 0.9fr)"
+                    : "minmax(0, 2.2fr) minmax(0, 0.9fr)",
                   gap: "14px",
                   alignItems: "stretch",
                 }}
               >
                 {instrucao}
                 {zona}
+                {quadro}
               </div>
             );
           })()}
           {mode === "historico" && <PainelImportacao imp={importacao} nomeCursoAtual={cursoNome} />}
-          {/* Optativas e outros requisitos: gaveta com alça fixa (opção A, 04/12) */}
+          {/* Optativas e outros requisitos: gaveta aberta pelo quadro do topo ou pelo painel "Falta" */}
           {mode === "historico" && (
-            <GavetaOptativas
-              contagem={contagemOpt}
-              mobile={isMobile}
-              aberta={!!gaveta}
-              foco={gaveta}
-              onAbrir={() => abrirGaveta("optativas", "alca")}
-              onFechar={() => setGaveta(null)}
-            >
+            <GavetaOptativas mobile={isMobile} aberta={!!gaveta} foco={gaveta} onFechar={() => setGaveta(null)}>
               {cartoesOptativas}
             </GavetaOptativas>
           )}
@@ -1143,10 +1146,8 @@ function Planejador({
               );
             })}
 
-            {/* OPTATIVAS (mobile): no Histórico, ficam na gaveta (a barra fixa
-                embaixo; o espaço abaixo impede que ela cubra a última fase);
-                no Planejar, a lista antiga */}
-            {mode === "historico" && <div aria-hidden="true" style={{ height: "64px" }} />}
+            {/* OPTATIVAS (mobile): no Histórico, ficam na gaveta aberta pelo
+                quadro do topo; no Planejar, a lista antiga */}
             {mode !== "historico" && db.some((m) => m.fase === 0) && (
               <div
                 key="optativas"

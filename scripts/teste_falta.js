@@ -147,7 +147,7 @@ const botoes = (raizEl, txt) => [...raizEl.querySelectorAll("button")].filter((b
     clique(w, doc.querySelector("[data-abrir-optativas]"));
     await espera(30);
     abertas = w.__eventos.filter((e) => e.evento === "optativas_abertas");
-    ok(abertas.length === 3 && abertas[2].props.origem === "alca", `${lado}: abrir pela alça registra origem "alca"`);
+    ok(abertas.length === 3 && abertas[2].props.origem === "cartao", `${lado}: abrir pelo quadro do topo registra origem "cartao"`);
     doc.dispatchEvent(new w.KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
     await espera(30);
 

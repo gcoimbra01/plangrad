@@ -39,10 +39,11 @@ const digitar = (w, el, valor) => {
   el.dispatchEvent(new w.Event("input", { bubbles: true }));
 };
 const ls = (w, k) => JSON.parse(w.localStorage.getItem(k) || "null");
-// Optativas ficam numa gaveta (opção A, 04/12): abrir antes de mexer nos cartões
+// Optativas ficam numa gaveta aberta pelo quadro do topo (opção C, 04/12):
+// abrir antes de mexer nos cartões
 const abrirGaveta = async (w, doc) => {
-  const alca = doc.querySelector("[data-abrir-optativas]");
-  if (alca) clique(w, alca);
+  const quadro = doc.querySelector("[data-abrir-optativas]");
+  if (quadro) clique(w, quadro);
   await espera(30);
 };
 
@@ -58,24 +59,32 @@ const ok = (cond, msg) => { console.log((cond ? "PASS" : "FAIL") + " - " + msg);
     await espera(60);
     clique(w, botoes(doc, "1. Histórico")[0]);
     await espera(40);
-    // Gaveta fechada: só a alça, com as horas
-    let alca = doc.querySelector("[data-abrir-optativas]");
-    ok(!!alca && !doc.querySelector("[data-cartao-optativas]"), `${lado}: fechada, a gaveta mostra só a alça (sem o cartão na página)`);
-    ok(alca.textContent.includes("Optativas") && alca.textContent.includes("144 de 288h") && alca.getAttribute("aria-label") === "Optativas: 144 de 288 horas. Abrir",
-      `${lado}: a alça mostra as horas ("144 de 288h")`);
+    // Gaveta fechada: o quadro "Optativas" no topo, com as horas
+    let quadro = doc.querySelector("[data-abrir-optativas]");
+    ok(!!quadro && !doc.querySelector("[data-cartao-optativas]"), `${lado}: fechada, só o quadro "Optativas" (sem o cartão na página)`);
+    ok(quadro.textContent.includes("144h de 288h") && quadro.textContent.includes("Marcar as que já fiz")
+      && quadro.getAttribute("aria-label") === "Optativas: 144 de 288 horas. Marcar as que já fiz",
+      `${lado}: o quadro mostra as horas ("144h de 288h") e "Marcar as que já fiz"`);
+    const topo = doc.querySelector("[data-topo-historico]");
+    const instrucao = [...doc.querySelectorAll("div")].find((d) => d.textContent.startsWith("Marque tudo que você já passou"));
+    ok(mobile
+      ? !topo && instrucao && (instrucao.compareDocumentPosition(quadro) & w.Node.DOCUMENT_POSITION_FOLLOWING)
+      : !!topo && topo.contains(quadro) && topo.contains(instrucao) && topo.textContent.includes("Já fez algum semestre?"),
+      `${lado}: ${mobile ? "o quadro vem logo depois da instrução" : "o quadro fica no topo, ao lado da instrução e da importação"}`);
+    ok(instrucao.textContent.includes(mobile ? "no quadro Optativas, logo abaixo" : "no quadro Optativas, aqui ao lado"), `${lado}: a instrução diz onde está o quadro`);
     ok(!doc.body.textContent.includes("Optativas Extras"), `${lado}: a lista antiga "Optativas Extras" sumiu do Histórico`);
     // Abrir e fechar pelo ×
     await abrirGaveta(w, doc);
     let gaveta = doc.querySelector("[data-gaveta-optativas]");
     ok(gaveta && gaveta.parentElement === doc.body && gaveta.getAttribute("role") === "dialog" && gaveta.getAttribute("aria-modal") === "true",
-      `${lado}: a alça abre a gaveta (janela no <body>, acima do cabeçalho e da legenda)`);
-    ok(gaveta.querySelector("[data-cartao-optativas]") && gaveta.querySelector("[data-cartao-requisitos]") && !doc.querySelector("[data-abrir-optativas]"),
-      `${lado}: dentro da gaveta, optativas e outros requisitos; a alça some enquanto está aberta`);
+      `${lado}: o quadro abre a gaveta (janela no <body>, acima do cabeçalho e da legenda)`);
+    ok(gaveta.querySelector("[data-cartao-optativas]") && gaveta.querySelector("[data-cartao-requisitos]"),
+      `${lado}: dentro da gaveta, optativas e outros requisitos`);
     ok(doc.activeElement === gaveta, `${lado}: ao abrir, o foco vai para a gaveta`);
     clique(w, gaveta.querySelector('button[aria-label="Fechar as optativas"]'));
     await espera(30);
-    alca = doc.querySelector("[data-abrir-optativas]");
-    ok(!doc.querySelector("[data-gaveta-optativas]") && !!alca && doc.activeElement === alca, `${lado}: o × fecha e o foco volta para a alça`);
+    quadro = doc.querySelector("[data-abrir-optativas]");
+    ok(!doc.querySelector("[data-gaveta-optativas]") && !!quadro && doc.activeElement === quadro, `${lado}: o × fecha e o foco volta para o quadro`);
     // Fechar pelo Esc
     await abrirGaveta(w, doc);
     doc.dispatchEvent(new w.KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
@@ -151,7 +160,7 @@ const ok = (cond, msg) => { console.log((cond ? "PASS" : "FAIL") + " - " + msg);
     clique(w, botoes(doc, "2. Planejar")[0]);
     await espera(40);
     ok(!doc.querySelector("[data-cartao-optativas]") && doc.body.textContent.includes("Optativas Extras"), `${lado}: o Planejar continua como estava`);
-    ok(!doc.querySelector("[data-abrir-optativas]") && !doc.querySelector("[data-gaveta-optativas]"), `${lado}: sair do Histórico fecha a gaveta e a alça some`);
+    ok(!doc.querySelector("[data-abrir-optativas]") && !doc.querySelector("[data-gaveta-optativas]"), `${lado}: sair do Histórico fecha a gaveta; no Planejar não há o quadro`);
 
     // --- Produção: contador de pós, atividades e estágio/TCC ---
     w = makeDom({ mobile, curso: "prod_plena", feitas: ["EPS2391"] }).window;

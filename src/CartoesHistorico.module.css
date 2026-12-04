@@ -402,77 +402,62 @@
 }
 
 /* Coluna fixa ao lado das fases (PC) */
-/* ---------- Gaveta (opção A, 04/12) ---------- */
-/* Alça do PC: presa na borda direita, no meio da altura da tela */
-.alcaPc {
-  position: fixed;
-  right: 0;
-  top: 42vh;
-  z-index: 150;
-  writing-mode: vertical-rl;
-  padding: 16px 0;
-  width: 48px;
-  border: none;
-  border-radius: 12px 0 0 12px;
-  background: #1e3a8a;
-  color: #ffffff;
-  font-family: inherit;
-  font-size: 0.95rem;
-  cursor: pointer;
-  box-shadow: -2px 2px 10px rgba(0, 0, 0, 0.2);
-}
-.alcaPc:hover {
-  background: #172554;
-}
-/* Alça do celular: barra embaixo, logo acima da legenda fixa */
-.alcaCel {
-  position: fixed;
-  left: 10px;
-  right: 10px;
-  bottom: 36px;
-  z-index: 150;
-  height: 54px;
+/* ---------- Quadro "Optativas" no topo (opção C, 04/12) ---------- */
+.quadro {
   display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 0 14px;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  padding: 12px 14px;
+  box-sizing: border-box;
   border: 1.5px solid #1e3a8a;
-  border-radius: 12px;
+  border-radius: 10px;
   background: #ffffff;
   color: #111827;
   font-family: inherit;
   font-size: 0.9rem;
+  text-align: left;
   cursor: pointer;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15);
 }
-.alcaTitulo {
+.quadro:hover {
+  background: #eff6ff;
+}
+.quadroLinha {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 0.95rem;
+}
+.quadroTitulo {
   color: #1e3a8a;
+  font-size: 1.05rem;
 }
-.alcaBarra {
-  flex: 1;
+.quadroBarra {
+  display: block;
   height: 8px;
   background: #e5e7eb;
   border-radius: 99px;
   overflow: hidden;
 }
-.alcaBarra > span {
+.quadroBarra > span {
   display: block;
   height: 100%;
   background: #1e3a8a;
 }
-.alcaHoras {
-  white-space: nowrap;
-}
-.alcaSeta {
+.quadroAcao {
   color: #1e3a8a;
+  font-weight: 600;
 }
-.alcaPc:focus-visible,
-.alcaCel:focus-visible,
+.quadro:focus-visible,
 .gavetaFechar:focus-visible {
   outline: 2px solid #1e3a8a;
   outline-offset: 2px;
 }
 
+/* ---------- Gaveta ---------- */
 .fundoGaveta {
   position: fixed;
   inset: 0;

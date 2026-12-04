@@ -106,7 +106,9 @@ const ok = (cond, msg) => { console.log((cond ? "PASS" : "FAIL") + " - " + msg);
       ok(titulo(doc).includes("Engenharia de Produção") && botao(doc, "1. Histórico").getAttribute("aria-current") === "page",
         `1ª visita (${lado}): curso escolhido e abre no Histórico`);
       ok(JSON.parse(w.localStorage.getItem("plangrad_curso")).key === "prod_plena", `1ª visita (${lado}): escolha do curso salva`);
-      ok([...feitas(w, "prod_plena")].sort().join() === "EGR5213,EPS2302,EPS2330,FSC5101,MTM3110,MTM3121",
+      // Salva o código que o aluno fez (EPS5222; EPS5120 + EPS7029); as do currículo
+      // (EPS2330, EPS2302) ficam cumpridas por equivalência, com a etiqueta em negrito
+      ok([...feitas(w, "prod_plena")].sort().join() === "EGR5213,EPS5120,EPS5222,EPS7029,FSC5101,MTM3110,MTM3121",
         `1ª visita (${lado}): as 6 matérias ficaram marcadas`);
       ok(!texto(doc).includes("marcadas a partir do seu histórico"), `1ª visita (${lado}): sem aviso verde de pronto (as matérias já aparecem cinza)`);
       if (mobile) ok(texto(doc).includes("5/7 feitas"), `1ª visita (${lado}): 1ª fase com 5 de 7 feitas`);
@@ -136,8 +138,15 @@ const ok = (cond, msg) => { console.log((cond ? "PASS" : "FAIL") + " - " + msg);
         `Histórico (${lado}): mesmo curso e o que já estava marcado`);
       clique(w, botao(doc, "Marcar 5 matérias"));
       await espera(80);
-      ok([...feitas(w, "prod_plena")].sort().join() === "EGR5213,EPS2302,EPS2330,EPS2340,FSC5101,MTM3110",
+      ok([...feitas(w, "prod_plena")].sort().join() === "EGR5213,EPS2340,EPS5120,EPS5222,EPS7029,FSC5101,MTM3110",
         `Histórico (${lado}): acrescentou sem desmarcar a EPS2340`);
+      if (!mobile) {
+        const eps2330 = doc.querySelector('[data-materia="EPS2330"]');
+        const eps2302 = doc.querySelector('[data-materia="EPS2302"]');
+        ok(eps2330 && eps2330.querySelector('[data-equivalente="usada"]') && eps2330.textContent.includes("Equivalente (EPS5222)"),
+          `Histórico (${lado}): a EPS2330 aparece cumprida pela EPS5222, com a etiqueta em negrito`);
+        ok(eps2302 && eps2302.textContent.includes("Equivalente (EPS5120 + EPS7029)"), `Histórico (${lado}): duas que juntas valem por uma: "EPS5120 + EPS7029"`);
+      }
       ok(!texto(doc).includes("marcadas a partir do seu histórico") && !!zonaH(), `Histórico (${lado}): sem aviso de pronto; a área de importar volta`);
 
       // De novo: tudo já está marcado
@@ -175,7 +184,7 @@ const ok = (cond, msg) => { console.log((cond ? "PASS" : "FAIL") + " - " + msg);
         `outro curso (${lado}): avisa que o histórico é de outro curso`);
       clique(w, botao(doc, "Trocar de curso e marcar 5"));
       await espera(80);
-      ok(titulo(doc).includes("Engenharia de Produção") && feitas(w, "prod_plena").length === 5, `outro curso (${lado}): trocou e marcou`);
+      ok(titulo(doc).includes("Engenharia de Produção") && feitas(w, "prod_plena").length === 6, `outro curso (${lado}): trocou e marcou (6 códigos para 5 matérias)`);
       ok(feitas(w, "civil").join() === "MTM3110", `outro curso (${lado}): o que estava marcado em Civil ficou guardado`);
     }
 

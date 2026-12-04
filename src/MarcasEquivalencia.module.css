@@ -1,0 +1,102 @@
+/* Etiqueta "Equivalente (DAS5332)" dentro do cartão da matéria */
+.etiqueta,
+.etiquetaForte {
+  display: block;
+  font-size: 0.72rem;
+  line-height: 1.3;
+  color: #374151;
+  margin-bottom: 6px;
+}
+
+.etiquetaForte {
+  font-weight: 700;
+  color: #1f2937;
+}
+
+/* Estágio de caminhos: "Estágio: 1 longo ou 2 curtos" */
+.grupo {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px;
+  border: 1px solid #9ca3af;
+  border-radius: 8px;
+  background: #f9fafb;
+}
+
+.cabeca {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.titulo {
+  font-size: 0.8rem;
+  line-height: 1.3;
+  color: #111827;
+}
+
+.situacao {
+  font-size: 0.75rem;
+  line-height: 1.35;
+  color: #374151;
+}
+
+.caminhoBloco {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.caminho {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Celular: os dois curtos lado a lado */
+.caminhoDuplo {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ou {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #4b5563;
+}
+
+.ou i {
+  flex: 1;
+  height: 1px;
+  background: #d1d5db;
+}
+
+@media (max-width: 760px) {
+  .grupo {
+    grid-column: 1 / -1;
+    padding: 10px;
+  }
+
+  .titulo {
+    font-size: 0.9rem;
+  }
+
+  .situacao {
+    font-size: 0.82rem;
+  }
+
+  .caminhoDuplo {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Na gaveta (Outros requisitos): sem caixa dentro da caixa */
+.compacto {
+  background: #ffffff;
+}

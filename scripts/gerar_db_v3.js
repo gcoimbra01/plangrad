@@ -196,6 +196,23 @@ function aplicarRegraOptativas(regraDoCurso, textoDoPdf, warnings) {
   return out;
 }
 
+// Estágio com caminhos ("1 longo ou 2 curtos": regras_curriculos.js → curso.regras.estagio).
+// Só vale com o trecho no PDF e com todas as matérias dos caminhos no currículo.
+function aplicarRegraEstagio(regraDoCurso, textoDoPdf, idsDoCurso, warnings) {
+  const regra = regraDoCurso && regraDoCurso.estagio;
+  if (!regra) return undefined;
+  if (!normTrecho(textoDoPdf.join("\n")).includes(normTrecho(regra.trecho))) {
+    warnings.push(`regras_curriculos: trecho da regra do estágio não está mais no PDF; os estágios voltam a ser matérias soltas. Conferir o texto novo.`);
+    return undefined;
+  }
+  const faltam = regra.caminhos.flatMap((c) => c.ids).filter((id) => !idsDoCurso.has(id));
+  if (faltam.length) {
+    warnings.push(`regras_curriculos: estágio cita ${faltam.join(", ")}, que não está no currículo; regra ignorada.`);
+    return undefined;
+  }
+  return { rotulo: regra.rotulo, caminhos: regra.caminhos.map((c) => ({ ids: [...c.ids], nome: c.nome })) };
+}
+
 // ---------- Parser principal ----------
 
 function parseCurriculum(pdfData, cursoKey, nomeCurso, centro) {
@@ -403,6 +420,8 @@ function parseCurriculum(pdfData, cursoKey, nomeCurso, centro) {
 
   aplicarCargaOptativas(limites, cargaDaCapa, REGRAS[cursoKey], textoDoPdf, warnings);
   const regras = { optativas: aplicarRegraOptativas(REGRAS[cursoKey], textoDoPdf, warnings) };
+  const estagio = aplicarRegraEstagio(REGRAS[cursoKey], textoDoPdf, new Set(disciplinas.map((d) => d.id)), warnings);
+  if (estagio) regras.estagio = estagio;
 
   return {
     curso: {
@@ -478,4 +497,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { loadPdf, parseCurriculum, lerCapa, aplicarCargaOptativas, aplicarRegraOptativas, CURSOS_CONFIG, curriculosDir };
+module.exports = { loadPdf, parseCurriculum, lerCapa, aplicarCargaOptativas, aplicarRegraOptativas, aplicarRegraEstagio, CURSOS_CONFIG, curriculosDir };

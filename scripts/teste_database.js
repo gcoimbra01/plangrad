@@ -244,5 +244,21 @@ for (const [key, curso] of Object.entries(CURSOS)) {
   ok(ementa.length === 0, `nenhum nome com a ementa grudada (mais de 110 letras: ${ementa.join(", ") || "nenhum"})`);
 }
 
+// 13. Estágio de caminhos (04/12/2026): "1 longo ou 2 curtos", lido do texto do PDF
+{
+  const est = (k) => CURSOS[k].regras && CURSOS[k].regras.estagio;
+  const com = Object.keys(CURSOS).filter((k) => est(k)).sort().join(",");
+  ok(com === "eletrica,eletronica", `estágio de caminhos só em Elétrica e Eletrônica (achei ${com})`);
+  ok(JSON.stringify(est("eletrica").caminhos.map((c) => c.ids)) === '[["EEL7872"],["EEL7830","EEL7871"]]', "Elétrica: Longo (EEL7872) ou Curto I + Curto II");
+  ok(JSON.stringify(est("eletronica").caminhos.map((c) => c.ids)) === '[["EEL7903"],["EEL7901","EEL7902"]]', "Eletrônica: Longo (EEL7903) ou Curto I + Curto II");
+  ok(!("trecho" in est("eletrica")) && est("eletrica").rotulo === "1 longo ou 2 curtos", "o trecho fica fora do database; o rótulo vai");
+  const { aplicarRegraEstagio } = require("./gerar_db_v3");
+  const regra = { estagio: { rotulo: "x", caminhos: [{ ids: ["A1"], nome: "a" }, { ids: ["B1", "B2"], nome: "b" }], trecho: "um único programa de 360h" } };
+  const avisos = [];
+  ok(aplicarRegraEstagio(regra, ["Pode ser cumprido em UM  único programa de 360h"], new Set(["A1", "B1", "B2"]), avisos).caminhos.length === 2 && avisos.length === 0, "regra do estágio com trecho achado: vale");
+  ok(aplicarRegraEstagio(regra, ["outro texto"], new Set(["A1", "B1", "B2"]), avisos) === undefined && avisos.length === 1, "trecho sumiu do PDF: os estágios voltam a ser matérias soltas, com aviso");
+  ok(aplicarRegraEstagio(regra, ["um único programa de 360h"], new Set(["A1", "B1"]), avisos) === undefined && avisos.length === 2, "matéria do caminho fora do currículo: regra ignorada, com aviso");
+}
+
 console.log(falhas === 0 ? "\nTODOS OS TESTES PASSARAM" : "\n" + falhas + " FALHAS");
 process.exit(falhas === 0 ? 0 : 1);

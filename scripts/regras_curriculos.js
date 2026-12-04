@@ -22,6 +22,12 @@
 //   site mostra ao aluno nesse caso (com "Confirme com a coordenação.").
 //   nota: o porquê, para quem lê o código (não vai para o site).
 //
+// estagio: o estágio que pode ser feito por caminhos diferentes (04/12/2026).
+//   caminhos: [{ ids, nome }] — basta cumprir TODAS as matérias de UM caminho;
+//   nome é como a tela fala do caminho ("fez o Longo", "fez os 2 curtos").
+//   rotulo: o resumo da regra para o aluno ("1 longo ou 2 curtos").
+//   As horas contam uma vez só (o caminho mais curto em créditos).
+//
 // Fora daqui de propósito: Ciências da Computação 2007.1. O texto fala em
 // "mínimo de 288" de optativas, mas dentro de um bloco de 432h-a (quem entrou
 // até 2018.2) ou 672h-a (a partir de 2019.1) que soma optativas,
@@ -171,6 +177,26 @@ module.exports = {
       nota:
         "Pelo menos 288h em 4 das 6 áreas de especialização; até 144h de outros cursos, que podem ser " +
         "trocadas por atividades complementares (Portaria 347/2014).",
+    },
+    estagio: {
+      rotulo: "1 longo ou 2 curtos",
+      caminhos: [
+        { ids: ["EEL7872"], nome: "o Longo" },
+        { ids: ["EEL7830", "EEL7871"], nome: "os 2 curtos" },
+      ],
+      trecho: "O Estágio poderá ser cumprido em um único programa de 360h/a (EEL 7872), OU um dois programas de 180 horas",
+      nota: "Os três estágios estão como obrigatórios na 9ª fase, mas a regra pede 360h: o Longo OU o Curto I + Curto II.",
+    },
+  },
+  eletronica: {
+    estagio: {
+      rotulo: "1 longo ou 2 curtos",
+      caminhos: [
+        { ids: ["EEL7903"], nome: "o Longo" },
+        { ids: ["EEL7901", "EEL7902"], nome: "os 2 curtos" },
+      ],
+      trecho: "ser cumprida em uma única disciplina de 360 h-a ou em duas disciplinas de 180 h-a cada",
+      nota: "Os estágios estão na seção de optativas (Estágio Curricular), mas 360h de estágio são obrigatórias.",
     },
   },
   sin: {

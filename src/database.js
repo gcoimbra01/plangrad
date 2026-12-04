@@ -9110,6 +9110,24 @@ export const CURSOS = {
         "livre": "permitido",
         "livreMax": 144,
         "rolMin": 288
+      },
+      "estagio": {
+        "rotulo": "1 longo ou 2 curtos",
+        "caminhos": [
+          {
+            "ids": [
+              "EEL7872"
+            ],
+            "nome": "o Longo"
+          },
+          {
+            "ids": [
+              "EEL7830",
+              "EEL7871"
+            ],
+            "nome": "os 2 curtos"
+          }
+        ]
       }
     },
     "disciplinas": [
@@ -30663,6 +30681,24 @@ export const CURSOS = {
     "regras": {
       "optativas": {
         "livre": "nao_informado"
+      },
+      "estagio": {
+        "rotulo": "1 longo ou 2 curtos",
+        "caminhos": [
+          {
+            "ids": [
+              "EEL7903"
+            ],
+            "nome": "o Longo"
+          },
+          {
+            "ids": [
+              "EEL7901",
+              "EEL7902"
+            ],
+            "nome": "os 2 curtos"
+          }
+        ]
       }
     },
     "disciplinas": [

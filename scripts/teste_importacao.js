@@ -68,11 +68,30 @@ ok(p.bate === true && p.horasAprovadas === 396, "horas batem com o documento");
 ok(p.materias.length === 5 && p.materias.every((m) => m.nome), "lista com nome do currículo");
 
 // ---------- o que marcar ----------
-ok(I.idsParaMarcar(p, []).length === 5, "'Confira' desmarcada por padrão: não entra");
-ok(I.idsParaMarcar(p, ["MTM3121"]).includes("MTM3121") && I.idsParaMarcar(p, ["MTM3121"]).length === 6, "'Confira' marcada pelo aluno: entra");
+// Desde 04/12 (equivalências): o que fica salvo é o código que o aluno FEZ. A
+// matéria do currículo cumprida por equivalência mostra "Equivalente (X)" em negrito.
+const salvos = I.idsParaMarcar(p, []);
+ok([...salvos].sort().join() === "EGR5213,EPS5120,EPS5222,EPS7029,FSC5101,MTM3110", `salva o código feito, não o do currículo (${[...salvos].sort().join()})`);
+ok(!salvos.includes("EPS2302") && !salvos.includes("EPS2330"), "matéria cumprida por equivalência não é salva com o código do currículo");
+ok(!salvos.includes("MTM3121"), "'Confira' desmarcada por padrão: não entra");
+ok(I.idsParaMarcar(p, ["MTM3121"]).includes("MTM3121") && I.idsParaMarcar(p, ["MTM3121"]).length === 7, "'Confira' marcada pelo aluno: entra");
 ok(I.idsParaMarcar({ erro: "x" }).length === 0, "sem preparação válida: nada");
 ok(I.juntarFeitas(["A", "B"], ["B", "C"]).join() === "A,B,C", "importar só acrescenta, sem repetir");
 ok(I.juntarFeitas(null, ["C"]).join() === "C", "sem nada antes: só as novas");
+
+// ---------- gêmeas (04/12): Automação lista a DAS5332 e a EAS5332, a nova vale pela antiga ----------
+const auto = I.prepararImportacao(
+  historicoFalso({ curso: "220", curriculo: "2024/1", nomeCurso: "ENGENHARIA DE CONTROLE E AUTOMAÇÃO", semestres: [
+    { titulo: "2030/1", aprov: 144, linhas: [
+      ["DAS5332", "Matéria Antiga", "8.0", 72, "FS", "Ob"],
+      ["EEL5105", "Circuitos", "7.0", 72, "FS", "Ob"],
+    ] },
+  ] }),
+  CURSOS
+);
+ok(auto.erro === null && auto.escolha.key === "automacao", "Automação 2024.1");
+ok(auto.materias.map((m) => m.id).sort().join() === "EAS5332,EEL5105", `conferência mostra a EAS5332, não as duas (${auto.materias.map((m) => m.id).sort().join()})`);
+ok(I.idsParaMarcar(auto).sort().join() === "DAS5332,EEL5105", "salva a DAS5332, que cumpre a EAS5332 por equivalência");
 
 // ---------- outro curso, currículo que falta, incompleto ----------
 const outro = I.prepararImportacao(prod, CURSOS, { cursoAtual: "civil" });

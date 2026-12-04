@@ -39,9 +39,13 @@ export const NOME_ABA = {
 // último clique (e sai na hora se a pessoa fechar ou trocar de aba do navegador).
 export const ESPERA_MS = 4000;
 
+// Endereços do site oficial. O www.plangrad.com.br é o principal; os outros dois
+// redirecionam para ele (na Vercel), mas continuam aqui por segurança.
+export const ENDERECOS_OFICIAIS = ["www.plangrad.com.br", "plangrad.com.br", "plangrad.vercel.app"];
+
 // Ambiente do site, enviado em todo evento para separar o uso real dos testes.
 export function ambienteDe(hostname) {
-  if (hostname === "plangrad.vercel.app") return "producao";
+  if (ENDERECOS_OFICIAIS.includes(hostname)) return "producao";
   if (!hostname || hostname === "localhost" || hostname === "127.0.0.1") return "local";
   return "teste"; // links de teste da Vercel e qualquer outro endereço
 }

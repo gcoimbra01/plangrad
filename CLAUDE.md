@@ -6,7 +6,10 @@
 
 App React (Create React App) que lê os currículos oficiais do CAGR (PDF), deixa o aluno marcar o histórico, planejar o semestre, montar a grade com as turmas do MatrUFSC e gerar um relatório em PDF. **16 cursos do CTC, 20 currículos** (alguns cursos têm a versão dos alunos atuais e a de quem entra em 2027.1). Projeto solo do Gabriel, com dois objetivos: produto útil e aprender programação.
 
-- **No ar:** https://plangrad.vercel.app. A Vercel publica sozinha a cada push na `main` do repositório público `gcoimbra01/plangrad`.
+- **No ar:** https://www.plangrad.com.br (desde 03/12/2026). A Vercel publica sozinha a cada push na `main` do repositório público `gcoimbra01/plangrad`.
+  - **Domínio:** `plangrad.com.br`, registrado no Registro.br no nome do Gabriel (vence em 03/12/2027). DNS do próprio Registro.br, em **modo avançado**: `A plangrad.com.br → 216.198.79.1` e `CNAME www → b35c5087c31b1e35.vercel-dns-017.com` (valores dados pela Vercel). Mudança na zona leva alguns minutos para sair.
+  - **Na Vercel:** `www.plangrad.com.br` é o endereço principal; `plangrad.com.br` e `plangrad.vercel.app` redirecionam para ele (308, mantendo caminho e `?`). O `index.html` declara o `canonical`; `robots.txt` e `sitemap.xml` apontam para o www.
+  - **Endereço oficial no código:** `ENDERECOS_OFICIAIS` em `src/rastreio.js` (é o que marca o evento como `producao`). Domínio novo = atualizar essa lista, senão o uso real vira "teste" e some dos gráficos do PostHog.
 - **Abas:** 0 Início · 1 Histórico · 2 Planejar · 3 Grade · 4 Relatório.
 - **E-mail exibido no site:** `ogabriel.coimbra@gmail.com`.
 - **Analytics:** PostHog (projeto 512973, host US). Chave em `REACT_APP_PUBLIC_POSTHOG_KEY` / `_HOST`: configurada na Vercel **só em produção** (os links de teste rodam sem PostHog) e no `.env` local (fora do git). Sem a chave, o app funciona sem analytics.
@@ -20,7 +23,7 @@ App React (Create React App) que lê os currículos oficiais do CAGR (PDF), deix
 - **Papéis:** Gabriel decide o produto e aprova cada entrega. Claude implementa, testa e explica as decisões técnicas no PR (por que X e não Y), sem tutorial.
 - **Fluxo:** Claude trabalha numa cópia na nuvem, **uma branch por melhoria**. Push → a Vercel gera um link de teste da branch → PR com o que mudou e como testar → Gabriel testa no PC e no celular → merge na `main` → site atualizado. **Nada vai direto para a `main`.**
   - Os links de teste da Vercel exigem login na Vercel (proteção padrão do projeto). O painel do navegador do app desktop do Gabriel está logado na Vercel, então **Claude testa o link antes de pedir aprovação**.
-  - Esse navegador está fora das estatísticas do PostHog (opt-out gravado no localStorage do site), para os testes não sujarem os dados.
+  - Esse navegador está fora das estatísticas do PostHog (opt-out gravado no localStorage do site; no www.plangrad.com.br, marcado com `?interno=1` em 03/12), para os testes não sujarem os dados.
   - **Exceção:** PR **só de documentação** (sem mudar o site) Claude mesmo faz o merge e avisa o Gabriel. PR que mexe no site sempre espera o teste e a aprovação dele.
 - **Cada melhoria segue:**
   1. Problema e evidência (feedback, dado do PostHog, rodada de teste).

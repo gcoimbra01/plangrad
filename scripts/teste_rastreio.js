@@ -46,7 +46,10 @@ function relogioFalso() {
 }
 
 // --- ambiente ---
-ok(R.ambienteDe("plangrad.vercel.app") === "producao", "ambiente: domínio oficial = producao");
+ok(R.ambienteDe("www.plangrad.com.br") === "producao", "ambiente: domínio oficial (www.plangrad.com.br) = producao");
+ok(R.ambienteDe("plangrad.com.br") === "producao", "ambiente: domínio sem www = producao");
+ok(R.ambienteDe("plangrad.vercel.app") === "producao", "ambiente: endereço antigo (redireciona) = producao");
+ok(R.ambienteDe("plangrad.com.br.exemplo.com") === "teste", "ambiente: endereço parecido não conta como oficial");
 ok(R.ambienteDe("plangrad-git-fix-26-gabriel-coimbra.vercel.app") === "teste", "ambiente: link de teste da Vercel = teste");
 ok(R.ambienteDe("localhost") === "local" && R.ambienteDe("127.0.0.1") === "local", "ambiente: npm start = local");
 ok(R.ambienteDe("") === "local", "ambiente: sem hostname (jsdom/arquivo) = local");
@@ -80,7 +83,7 @@ ok(Object.values(R.EVENTOS).every((e) => /^[a-z_]+$/.test(e)), "eventos: nomes e
 {
   const c = clienteFalso();
   const r = R.criarRastreador(relogioFalso());
-  r.conectar(c, { hostname: "plangrad.vercel.app", search: "" });
+  r.conectar(c, { hostname: "www.plangrad.com.br", search: "" });
   r.definirCurso("sin");
   r.registrar(R.EVENTOS.CURSO_ESCOLHIDO, { curso: "sin" });
   ok(c.enviados.length === 1 && c.enviados[0].evento === "curso_escolhido", "registrar: envia na hora");
@@ -88,9 +91,9 @@ ok(Object.values(R.EVENTOS).every((e) => /^[a-z_]+$/.test(e)), "eventos: nomes e
   ok(!("interno" in c.super), "conectar: sem ?interno não marca tráfego interno");
 
   const c2 = clienteFalso();
-  R.criarRastreador(relogioFalso()).conectar(c2, { hostname: "plangrad.vercel.app", search: "?interno=1" });
+  R.criarRastreador(relogioFalso()).conectar(c2, { hostname: "www.plangrad.com.br", search: "?interno=1" });
   ok(c2.super.interno === true, "conectar: ?interno=1 grava interno=true");
-  R.criarRastreador(relogioFalso()).conectar(c2, { hostname: "plangrad.vercel.app", search: "?interno=0" });
+  R.criarRastreador(relogioFalso()).conectar(c2, { hostname: "www.plangrad.com.br", search: "?interno=0" });
   ok(!("interno" in c2.super), "conectar: ?interno=0 apaga a marca");
 }
 
@@ -99,7 +102,7 @@ ok(Object.values(R.EVENTOS).every((e) => /^[a-z_]+$/.test(e)), "eventos: nomes e
   const c = clienteFalso();
   const rel = relogioFalso();
   const r = R.criarRastreador(rel);
-  r.conectar(c, { hostname: "plangrad.vercel.app" });
+  r.conectar(c, { hostname: "www.plangrad.com.br" });
   r.registrarQuandoParar("historico_marcado", { quantidade: 1 });
   r.registrarQuandoParar("historico_marcado", { quantidade: 2 });
   r.registrarQuandoParar("historico_marcado", { quantidade: 3 });

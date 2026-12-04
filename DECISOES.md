@@ -2,6 +2,12 @@
 
 Uma ou duas linhas por decisão, com data. As mais novas ficam no topo. O detalhe técnico fica no PR ou na issue citada.
 
+## 2026-12-03 — Domínio próprio
+
+- **Endereço oficial: www.plangrad.com.br** (Registro.br, DNS do próprio Registro.br). O www é o principal por recomendação da Vercel; `plangrad.com.br` e o antigo `plangrad.vercel.app` redirecionam para ele com 308, então os links já divulgados continuam funcionando.
+- **Para o Google trocar o resultado da busca:** redirecionamento permanente + `canonical` no `index.html` + `sitemap.xml`; o Search Console fica como passo opcional, feito pelo Gabriel.
+- **O domínio novo precisa estar em `ENDERECOS_OFICIAIS`** (`src/rastreio.js`): na primeira hora no ar, as visitas pelo www saíram como "teste" e o filtro escondeu do PostHog.
+
 ## 2026-12-02 — Entrega 1 fechada
 
 - **O Gabriel fechou a Entrega 1** depois de testar cada item no link de teste (o "testar tudo junto" virou teste item por item). Próxima: Entrega 2, começando pelo replanejamento e por um rascunho visual.

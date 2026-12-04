@@ -10,7 +10,7 @@ const espera = (ms) => new Promise((r) => setTimeout(r, ms));
 
 function makeDom(seed) {
   const dom = new JSDOM('<!doctype html><html><body><div id="root"></div></body></html>', {
-    url: "https://plangrad.vercel.app/", runScripts: "outside-only", pretendToBeVisual: true,
+    url: "https://www.plangrad.com.br/", runScripts: "outside-only", pretendToBeVisual: true,
   });
   const w = dom.window;
   w.TextEncoder = TextEncoder;

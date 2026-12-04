@@ -198,7 +198,7 @@ Scripts obsoletos: `gerar_db.js`, `gerar_db_v2.js`, `leitor_pdf.js`, `debug_pdf.
 1. ✅ Carga de optativas certa (Materiais, Produções de 2007.1, Automação) e regras dos 20 currículos (`docs/regras_integralizacao.md`).
 2. ✅ Optativas no Histórico + "Outros requisitos" (no ar desde 04/12), desde a tarde de 04/12 numa gaveta enxuta aberta pelo quadro "Optativas" no topo do Histórico (opção C; a A foi testada e recusada).
 3. ✅ "O que falta para se formar": seção no Relatório, no PDF e no .txt + faixa discreta em todas as abas; cabeçalho com o ícone e abas maiores; topo do Histórico sem o aviso verde da importação (no ar desde 04/12).
-4. **Próximo:** equivalências no histórico (#36), com o estágio de Elétrica como "1 longo ou 2 curtos" e, na Grade, "sem turmas com este código; a equivalente X tem turma: usar ela?". Por fim, o pré-requisito de horas visível no celular (#6).
+4. **Próximo (novo chat a partir de 04/12, a pedido do Gabriel):** equivalências no histórico (#36), com o estágio de Elétrica como "1 longo ou 2 curtos" e, na Grade, "sem turmas com este código; a equivalente X tem turma: usar ela?" (caso real: Computação 2027.1, INE5820–5824 sem turmas no MatrUFSC 2027.1, enquanto as equivalentes antigas têm). A parte da Grade muda a tela: **começar pelo rascunho visual** e pelas opções para o Gabriel escolher. Por fim, o pré-requisito de horas visível no celular (#6).
 5. **Pendente com o Gabriel:** confirmar com o coordenador de Produção se as 108h de optativas livres ainda valem (hoje o site mostra com "confirme com a coordenação").
 6. Ainda não tratado: atividades que contam como optativa até um limite (Civil, Elétrica, Automação, monitoria na Mecânica 2025.1) e as optativas no Planejar (lista antiga).
 
@@ -235,7 +235,7 @@ Scripts obsoletos: `gerar_db.js`, `gerar_db_v2.js`, `leitor_pdf.js`, `debug_pdf.
 No ar até meados de janeiro de 2027, antes da matrícula de 2027.1:
 
 1. Entrega 1, primeiros minutos: **fechada em 02/12**.
-2. Entrega 2, optativas e "o que falta para formar": **próxima**; começa com replanejamento e rascunho visual.
+2. Entrega 2, optativas e "o que falta para formar": **em andamento** (optativas no Histórico e "o que falta" no ar em 04/12; faltam equivalências, estágio de Elétrica, pré-requisito de horas no celular e optativas no Planejar).
 3. Entrega 3, clareza e Grade: cores, jargão, fases concluídas, vagas, filtros, compartilhar, Google Agenda.
 4. Entrega 4, mais cursos: com o database carregado por curso.
 

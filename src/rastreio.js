@@ -24,6 +24,7 @@ export const EVENTOS = {
   HISTORICO_IMPORTACAO_ERRO: "historico_importacao_erro", // o PDF não deu certo (qual erro)
   FASE_INTEIRA: "fase_marcada_inteira", // botão "marcar/desmarcar a fase inteira" no Histórico
   OPTATIVA_MARCADA: "optativa_marcada", // cartão de optativas: origem lista | equivalente | outro_curso | manual | pos
+  FALTA_ABERTA: "falta_aberta", // abriu o painel da faixa "Falta para se formar" (em qual aba)
 };
 
 // Nomes das abas como aparecem no site (o `mode` interno do App.js é outro)

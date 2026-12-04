@@ -25,6 +25,12 @@
   margin: 2px 0 0;
 }
 
+/* No PC, ao lado da instrução da aba Histórico (a grade do App cuida da largura) */
+.zonaLado {
+  max-width: none;
+  margin: 0;
+}
+
 .zonaArrastando {
   border-style: solid;
   border-color: #1e3a8a;
@@ -329,42 +335,6 @@
   border: 1.5px solid #d1d5db;
   background: #ffffff;
   color: #374151;
-}
-
-.pronto {
-  max-width: 1000px;
-  margin: 0 auto 16px;
-  box-sizing: border-box;
-  background: #ecfdf5;
-  border: 1px solid #a7f3d0;
-  border-radius: 10px;
-  padding: 12px 14px;
-  display: flex;
-  gap: 12px;
-  align-items: flex-start;
-  color: #065f46;
-  font-size: 0.9rem;
-  line-height: 1.4;
-  text-align: left;
-}
-
-.prontoTexto {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.fechar {
-  flex: none;
-  width: 44px;
-  height: 44px;
-  margin: -10px -10px -10px 0;
-  border: 0;
-  background: none;
-  color: #065f46;
-  font-size: 1.4rem;
-  cursor: pointer;
 }
 
 @media (min-width: 761px) {

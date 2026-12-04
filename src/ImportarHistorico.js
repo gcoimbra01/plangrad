@@ -6,7 +6,6 @@
 // - ZonaImportar: a área pontilhada "Opcional", com o seletor de arquivo
 //   escondido (e, no PC, o PDF arrastado).
 // - PainelImportacao: "lendo", os erros e a conferência antes de marcar.
-// - AvisoImportado: o aviso de pronto, no topo do Histórico.
 // A regra de o que marcar fica em src/importacao.js (lógica pura).
 import { useRef, useState } from "react";
 import s from "./ImportarHistorico.module.css";
@@ -103,7 +102,7 @@ function EscolherPdf({ onArquivo, className, children }) {
 // ficou escondida demais; o quadro grande parecia obrigatório).
 // variante "historico" (embaixo do texto da aba) ou "inicio" (no cartão do
 // curso). No PC, também aceita o PDF arrastado para dentro dela.
-export function ZonaImportar({ variante = "historico", onArquivo }) {
+export function ZonaImportar({ variante = "historico", lado = false, onArquivo }) {
   const toque = useIsTouch();
   const [arrastando, setArrastando] = useState(false);
   const arrastoComArquivo = (e) => e.dataTransfer && Array.from(e.dataTransfer.types || []).includes("Files");
@@ -115,7 +114,7 @@ export function ZonaImportar({ variante = "historico", onArquivo }) {
   };
   return (
     <section
-      className={`${s.zona} ${variante === "inicio" ? s.zonaInicio : ""} ${arrastando ? s.zonaArrastando : ""}`}
+      className={`${s.zona} ${variante === "inicio" ? s.zonaInicio : ""} ${lado ? s.zonaLado : ""} ${arrastando ? s.zonaArrastando : ""}`}
       aria-label="Importar o histórico do CAGR (opcional)"
       onDragOver={(e) => {
         if (!arrastoComArquivo(e)) return;
@@ -409,20 +408,4 @@ export function PainelImportacao({ imp, nomeCursoAtual, embutido = false }) {
   if (imp.fase === "erro") return <Erro imp={imp} extra={extra} />;
   if (imp.fase === "conferir") return <Conferir imp={imp} nomeCursoAtual={nomeCursoAtual} extra={extra} />;
   return null;
-}
-
-export function AvisoImportado({ marcadas, onFechar }) {
-  return (
-    <section role="status" className={s.pronto}>
-      <div className={s.prontoTexto}>
-        <strong>
-          {marcadas} {marcadas === 1 ? "matéria marcada" : "matérias marcadas"} a partir do seu histórico
-        </strong>
-        <span>Errou alguma? Toque na matéria para desmarcar.</span>
-      </div>
-      <button type="button" className={s.fechar} onClick={onFechar} aria-label="Fechar o aviso">
-        ×
-      </button>
-    </section>
-  );
 }

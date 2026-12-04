@@ -6,6 +6,7 @@ import s from "./CartoesHistorico.module.css";
 import {
   HORAS_POR_CREDITO,
   buscarOptativas,
+  cargaTipica,
   gruposDeEscolhas,
   livreManual,
   montarCatalogo,
@@ -66,13 +67,6 @@ function useMateriasUfsc(ativo) {
 }
 
 const horas = (m) => (m.cred || 0) * HORAS_POR_CREDITO;
-// "umas 6 optativas de 54h": usa a carga mais comum entre as optativas do curso
-function cargaTipica(escolhas) {
-  const conta = {};
-  for (const m of escolhas) if (m.cred > 0) conta[m.cred] = (conta[m.cred] || 0) + 1;
-  const [cred] = Object.entries(conta).sort((a, b) => b[1] - a[1])[0] || [3];
-  return Number(cred) * HORAS_POR_CREDITO;
-}
 
 export function CartaoOptativas({ db, cursos, classif, contagem, regra, feitas, livres, onAlternar, onAdicionarLivre, onTirarLivre }) {
   const [busca, setBusca] = useState("");

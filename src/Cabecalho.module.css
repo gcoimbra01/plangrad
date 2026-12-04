@@ -1,19 +1,36 @@
+/* Cabeçalho: ícone + curso à esquerda, abas à direita (PC); no celular as
+   abas viram uma barra de 5 botões iguais, sem quebrar em duas linhas. */
 .cabecalho {
   display: flex;
   justify-content: space-between;
   align-items: center;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 12px;
+}
+
+.marcaTitulo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.marca {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  display: block;
 }
 
 .titulo {
   margin: 0;
   color: #1e3a8a;
-  font-size: 1.2rem;
+  font-size: 1.55rem;
+  line-height: 1.2;
 }
 
 .subtitulo {
-  font-size: 0.85rem;
+  font-size: 0.95rem;
   font-weight: 400;
   color: #6b7280;
   white-space: nowrap;
@@ -21,44 +38,100 @@
 
 .abas {
   display: flex;
-  gap: 4px;
+  gap: 6px;
   flex-wrap: wrap;
   align-items: center;
 }
 
 .seta {
   color: #9ca3af;
-  font-size: 0.9rem;
+  font-size: 1rem;
   user-select: none;
 }
 
 .aba {
-  padding: 8px 12px;
-  border-radius: 5px;
-  border: none;
+  display: inline-block;
+  padding: 11px 18px;
+  border-radius: 8px;
+  border: 1px solid #d1d5db;
   cursor: pointer;
-  font-size: 0.9rem;
-  background: #e5e7eb;
-  color: #111827;
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.2;
+  background: #ffffff;
+  color: #374151;
+}
+
+.aba:hover:not(:disabled):not(.ativa) {
+  background: #f3f4f6;
+  border-color: #9ca3af;
+}
+
+.aba:focus-visible {
+  outline: 2px solid #1e3a8a;
+  outline-offset: 2px;
 }
 
 .ativa {
   background: var(--cor-aba);
+  border-color: var(--cor-aba);
   color: #ffffff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
 }
 
 .aba:disabled {
   background: #f3f4f6;
+  border-color: #e5e7eb;
   color: #9ca3af;
   cursor: not-allowed;
 }
 
 @media (max-width: 760px) {
+  .marcaTitulo {
+    gap: 10px;
+  }
+  .marca {
+    width: 32px;
+    height: 32px;
+  }
+  .titulo {
+    font-size: 1.25rem;
+  }
+  .subtitulo {
+    font-size: 0.8rem;
+  }
+  .abas {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 4px;
+    width: 100%;
+  }
   .seta {
-    font-size: 0.7rem;
+    display: none;
   }
   .aba {
-    padding: 6px 9px;
-    font-size: 0.75rem;
+    width: 100%;
+    min-height: 50px;
+    padding: 4px 2px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    font-size: 0.72rem;
+    line-height: 1.15;
+  }
+  .num {
+    font-size: 1rem;
+    font-weight: 700;
+  }
+  .ponto {
+    display: none;
+  }
+  .nome {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 }

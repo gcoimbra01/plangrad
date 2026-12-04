@@ -2,6 +2,15 @@
 
 Uma ou duas linhas por decisão, com data. As mais novas ficam no topo. O detalhe técnico fica no PR ou na issue citada.
 
+## 2026-12-04 — Entrega 2: replanejamento
+
+- **Ordem:** primeiro o rascunho visual (optativas + "o que falta para formar"), depois a implementação. Correções de dado que não mudam a tela vão antes, em melhorias pequenas e separadas.
+- **Optativas ficam no Histórico, bem visíveis:** para o aluno, é ali que ele marca tudo o que já fez, inclusive optativas (Gabriel). Rascunho: cartão com horas feitas/exigidas, "Já fiz", busca e lista por grupo; no PC, coluna fixa ao lado das fases (hoje ficam escondidas depois da 10ª fase).
+- **"O que falta para formar":** obrigatórias e optativas são calculadas; estágio, TCC, extensão e atividades complementares aparecem como itens a cumprir, com as horas exigidas, que o aluno marca (opção B). Os detalhes ainda serão discutidos na implementação. Aba nova só se for melhor para o aluno (três versões no rascunho; escolha pendente).
+- **Carga de optativas tirada do texto do PDF** onde a capa não informa ou erra (Materiais, Produção Civil, Elétrica e Mecânica), numa melhoria separada: é a opção com menos chance de criar erro novo. Cada número fica com o trecho do PDF e só vale se o trecho continuar no PDF.
+- **Quando o PDF se contradiz e ninguém sabe qual vale:** usar o número mais específico (o que cita fases ou portaria) e avisar o aluno para confirmar com a coordenação. Computação 2007.1 não é contradição, é regra por ano de entrada: fica com a capa até a tabela de regras virar código.
+- **Regras de integralização dos 20 currículos levantadas** em `docs/regras_integralizacao.md`. Achados que mudam o desenho: optativa "livre" (qualquer matéria da UFSC) em pelo menos 8 currículos; tetos por grupo; regras por ano de entrada; Produção 2023.1 com 378h e 432h de optativas no mesmo PDF.
+
 ## 2026-12-03 — Ícone do site
 
 - **Ícone "P de grade"** (versão B3, escolhida pelo Gabriel no canvas do ícone): um P quadrado feito de blocos de grade, com o miolo rosa, sobre o azul-marinho do site. Substitui o emoji 🎓, que o Safari não mostrava e mudava de cara em cada sistema.

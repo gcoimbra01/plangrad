@@ -12,6 +12,7 @@
 //   inteiro + o MatrUFSC) e separar os resultados da busca nos dois blocos.
 
 import { filtrarBusca, indiceDoCurriculo } from "./busca";
+import { ID_ESTAGIO } from "./equivalencias";
 
 export const HORAS_POR_CREDITO = 18;
 
@@ -131,8 +132,11 @@ export function montarCatalogo(cursos, matrufsc, idsDoCurso) {
 
 // Resultado da busca do cartão, nos dois blocos da tela:
 //   daLista: optativas do currículo (e matéria de fora que é EQUIVALENTE a uma
-//            delas, marcada como "vale pela X": marcar marca a do currículo)
+//            delas ou a uma obrigatória, marcada como "vale pela X": marcar guarda
+//            o código de fora, e a do currículo fica cumprida por equivalência,
+//            sem contar como horas de optativa de outro curso)
 //   outros:  matérias de outros cursos (contam como livre)
+// db: o currículo como a tela mostra (sem as gêmeas antigas, que viram "de fora")
 export function buscarOptativas({ consulta, db, classif, catalogo, feitas, livres, max = 5 }) {
   const texto = (consulta || "").trim();
   if (!texto) return { daLista: [], outros: [] };
@@ -145,6 +149,8 @@ export function buscarOptativas({ consulta, db, classif, catalogo, feitas, livre
   ).slice(0, max).map((m) => ({ ...m, marca: m.id }));
   const indice = indiceDoCurriculo(db);
   const idsEscolhas = new Set(classif.escolhas.map((m) => m.id));
+  const porId = Object.fromEntries((db || []).map((m) => [m.id, m]));
+  const valeNaLista = (id) => idsEscolhas.has(id) || (porId[id] && porId[id].tipo === "obrigatoria");
   const candidatos = filtrarBusca(
     (catalogo || []).filter((m) => !livresIds.has(m.id)),
     texto,
@@ -153,10 +159,11 @@ export function buscarOptativas({ consulta, db, classif, catalogo, feitas, livre
   const outros = [];
   for (const m of candidatos) {
     const rel = indice[m.id];
-    if (rel && rel.tipo === "equivalente" && rel.junto.length === 0 && idsEscolhas.has(rel.vale.id)) {
-      // Equivale a uma optativa da lista: entra no bloco de cima, marcando a do currículo
+    if (rel && rel.tipo === "equivalente" && rel.junto.length === 0 && valeNaLista(rel.vale.id)) {
+      // Equivale a uma matéria do currículo: entra no bloco de cima
+      const alvo = porId[rel.vale.id];
       if (!feitasSet.has(rel.vale.id) && daLista.length < max && !daLista.some((x) => x.marca === rel.vale.id))
-        daLista.push({ ...m, marca: rel.vale.id, valePela: rel.vale });
+        daLista.push({ ...m, marca: rel.vale.id, valePela: { ...rel.vale, obrigatoria: alvo.tipo === "obrigatoria", fase: alvo.fase } });
     } else if (outros.length < max) outros.push(m);
   }
   return { daLista, outros };
@@ -174,11 +181,17 @@ export function livreManual(nome, horas, agora = Date.now()) {
 const RE_ESTAGIO = /est[aá]gio/i;
 const RE_TCC = /\btcc\b|trabalho de conclus|projeto final|projeto de fim de curso/i;
 
+// db: o currículo das contas (equivalencias.js → contagem), em que o estágio de
+// caminhos ("1 longo ou 2 curtos") é UM item, ID_ESTAGIO. Em Elétrica ele é
+// obrigatório da 9ª fase; em Eletrônica está na seção de optativas, e sai das
+// atividades para virar o estágio do curso.
 export function requisitosDoCurso(db, classif) {
   const obrig = (db || []).filter((m) => m.tipo === "obrigatoria" && m.fase > 0);
+  const estagioDeCaminhos = (db || []).find((m) => m.id === ID_ESTAGIO);
+  const doEstagio = new Set(estagioDeCaminhos ? estagioDeCaminhos.ids : []);
   const grupos = [];
   const porNome = {};
-  for (const m of classif.atividades) {
+  for (const m of classif.atividades.filter((x) => !doEstagio.has(x.id))) {
     const nome = /extens/i.test(m.rol || "") ? "Extensão" : /est[aá]gio/i.test(m.rol || "") ? "Estágio (outras formas)" : "Atividades complementares";
     if (!porNome[nome]) {
       porNome[nome] = { nome, materias: [] };
@@ -186,8 +199,10 @@ export function requisitosDoCurso(db, classif) {
     }
     porNome[nome].materias.push(m);
   }
+  const estagio = obrig.filter((m) => RE_ESTAGIO.test(m.nome));
+  if (estagioDeCaminhos && !estagio.includes(estagioDeCaminhos)) estagio.push(estagioDeCaminhos);
   return {
-    estagio: obrig.filter((m) => RE_ESTAGIO.test(m.nome)),
+    estagio,
     tcc: obrig.filter((m) => RE_TCC.test(m.nome) && !RE_ESTAGIO.test(m.nome)),
     atividades: grupos,
   };

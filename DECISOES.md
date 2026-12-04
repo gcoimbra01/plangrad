@@ -2,6 +2,20 @@
 
 Uma ou duas linhas por decisão, com data. As mais novas ficam no topo. O detalhe técnico fica no PR ou na issue citada.
 
+## 2026-12-04 (noite) — Equivalências, estágio de caminhos e nomes cortados
+
+Rascunho: https://claude.ai/artifact/7t6tonRLCjnxQTHsC7sJdS.
+
+- **Matéria substituída que o PDF lista duas vezes: um cartão só (opção B)**, com o texto do Gabriel, "Equivalente (DAS5332)". A etiqueta aparece normal na oficial que esconde a antiga (nada some em silêncio) e **em negrito** quando a matéria foi cumprida pelo código de fora (importado, escolhido na gaveta ou salvo antes da troca de código). A etiqueta só aparece onde faz diferença: ~640 cartões têm equivalência com código antigo só no PDF e ficariam poluídos.
+- **Gêmeas só quando é a mesma vaga:** pelo menos uma obrigatória, mesmos créditos, e cada uma só tem a outra como equivalente 1:1 no currículo. Hoje: Automação (DAS5332, DAS5142), Mecânica 2006.1, Alimentos, Elétrica (EEL7521) e Eletrônica (EEL7013). Pares de optativas (EAS5341 de 2 créditos ≡ DAS5341 de 4; EPS7067 em inglês ≡ EPS7045) seguem como estão.
+- **O que fica salvo é o código que o aluno fez**; o "cumprido" é calculado (`src/equivalencias.js`). Vale para a importação e para a gaveta das optativas, que agora também acha matéria de fora equivalente a uma **obrigatória** e marca a obrigatória (sem contar como horas de optativa).
+- **Pré-requisito nos dois sentidos** (erro achado em 04/12, sem querer segundo o Gabriel): em Eletrônica, quem fez a EEL7013 não destravava a EEL7093, que pede a EEL7091.
+- **Optativa usada para cumprir obrigatória não conta de novo como optativa** (Eletrônica: a EEL7610 vale por qualquer uma de 7 optativas).
+- **Estágio "1 longo ou 2 curtos" em Elétrica e Eletrônica** (Eletrônica: confirmado pelo Gabriel), regra lida do texto do PDF. Uma vaga, contada uma vez; o outro caminho aparece tracejado, "Não precisa: fez o Longo". "Marcar a fase inteira" não escolhe o caminho. Em Eletrônica, que lista os estágios na seção de optativas, o estágio sai das atividades e é marcado na gaveta.
+- **Contas por vaga:** obrigatórias, "Falta", Esp e previsão contam cada vaga uma vez (Elétrica: 20 créditos a menos; Automação: 8).
+- **Nomes cortados** (6 matérias, nome de 3 linhas ou quebrado na virada da página) corrigidos no leitor do PDF, numa melhoria separada.
+- **Grade:** matéria sem turma cuja equivalente tem turma: **opção A** (pergunta na linha, o aluno toca "Usar a X"). Sem a linha "confira no CAGR": segundo o Gabriel, dá para se matricular na equivalente. A sugestão do Planejar também passa a usar a equivalente com turma. Próxima melhoria.
+
 ## 2026-12-04 (tarde) — Cabeçalho, faixa "Falta" e optativas em gaveta
 
 - **Cabeçalho mais forte, faixa "Falta" discreta:** na 1ª versão a faixa (caixa azul) chamava mais atenção que o cabeçalho. Agora o cabeçalho tem o ícone do site antes do curso (ideia do Gabriel), título e abas maiores, e no celular as abas viram uma barra de 5 botões; a faixa virou uma linha de texto, com menos espaço em cima e embaixo.

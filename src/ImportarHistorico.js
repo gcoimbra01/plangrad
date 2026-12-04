@@ -206,7 +206,9 @@ function Erro({ imp, extra = "" }) {
 function Conferir({ imp, nomeCursoAtual, extra = "" }) {
   const [verLista, setVerLista] = useState(false);
   const { prep, escolhidas } = imp;
-  const total = idsParaMarcar(prep, escolhidas).length;
+  // Matérias do currículo que ficam cumpridas (o que é salvo pode ser o código
+  // de fora que vale por elas, e duas de fora podem valer por uma só)
+  const total = new Set([...prep.marcar, ...prep.conferir.filter((m) => escolhidas.includes(m.codigo)).flatMap((m) => m.ids)]).size;
   const novas = total - prep.jaMarcadas;
   const trocar = prep.cursoAtual && !prep.mesmoCurso;
   const exEq = prep.porEquivalencia[0];

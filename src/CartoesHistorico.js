@@ -15,6 +15,8 @@ import {
   requisitosDoCurso,
 } from "./optativas";
 import { lerDisciplinaMatrufsc } from "./sugestao";
+import { ID_ESTAGIO } from "./equivalencias";
+import { EtiquetaEquivalente, GrupoEstagio } from "./MarcasEquivalencia";
 
 const MATRUFSC_BASE = "https://matrufsc.github.io/data";
 
@@ -81,7 +83,22 @@ export function dicaDaBusca(regra) {
   return base;
 }
 
-export function CartaoOptativas({ db, cursos, classif, contagem, regra, feitas, livres, onAlternar, onAdicionarLivre, onTirarLivre }) {
+// feitas: o que está cumprido (direto ou por equivalência); rotulo(id): a etiqueta
+// "Equivalente (X)"; consumidaPor: optativa que valeu por uma obrigatória.
+export function CartaoOptativas({
+  db,
+  cursos,
+  classif,
+  contagem,
+  regra,
+  feitas,
+  rotulo = () => null,
+  consumidaPor = {},
+  livres,
+  onAlternar,
+  onAdicionarLivre,
+  onTirarLivre,
+}) {
   const [busca, setBusca] = useState("");
   const [listaAberta, setListaAberta] = useState(false);
   const [manual, setManual] = useState(null); // { nome, horas } enquanto o formulário está aberto
@@ -109,8 +126,11 @@ export function CartaoOptativas({ db, cursos, classif, contagem, regra, feitas, 
   const nEscolhas = grupos.reduce((n, g) => n + g.materias.length, 0);
   const nFeitasLista = feitasDaLista.length;
 
+  // Matéria de fora que vale por uma do currículo: guarda o código de fora, e a
+  // do currículo fica cumprida por equivalência ("Equivalente (X)" em negrito).
   const marcarAchado = (r) => {
-    if (r.marca && idsDoCurso.has(r.marca)) onAlternar(r.marca, r.valePela ? "equivalente" : "lista");
+    if (r.valePela) onAlternar(r.id, "equivalente");
+    else if (r.marca && idsDoCurso.has(r.marca)) onAlternar(r.marca, "lista");
     else onAdicionarLivre({ id: r.id, nome: r.nome, cred: r.cred }, "outro_curso");
     setBusca("");
   };
@@ -187,7 +207,12 @@ export function CartaoOptativas({ db, cursos, classif, contagem, regra, feitas, 
                     {r.id} · {horas(r)}h
                   </strong>
                   <span>{r.nome}</span>
-                  {r.valePela && <span className={s.vale}>↔ Vale pela {r.valePela.id} ({r.valePela.nome})</span>}
+                  {r.valePela && (
+                    <span className={s.vale}>
+                      ↔ Vale pela {r.valePela.id} ({r.valePela.nome}
+                      {r.valePela.obrigatoria ? `, obrigatória da ${r.valePela.fase}ª fase` : ""})
+                    </span>
+                  )}
                 </span>
                 <button type="button" className={s.jaFiz} onClick={() => marcarAchado(r)}>
                   Já fiz
@@ -298,6 +323,8 @@ export function CartaoOptativas({ db, cursos, classif, contagem, regra, feitas, 
                 {m.id} · {horas(m)}h
               </strong>
               <span>{m.nome}</span>
+              <EtiquetaEquivalente rotulo={rotulo(m.id)} />
+              {consumidaPor[m.id] && <span className={s.vale}>Conta pela {consumidaPor[m.id]} (obrigatória), não como optativa</span>}
             </span>
             <button type="button" className={s.tirar} onClick={() => onAlternar(m.id)} aria-label={`Desmarcar ${m.nome}`}>
               Tirar
@@ -408,7 +435,9 @@ export function CartaoOptativas({ db, cursos, classif, contagem, regra, feitas, 
 
 // Fechado por padrão (pedido do Gabriel, 04/12: a gaveta mostrava coisa demais
 // de cara); o painel "Falta" abre a gaveta já com ele aberto (abertoInicial).
-export function OutrosRequisitos({ db, classif, feitas, onAlternar, abertoInicial = false }) {
+// db: o currículo das contas (o estágio de caminhos é um item só, ID_ESTAGIO);
+// analise/cumpridas (equivalencias.js) desenham a caixa "1 longo ou 2 curtos".
+export function OutrosRequisitos({ db, classif, feitas, analise, cumpridas, onAlternar, abertoInicial = false }) {
   const feitasSet = useMemo(() => new Set(feitas), [feitas]);
   const req = useMemo(() => requisitosDoCurso(db, classif), [db, classif]);
   const [aberto, setAberto] = useState(abertoInicial);
@@ -445,7 +474,54 @@ export function OutrosRequisitos({ db, classif, feitas, onAlternar, abertoInicia
       {aberto && req.estagio.length > 0 && (
         <div className={s.bloco}>
           <h3 className={s.rotulo}>Estágio</h3>
-          {req.estagio.map(linhaDaFase)}
+          {req.estagio.map((m) =>
+            m.id === ID_ESTAGIO && analise && cumpridas ? (
+              <GrupoEstagio
+                key={m.id}
+                compacto
+                analise={analise}
+                cumpridas={cumpridas}
+                renderItem={(id) => {
+                  const d = analise.porId[id];
+                  const nao = cumpridas.naoPrecisa[id];
+                  const feito = cumpridas.ok.has(id);
+                  // Na 9ª fase (Elétrica) marca-se na fase; na seção de optativas (Eletrônica), aqui
+                  if (m.fase > 0)
+                    return (
+                      <div key={id} className={s.reqLinha}>
+                        <span className={s.textoMateria}>
+                          <strong>{id}</strong>
+                          <span>
+                            {d.nome} · {d.fase}ª fase
+                          </span>
+                        </span>
+                        <span className={feito ? s.reqFeito : s.reqPendente}>
+                          {feito ? "feito ✓" : nao ? "não precisa" : "ainda não"}
+                        </span>
+                      </div>
+                    );
+                  return (
+                    <button
+                      key={id}
+                      type="button"
+                      aria-pressed={feito}
+                      className={feito ? s.itemFeito : s.item}
+                      onClick={() => onAlternar(id, "atividade")}
+                      data-atividade
+                    >
+                      <strong>
+                        {id} · {horas(d)}h
+                      </strong>
+                      <span>{d.nome}</span>
+                      {nao && <span className={s.vale}>↔ Não precisa: fez {nao}</span>}
+                    </button>
+                  );
+                }}
+              />
+            ) : (
+              linhaDaFase(m)
+            )
+          )}
         </div>
       )}
       {aberto && req.tcc.length > 0 && (
@@ -454,7 +530,7 @@ export function OutrosRequisitos({ db, classif, feitas, onAlternar, abertoInicia
           {req.tcc.map(linhaDaFase)}
         </div>
       )}
-      {aberto && (req.estagio.length > 0 || req.tcc.length > 0) && (
+      {aberto && (req.estagio.some((m) => m.fase > 0) || req.tcc.length > 0) && (
         <span className={s.dica}>Estágio e TCC você marca na própria fase.</span>
       )}
       {aberto && req.atividades.map((g) => (

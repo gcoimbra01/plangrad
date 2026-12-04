@@ -30,6 +30,16 @@ import { CartaoOptativas, GavetaOptativas, OutrosRequisitos, QuadroOptativas } f
 import { cargaTipica, classificarOptativas, contarOptativas, lerLivres, regraOptativas } from "./optativas";
 import { linhasResumo, oQueFalta } from "./falta";
 import { FaixaFalta } from "./OQueFalta";
+import {
+  alternarFeita,
+  analisarCurriculo,
+  avaliarFeitas,
+  codigosParaDesmarcar,
+  creditosCumpridos,
+  planoSemGemeas,
+  rotuloEquivalente,
+} from "./equivalencias";
+import { EtiquetaEquivalente, EtiquetaNaoPrecisa, GrupoEstagio } from "./MarcasEquivalencia";
 
 const FASES = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
 
@@ -88,7 +98,7 @@ function Planejador({
   cursoKey,
   cursoNome,
   curriculo,
-  db,
+  db: dbCompleto,
   limites,
   regras,
   espCred,
@@ -100,12 +110,27 @@ function Planejador({
 }) {
   // Importar o histórico pelo PDF do CAGR (atalho opcional na aba Histórico)
   const importacao = useImportacao({ cursoAtual: cursoKey, feitasDe, onAplicar: onImportar });
-  // Carrega memoria do navegador ou inicia vazio
+  // Equivalências (src/equivalencias.js): `db` é o currículo como a tela mostra,
+  // sem a gêmea antiga de uma matéria substituída (Automação: a DAS5332 some e a
+  // EAS5332 diz "Equivalente (DAS5332)"); `analise.contagem` é o das contas, com
+  // cada vaga uma vez e o estágio de caminhos (Elétrica) como um item só.
+  const analise = useMemo(() => analisarCurriculo(dbCompleto, regras), [dbCompleto, regras]);
+  const db = analise.visiveis;
+  // Carrega memoria do navegador ou inicia vazio. `done` guarda os códigos que o
+  // aluno fez (pode ter código de fora do currículo que vale por uma matéria);
+  // o que está cumprido é sempre calculado (cumpridas.ok).
   const [done, setDone] = useState(
     () => JSON.parse(localStorage.getItem(`ufsc_${cursoKey}_done`)) || []
   );
-  const [plan, setPlan] = useState(
-    () => JSON.parse(localStorage.getItem(`ufsc_${cursoKey}_plan`)) || []
+  const [plan, setPlan] = useState(() =>
+    planoSemGemeas(analise, JSON.parse(localStorage.getItem(`ufsc_${cursoKey}_plan`)) || [])
+  );
+  const cumpridas = useMemo(() => avaliarFeitas(analise, done), [analise, done]);
+  const okLista = useMemo(() => [...cumpridas.ok], [cumpridas]);
+  // Para o Planejar e a sugestão: o estágio de outro caminho (fez o Longo) conta como feito
+  const feitasPlanejar = useMemo(
+    () => new Set([...cumpridas.ok, ...Object.keys(cumpridas.naoPrecisa)]),
+    [cumpridas]
   );
 
   const [sel, setSel] = useState([]);
@@ -157,7 +182,7 @@ function Planejador({
   const [fasesAbertas, setFasesAbertas] = useState(() => {
     for (const f of FASES) {
       const mats = db.filter((m) => m.fase === f);
-      if (mats.length > 0 && mats.some((m) => !done.includes(m.id)))
+      if (mats.length > 0 && mats.some((m) => !feitasPlanejar.has(m.id)))
         return new Set([f]);
     }
     return new Set([1]);
@@ -174,7 +199,8 @@ function Planejador({
   }, [done, plan, cursoKey]);
 
   // Optativas de outros cursos (as de fora da lista do currículo): ficam à
-  // parte do `done`, que só guarda códigos do currículo. ufsc_<curso>_livres
+  // parte do `done` (que guarda códigos do currículo e os de fora que valem
+  // por uma matéria dele, por equivalência). ufsc_<curso>_livres
   const [livres, setLivres] = useState(() => lerLivres(cursoKey));
   // Gaveta das optativas (aba Histórico): null = fechada; "optativas" | "requisitos" = aberta nesse cartão
   const [gaveta, setGaveta] = useState(null);
@@ -186,21 +212,23 @@ function Planejador({
   // horas contadas com a regra do currículo (curso.regras.optativas)
   const classifOpt = useMemo(() => classificarOptativas(db), [db]);
   const regraOpt = useMemo(() => regraOptativas({ regras }), [regras]);
+  // Optativa usada para cumprir uma obrigatória (Eletrônica: a EPS5211 vale pela
+  // EEL7610) não conta de novo como horas de optativa
   const contagemOpt = useMemo(
     () =>
       contarOptativas({
         classif: classifOpt,
-        feitas: done,
+        feitas: okLista.filter((id) => !cumpridas.consumidas.has(id)),
         livres,
         carga: (limites && limites.cargaOptativas) || 0,
         regra: regraOpt,
       }),
-    [classifOpt, done, livres, limites, regraOpt]
+    [classifOpt, okLista, cumpridas, livres, limites, regraOpt]
   );
   // "O que falta para se formar" (Relatório e faixa): mesma conta para tudo
   const falta = useMemo(
-    () => oQueFalta({ db, feitas: done, classif: classifOpt, contagemOpt }),
-    [db, done, classifOpt, contagemOpt]
+    () => oQueFalta({ db: analise.contagem, feitas: cumpridas.ok, classif: classifOpt, contagemOpt }),
+    [analise, cumpridas, classifOpt, contagemOpt]
   );
   const linhasFalta = useMemo(() => linhasResumo(falta, cargaTipica(classifOpt.escolhas)), [falta, classifOpt]);
 
@@ -258,30 +286,31 @@ function Planejador({
     };
 
     // 1ª passada: totais de créditos e horas (ANTES de avaliar disponibilidade,
-    // senão o resultado dependeria da ordem das matérias no array — bug antigo)
-    const doneSet = new Set(done);
-    const equivCobertos = new Set(); // códigos cobertos por equivalência de matérias feitas
+    // senão o resultado dependeria da ordem das matérias no array — bug antigo).
+    // Contas pelo currículo de contagem: cada vaga uma vez (gêmeas e estágio de
+    // caminhos), cumprida direto ou por equivalência.
+    const doneSet = feitasPlanejar;
     let totalObrig = 0;
     let credFeitos = 0;
     let credFeitosObrig = 0;
     let credPlan = 0;
-    let horasFeitas = 0;
+    // 1 crédito = 18 horas-aula; o estágio de caminhos conta pelo caminho mais adiantado
+    const horasFeitas = creditosCumpridos(analise, cumpridas) * 18;
 
-    db.forEach((m) => {
+    analise.contagem.forEach((m) => {
       if (m.tipo === "obrigatoria") totalObrig += m.cred;
-      if (doneSet.has(m.id)) {
+      if (cumpridas.ok.has(m.id)) {
         credFeitos += m.cred;
-        horasFeitas += m.cred * 18; // 1 crédito = 18 horas-aula
         if (m.tipo === "obrigatoria") credFeitosObrig += m.cred;
-        (m.equivalentes || []).flat().forEach((e) => equivCobertos.add(e));
-      } else if (plan.includes(m.id)) {
-        credPlan += m.cred;
       }
     });
+    db.forEach((m) => {
+      if (!doneSet.has(m.id) && plan.includes(m.id)) credPlan += m.cred;
+    });
 
-    // Um código conta como cumprido se foi feito diretamente ou se alguma
-    // matéria feita o tem como equivalente
-    const codigoOk = (x) => doneSet.has(x) || equivCobertos.has(x);
+    // Pré-requisito nos dois sentidos: fez a nova, vale pela antiga e vice-versa
+    // (equivalencias.js → codigoOk)
+    const codigoOk = cumpridas.codigoOk;
     const reqOk = (m) => m.req.length === 0 || m.req.some((g) => g.every(codigoOk));
 
     // 2ª passada: estado visual de cada matéria
@@ -318,7 +347,7 @@ function Planejador({
       map,
       stats: { credPlan, credFeitos, restante, semPadrao, semRitmo, saldo, horasFeitas },
     };
-  }, [done, sel, plan, db, ESP_CRED, contagemOpt, grafo]);
+  }, [feitasPlanejar, analise, cumpridas, sel, plan, db, ESP_CRED, contagemOpt, grafo]);
 
   // Preview de hover (só desktop, aba Planejar): ao passar o mouse numa matéria,
   // calcula o que ela TRANCA (amarelo = direto, laranja = indireto) e o que a
@@ -328,14 +357,8 @@ function Planejador({
     if (isMobile || mode !== "planejamento" || !hoverId) return null;
     const { tree, byId } = grafo;
 
-    // Códigos já cumpridos (feitos diretamente ou por equivalência de matéria feita)
-    const doneSet = new Set(done);
-    const equivCobertos = new Set();
-    db.forEach((m) => {
-      if (doneSet.has(m.id))
-        (m.equivalentes || []).flat().forEach((e) => equivCobertos.add(e));
-    });
-    const codigoOk = (x) => doneSet.has(x) || equivCobertos.has(x);
+    // Códigos já cumpridos (direto ou por equivalência, nos dois sentidos)
+    const codigoOk = cumpridas.codigoOk;
     const reqOkId = (id) => {
       const m = byId[id];
       if (!m) return true; // código externo / desconhecido: não bloqueia
@@ -373,7 +396,7 @@ function Planejador({
     walk(hoverId, new Set([hoverId]));
 
     return { diretos, indiretos, vermelho };
-  }, [hoverId, isMobile, mode, done, db, grafo]);
+  }, [hoverId, isMobile, mode, cumpridas, grafo]);
 
   // --- SUGESTÃO INTELIGENTE DE MATÉRIAS (botão da aba Planejar) ---
   // Orquestra a lógica pura de src/sugestao.js: ranqueia as disponíveis por
@@ -387,11 +410,11 @@ function Planejador({
     }
     setSugerindo(true);
 
-    const doneSet = new Set(done);
+    const doneSet = feitasPlanejar;
     const disponiveis = db
       .filter((m) => map[m.id] === "disponivel")
       .map((m) => m.id);
-    const faseEst = faseEstimada(db, doneSet);
+    const faseEst = faseEstimada(analise.contagem, cumpridas.ok);
     const ranqueadas = ranquearDisponiveis(
       db,
       grafo.tree,
@@ -464,10 +487,12 @@ function Planejador({
 
   // Histórico: marcar ou desmarcar a fase inteira de uma vez. Desmarcar tira
   // também da seleção e do plano, como o clique em uma matéria.
+  // Desmarcar tira também o código que cumpria a matéria por equivalência.
   const marcarFase = (fase, ids, marcar) => {
-    if (marcar) setDone(juntarFeitas(done, ids));
+    if (marcar) setDone(juntarFeitas(done, ids.filter((id) => !cumpridas.ok.has(id))));
     else {
-      setDone(done.filter((c) => !ids.includes(c)));
+      const tirar = new Set(codigosParaDesmarcar(analise, cumpridas, ids));
+      setDone(done.filter((c) => !tirar.has(c)));
       setSel(sel.filter((c) => !ids.includes(c)));
       setPlan(plan.filter((c) => !ids.includes(c)));
     }
@@ -477,11 +502,12 @@ function Planejador({
   const toggle = (id, stAtual) => {
     if (mode === "relatorio" || mode === "detalhes") return;
     if (mode === "historico") {
-      if (done.includes(id)) {
-        setDone(done.filter((c) => c !== id));
+      // Cumprida (direto ou por equivalência) desmarca; senão marca
+      if (cumpridas.ok.has(id)) {
         setSel(sel.filter((s) => s !== id));
         setPlan(plan.filter((p) => p !== id));
-      } else setDone([...done, id]);
+      }
+      setDone(alternarFeita(analise, cumpridas, done, id));
     } else if (isMobile) {
       // MOBILE: fluxo em 2 toques (azul -> rosa), inalterado
       if (stAtual === "planejado") setPlan(plan.filter((p) => p !== id));
@@ -514,10 +540,18 @@ function Planejador({
   };
 
   // Cartões de optativas e de outros requisitos (aba Histórico)
+  // id pode ser um código de fora do currículo que vale por uma matéria dele
+  // (gaveta: "↔ Vale pela X"); fica salvo e a do currículo fica cumprida.
   const alternarOptativa = (id, origem) => {
     if (!id) return;
-    const marcando = !done.includes(id);
-    toggle(id);
+    const marcando = !cumpridas.ok.has(id) && !done.includes(id);
+    if (marcando) setDone([...done, id]);
+    else {
+      // Cumprida (direto ou por equivalência): sai com o código que a cumpria
+      setDone(cumpridas.ok.has(id) ? alternarFeita(analise, cumpridas, done, id) : done.filter((c) => c !== id));
+      setSel(sel.filter((c) => c !== id));
+      setPlan(plan.filter((c) => c !== id));
+    }
     if (marcando && origem !== "atividade")
       rastreio.registrar(EVENTOS.OPTATIVA_MARCADA, { origem: origem || "lista" });
   };
@@ -534,16 +568,20 @@ function Planejador({
         classif={classifOpt}
         contagem={contagemOpt}
         regra={regraOpt}
-        feitas={done}
+        feitas={okLista}
+        rotulo={(id) => rotuloEquivalente(analise, cumpridas, id)}
+        consumidaPor={cumpridas.consumidaPor}
         livres={livres}
         onAlternar={alternarOptativa}
         onAdicionarLivre={adicionarLivre}
         onTirarLivre={tirarLivre}
       />
       <OutrosRequisitos
-        db={db}
+        db={analise.contagem}
         classif={classifOpt}
-        feitas={done}
+        feitas={okLista}
+        analise={analise}
+        cumpridas={cumpridas}
         onAlternar={alternarOptativa}
         abertoInicial={gaveta === "requisitos"}
       />
@@ -604,6 +642,8 @@ function Planejador({
   // nas optativas. Antes era JSX duplicado em dois lugares.
   const cardMateria = (item) => {
     const stBase = map[item.id];
+    // Estágio de outro caminho, que já não precisa (fez o Longo): tracejado
+    const naoPrecisa = cumpridas.naoPrecisa[item.id];
     // Overlay do preview de hover (desktop): recolore disponíveis/trancadas,
     // preservando concluídas (cinza), confirmadas (rosa) e a própria em foco.
     // O clique continua usando stBase — a cor do preview é só visual.
@@ -645,11 +685,13 @@ function Planejador({
             ? () => setHoverId(null)
             : undefined
         }
+        data-materia={item.id}
         style={{
-          background: getColor(st),
+          background: naoPrecisa ? "#f3f4f6" : getColor(st),
           color: st === "selecionado" ? "white" : "black",
-          border:
-            st === "disponivel" ? "2px solid #22c55e" : "1px solid #ccc",
+          border: naoPrecisa
+            ? "1.5px dashed #4b5563"
+            : st === "disponivel" ? "2px solid #22c55e" : "1px solid #ccc",
           borderRadius: "6px",
           padding: "8px",
           cursor: "pointer",
@@ -675,6 +717,9 @@ function Planejador({
         <div style={{ lineHeight: "1.2", marginBottom: "6px" }}>
           {item.nome}
         </div>
+        {/* "Equivalente (DAS5332)": em negrito quando foi cumprida por ela */}
+        <EtiquetaEquivalente rotulo={rotuloEquivalente(analise, cumpridas, item.id)} />
+        <EtiquetaNaoPrecisa caminho={naoPrecisa} />
         {/* Rótulo discreto de pré-requisito de HORAS: aparece quando a matéria
             (não concluída/planejada) exige mais horas de curso do que o aluno já
             tem. Explica por que ela fica trancada sem parecer bug. Não é uma nova
@@ -748,6 +793,31 @@ function Planejador({
       </div>
     );
   };
+
+  // Cartões de uma fase. As matérias do estágio de caminhos (Elétrica, 9ª fase)
+  // vão juntas numa caixa "Estágio: 1 longo ou 2 curtos", no lugar da primeira.
+  const idsEstagio = new Set(analise.estagio ? analise.estagio.ids : []);
+  const cartoesDaFase = (mats) => {
+    const out = [];
+    let grupoPosto = false;
+    for (const m of mats) {
+      if (!idsEstagio.has(m.id)) out.push(cardMateria(m));
+      else if (!grupoPosto) {
+        grupoPosto = true;
+        out.push(
+          <GrupoEstagio
+            key="grupo-estagio"
+            analise={analise}
+            cumpridas={cumpridas}
+            renderItem={(id) => cardMateria(db.find((x) => x.id === id) || analise.porId[id])}
+          />
+        );
+      }
+    }
+    return out;
+  };
+  // "Marcar a fase inteira" não escolhe o caminho do estágio por você (04/12)
+  const idsParaMarcarFase = (mats) => mats.filter((m) => !idsEstagio.has(m.id)).map((m) => m.id);
 
   // --- VISUAL ---
 
@@ -1067,7 +1137,7 @@ function Planejador({
         <Relatorio
           cursoKey={cursoKey}
           cursoNome={curriculo ? `${cursoNome} (currículo ${formatarCurriculo(curriculo)})` : cursoNome}
-          db={db}
+          db={dbCompleto}
           plan={plan}
           stats={stats}
           espCred={ESP_CRED}
@@ -1089,7 +1159,7 @@ function Planejador({
               const matsDaFase = db.filter((m) => m.fase === f);
               if (matsDaFase.length === 0) return null;
               const feitas = matsDaFase.filter((m) =>
-                done.includes(m.id)
+                feitasPlanejar.has(m.id)
               ).length;
               const aberta = abertas.has(f);
               return (
@@ -1142,10 +1212,10 @@ function Planejador({
                     >
                       {mode === "historico" && (
                         <div style={{ gridColumn: "1 / -1" }}>
-                          <MarcarFase fase={f} ids={matsDaFase.map((m) => m.id)} feitas={done} onMarcar={marcarFase} />
+                          <MarcarFase fase={f} ids={idsParaMarcarFase(matsDaFase)} feitas={okLista} onMarcar={marcarFase} />
                         </div>
                       )}
-                      {matsDaFase.map(cardMateria)}
+                      {cartoesDaFase(matsDaFase)}
                     </div>
                   )}
                 </div>
@@ -1262,9 +1332,9 @@ function Planejador({
                     {f}ª Fase
                   </h4>
                   {mode === "historico" && (
-                    <MarcarFase fase={f} ids={matsDaFase.map((m) => m.id)} feitas={done} onMarcar={marcarFase} />
+                    <MarcarFase fase={f} ids={idsParaMarcarFase(matsDaFase)} feitas={okLista} onMarcar={marcarFase} />
                   )}
-                  {matsDaFase.map(cardMateria)}
+                  {cartoesDaFase(matsDaFase)}
                 </div>
               );
             })}
@@ -1587,8 +1657,10 @@ export default function App() {
   // Esp (créditos/semestre esperados) é data-driven: sai do próprio currículo
   // (ver espCredDoCurso). Recalcula ao trocar de curso — antes era 18 fixo, que
   // não existia em nenhum curso e inflava a previsão de conclusão.
+  // Conta cada vaga uma vez (gêmeas e estágio de caminhos: src/equivalencias.js).
   const espCred = useMemo(() => {
-    return espCredDoCurso(cursoInfo.disciplinas || [], cursoInfo.limites || {});
+    const contagem = analisarCurriculo(cursoInfo.disciplinas || [], cursoInfo.regras).contagem;
+    return espCredDoCurso(contagem, cursoInfo.limites || {});
   }, [cursoInfo]);
 
   // Todo evento (inclusive os automáticos do PostHog) leva o curso ativo

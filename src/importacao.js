@@ -11,6 +11,7 @@
 //   desmarcadas. Marcar errado destravaria matérias que o aluno não pode cursar.
 import { lerHistorico, resumirHistorico, marcarNoCurriculo } from "./historico";
 import { escolhaDoHistorico, formatarCurriculo } from "./cursos";
+import { analisarCurriculo } from "./equivalencias";
 
 // O que cada marca do CAGR quer dizer, em palavras do aluno
 export const SIGNIFICADO_MARCA = {
@@ -35,10 +36,17 @@ export function prepararImportacao(itens, cursos, opcoes = {}) {
   if (tentativas === 0) return { erro: "sem_materias" };
 
   const curso = cursos[escolha.key];
-  const db = curso.disciplinas || [];
+  // O currículo como a tela mostra: a gêmea antiga (Automação: DAS5332) não é
+  // marcada à parte; ela cumpre a oficial (EAS5332) por equivalência.
+  const db = analisarCurriculo(curso.disciplinas || [], curso.regras).visiveis;
   const nomeDe = Object.fromEntries(db.map((m) => [m.id, m.nome]));
   const aprovadas = resumo.aprovadas.map((m) => m.codigo);
   const base = marcarNoCurriculo(aprovadas, db);
+  // O que fica salvo: o código do currículo, quando o aluno fez ele mesmo; o
+  // código que ele fez, quando vale por equivalência (a tela mostra
+  // "Equivalente (código)" em negrito na matéria do currículo).
+  const doCurriculoDireto = base.marcar.filter((id) => !base.porEquivalencia.some((e) => e.id === id));
+  const guardar = [...new Set([...doCurriculoDireto, ...base.porEquivalencia.flatMap((e) => e.por)])];
 
   // "Confira": só as que viram alguma matéria do currículo se o aluno marcar.
   // As outras vão para "fora do currículo", com o motivo.
@@ -67,10 +75,11 @@ export function prepararImportacao(itens, cursos, opcoes = {}) {
     mesmoCurso: cursoAtual === escolha.key,
     cursoAtual,
     marcar: base.marcar,
+    guardar,
     materias: base.marcar.map((id) => ({ id, nome: nomeDe[id] || id })),
     direto: base.marcar.length - porEquivalencia.length,
     porEquivalencia,
-    jaMarcadas: base.marcar.filter((id) => jaFeitas.includes(id)).length,
+    jaMarcadas: base.marcar.filter((id) => jaFeitas.includes(id) || (base.porEquivalencia.find((e) => e.id === id) || { por: [] }).por.some((c) => jaFeitas.includes(c))).length,
     foraDoCurriculo: [
       ...base.foraDoCurriculo.map((c) => ({ codigo: c, nome: (porCodigo[c] || {}).nome || "" })),
       ...conferirFora.map((m) => ({ codigo: m.codigo, nome: m.nome })),
@@ -84,13 +93,14 @@ export function prepararImportacao(itens, cursos, opcoes = {}) {
   };
 }
 
-// Matérias a marcar: as aprovadas e as de "Confira" que o aluno marcou.
+// Códigos a salvar: as aprovadas (do currículo, ou o código de fora que vale
+// por uma dele) e as de "Confira" que o aluno marcou.
 export function idsParaMarcar(prep, conferirEscolhidas = []) {
   if (!prep || prep.erro) return [];
   const extras = (prep.conferir || [])
     .filter((m) => conferirEscolhidas.includes(m.codigo))
     .flatMap((m) => m.ids);
-  return [...new Set([...prep.marcar, ...extras])];
+  return [...new Set([...(prep.guardar || prep.marcar), ...extras])];
 }
 
 // Soma ao que já estava marcado, sem desmarcar nada nem repetir.

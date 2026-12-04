@@ -178,6 +178,24 @@ function aplicarCargaOptativas(limites, cargaDaCapa, regraDoCurso, textoDoPdf, w
   limites.fonteCargaOptativas = "texto";
 }
 
+// Regra do que conta como optativa (regras_curriculos.js → curso.regras.optativas),
+// lida pelo cartão de optativas do Histórico. Sem regra, ou com o trecho fora do
+// PDF: livre "nao_informado" (o site deixa marcar matéria de outro curso e avisa).
+// O trecho não vai para o database: só serve para conferir aqui.
+const CAMPOS_REGRA_OPTATIVAS = ["livre", "livreMax", "rolMin", "confirmar", "aviso"];
+
+function aplicarRegraOptativas(regraDoCurso, textoDoPdf, warnings) {
+  const regra = regraDoCurso && regraDoCurso.optativas;
+  if (!regra) return { livre: "nao_informado" };
+  if (!normTrecho(textoDoPdf.join("\n")).includes(normTrecho(regra.trecho))) {
+    warnings.push(`regras_curriculos: trecho da regra de optativas não está mais no PDF; ficou "nao_informado". Conferir o texto novo.`);
+    return { livre: "nao_informado" };
+  }
+  const out = {};
+  for (const c of CAMPOS_REGRA_OPTATIVAS) if (regra[c] !== undefined) out[c] = regra[c];
+  return out;
+}
+
 // ---------- Parser principal ----------
 
 function parseCurriculum(pdfData, cursoKey, nomeCurso, centro) {
@@ -367,6 +385,7 @@ function parseCurriculum(pdfData, cursoKey, nomeCurso, centro) {
   if (!/^\d{5}$/.test(capa.versao)) warnings.push(`capa: versão do currículo não lida ("${capa.versao}")`);
 
   aplicarCargaOptativas(limites, cargaDaCapa, REGRAS[cursoKey], textoDoPdf, warnings);
+  const regras = { optativas: aplicarRegraOptativas(REGRAS[cursoKey], textoDoPdf, warnings) };
 
   return {
     curso: {
@@ -376,6 +395,7 @@ function parseCurriculum(pdfData, cursoKey, nomeCurso, centro) {
       codigoCurso: capa.codigo,
       curriculo: capa.versao, // "20071" = currículo de quem entrou a partir de 2007.1
       limites,
+      regras,
       disciplinas,
     },
     warnings,
@@ -441,4 +461,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { loadPdf, parseCurriculum, lerCapa, aplicarCargaOptativas, CURSOS_CONFIG, curriculosDir };
+module.exports = { loadPdf, parseCurriculum, lerCapa, aplicarCargaOptativas, aplicarRegraOptativas, CURSOS_CONFIG, curriculosDir };

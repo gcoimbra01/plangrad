@@ -1,0 +1,459 @@
+// CartoesHistorico.js — cartão de optativas e cartão "Outros requisitos" da aba
+// Histórico (rascunho aprovado em 04/12: https://claude.ai/artifact/7k3SV4HEf5zBCfF5nnkGXG).
+// A lógica (classificar, contar, buscar) fica em optativas.js; aqui só a tela.
+import React, { useEffect, useMemo, useState } from "react";
+import s from "./CartoesHistorico.module.css";
+import {
+  HORAS_POR_CREDITO,
+  buscarOptativas,
+  gruposDeEscolhas,
+  livreManual,
+  montarCatalogo,
+  requisitosDoCurso,
+} from "./optativas";
+import { lerDisciplinaMatrufsc } from "./sugestao";
+
+const MATRUFSC_BASE = "https://matrufsc.github.io/data";
+
+// Matérias da UFSC toda (último semestre do MatrUFSC, Florianópolis), para achar
+// optativa de outro curso. Carrega uma vez só, na primeira busca. Gancho de
+// teste: window.__plangradMatrufscTeste = [{ id, nome, cred }].
+let promessaMatrufsc = null;
+function carregarMatrufsc() {
+  if (typeof window !== "undefined" && Array.isArray(window.__plangradMatrufscTeste))
+    return Promise.resolve(window.__plangradMatrufscTeste);
+  if (!promessaMatrufsc) {
+    promessaMatrufsc = fetch(`${MATRUFSC_BASE}/index.json`)
+      .then((r) => r.json())
+      .then((j) => {
+        const sem = (j.semesters || [])[0];
+        if (!sem) throw new Error("sem semestre");
+        return fetch(`${MATRUFSC_BASE}/${sem.slice(0, 4)}/${sem}-FLO.json`);
+      })
+      .then((r) => {
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        return r.json();
+      })
+      .then((j) =>
+        (j.disciplinas || [])
+          .map(lerDisciplinaMatrufsc)
+          .filter((d) => d && d.turmas[0] && d.turmas[0][1] > 0)
+          .map((d) => ({ id: d.codigo, nome: d.nome, cred: Math.round(d.turmas[0][1] / HORAS_POR_CREDITO) }))
+      )
+      .catch((e) => {
+        promessaMatrufsc = null; // deixa tentar de novo numa próxima busca
+        throw e;
+      });
+  }
+  return promessaMatrufsc;
+}
+
+function useMateriasUfsc(ativo) {
+  const [estado, setEstado] = useState({ lista: [], status: "parado" });
+  useEffect(() => {
+    if (!ativo || estado.status !== "parado") return;
+    let vivo = true;
+    setEstado({ lista: [], status: "carregando" });
+    carregarMatrufsc()
+      .then((lista) => vivo && setEstado({ lista, status: "ok" }))
+      .catch(() => vivo && setEstado({ lista: [], status: "erro" }));
+    return () => {
+      vivo = false;
+    };
+    // eslint-disable-next-line
+  }, [ativo]);
+  return estado;
+}
+
+const horas = (m) => (m.cred || 0) * HORAS_POR_CREDITO;
+// "umas 6 optativas de 54h": usa a carga mais comum entre as optativas do curso
+function cargaTipica(escolhas) {
+  const conta = {};
+  for (const m of escolhas) if (m.cred > 0) conta[m.cred] = (conta[m.cred] || 0) + 1;
+  const [cred] = Object.entries(conta).sort((a, b) => b[1] - a[1])[0] || [3];
+  return Number(cred) * HORAS_POR_CREDITO;
+}
+
+export function CartaoOptativas({ db, cursos, classif, contagem, regra, feitas, livres, onAlternar, onAdicionarLivre, onTirarLivre }) {
+  const [busca, setBusca] = useState("");
+  const [abertos, setAbertos] = useState({});
+  const [manual, setManual] = useState(null); // { nome, horas } enquanto o formulário está aberto
+  const feitasSet = useMemo(() => new Set(feitas), [feitas]);
+  const aceitaLivre = regra.livre !== "proibido";
+  const ufsc = useMateriasUfsc(aceitaLivre && busca.trim().length >= 2);
+  const idsDoCurso = useMemo(() => new Set(db.map((m) => m.id)), [db]);
+  const catalogo = useMemo(() => montarCatalogo(cursos, ufsc.lista, idsDoCurso), [cursos, ufsc.lista, idsDoCurso]);
+  const grupos = useMemo(() => gruposDeEscolhas(classif.escolhas), [classif]);
+  const achados = useMemo(
+    () => buscarOptativas({ consulta: busca, db, classif, catalogo: aceitaLivre ? catalogo : [], feitas: feitasSet, livres }),
+    [busca, db, classif, catalogo, aceitaLivre, feitasSet, livres]
+  );
+
+  const { alvo, total, rol, livre, livreConta, livreMax, rolMin, falta, faltaRol, passouLivre } = contagem;
+  const pct = (h) => (alvo > 0 ? Math.min(100, (h / alvo) * 100) : 0);
+  const pctRol = pct(rol);
+  const pctLivre = Math.min(100 - pctRol, pct(livreConta));
+  const tipica = cargaTipica(classif.escolhas);
+  const temBusca = busca.trim().length > 0;
+  const feitasDaLista = classif.escolhas.filter((m) => feitasSet.has(m.id));
+  const mostrarLegenda = aceitaLivre && (livre > 0 || regra.livreMax != null || regra.rolMin != null);
+
+  const marcarAchado = (r) => {
+    if (r.marca && idsDoCurso.has(r.marca)) onAlternar(r.marca, r.valePela ? "equivalente" : "lista");
+    else onAdicionarLivre({ id: r.id, nome: r.nome, cred: r.cred }, "outro_curso");
+    setBusca("");
+  };
+
+  return (
+    <section className={s.cartao} aria-labelledby="optativas-titulo" data-cartao-optativas>
+      <div className={s.topo}>
+        <div className={s.linhaTitulo}>
+          <h2 id="optativas-titulo" className={s.titulo}>Optativas</h2>
+          <span className={s.placar}>
+            <strong>{total}h</strong> de {alvo}h
+          </span>
+        </div>
+        <div className={s.barra} role="img" aria-label={`${total} de ${alvo} horas de optativas`}>
+          <div className={s.barraLista} style={{ width: `${pctRol}%` }} />
+          <div className={s.barraLivre} style={{ width: `${pctLivre}%` }} />
+        </div>
+        {mostrarLegenda && (
+          <div className={s.legenda}>
+            <span>
+              <i className={s.corLista} aria-hidden="true" />
+              Da lista do seu curso: <strong>{rol}h</strong>
+              {rolMin != null && <> · mínimo {rolMin}h</>}
+            </span>
+            <span>
+              <i className={s.corLivre} aria-hidden="true" />
+              De outros cursos: <strong>{livreConta}h</strong>
+              {regra.livreMax != null && <> · até {livreMax}h</>}
+            </span>
+          </div>
+        )}
+        <span className={s.falta} data-falta-optativas>
+          {falta > 0
+            ? `Faltam ${falta}h, umas ${Math.ceil(falta / tipica)} optativas de ${tipica}h.`
+            : faltaRol > 0
+            ? `As horas fecham, mas faltam ${faltaRol}h da lista do seu curso.`
+            : "Optativas completas ✓"}
+        </span>
+        {passouLivre && (
+          <p className={s.aviso}>
+            Só {livreMax}h de outros cursos contam. As {livre - livreMax}h a mais não entram na conta.
+          </p>
+        )}
+      </div>
+
+      <div className={s.bloco}>
+        <h3 className={s.rotulo}>Já fiz</h3>
+        {feitasDaLista.length === 0 && livres.length === 0 && (
+          <span className={s.vazio}>Nenhuma ainda. Ache a sua abaixo.</span>
+        )}
+        {feitasDaLista.map((m) => (
+          <div key={m.id} className={s.feita}>
+            <span className={s.textoMateria}>
+              <strong>
+                {m.id} · {horas(m)}h
+              </strong>
+              <span>{m.nome}</span>
+            </span>
+            <button type="button" className={s.tirar} onClick={() => onAlternar(m.id)} aria-label={`Desmarcar ${m.nome}`}>
+              Tirar
+            </button>
+          </div>
+        ))}
+        {livres.map((m) => (
+          <div key={m.id} className={s.feita}>
+            <span className={s.textoMateria}>
+              <strong>
+                {m.manual ? "Sem código" : m.id} · {horas(m)}h <span className={s.etiquetaLivre}>· de outro curso</span>
+              </strong>
+              <span>{m.nome}</span>
+            </span>
+            <button type="button" className={s.tirar} onClick={() => onTirarLivre(m.id)} aria-label={`Desmarcar ${m.nome}`}>
+              Tirar
+            </button>
+          </div>
+        ))}
+      </div>
+
+      <div className={s.bloco}>
+        <label htmlFor="busca-optativa" className={s.rotulo}>
+          Marcar uma optativa que já fiz
+        </label>
+        <input
+          id="busca-optativa"
+          type="text"
+          className={s.campo}
+          value={busca}
+          onChange={(e) => {
+            setBusca(e.target.value);
+            setManual(null);
+          }}
+          placeholder="Digite o nome ou o código"
+          autoComplete="off"
+          data-busca-optativa
+        />
+        {temBusca && (
+          <div className={s.resultados}>
+            <h4 className={s.secaoLista}>Da lista do seu curso</h4>
+            {achados.daLista.map((r) => (
+              <div key={r.id} className={s.achado} data-achado-lista>
+                <span className={s.textoMateria}>
+                  <strong>
+                    {r.id} · {horas(r)}h
+                  </strong>
+                  <span>{r.nome}</span>
+                  {r.valePela && <span className={s.vale}>↔ Vale pela {r.valePela.id} ({r.valePela.nome})</span>}
+                </span>
+                <button type="button" className={s.jaFiz} onClick={() => marcarAchado(r)}>
+                  Já fiz
+                </button>
+              </div>
+            ))}
+            {achados.daLista.length === 0 && <span className={s.vazio}>Nenhuma da lista com “{busca.trim()}”.</span>}
+
+            {aceitaLivre ? (
+              <>
+                <h4 className={s.secaoOutros}>
+                  De outros cursos
+                  <span className={s.secaoDetalhe}>
+                    {regra.livre === "nao_informado"
+                      ? " · o seu currículo não diz se contam"
+                      : regra.livreMax != null
+                      ? ` · contam até ${regra.livreMax}h`
+                      : " · contam como optativa"}
+                  </span>
+                </h4>
+                {regra.livre === "nao_informado" && (
+                  <p className={s.aviso}>O PDF do seu currículo não diz se matéria de outro curso conta. Confirme com a coordenação.</p>
+                )}
+                {regra.confirmar && (
+                  <p className={s.aviso}>{regra.aviso || "O PDF do seu currículo deixa dúvida."} Confirme com a coordenação.</p>
+                )}
+                {achados.outros.map((r) => (
+                  <div key={r.id} className={`${s.achado} ${s.achadoOutro}`} data-achado-outro>
+                    <span className={s.textoMateria}>
+                      <strong>
+                        {r.id} · {horas(r)}h
+                      </strong>
+                      <span>{r.nome}</span>
+                    </span>
+                    <button type="button" className={s.jaFizContorno} onClick={() => marcarAchado(r)}>
+                      Já fiz
+                    </button>
+                  </div>
+                ))}
+                {ufsc.status === "carregando" && <span className={s.vazio}>Procurando nas matérias da UFSC…</span>}
+                {ufsc.status !== "carregando" && achados.outros.length === 0 && (
+                  <span className={s.vazio}>Nenhuma matéria de outro curso com “{busca.trim()}”.</span>
+                )}
+                {ufsc.status === "erro" && (
+                  <span className={s.vazio}>Não deu para carregar a lista da UFSC agora; aparecem só as do CTC.</span>
+                )}
+                {!manual && (
+                  <button type="button" className={s.link} onClick={() => setManual({ nome: busca.trim(), horas: "54" })}>
+                    Não achou? Informar nome e horas
+                  </button>
+                )}
+              </>
+            ) : (
+              <p className={s.nota}>No seu currículo, matéria de outro curso não conta como optativa.</p>
+            )}
+          </div>
+        )}
+        {manual && (
+          <form
+            className={s.manual}
+            onSubmit={(e) => {
+              e.preventDefault();
+              onAdicionarLivre(livreManual(manual.nome, manual.horas), "manual");
+              setManual(null);
+              setBusca("");
+            }}
+            data-form-manual
+          >
+            <label className={s.campoRotulo}>
+              Nome da matéria
+              <input
+                type="text"
+                className={s.campo}
+                value={manual.nome}
+                onChange={(e) => setManual({ ...manual, nome: e.target.value })}
+                required
+              />
+            </label>
+            <label className={s.campoRotulo}>
+              Horas
+              <select className={s.campo} value={manual.horas} onChange={(e) => setManual({ ...manual, horas: e.target.value })}>
+                <option value="36">36h (2 créditos)</option>
+                <option value="54">54h (3 créditos)</option>
+                <option value="72">72h (4 créditos)</option>
+                <option value="90">90h (5 créditos)</option>
+                <option value="108">108h (6 créditos)</option>
+              </select>
+            </label>
+            <div className={s.acoesManual}>
+              <button type="submit" className={s.jaFiz}>
+                Adicionar
+              </button>
+              <button type="button" className={s.tirar} onClick={() => setManual(null)}>
+                Cancelar
+              </button>
+            </div>
+          </form>
+        )}
+      </div>
+
+      {(grupos.length > 0 || classif.contadores.length > 0) && (
+        <div className={s.bloco}>
+          <span className={s.dica}>Não lembra o nome? Veja a lista do seu currículo:</span>
+          {grupos.map((g) => {
+            const aberto = !!abertos[g.nome];
+            const nFeitas = g.materias.filter((m) => feitasSet.has(m.id)).length;
+            return (
+              <div key={g.nome} className={s.grupo}>
+                <button
+                  type="button"
+                  className={s.grupoBotao}
+                  aria-expanded={aberto}
+                  onClick={() => setAbertos({ ...abertos, [g.nome]: !aberto })}
+                >
+                  <span>
+                    <strong>{g.nome}</strong>{" "}
+                    <span className={s.grupoConta}>
+                      · {g.materias.length} {g.materias.length === 1 ? "matéria" : "matérias"}
+                      {nFeitas > 0 && `, ${nFeitas} ${nFeitas === 1 ? "feita" : "feitas"}`}
+                    </span>
+                  </span>
+                  <span aria-hidden="true">{aberto ? "▲" : "▼"}</span>
+                </button>
+                {aberto && (
+                  <div className={s.grupoLista}>
+                    {g.materias.map((m) => (
+                      <button
+                        key={m.id}
+                        type="button"
+                        aria-pressed={feitasSet.has(m.id)}
+                        className={feitasSet.has(m.id) ? s.itemFeito : s.item}
+                        onClick={() => onAlternar(m.id, "lista")}
+                      >
+                        <strong>
+                          {m.id} · {horas(m)}h
+                        </strong>
+                        <span>{m.nome}</span>
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+          {classif.contadores.map((c) => {
+            const marcados = c.ids.filter((id) => feitasSet.has(id));
+            const proximo = c.ids.find((id) => !feitasSet.has(id));
+            return (
+              <div key={c.chave} className={s.contador} data-contador-pos>
+                <span className={s.textoMateria}>
+                  <strong>{c.nome}</strong>
+                  <span className={s.grupoConta}>
+                    Vale qualquer uma · {c.cred * HORAS_POR_CREDITO}h cada · quantas você fez?
+                  </span>
+                </span>
+                <button
+                  type="button"
+                  className={s.passo}
+                  aria-label="Uma a menos"
+                  disabled={marcados.length === 0}
+                  onClick={() => onAlternar(marcados[marcados.length - 1], "pos")}
+                >
+                  −
+                </button>
+                <strong className={s.contagem}>{marcados.length}</strong>
+                <button
+                  type="button"
+                  className={s.passo}
+                  aria-label="Uma a mais"
+                  disabled={!proximo}
+                  onClick={() => onAlternar(proximo, "pos")}
+                >
+                  +
+                </button>
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </section>
+  );
+}
+
+export function OutrosRequisitos({ db, classif, feitas, onAlternar }) {
+  const feitasSet = useMemo(() => new Set(feitas), [feitas]);
+  const req = useMemo(() => requisitosDoCurso(db, classif), [db, classif]);
+  if (req.estagio.length === 0 && req.tcc.length === 0 && req.atividades.length === 0) return null;
+  const linhaDaFase = (m) => (
+    <div key={m.id} className={s.reqLinha}>
+      <span className={s.textoMateria}>
+        <strong>{m.id}</strong>
+        <span>
+          {m.nome} · {m.fase}ª fase
+        </span>
+      </span>
+      <span className={feitasSet.has(m.id) ? s.reqFeito : s.reqPendente}>{feitasSet.has(m.id) ? "feito ✓" : "ainda não"}</span>
+    </div>
+  );
+  return (
+    <section className={s.cartaoReq} aria-labelledby="requisitos-titulo" data-cartao-requisitos>
+      <h2 id="requisitos-titulo" className={s.tituloReq}>
+        Outros requisitos para se formar
+      </h2>
+      {req.estagio.length > 0 && (
+        <div className={s.bloco}>
+          <h3 className={s.rotulo}>Estágio</h3>
+          {req.estagio.map(linhaDaFase)}
+        </div>
+      )}
+      {req.tcc.length > 0 && (
+        <div className={s.bloco}>
+          <h3 className={s.rotulo}>TCC</h3>
+          {req.tcc.map(linhaDaFase)}
+        </div>
+      )}
+      {(req.estagio.length > 0 || req.tcc.length > 0) && (
+        <span className={s.dica}>Estágio e TCC você marca na própria fase, lá em cima.</span>
+      )}
+      {req.atividades.map((g) => (
+        <div key={g.nome} className={s.bloco}>
+          <h3 className={s.rotulo}>{g.nome}</h3>
+          {g.materias.map((m) => (
+            <button
+              key={m.id}
+              type="button"
+              aria-pressed={feitasSet.has(m.id)}
+              className={feitasSet.has(m.id) ? s.itemFeito : s.item}
+              onClick={() => onAlternar(m.id, "atividade")}
+              data-atividade
+            >
+              <strong>
+                {m.id}
+                {m.cred > 0 && ` · ${horas(m)}h`}
+              </strong>
+              <span>{m.nome}</span>
+            </button>
+          ))}
+        </div>
+      ))}
+    </section>
+  );
+}
+
+// Coluna fixa ao lado do mapa de fases (PC): fica à vista enquanto o mapa rola
+export function ColunaOptativas({ children }) {
+  return (
+    <aside className={s.coluna} aria-label="Optativas e outros requisitos" data-coluna-optativas>
+      {children}
+    </aside>
+  );
+}

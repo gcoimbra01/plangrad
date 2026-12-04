@@ -1,0 +1,183 @@
+// Teste jsdom dos cartões de optativas e de "Outros requisitos" da aba
+// Histórico, contra preview/bundle.js, no celular e no PC.
+// Alunos INVENTADOS; matérias de outros cursos do MatrUFSC entram pelo gancho
+// window.__plangradMatrufscTeste.
+// Uso: node scripts/teste_cartoes_historico.js  (requer jsdom no NODE_PATH)
+const { JSDOM } = require("jsdom");
+const fs = require("fs");
+const path = require("path");
+
+const bundle = fs.readFileSync(path.join(__dirname, "..", "preview", "bundle.js"), "utf8");
+const espera = (ms) => new Promise((r) => setTimeout(r, ms));
+const UFSC_INVENTADA = [{ id: "ZZZ1234", nome: "Empreendedorismo Inventado", cred: 4 }];
+
+function makeDom({ mobile, curso, feitas = [], livres = null }) {
+  const dom = new JSDOM('<!doctype html><html><body><div id="root"></div></body></html>', {
+    url: "https://localhost/", runScripts: "outside-only", pretendToBeVisual: true,
+  });
+  const w = dom.window;
+  w.TextEncoder = TextEncoder;
+  w.TextDecoder = TextDecoder;
+  w.scrollTo = () => {};
+  w.matchMedia = (q) => ({
+    matches: q.includes("max-width") ? mobile : q.includes("coarse") ? mobile : false,
+    media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {},
+  });
+  w.fetch = () => Promise.resolve({ ok: true, json: () => Promise.resolve({ semesters: ["20271"], disciplinas: [] }) });
+  w.__plangradMatrufscTeste = UFSC_INVENTADA;
+  w.localStorage.setItem("plangrad_curso", JSON.stringify({ key: curso, situacao: "ok", faixa: null }));
+  w.localStorage.setItem(`ufsc_${curso}_done`, JSON.stringify(feitas));
+  if (livres) w.localStorage.setItem(`ufsc_${curso}_livres`, JSON.stringify(livres));
+  w.eval(bundle);
+  return dom;
+}
+const clique = (w, el) => el.dispatchEvent(new w.MouseEvent("click", { bubbles: true, cancelable: true }));
+const botoes = (raiz, txt) => [...raiz.querySelectorAll("button")].filter((b) => b.textContent.trim().startsWith(txt));
+const digitar = (w, el, valor) => {
+  const set = Object.getOwnPropertyDescriptor(w.HTMLInputElement.prototype, "value").set;
+  set.call(el, valor);
+  el.dispatchEvent(new w.Event("input", { bubbles: true }));
+};
+const ls = (w, k) => JSON.parse(w.localStorage.getItem(k) || "null");
+
+let falhas = 0;
+const ok = (cond, msg) => { console.log((cond ? "PASS" : "FAIL") + " - " + msg); if (!cond) falhas++; };
+
+(async () => {
+  for (const mobile of [true, false]) {
+    const lado = mobile ? "celular" : "PC";
+
+    // --- SIN: 2 optativas da lista feitas (144h de 288h) ---
+    let w = makeDom({ mobile, curso: "sin", feitas: ["INE5413", "PSI7002"] }).window, doc = w.document;
+    await espera(60);
+    clique(w, botoes(doc, "1. Histórico")[0]);
+    await espera(40);
+    let cartao = doc.querySelector("[data-cartao-optativas]");
+    ok(!!cartao, `${lado}: o cartão de optativas aparece no Histórico`);
+    ok(!doc.body.textContent.includes("Optativas Extras"), `${lado}: a lista antiga "Optativas Extras" sumiu do Histórico`);
+    if (!mobile) ok(!!doc.querySelector("[data-coluna-optativas] [data-cartao-optativas]"), `${lado}: o cartão fica na coluna fixa ao lado das fases`);
+    if (mobile) ok(!doc.querySelector("[data-coluna-optativas]"), `${lado}: no celular não há coluna, o cartão vem depois das fases`);
+    ok(cartao.textContent.includes("144h de 288h"), `${lado}: placar 144h de 288h`);
+    ok(cartao.textContent.includes("mínimo 216h") && cartao.textContent.includes("até 72h"), `${lado}: legenda com o mínimo da lista e o limite de outros cursos`);
+    ok(doc.querySelector("[data-falta-optativas]").textContent.startsWith("Faltam 144h"), `${lado}: "Faltam 144h"`);
+    ok(cartao.textContent.includes("Grafos") && cartao.textContent.includes("Psicologia Organizacional"), `${lado}: "Já fiz" lista as duas`);
+
+    // Busca: optativa da lista
+    const campo = cartao.querySelector("[data-busca-optativa]");
+    digitar(w, campo, "testes de soft");
+    await espera(40);
+    let achado = cartao.querySelector("[data-achado-lista]");
+    ok(achado && achado.textContent.includes("INE5455"), `${lado}: busca acha "Testes de Software" na lista do curso`);
+    ok(cartao.textContent.includes("Da lista do seu curso") && cartao.textContent.includes("De outros cursos"), `${lado}: os dois blocos da busca aparecem`);
+    clique(w, botoes(achado, "Já fiz")[0]);
+    await espera(40);
+    ok(ls(w, "ufsc_sin_done").includes("INE5455"), `${lado}: "Já fiz" marca a optativa no histórico`);
+    cartao = doc.querySelector("[data-cartao-optativas]");
+    ok(cartao.textContent.includes("216h de 288h") && campo.value === "", `${lado}: placar sobe para 216h e a busca limpa`);
+
+    // Busca: outro curso (do database e do MatrUFSC)
+    digitar(w, campo, "empreend");
+    await espera(60);
+    const outros = [...cartao.querySelectorAll("[data-achado-outro]")];
+    ok(outros.some((el) => el.textContent.includes("EPS7013")), `${lado}: acha Empreendedorismo (EPS7013) de outro curso do CTC`);
+    ok(outros.some((el) => el.textContent.includes("ZZZ1234")), `${lado}: acha matéria da UFSC vinda do MatrUFSC`);
+    ok(cartao.textContent.includes("contam até 72h"), `${lado}: o bloco de outros cursos diz o limite`);
+    clique(w, botoes(outros.find((el) => el.textContent.includes("ZZZ1234")), "Já fiz")[0]);
+    await espera(40);
+    ok((ls(w, "ufsc_sin_livres") || []).some((m) => m.id === "ZZZ1234" && m.cred === 4), `${lado}: guarda a matéria de outro curso à parte`);
+    ok(!ls(w, "ufsc_sin_done").includes("ZZZ1234"), `${lado}: e não mistura com o histórico do currículo`);
+    cartao = doc.querySelector("[data-cartao-optativas]");
+    ok(cartao.textContent.includes("288h de 288h") && cartao.textContent.includes("de outro curso"), `${lado}: 216h + 72h = 288h, com a etiqueta "de outro curso"`);
+    ok(doc.querySelector("[data-falta-optativas]").textContent.includes("completas"), `${lado}: "Optativas completas"`);
+
+    // À mão
+    digitar(w, campo, "nao existe nada assim");
+    await espera(40);
+    clique(w, botoes(cartao, "Não achou? Informar nome e horas")[0]);
+    await espera(30);
+    const form = cartao.querySelector("[data-form-manual]");
+    ok(!!form && form.querySelector("input").value === "nao existe nada assim", `${lado}: o formulário à mão vem com o nome digitado`);
+    form.dispatchEvent(new w.Event("submit", { bubbles: true, cancelable: true }));
+    await espera(40);
+    const livres = ls(w, "ufsc_sin_livres");
+    ok(livres.length === 2 && livres.some((m) => m.manual && m.cred === 3), `${lado}: adiciona a matéria à mão (54h = 3 créditos)`);
+    cartao = doc.querySelector("[data-cartao-optativas]");
+    ok(cartao.textContent.includes("Sem código") && cartao.textContent.includes("Só 72h de outros cursos contam"), `${lado}: aparece "Sem código" e o aviso de que passou de 72h`);
+
+    // Tirar a de outro curso
+    const linhaZ = [...cartao.querySelectorAll("button")].find((b) => b.getAttribute("aria-label") === "Desmarcar Empreendedorismo Inventado");
+    clique(w, linhaZ);
+    await espera(40);
+    ok(!ls(w, "ufsc_sin_livres").some((m) => m.id === "ZZZ1234"), `${lado}: "Tirar" remove a matéria de outro curso`);
+
+    // Lista por grupo
+    cartao = doc.querySelector("[data-cartao-optativas]");
+    clique(w, botoes(cartao, "Optativas do currículo")[0]);
+    await espera(30);
+    const itemCad = [...cartao.querySelectorAll("button[aria-pressed]")].find((b) => b.textContent.includes("CAD5106"));
+    ok(!!itemCad && itemCad.getAttribute("aria-pressed") === "false", `${lado}: o grupo abre com as optativas do currículo`);
+    clique(w, itemCad);
+    await espera(30);
+    ok(ls(w, "ufsc_sin_done").includes("CAD5106"), `${lado}: tocar no item da lista marca a optativa`);
+
+    // Planejar continua com a lista antiga de optativas
+    clique(w, botoes(doc, "2. Planejar")[0]);
+    await espera(40);
+    ok(!doc.querySelector("[data-cartao-optativas]") && doc.body.textContent.includes("Optativas Extras"), `${lado}: o Planejar continua como estava`);
+
+    // --- Produção: contador de pós, atividades e estágio/TCC ---
+    w = makeDom({ mobile, curso: "prod_plena", feitas: ["EPS2391"] }).window;
+    doc = w.document;
+    await espera(60);
+    clique(w, botoes(doc, "1. Histórico")[0]);
+    await espera(40);
+    cartao = doc.querySelector("[data-cartao-optativas]");
+    const mais = cartao.querySelector('[data-contador-pos] button[aria-label="Uma a mais"]');
+    clique(w, mais);
+    await espera(30);
+    ok(ls(w, "ufsc_prod_plena_done").includes("EPS3023"), `${lado}: Produção: "+" na pós-graduação marca uma vaga`);
+    ok(doc.querySelector("[data-cartao-optativas]").textContent.includes("54h de 378h"), `${lado}: Produção: uma vaga de pós = 54h de 378h`);
+    const req = doc.querySelector("[data-cartao-requisitos]");
+    ok(!!req && req.textContent.includes("EPS2310") && req.textContent.includes("Projeto Final Curso II"), `${lado}: Produção: requisitos com estágio e TCC`);
+    const linhaTcc2 = [...req.querySelectorAll("div")].find((d) => d.textContent.startsWith("EPS2391"));
+    const linhaTcc1 = [...req.querySelectorAll("div")].find((d) => d.textContent.startsWith("EPS2384"));
+    ok(linhaTcc2 && linhaTcc2.textContent.includes("feito ✓") && linhaTcc1 && linhaTcc1.textContent.includes("ainda não"),
+      `${lado}: Produção: o TCC II marcado na fase aparece como feito; o TCC I, não`);
+    const aacc = [...req.querySelectorAll("[data-atividade]")].find((b) => b.textContent.includes("EPS2300"));
+    clique(w, aacc);
+    await espera(30);
+    ok(ls(w, "ufsc_prod_plena_done").includes("EPS2300") && doc.querySelector("[data-cartao-optativas]").textContent.includes("54h de 378h"),
+      `${lado}: Produção: marcar AACC no cartão de requisitos não mexe nas horas de optativa`);
+    const campoP = doc.querySelector("[data-busca-optativa]");
+    digitar(w, campoP, "inventado");
+    await espera(60);
+    ok(doc.querySelector("[data-cartao-optativas]").textContent.includes("Não está claro se as 108h"), `${lado}: Produção: aviso para confirmar as 108h livres`);
+
+    // --- Mecânica 2025.1: matéria de outro curso não conta ---
+    w = makeDom({ mobile, curso: "mec_novo" }).window;
+    doc = w.document;
+    await espera(60);
+    clique(w, botoes(doc, "1. Histórico")[0]);
+    await espera(40);
+    digitar(w, doc.querySelector("[data-busca-optativa]"), "empreend");
+    await espera(40);
+    cartao = doc.querySelector("[data-cartao-optativas]");
+    ok(!cartao.textContent.includes("De outros cursos") && cartao.textContent.includes("não conta como optativa"),
+      `${lado}: Mecânica 2025.1: sem bloco de outros cursos, com a explicação`);
+
+    // --- Arquitetura: o currículo não diz ---
+    w = makeDom({ mobile, curso: "arq" }).window;
+    doc = w.document;
+    await espera(60);
+    clique(w, botoes(doc, "1. Histórico")[0]);
+    await espera(40);
+    digitar(w, doc.querySelector("[data-busca-optativa]"), "empreend");
+    await espera(60);
+    cartao = doc.querySelector("[data-cartao-optativas]");
+    ok(cartao.textContent.includes("o seu currículo não diz se contam") && cartao.textContent.includes("Confirme com a coordenação"),
+      `${lado}: Arquitetura: mostra outros cursos com o aviso de confirmar`);
+  }
+
+  console.log(falhas === 0 ? "\nTODOS OS TESTES PASSARAM" : "\n" + falhas + " FALHAS");
+  process.exit(falhas === 0 ? 0 : 1);
+})();

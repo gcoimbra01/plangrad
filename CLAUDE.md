@@ -13,7 +13,7 @@ App React (Create React App) que lê os currículos oficiais do CAGR (PDF), deix
 - **Abas:** 0 Início · 1 Histórico · 2 Planejar · 3 Grade · 4 Relatório.
 - **E-mail exibido no site:** `ogabriel.coimbra@gmail.com`.
 - **Analytics:** PostHog (projeto 512973, host US). Chave em `REACT_APP_PUBLIC_POSTHOG_KEY` / `_HOST`: configurada na Vercel **só em produção** (os links de teste rodam sem PostHog) e no `.env` local (fora do git). Sem a chave, o app funciona sem analytics.
-  - **Eventos próprios (#25)** em `src/rastreio.js`: `curso_escolhido` (curso, currículo e situação: ok/falta/incompleto), `aba_aberta`, `historico_marcado`, `sugestao_usada`, `plano_confirmado`, `grade_montada`, `pdf_baixado`, `txt_baixado`, `curriculo_pedido` (clicou para pedir um currículo que falta), `historico_importado` e `historico_importacao_erro` (importar pelo PDF), `fase_marcada_inteira` (fase, marcar/desmarcar, quantas), `optativa_marcada` (de onde veio: lista, equivalente, outro curso, manual, vaga de pós), `falta_aberta` (abriu o painel da faixa "Falta para se formar", com a aba), `optativas_abertas` (abriu a gaveta das optativas: pelo quadro do topo, `cartao`, ou pela `faixa`). Só contagens e o código do curso, **nunca códigos de matérias**. Histórico, plano e grade saem 4 s depois do último clique (ou na hora, se a aba do navegador for escondida).
+  - **Eventos próprios (#25)** em `src/rastreio.js`: `curso_escolhido` (curso, currículo e situação: ok/falta/incompleto), `aba_aberta`, `historico_marcado`, `sugestao_usada` (com `pela_equivalente`), `plano_confirmado`, `grade_montada` (com `equivalentes`: quantas usadas no lugar de matéria sem turma), `pdf_baixado`, `txt_baixado`, `curriculo_pedido` (clicou para pedir um currículo que falta), `historico_importado` e `historico_importacao_erro` (importar pelo PDF), `fase_marcada_inteira` (fase, marcar/desmarcar, quantas), `optativa_marcada` (de onde veio: lista, equivalente, outro curso, manual, vaga de pós), `falta_aberta` (abriu o painel da faixa "Falta para se formar", com a aba), `optativas_abertas` (abriu a gaveta das optativas: pelo quadro do topo, `cartao`, ou pela `faixa`). Só contagens e o código do curso, **nunca códigos de matérias**. Histórico, plano e grade saem 4 s depois do último clique (ou na hora, se a aba do navegador for escondida).
   - Todo evento leva `curso`, `ambiente` (`producao` / `teste` / `local`) e, nos navegadores marcados com `?interno=1`, `interno: true` (`?interno=0` desmarca).
   - **Filtro de tráfego interno ligado no PostHog (02/12)**, padrão dos gráficos novos: lista "Internal / Test users" + `ambiente` diferente de teste/local + `interno` não definido. Conferido: os dados antigos (sem `ambiente`) continuam contando.
   - Conferir sem PostHog: no console, `localStorage.setItem("plangrad_debug_eventos", "1")` e recarregar. Cada evento aparece como `[PlanGrad evento]`.
@@ -58,7 +58,7 @@ App React (Create React App) que lê os currículos oficiais do CAGR (PDF), deix
 | `npm ci` | instala as dependências do lock |
 | `CI=true npm run build` | build igual ao da Vercel (warning do ESLint vira erro) |
 | `npm run db` | regenera o database (`gerar_db_v3` + `merge_db`) |
-| `node scripts/teste_sugestao.js` | 37 asserções da lógica pura de `src/sugestao.js` (inclui o Esp de cursos reais) |
+| `node scripts/teste_sugestao.js` | 43 asserções da lógica pura de `src/sugestao.js` (inclui o Esp de cursos reais e a sugestão pelas turmas da equivalente) |
 | `node scripts/teste_responsivo.js` | 52 asserções jsdom contra `preview/bundle.js` (inclui as buscas no celular e no PC e as matérias de mesmo nome na Grade) |
 | `node scripts/teste_busca.js` | 49 asserções da busca tolerante (`src/busca.js`), com casos da rodada de testes, o database real e a marca do currículo |
 | `node scripts/teste_relatorio.js` | 13 asserções do Relatório contra `preview/bundle.js` |
@@ -70,8 +70,9 @@ App React (Create React App) que lê os currículos oficiais do CAGR (PDF), deix
 | `node scripts/teste_importacao.js` | 31 asserções da importação (`src/importacao.js`): o que marcar e o código que fica salvo (o feito, não o do currículo), equivalências, gêmeas (Automação), "Confira", fora do currículo, troca de curso, currículo que falta, erros |
 | `node scripts/teste_importar.js` | 80 asserções jsdom do fluxo de importar no celular e no PC (página inicial, mesmo curso, outro curso, arrastar no PC, erros), com o gancho `window.__plangradLerPdfTeste` no lugar do pdf.js |
 | `node scripts/teste_marcar_fase.js` | 15 asserções jsdom do botão "Marcar a fase inteira" no Histórico, no celular e no PC (marca só a fase, desmarca sem mexer nas outras, some no Planejar) |
-| `node scripts/teste_equivalencias.js` | 62 asserções da lógica das equivalências (`src/equivalencias.js`) com o database real: as gêmeas dos 20 currículos (e as que não são), cumprida pela gêmea ou por código de fora, etiqueta normal/negrito, desmarcar, pré-requisito nos dois sentidos, optativa usada por obrigatória, contas por vaga (obrigatórias, "Falta", Esp), estágio de Elétrica e Eletrônica, busca da gaveta |
+| `node scripts/teste_equivalencias.js` | 67 asserções da lógica das equivalências (`src/equivalencias.js`) com o database real: as gêmeas dos 20 currículos (e as que não são), cumprida pela gêmea ou por código de fora, etiqueta normal/negrito, desmarcar, pré-requisito nos dois sentidos, optativa usada por obrigatória, contas por vaga (obrigatórias, "Falta", Esp), estágio de Elétrica e Eletrônica, busca da gaveta, equivalentes com turma (Grade) |
 | `node scripts/teste_equivalencias_tela.js` | 54 asserções jsdom no celular e no PC: Automação (DAS5332 some, EAS5332 com "Equivalente (DAS5332)", clique desmarca o código que cumpria, faixa por vaga), Elétrica (caixa do estágio, "Não precisa", "Marcar a fase inteira" sem o estágio), Eletrônica (EEL7013 destrava a EEL7093 no Planejar, estágio marcado na gaveta), gaveta (EEL7521 vale pela EEL7522) |
+| `node scripts/teste_grade_equivalente.js` | 42 asserções jsdom da Grade no celular e no PC, com turmas inventadas de Computação 2027.1: pergunta na linha ("Usar a INE5421", "Usar as duas"), aviso quando a equivalente também não tem turma ou já está na grade, troca guardada, plano intacto, grade montada e Relatório com a matrícula na equivalente, Desfazer e × |
 | `node scripts/teste_falta.js` | 51 asserções do "o que falta para se formar": a conta de `src/falta.js` com um aluno inventado de Produção (obrigatórias, optativas, estágio e TCC, atividades, textos da faixa) e, em jsdom no celular e no PC, a faixa em todas as abas menos o Início, o painel, os eventos, as linhas que abrem a gaveta das optativas e a seção do Relatório com e sem plano |
 | `node scripts/comparar_curriculos.js <pasta>` | compara PDFs recém-baixados do CAGR com os do repositório (curso e versão lidos da capa) e diz o que mudou. Só informa |
 | `node scripts/teste_rastreio.js` | 31 asserções da lógica pura dos eventos (`src/rastreio.js`) |
@@ -93,7 +94,8 @@ App React (Create React App) que lê os currículos oficiais do CAGR (PDF), deix
 | Arquivo | Papel |
 |---|---|
 | `src/App.js` | Componente principal: Histórico/Planejar, accordion no celular, navegação, sugestão (orquestração) |
-| `src/Grade.js` | Aba Grade: turmas do MatrUFSC, combinações (backtracking ≤5000), diagnóstico de conflito, snapshot para o Relatório |
+| `src/Grade.js` | Aba Grade: turmas do MatrUFSC, combinações (backtracking ≤5000), diagnóstico de conflito, snapshot para o Relatório, troca pela equivalente com turma (`prefs.trocas`) |
+| `src/LinhaMateria.js` + `.module.css` | Uma matéria da lista da Grade (saiu do `Grade.js` em 05/12): no celular em duas linhas (o × ficava cortado); caixa "A X vale por ela e tem N turmas · Usar a X" e etiqueta "↔ no lugar da Y · Desfazer" |
 | `src/Relatorio.js` | Aba Relatório: página, PDF (jsPDF/autotable), .txt, limpar dados. Seção "O que falta para se formar" na página, no PDF e no .txt |
 | `src/falta.js` | "O que falta para se formar", lógica pura: `oQueFalta` (obrigatórias por fase, horas de optativas do cartão, estágio e TCC das fases, atividades), `textoFaixa`, `linhasResumo` (cada linha diz para onde leva no Histórico). Uma conta só para a faixa, o Relatório, o PDF e o .txt |
 | `src/OQueFalta.js` + `.module.css` | `FaixaFalta` (faixa abaixo do cabeçalho em todas as abas menos o Início; no PC abre um painel embaixo, no celular uma folha por baixo, via portal no `<body>` para ficar acima da legenda fixa), `ResumoFalta` e `FaltaPorFase` (lista recolhida) |
@@ -132,6 +134,13 @@ Scripts obsoletos: `gerar_db.js`, `gerar_db_v2.js`, `leitor_pdf.js`, `debug_pdf.
   - Clicar numa matéria cumprida desmarca ela, as gêmeas e os códigos que a cumpriam; "Desmarcar a fase" também.
   - **Estágio de caminhos** (`curso.regras.estagio`, Elétrica e Eletrônica): "1 longo ou 2 curtos", uma vaga (20 créditos). Caixa com os caminhos separados por "ou"; o outro caminho fica tracejado, "Não precisa: fez o Longo". "Marcar a fase inteira" não marca os estágios. Em Eletrônica (estágios na seção de optativas), o estágio sai das atividades e é marcado na gaveta, em "Outros requisitos".
   - **Contas por vaga:** obrigatórias, "Falta", Esp, previsão e pré-requisito de horas usam `analise.contagem` + `cumpridas.ok`. A tela e a sugestão usam `analise.visiveis`.
+- **Grade: matéria sem turma cuja equivalente tem turma (05/12, opção A do rascunho):**
+  - Em 2027.1/FLO, **119 matérias** dos currículos estavam assim (89 obrigatórias): Produções de 2007.1 (38), Computação 2027.1 (22), Arquitetura (16), Mecânica 2025.1 (6)…
+  - A linha da matéria sem turma pergunta: "A INE5421 · … vale por ela e tem 2 turmas. [Usar a INE5421]"; duas juntas: "As duas juntas valem por ela: … [Usar as duas]"; várias opções: uma lista com um botão cada (até 4). Equivalentes vêm de `equivalentesComTurma` (grupos do `equivalentes` + quem lista a matéria como equivalente 1:1, com o currículo inteiro, gêmea incluída).
+  - "Usar" guarda `trocas: { INE5820: ["INE5421"] }` nas preferências da Grade do semestre e campus. **O plano continua com a matéria do currículo** (a vaga); a equivalente entra na grade com "↔ no lugar da INE5820 · Desfazer". O × dela tira a do plano. O snapshot leva `noLugarDe`, e o Relatório (página, PDF e .txt) diz "matrícula na INE5421, que vale por ela".
+  - Sem equivalente com turma: "A equivalente (X) também não tem turma." Equivalente já na grade: "A X, que vale por ela, já está na sua grade."
+  - Sem a linha "confira no CAGR": segundo o Gabriel, dá para se matricular na equivalente.
+  - **Sugestão do Planejar** usa as turmas da equivalente (`turmasPelasEquivalentes`; duas juntas = combinações sem choque) e mostra "sem turma: pela INE5421".
 - **Página inicial e currículo (02/12):**
   - Sem curso padrão. Escolher o curso é a primeira coisa da tela; as abas 1 a 4 ficam travadas até lá. A escolha fica em `plangrad_curso`; quem já usava o site e tem dados em **um** curso só cai nele direto.
   - O currículo vem de "Quando você entrou no curso?", com só as faixas que mudam algo (regra: vale o currículo mais novo que começou até a entrada). Curso com um currículo antigo e único não pergunta nada.
@@ -196,7 +205,7 @@ Scripts obsoletos: `gerar_db.js`, `gerar_db_v2.js`, `leitor_pdf.js`, `debug_pdf.
 - **localStorage:**
   - `plangrad_curso` (escolha da página inicial: `{key, situacao, faixa}`);
   - `ufsc_<curso>_done` (códigos feitos, inclusive os de fora do currículo que valem por uma matéria dele) e `_plan`; `ufsc_<curso>_livres` (optativas de outros cursos: `{id, nome, cred, manual?}`);
-  - preferências da Grade por curso + semestre + campus;
+  - preferências da Grade por curso + semestre + campus (`extras`, `excluidas`, `turmasDesmarcadas`, `ordem`, `trocas`);
   - `ufsc_<curso>_grade_snapshot`, `_dica_hist` e `_planejar_sem_hist`.
 - **Matérias inalcançáveis (fiéis aos PDFs, não é bug, conferidas pelo `teste_database.js`):** EMC5520 (mec_antigo), ENS5182 (sanitária), ECV5229/ECV5260/ECV5308/EPS7067 (prod_civil; as duas primeiras desde que o CAGR tirou uma equivalência em dez/2026), EMC5321 (prod_mecânica), DAS5306 (eletrônica), EGC5017/EGC5038/INE5628/INE5640 (sin_2027).
 

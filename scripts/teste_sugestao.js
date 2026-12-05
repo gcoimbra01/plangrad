@@ -21,7 +21,7 @@ vm.runInContext(
     "\n;__exports = { PESO_DESTRAVA_DIRETO, PESO_DESTRAVA_INDIRETO, PESO_ATRASO_FASE, PESO_OBRIGATORIA," +
     " espCredDoCurso, parseHorarioCelulas, lerDisciplinaMatrufsc, formatoMatrufscValido," +
     " extrairTurmas, turmasCompativeis, faseEstimada, pontuar," +
-    " ranquearDisponiveis, selecionarSugestoes, montarMotivo, inferirSemestreCampus };",
+    " ranquearDisponiveis, selecionarSugestoes, montarMotivo, inferirSemestreCampus, turmasPelasEquivalentes };",
   ctx
 );
 const S = ctx.__exports;
@@ -325,6 +325,27 @@ ok(
     ) === 4,
     "Esp: sem cargaOptativas usa só obrigatórias (8 cr / 2 fases = 4)"
   );
+}
+
+// ---------- Sem turma, mas a equivalente tem (05/12/2026) ----------
+{
+  const turmas = {
+    B: [{ id: "b1", celulas: ["2-0820"] }, { id: "b2", celulas: ["3-0820"] }],
+    C: [{ id: "c1", celulas: ["2-0820"] }],
+    D: [{ id: "d1", celulas: ["2-0820"] }, { id: "d2", celulas: ["4-1010"] }],
+  };
+  const alt = { A: [["B"]], E: [["C", "D"]], F: [["X"]] };
+  const r = S.turmasPelasEquivalentes(turmas, ["A", "E", "F", "B"], (id) => alt[id] || []);
+  ok(r.turmas.A.map((x) => x.id).join() === "b1,b2" && r.pela.A.join() === "B", "A sem turma usa as turmas da B ('pela B')");
+  ok(r.turmas.E.length === 1 && r.turmas.E[0].id === "c1+d2" && r.pela.E.join() === "C,D", "duas juntas: só as combinações sem choque entre elas (c1+d2)");
+  ok(!r.turmas.F && !r.pela.F, "equivalente também sem turma: continua sem turma");
+  ok(!r.pela.B, "quem tem turma não muda");
+  ok(S.turmasPelasEquivalentes(null, ["A"], () => [["B"]]).turmas === null, "MatrUFSC fora do ar: nada muda (sugere pela pontuação)");
+  const sel = S.selecionarSugestoes({
+    ranqueadas: [{ id: "A", cred: 4, score: 5 }, { id: "F", cred: 4, score: 4 }],
+    credPlan: 0, espCred: 20, planIds: [], turmasPorCodigo: r.turmas,
+  });
+  ok(sel.sugeridas.some((x) => x.id === "A") && sel.semTurmas.includes("F"), "A entra na sugestão pela B; F continua 'sem turmas'");
 }
 
 console.log(falhas === 0 ? "\nTODOS OS TESTES PASSARAM" : "\n" + falhas + " FALHAS");

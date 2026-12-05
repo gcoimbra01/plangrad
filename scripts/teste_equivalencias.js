@@ -223,6 +223,23 @@ const contarOpt = (k, a, c) =>
   ok(E.avaliarFeitas(a, null).ok.size === 0 && E.analisarCurriculo(null, null).visiveis.length === 0, "sem nada salvo ou sem currículo: vazio, sem erro");
 }
 
+// 10. Grade: equivalentes com turma de uma matéria sem turma
+{
+  const db = CURSOS.cco_2027.disciplinas;
+  const turmas = { INE5421: 2, INE5412: 1, INE5424: 1 };
+  const t = (c) => turmas[c] || 0;
+  let r = E.equivalentesComTurma(db, "INE5820", t);
+  ok(JSON.stringify(r.grupos) === '[["INE5421"]]' && r.semTurma.length === 0, "INE5820: a INE5421 tem turma");
+  r = E.equivalentesComTurma(db, "INE5822", t);
+  ok(JSON.stringify(r.grupos) === '[["INE5412","INE5424"]]', "INE5822: as duas juntas");
+  r = E.equivalentesComTurma(db, "INE5821", t);
+  ok(r.grupos.length === 0 && r.semTurma.join() === "INE5451", "INE5821: a equivalente INE5451 também não tem turma");
+  const auto = CURSOS.automacao.disciplinas;
+  r = E.equivalentesComTurma(auto, "DAS5332", (c) => (c === "EAS5332" ? 3 : 0));
+  ok(JSON.stringify(r.grupos) === '[["EAS5332"]]', "gêmea antiga sem turma: a nova (que a lista como equivalente) tem");
+  ok(E.equivalentesComTurma(CURSOS.mec_antigo.disciplinas, "FSC5122", () => 1).grupos.every((g) => !g.includes("FSC5122")), "equivalência consigo mesma (erro do PDF) é ignorada");
+}
+
 fs.rmSync(tmp, { recursive: true, force: true });
 console.log(falhas === 0 ? "\nTODOS OS TESTES PASSARAM" : `\n${falhas} FALHA(S)`);
 process.exit(falhas === 0 ? 0 : 1);

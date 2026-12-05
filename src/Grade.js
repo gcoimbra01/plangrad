@@ -275,7 +275,7 @@ export default function GradeHoraria({ plan, db, curriculo, cursoKey, onRemoverD
             itens: g.map((c) => ({ codigo: c, nome: dados[c].nome, turmas: dados[c].turmas.length })),
           }));
         let notaEquivalente = "";
-        if (naGrade.length > 0) notaEquivalente = `A ${naGrade[0].join(" + ")}, que vale por ela, já está na sua grade.`;
+        if (naGrade.length > 0) notaEquivalente = `A equivalente (${naGrade[0].join(" + ")}) já está na sua grade.`;
         else if (eq.semTurma.length === 1) notaEquivalente = `A equivalente (${eq.semTurma[0]}) também não tem turma.`;
         else if (eq.semTurma.length > 1)
           notaEquivalente = `As equivalentes (${eq.semTurma.slice(0, 3).join(", ")}${eq.semTurma.length > 3 ? "…" : ""}) também não têm turma.`;

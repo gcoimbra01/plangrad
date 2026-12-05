@@ -3,20 +3,24 @@
 // e × em cima; nome embaixo): numa linha só, o × ficava cortado.
 //
 // Matéria sem turma cuja equivalente tem turma (opção A do rascunho, seção 3:
-// https://claude.ai/artifact/7t6tonRLCjnxQTHsC7sJdS): a linha pergunta, e o
-// aluno toca "Usar a INE5421". A equivalente entra na grade "no lugar da
-// INE5820"; o plano continua com a INE5820 (a vaga do currículo).
+// https://claude.ai/artifact/7t6tonRLCjnxQTHsC7sJdS): a linha pergunta "A
+// INE5421 · … é equivalente. Gostaria de trocar para ela?" e o aluno toca
+// "Trocar para a INE5421" ("equivalente" é a palavra que o aluno da UFSC usa).
+// A equivalente entra na grade "no lugar da INE5820"; o plano continua com a
+// INE5820 (a vaga do currículo).
 import s from "./LinhaMateria.module.css";
 
 const turmasTxt = (n) => `${n} ${n === 1 ? "turma" : "turmas"}`;
 const NUMERAIS = { 2: "duas", 3: "três", 4: "quatro" };
-const textoBotao = (codigos) => (codigos.length === 1 ? `Usar a ${codigos[0]}` : `Usar as ${NUMERAIS[codigos.length] || codigos.length}`);
+const textoBotao = (codigos) =>
+  codigos.length === 1 ? `Trocar para a ${codigos[0]}` : `Trocar para as ${NUMERAIS[codigos.length] || codigos.length}`;
 const MAX_ALTERNATIVAS = 4;
 
+// "INE5412 · Sistemas Operacionais I (1 turma) e a INE5424 · …"
 function Itens({ itens }) {
   return itens.map((it, i) => (
     <span key={it.codigo}>
-      {i > 0 && (i === itens.length - 1 ? " e " : ", ")}
+      {i > 0 && (i === itens.length - 1 ? " e a " : ", a ")}
       <strong>
         {it.codigo} · {it.nome}
       </strong>
@@ -25,7 +29,7 @@ function Itens({ itens }) {
   ));
 }
 
-// Caixa "↔ A INE5421 · … vale por ela e tem 2 turmas. [Usar a INE5421]"
+// Caixa "↔ A INE5421 · … é equivalente. Gostaria de trocar para ela? [Trocar para a INE5421]"
 function CaixaEquivalente({ alternativas, onUsar }) {
   const parar = (e) => e.stopPropagation();
   if (alternativas.length === 1) {
@@ -33,11 +37,11 @@ function CaixaEquivalente({ alternativas, onUsar }) {
     const frase =
       a.itens.length === 1 ? (
         <>
-          A <Itens itens={a.itens} /> vale por ela e tem {turmasTxt(a.itens[0].turmas)}.
+          A <Itens itens={a.itens} /> é equivalente. Gostaria de trocar para ela?
         </>
       ) : (
         <>
-          {a.itens.length === 2 ? "As duas juntas valem" : "Juntas, valem"} por ela: <Itens itens={a.itens} />.
+          A <Itens itens={a.itens} />, juntas, são equivalentes. Gostaria de trocar para elas?
         </>
       );
     return (
@@ -59,7 +63,7 @@ function CaixaEquivalente({ alternativas, onUsar }) {
         <span className={s.icone} aria-hidden="true">
           ↔
         </span>{" "}
-        Valem por ela e têm turma:
+        Estas são equivalentes e têm turma. Gostaria de trocar para uma delas?
       </span>
       {mostradas.map((a) => (
         <div key={a.codigos.join("+")} className={s.opcao}>
@@ -101,7 +105,12 @@ export default function LinhaMateria({
   onDesfazer,
 }) {
   const parar = (e) => e.stopPropagation();
+  // Fora da conta (sem turma ou desmarcada): só a matéria fica apagada (caixa,
+  // cor, código, nome, créditos). O motivo ("sem turmas…"), as setas e o ×
+  // continuam com a cor normal: o apagado diz que não dá para marcar, o texto
+  // diz por quê.
   const apagada = !(m.incluida && !m.semOferta);
+  const ap = (classe) => (apagada ? `${classe} ${s.apagada}` : classe);
   const classes = [s.linha, focada && s.focada, arrastando && s.arrastando].filter(Boolean).join(" ");
   return (
     <div
@@ -112,7 +121,7 @@ export default function LinhaMateria({
       onDrop={onDrop}
       data-linha-materia={m.codigo}
     >
-      <div className={apagada ? `${s.topo} ${s.apagada}` : s.topo}>
+      <div className={s.topo} data-apagada={apagada || undefined}>
         {toque ? (
           <span className={s.setas} onClick={parar}>
             <button type="button" className={s.seta} onClick={() => onMover(-1)} aria-label="Mover para cima" title="Mover para cima" disabled={!podeSubir}>
@@ -129,22 +138,22 @@ export default function LinhaMateria({
         )}
         <input
           type="checkbox"
-          className={s.marcar}
+          className={ap(s.marcar)}
           aria-label={`Incluir ${m.codigo} na grade`}
           checked={m.incluida && !m.semOferta}
           disabled={m.semOferta}
           onClick={parar}
           onChange={onToggleIncluida}
         />
-        <span className={s.quadrado} aria-hidden="true" />
-        <strong className={s.codigo}>{m.codigo}</strong>
+        <span className={ap(s.quadrado)} aria-hidden="true" />
+        <strong className={ap(s.codigo)}>{m.codigo}</strong>
         <span className={s.nome}>
-          {m.nome}
+          <span className={ap(s.nomeTexto)}>{m.nome}</span>
           {m.semOferta && <em className={s.semTurma}> — sem turmas neste semestre/campus</em>}
           {emConflito && <strong className={s.conflito}> ⚠ em conflito</strong>}
           {!m.semOferta && m.gruposTodos.length > 0 && m.grupos.length === 0 && <em className={s.nenhuma}> — nenhuma turma marcada</em>}
         </span>
-        <span className={s.cred}>{m.cred > 0 ? `${m.cred} cr` : ""}</span>
+        <span className={ap(s.cred)}>{m.cred > 0 ? `${m.cred} cr` : ""}</span>
         <button
           type="button"
           className={s.remover}

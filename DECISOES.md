@@ -2,6 +2,13 @@
 
 Uma ou duas linhas por decisão, com data. As mais novas ficam no topo. O detalhe técnico fica no PR ou na issue citada.
 
+## 2026-12-05 — Ajustes depois do teste do Gabriel
+
+- **Grade, palavra "equivalente":** a caixa diz "A INE5421 · … é equivalente. Gostaria de trocar para ela?" e o botão "Trocar para a INE5421" ("equivalente" é a palavra que o aluno da UFSC já usa; o botão responde à pergunta). Pelo mesmo motivo: "A equivalente (INE5421) já está na sua grade" e, no Relatório, "matrícula na INE5421 (equivalente)".
+- **Grade, matéria sem turma:** só a matéria fica apagada (caixa, cor, código, nome, créditos); "sem turmas neste semestre/campus" fica em vermelho cheio. O apagado diz que não dá para marcar, o texto diz por quê.
+- **Histórico, cumprida pela equivalente:** código e nome em cinza mais claro, para o "Equivalente (X)" em negrito se destacar. Cinza em vez de transparência, porque o cartão já é cinza (concluída) e ficaria ilegível.
+- **Grade: conflitos, "Sugerir matérias" e turmas que não cabem** ficam para uma conversa nova, começando pelo rascunho (issues abertas com a análise). Não mover as linhas sozinho (a ordem é do aluno); a área tracejada só no modo "Mostrar só os conflitos", que sai sozinho com "✓ Conflito resolvido"; trocar de matéria só depois de tentar outra turma, e com confirmação; sugeridas entram no plano só quando o aluno mantém.
+
 ## 2026-12-04 (noite) — Equivalências, estágio de caminhos e nomes cortados
 
 Rascunho: https://claude.ai/artifact/7t6tonRLCjnxQTHsC7sJdS.

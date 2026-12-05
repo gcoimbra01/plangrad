@@ -223,7 +223,9 @@ Scripts obsoletos: `gerar_db.js`, `gerar_db_v2.js`, `leitor_pdf.js`, `debug_pdf.
    - `equivalencias-historico` (fecha a #36): gêmeas com "Equivalente (X)", cumprida por equivalência em negrito, pré-requisito nos dois sentidos, estágio "1 longo ou 2 curtos" em Elétrica e Eletrônica, contas por vaga.
    - `grade-equivalente`: na Grade, "Trocar para a X" quando a matéria não tem turma e a equivalente tem; sugestão pela equivalente; linha da Grade em duas linhas no celular.
    - Rascunho: https://claude.ai/artifact/7t6tonRLCjnxQTHsC7sJdS. Decisões no `DECISOES.md` (04/12 noite e 05/12).
+   - Ajustes de 05/12 depois do 1º teste do Gabriel (já na `grade-equivalente`): "é equivalente, gostaria de trocar para ela?" + "Trocar para a X", só a matéria sem turma apagada, cartão cumprido pela equivalente em cinza claro.
    - **Depois:** o pré-requisito de horas visível no celular (#6).
+7. **Grade: conflitos, "Sugerir matérias" e turmas que não cabem (#64, #65, #66)**, ideias do Gabriel do teste de 05/12, com a análise combinada nas próprias issues. Ele quer fazer; ficaram para uma **conversa nova**, começando pelo rascunho (poucas pranchetas: celular e PC). #64 e #65 dividem o motor de sugestão: fazer juntas. Perguntar no início se vêm antes ou depois do resto da Entrega 2 (#6 e optativas no Planejar).
 5. **Pendente com o Gabriel:** confirmar com o coordenador de Produção se as 108h de optativas livres ainda valem (hoje o site mostra com "confirme com a coordenação").
 6. Ainda não tratado: atividades que contam como optativa até um limite (Civil, Elétrica, Automação, monitoria na Mecânica 2025.1) e as optativas no Planejar (lista antiga).
 

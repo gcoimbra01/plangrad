@@ -218,7 +218,12 @@ Scripts obsoletos: `gerar_db.js`, `gerar_db_v2.js`, `leitor_pdf.js`, `debug_pdf.
 1. ✅ Carga de optativas certa (Materiais, Produções de 2007.1, Automação) e regras dos 20 currículos (`docs/regras_integralizacao.md`).
 2. ✅ Optativas no Histórico + "Outros requisitos" (no ar desde 04/12), desde a tarde de 04/12 numa gaveta enxuta aberta pelo quadro "Optativas" no topo do Histórico (opção C; a A foi testada e recusada).
 3. ✅ "O que falta para se formar": seção no Relatório, no PDF e no .txt + faixa discreta em todas as abas; cabeçalho com o ícone e abas maiores; topo do Histórico sem o aviso verde da importação (no ar desde 04/12).
-4. **Próximo (novo chat a partir de 04/12, a pedido do Gabriel):** equivalências no histórico (#36), com o estágio de Elétrica como "1 longo ou 2 curtos" e, na Grade, "sem turmas com este código; a equivalente X tem turma: usar ela?" (caso real: Computação 2027.1, INE5820–5824 sem turmas no MatrUFSC 2027.1, enquanto as equivalentes antigas têm). A parte da Grade muda a tela: **começar pelo rascunho visual** e pelas opções para o Gabriel escolher. Por fim, o pré-requisito de horas visível no celular (#6).
+4. **Feito em 04–05/12, esperando o teste do Gabriel** (três melhorias empilhadas, cada uma com link de teste; merge nesta ordem, mudando a base da seguinte para `main` depois de cada merge):
+   - `nomes-cortados`: 6 nomes de matéria inteiros (leitor do PDF).
+   - `equivalencias-historico` (fecha a #36): gêmeas com "Equivalente (X)", cumprida por equivalência em negrito, pré-requisito nos dois sentidos, estágio "1 longo ou 2 curtos" em Elétrica e Eletrônica, contas por vaga.
+   - `grade-equivalente`: na Grade, "Usar a X" quando a matéria não tem turma e a equivalente tem; sugestão pela equivalente; linha da Grade em duas linhas no celular.
+   - Rascunho: https://claude.ai/artifact/7t6tonRLCjnxQTHsC7sJdS. Decisões no `DECISOES.md` (04/12 noite e 05/12).
+   - **Depois:** o pré-requisito de horas visível no celular (#6).
 5. **Pendente com o Gabriel:** confirmar com o coordenador de Produção se as 108h de optativas livres ainda valem (hoje o site mostra com "confirme com a coordenação").
 6. Ainda não tratado: atividades que contam como optativa até um limite (Civil, Elétrica, Automação, monitoria na Mecânica 2025.1) e as optativas no Planejar (lista antiga).
 
@@ -241,7 +246,6 @@ Scripts obsoletos: `gerar_db.js`, `gerar_db_v2.js`, `leitor_pdf.js`, `debug_pdf.
 - **Aguardando o Gabriel:** ano do currículo de Automação de quem entrou antes de 2024.1 (perguntando a colegas), para baixar o PDF com `&curriculo=`.
 - **Janeiro, antes do relançamento:** baixar de novo os PDFs do CAGR e rodar `comparar_curriculos.js` (o Gabriel marcou na agenda). Elétrica e Química 2027.1 seguem incompletos no CAGR; o site usa 2005.1 e 1991.1.
 - **Importação:** o layout de duas colunas e de várias páginas só foi testado com PDF inventado (o histórico real analisado tinha uma coluna). Se alguém reclamar de leitura errada, pedir o PDF ao Gabriel, só para entender, sem guardar.
-- **Entrega 2 já tem:** equivalências no histórico (#36): obrigatória substituída conta em dobro e código antigo some.
 
 ### Uso (PostHog, 15/07 a 01/12)
 
@@ -255,7 +259,7 @@ Scripts obsoletos: `gerar_db.js`, `gerar_db_v2.js`, `leitor_pdf.js`, `debug_pdf.
 No ar até meados de janeiro de 2027, antes da matrícula de 2027.1:
 
 1. Entrega 1, primeiros minutos: **fechada em 02/12**.
-2. Entrega 2, optativas e "o que falta para formar": **em andamento** (optativas no Histórico e "o que falta" no ar em 04/12; faltam equivalências, estágio de Elétrica, pré-requisito de horas no celular e optativas no Planejar).
+2. Entrega 2, optativas e "o que falta para formar": **em andamento** (optativas no Histórico e "o que falta" no ar em 04/12; equivalências, estágio de caminhos e Grade com a equivalente esperando teste em 05/12; faltam o pré-requisito de horas no celular e as optativas no Planejar).
 3. Entrega 3, clareza e Grade: cores, jargão, fases concluídas, vagas, filtros, compartilhar, Google Agenda.
 4. Entrega 4, mais cursos: com o database carregado por curso.
 

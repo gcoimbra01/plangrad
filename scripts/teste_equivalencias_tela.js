@@ -79,6 +79,10 @@ const ok = (cond, msg) => { console.log((cond ? "PASS" : "FAIL") + " - " + msg);
       ok(eas() && eas().querySelector('[data-equivalente="usada"]') && eas().textContent.includes("Equivalente (DAS5332)"),
         `Automação (${lado}): a EAS5332 mostra "Equivalente (DAS5332)" em negrito`);
       ok(eas() && /229, 231, 235|#e5e7eb/i.test(eas().style.background), `Automação (${lado}): e fica cinza (cumprida)`);
+      const cinzaClaro = (el) => el && /107, 114, 128|#6b7280/i.test(el.style.color);
+      const codigoEas = () => eas() && eas().querySelector("[data-pela-equivalente]");
+      ok(cinzaClaro(codigoEas()) && cinzaClaro(codigoEas().nextElementSibling),
+        `Automação (${lado}): código e nome da EAS5332 em cinza mais claro, para o "Equivalente (DAS5332)" se destacar`);
       // Faixa: obrigatórias contadas uma vez só (DAS5332/EAS5332 e DAS5142/EAS5142 são uma vaga cada)
       const esperado = obrigatorias("automacao") - 2 - 2; // menos as 2 gêmeas e as 2 cumpridas (EEL5105, EAS5332)
       ok(faixa(doc).includes(`${esperado} obrigatórias`), `Automação (${lado}): a faixa conta ${esperado} obrigatórias (achei "${faixa(doc).slice(0, 60)}")`);
@@ -88,10 +92,12 @@ const ok = (cond, msg) => { console.log((cond ? "PASS" : "FAIL") + " - " + msg);
       ok(!salvas(w, "automacao").includes("DAS5332") && !salvas(w, "automacao").includes("EAS5332"), `Automação (${lado}): clicar desmarca a DAS5332, que a cumpria`);
       ok(eas().querySelector('[data-equivalente="gemea"]') && eas().textContent.includes("Equivalente (DAS5332)"),
         `Automação (${lado}): desmarcada, a etiqueta continua, sem negrito`);
+      ok(!codigoEas(), `Automação (${lado}): e o código e o nome voltam à cor normal`);
       clique(w, eas());
       await espera(30);
       ok(salvas(w, "automacao").includes("EAS5332") && eas().querySelector('[data-equivalente="gemea"]'),
         `Automação (${lado}): marcar de novo salva a EAS5332 (etiqueta normal)`);
+      ok(!codigoEas(), `Automação (${lado}): cumprida por ela mesma, sem o cinza claro`);
     }
 
     // ===== Elétrica: estágio 1 longo ou 2 curtos =====

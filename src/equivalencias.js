@@ -287,3 +287,28 @@ export function situacaoEstagio(analise, cumpridas) {
 export function planoSemGemeas(analise, plano) {
   return [...new Set((Array.isArray(plano) ? plano : []).map((id) => analise.gemeaDe[id] || id))];
 }
+
+// Matéria sem turma no semestre: equivalentes que TÊM turma (Grade e sugestão).
+// turmasDe(codigo) → nº de turmas. Devolve os grupos que valem pela matéria
+// (todas as matérias do grupo juntas), na ordem do PDF; depois a gêmea/o
+// código que lista esta matéria como equivalente 1:1 no mesmo currículo.
+// `semTurma`: os códigos equivalentes que existem mas também estão sem turma
+// (para a Grade dizer "a equivalente (X) também não tem turma").
+export function equivalentesComTurma(db, id, turmasDe) {
+  const lista = Array.isArray(db) ? db : [];
+  const m = lista.find((x) => x.id === id);
+  const grupos = [];
+  const visto = new Set();
+  const por = (g) => {
+    const chave = [...g].sort().join("+");
+    if (visto.has(chave)) return;
+    visto.add(chave);
+    grupos.push([...g]);
+  };
+  for (const g of (m && m.equivalentes) || []) if (g.length > 0 && !g.includes(id)) por(g);
+  for (const o of lista)
+    if (o.id !== id && (o.equivalentes || []).some((g) => g.length === 1 && g[0] === id)) por([o.id]);
+  const comTurma = grupos.filter((g) => g.every((c) => turmasDe(c) > 0));
+  const semTurma = [...new Set(grupos.filter((g) => !g.every((c) => turmasDe(c) > 0)).flat())].filter((c) => !(turmasDe(c) > 0));
+  return { grupos: comTurma, semTurma };
+}

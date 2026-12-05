@@ -149,16 +149,20 @@ export default function Relatorio({ cursoKey, cursoNome, db, plan, stats, espCre
 
   // Toda matéria do plano entra na lista. Se estiver no currículo, usa o db;
   // senão, cai no snapshot da Grade; por último, mostra ao menos o código.
-  const materiasPlan = useMemo(
-    () =>
-      plan.map((id) => {
-        const noDb = db.find((m) => m.id === id);
-        if (noDb) return noDb;
-        const s = snapInfo[id];
-        return { id, nome: (s && s.nome) || id, cred: (s && s.cred) || 0, fase: null, foraCurriculo: true };
-      }),
-    [db, plan, snapInfo]
-  );
+  // `matricula`: equivalente usada na Grade no lugar dela (sem turma no semestre).
+  const materiasPlan = useMemo(() => {
+    const matriculaDe = {};
+    ((snapshot && snapshot.materias) || []).forEach((s) => {
+      if (s.noLugarDe) matriculaDe[s.noLugarDe] = [...(matriculaDe[s.noLugarDe] || []), s.codigo];
+    });
+    return plan.map((id) => {
+      const noDb = db.find((m) => m.id === id);
+      const s = snapInfo[id];
+      const base = noDb || { id, nome: (s && s.nome) || id, cred: (s && s.cred) || 0, fase: null, foraCurriculo: true };
+      return matriculaDe[id] ? { ...base, matricula: matriculaDe[id] } : base;
+    });
+  }, [db, plan, snapInfo, snapshot]);
+  const textoMatricula = (m) => `matrícula na ${m.matricula.join(" + ")}, que vale por ela`;
 
   // Total de créditos das disciplinas listadas (inclui as de fora do currículo).
   // O `stats.credPlan` do App conta só matérias do currículo — por isso o total
@@ -221,7 +225,7 @@ export default function Relatorio({ cursoKey, cursoNome, db, plan, stats, espCre
       `Previsão (Ritmo Padrão - ${espCred}cr): ${stats.semPadrao} semestres\n` +
       `Previsão (Ritmo Atual): ${stats.semRitmo} semestres\n\n` +
       `DISCIPLINAS ESCOLHIDAS:\n` +
-      materiasPlan.map((m) => `[${m.id}] ${m.nome} (${m.cred} créditos)`).join("\n");
+      materiasPlan.map((m) => `[${m.id}] ${m.nome} (${m.cred} créditos)${m.matricula ? ` — ${textoMatricula(m)}` : ""}`).join("\n");
 
     if (snapshot) {
       txt += `\n\nGRADE DE HORÁRIOS (${snapshot.semestre} - ${snapshot.campus}` +
@@ -230,7 +234,7 @@ export default function Relatorio({ cursoKey, cursoNome, db, plan, stats, espCre
       txt += snapshot.materias
         .map(
           (m) =>
-            `[${m.codigo}] ${m.nome}\n` +
+            `[${m.codigo}] ${m.nome}${m.noLugarDe ? ` (no lugar da ${m.noLugarDe})` : ""}\n` +
             `  Turma(s): ${m.turmas.map((t) => t.id).join(" / ")} — Prof.: ${professoresDe(m)}\n` +
             `  Horários: ${m.horarios.map(fmtHorario).join("; ")}`
         )
@@ -294,7 +298,7 @@ export default function Relatorio({ cursoKey, cursoNome, db, plan, stats, espCre
     autoTable(doc, {
       startY: cy + ch + 16,
       head: [["Código", "Disciplina", "Fase", "Créditos"]],
-      body: materiasPlan.map((m) => [m.id, m.nome, m.fase || "—", m.cred]),
+      body: materiasPlan.map((m) => [m.id, m.matricula ? `${m.nome}\n→ ${textoMatricula(m)}` : m.nome, m.fase || "—", m.cred]),
       foot: [[{ content: "TOTAL", colSpan: 3, styles: { halign: "right" } }, String(credPlanTotal)]],
       headStyles: { fillColor: azul },
       footStyles: { fillColor: [253, 242, 248], textColor: [219, 39, 119], fontStyle: "bold" },
@@ -320,7 +324,7 @@ export default function Relatorio({ cursoKey, cursoNome, db, plan, stats, espCre
         startY: y + 4,
         head: [["Código", "Turma", "Professores", "Horários", "Vagas livres"]],
         body: snapshot.materias.map((m) => [
-          m.codigo,
+          m.noLugarDe ? `${m.codigo}\n(no lugar da ${m.noLugarDe})` : m.codigo,
           m.turmas.map((t) => t.id).join(" / "),
           professoresDe(m),
           m.horarios.map(fmtHorario).join("\n"),
@@ -499,7 +503,14 @@ export default function Relatorio({ cursoKey, cursoNome, db, plan, stats, espCre
                 {materiasPlan.map((m) => (
                   <tr key={m.id} style={{ borderBottom: "1px solid #eee" }}>
                     <td style={{ ...td, fontWeight: "bold" }}>{m.id}</td>
-                    <td style={td}>{m.nome}</td>
+                    <td style={td}>
+                      {m.nome}
+                      {m.matricula && (
+                        <span style={{ display: "block", fontSize: "0.8rem", color: "#1e3a8a", fontWeight: 600 }} data-matricula-em>
+                          → {textoMatricula(m)}
+                        </span>
+                      )}
+                    </td>
                     {!isMobile && <td style={td}>{m.fase || "—"}</td>}
                     <td style={td}>{m.cred}</td>
                   </tr>
@@ -571,6 +582,11 @@ export default function Relatorio({ cursoKey, cursoNome, db, plan, stats, espCre
                           >
                             {m.codigo}
                           </span>
+                          {m.noLugarDe && (
+                            <span style={{ display: "block", fontSize: "0.75rem", color: "#4b5563", marginTop: "4px" }}>
+                              no lugar da {m.noLugarDe}
+                            </span>
+                          )}
                         </td>
                         <td style={td}>{m.turmas.map((t) => t.id).join(" / ")}</td>
                         <td style={td}>{professoresDe(m)}</td>

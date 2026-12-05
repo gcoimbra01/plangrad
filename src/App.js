@@ -9,6 +9,7 @@ import { useIsMobile } from "./useMedia";
 import {
   espCredDoCurso,
   extrairTurmas,
+  turmasPelasEquivalentes,
   faseEstimada,
   formatoMatrufscValido,
   inferirSemestreCampus,
@@ -38,6 +39,7 @@ import {
   creditosCumpridos,
   planoSemGemeas,
   rotuloEquivalente,
+  equivalentesComTurma,
 } from "./equivalencias";
 import { EtiquetaEquivalente, EtiquetaNaoPrecisa, GrupoEstagio } from "./MarcasEquivalencia";
 
@@ -444,23 +446,35 @@ function Planejador({
       const json = await r.json();
       // Formato desconhecido = trata como falha (sugere só pelo score, com aviso)
       if (!formatoMatrufscValido(json)) throw new Error("formato MatrUFSC não reconhecido");
-      turmasPorCodigo = extrairTurmas(json, new Set([...disponiveis, ...plan]));
+      // Também as equivalentes: matéria sem turma pode ser sugerida "pela" equivalente
+      const equivalentes = disponiveis.flatMap((id) => {
+        const m = dbCompleto.find((x) => x.id === id);
+        return ((m && m.equivalentes) || []).flat();
+      });
+      turmasPorCodigo = extrairTurmas(json, new Set([...disponiveis, ...plan, ...equivalentes, ...Object.keys(analise.gemeaDe)]));
     } catch (e) {
       turmasPorCodigo = null;
       avisoHorarios = true; // offline etc.: segue só com o score
     }
+
+    // Sem turma, mas a equivalente tem: a sugestão usa as turmas dela (05/12/2026)
+    const { turmas: turmasComEquivalentes, pela } = turmasPelasEquivalentes(
+      turmasPorCodigo,
+      disponiveis,
+      (id) => equivalentesComTurma(dbCompleto, id, (c) => (turmasPorCodigo[c] || []).length).grupos
+    );
 
     const resultado = selecionarSugestoes({
       ranqueadas,
       credPlan: stats.credPlan,
       espCred: ESP_CRED,
       planIds: plan,
-      turmasPorCodigo,
+      turmasPorCodigo: turmasComEquivalentes,
     });
 
     const info = {};
     resultado.sugeridas.forEach(
-      (s) => (info[s.id] = { tipo: "sugerida", motivo: montarMotivo(s) })
+      (s) => (info[s.id] = { tipo: "sugerida", motivo: montarMotivo(s), pela: pela[s.id] })
     );
     resultado.cortadas.forEach(
       (c) => (info[c.id] = { tipo: "cortada", conflitaCom: c.conflitaCom })
@@ -480,6 +494,7 @@ function Planejador({
       creditos: resultado.credSugeridos,
       cortadas: resultado.cortadas.length,
       sem_turmas: resultado.semTurmas.length,
+      pela_equivalente: resultado.sugeridas.filter((s) => pela[s.id]).length,
       ja_completo: resultado.jaCompleto,
       sem_horarios: avisoHorarios, // MatrUFSC falhou: sugeriu só pela pontuação
     });
@@ -754,6 +769,11 @@ function Planejador({
             }}
           >
             ✨ {sug.motivo}
+            {sug.pela && (
+              <span style={{ display: "block", color: "#9d174d" }}>
+                sem turma: pela {sug.pela.join(" + ")}
+              </span>
+            )}
           </div>
         )}
         {sug && sug.tipo === "cortada" && (
@@ -1049,6 +1069,7 @@ function Planejador({
         <GradeHoraria
           plan={plan}
           db={db}
+          curriculo={dbCompleto}
           cursoKey={cursoKey}
           onRemoverDoPlan={(id) => setPlan(plan.filter((p) => p !== id))}
           onAdicionarAoPlan={(id) =>

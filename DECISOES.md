@@ -14,7 +14,8 @@ Rascunho: https://claude.ai/artifact/7t6tonRLCjnxQTHsC7sJdS.
 - **Estágio "1 longo ou 2 curtos" em Elétrica e Eletrônica** (Eletrônica: confirmado pelo Gabriel), regra lida do texto do PDF. Uma vaga, contada uma vez; o outro caminho aparece tracejado, "Não precisa: fez o Longo". "Marcar a fase inteira" não escolhe o caminho. Em Eletrônica, que lista os estágios na seção de optativas, o estágio sai das atividades e é marcado na gaveta.
 - **Contas por vaga:** obrigatórias, "Falta", Esp e previsão contam cada vaga uma vez (Elétrica: 20 créditos a menos; Automação: 8).
 - **Nomes cortados** (6 matérias, nome de 3 linhas ou quebrado na virada da página) corrigidos no leitor do PDF, numa melhoria separada.
-- **Grade:** matéria sem turma cuja equivalente tem turma: **opção A** (pergunta na linha, o aluno toca "Usar a X"). Sem a linha "confira no CAGR": segundo o Gabriel, dá para se matricular na equivalente. A sugestão do Planejar também passa a usar a equivalente com turma. Próxima melhoria.
+- **Grade:** matéria sem turma cuja equivalente tem turma: **opção A** (pergunta na linha, o aluno toca "Usar a X"). Sem a linha "confira no CAGR": segundo o Gabriel, dá para se matricular na equivalente. A sugestão do Planejar também passa a usar a equivalente com turma.
+- **Grade (05/12, implementação):** o plano continua com a matéria do currículo e a equivalente entra na grade "no lugar dela" (troca guardada por semestre e campus); o Relatório diz em qual código se matricular. Conferido no MatrUFSC 2027.1: 119 matérias dos currículos sem turma com equivalente que tem turma (não só Computação 2027.1: as três Produções de 2007.1, Arquitetura e Mecânica 2025.1 também). A linha da matéria saiu do `Grade.js` para `LinhaMateria.js` (CSS Modules), em duas linhas no celular.
 
 ## 2026-12-04 (tarde) — Cabeçalho, faixa "Falta" e optativas em gaveta
 

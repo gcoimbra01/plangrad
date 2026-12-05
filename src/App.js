@@ -686,6 +686,11 @@ function Planejador({
       mode === "planejamento" && sugestao && stBase === "disponivel"
         ? sugestao.info[item.id]
         : null;
+    // Cumprida pela equivalente: código e nome num cinza mais claro, para o
+    // "Equivalente (DAS5332)" em negrito se destacar (pedido do Gabriel, 05/12).
+    // Cinza em vez de transparência: o cartão já é cinza (concluída).
+    const rotulo = rotuloEquivalente(analise, cumpridas, item.id);
+    const pelaEquivalente = Boolean(rotulo && rotulo.forte);
     return (
       <div
         key={item.id}
@@ -724,16 +729,17 @@ function Planejador({
             fontWeight: "bold",
             fontSize: "0.8rem",
             marginBottom: "4px",
-            color: st === "selecionado" ? "white" : "#333",
+            color: st === "selecionado" ? "white" : pelaEquivalente ? "#6b7280" : "#333",
           }}
+          data-pela-equivalente={pelaEquivalente || undefined}
         >
           {item.id}
         </div>
-        <div style={{ lineHeight: "1.2", marginBottom: "6px" }}>
+        <div style={{ lineHeight: "1.2", marginBottom: "6px", color: pelaEquivalente && st !== "selecionado" ? "#6b7280" : undefined }}>
           {item.nome}
         </div>
         {/* "Equivalente (DAS5332)": em negrito quando foi cumprida por ela */}
-        <EtiquetaEquivalente rotulo={rotuloEquivalente(analise, cumpridas, item.id)} />
+        <EtiquetaEquivalente rotulo={rotulo} />
         <EtiquetaNaoPrecisa caminho={naoPrecisa} />
         {/* Rótulo discreto de pré-requisito de HORAS: aparece quando a matéria
             (não concluída/planejada) exige mais horas de curso do que o aluno já

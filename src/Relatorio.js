@@ -162,7 +162,7 @@ export default function Relatorio({ cursoKey, cursoNome, db, plan, stats, espCre
       return matriculaDe[id] ? { ...base, matricula: matriculaDe[id] } : base;
     });
   }, [db, plan, snapInfo, snapshot]);
-  const textoMatricula = (m) => `matrícula na ${m.matricula.join(" + ")}, que vale por ela`;
+  const textoMatricula = (m) => `matrícula na ${m.matricula.join(" + ")} (${m.matricula.length > 1 ? "equivalentes" : "equivalente"})`;
 
   // Total de créditos das disciplinas listadas (inclui as de fora do currículo).
   // O `stats.credPlan` do App conta só matérias do currículo — por isso o total

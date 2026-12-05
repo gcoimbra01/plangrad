@@ -29,10 +29,10 @@
   gap: 10px;
 }
 
-/* Matéria fora da conta (sem turma ou desmarcada): só a linha de cima fica
-   apagada; a caixa da equivalente embaixo fica com a cor normal */
+/* Matéria fora da conta (sem turma ou desmarcada): só a matéria fica apagada
+   (caixa, cor, código, nome, créditos); o motivo, as setas e o × não */
 .apagada {
-  opacity: 0.5;
+  opacity: 0.45;
 }
 
 .alca {
@@ -83,8 +83,15 @@
   color: #374151;
 }
 
+/* "— sem turmas neste semestre/campus": vermelho cheio, sem apagar */
+.nomeTexto {
+  display: inline;
+}
+
 .semTurma {
   color: #b91c1c;
+  font-style: normal;
+  font-weight: 600;
 }
 
 .conflito {
@@ -142,7 +149,7 @@
   cursor: pointer;
 }
 
-/* Caixa "A INE5421 vale por ela e tem 2 turmas. [Usar a INE5421]" */
+/* Caixa "A INE5421 é equivalente. Gostaria de trocar para ela? [Trocar para a INE5421]" */
 .caixa {
   display: flex;
   align-items: center;

@@ -1,7 +1,7 @@
 // Teste jsdom da Grade com a equivalente (opção A do rascunho, seção 3), contra
 // preview/bundle.js, no celular e no PC. Computação 2027.1 com turmas INVENTADAS:
-// - INE5820 sem turma; a INE5421 (equivalente) tem 2 → "Usar a INE5421"
-// - INE5822 sem turma; INE5412 + INE5424 juntas valem por ela → "Usar as duas"
+// - INE5820 sem turma; a INE5421 (equivalente) tem 2 → "Trocar para a INE5421"
+// - INE5822 sem turma; INE5412 + INE5424, juntas, são equivalentes → "Trocar para as duas"
 // - INE5821 sem turma; a equivalente INE5451 também não tem → só o aviso
 // Usar põe a equivalente na grade "no lugar da" matéria do plano, que continua
 // no plano; Desfazer volta; o × tira a do plano; o Relatório diz onde se matricular.
@@ -70,17 +70,36 @@ const ok = (cond, msg) => { console.log((cond ? "PASS" : "FAIL") + " - " + msg);
     await espera(120);
 
     // Perguntas na linha
-    ok(caixa(doc, "INE5820") && caixa(doc, "INE5820").textContent.includes("A INE5421 · Linguagens Formais e Compiladores vale por ela e tem 2 turmas."),
+    ok(caixa(doc, "INE5820") && caixa(doc, "INE5820").textContent.includes("A INE5421 · Linguagens Formais e Compiladores é equivalente. Gostaria de trocar para ela?"),
       `${lado}: INE5820 sem turma pergunta pela INE5421 ("${caixa(doc, "INE5820") && caixa(doc, "INE5820").textContent.slice(0, 70)}")`);
-    ok(caixa(doc, "INE5822") && caixa(doc, "INE5822").textContent.includes("As duas juntas valem por ela: INE5412 · Sistemas Operacionais I (1 turma) e INE5424 · Sistemas Operacionais II (1 turma)."),
+    ok(caixa(doc, "INE5822") && caixa(doc, "INE5822").textContent.includes("A INE5412 · Sistemas Operacionais I (1 turma) e a INE5424 · Sistemas Operacionais II (1 turma), juntas, são equivalentes. Gostaria de trocar para elas?"),
       `${lado}: INE5822, duas juntas`);
     ok(linha(doc, "INE5821") && !caixa(doc, "INE5821") && linha(doc, "INE5821").textContent.includes("A equivalente (INE5451) também não tem turma."),
       `${lado}: INE5821 sem caixa, com o aviso de que a equivalente também não tem turma`);
     ok(!caixa(doc, "INE5813"), `${lado}: matéria com turma não pergunta nada`);
     ok(!linha(doc, "INE5813").textContent.includes("sem turmas"), `${lado}: e não diz "sem turmas"`);
+    // Sem turma: a matéria (código e nome) fica apagada; o motivo, o × e as setas não.
+    // A classe "apagada" sai minificada no preview: é a que o código da INE5820
+    // tem a mais que o da INE5813 (com turma).
+    const l20 = linha(doc, "INE5820");
+    const codigoDe = (l, c) => [...l.querySelectorAll("strong")].find((e) => e.textContent === c);
+    const codigo20 = codigoDe(l20, "INE5820");
+    const codigo13 = codigoDe(linha(doc, "INE5813"), "INE5813");
+    const classeApagada = codigo20 && codigo13 && [...codigo20.classList].find((c) => !codigo13.classList.contains(c));
+    const apagado = (el) => {
+      for (let e = el; e && e !== l20; e = e.parentElement) if (classeApagada && e.classList.contains(classeApagada)) return true;
+      return false;
+    };
+    const motivo = [...l20.querySelectorAll("em")].find((e) => e.textContent.includes("sem turmas neste semestre/campus"));
+    const nome20 = motivo && motivo.previousElementSibling;
+    ok(classeApagada && apagado(codigo20) && nome20 && apagado(nome20), `${lado}: código e nome da matéria sem turma ficam apagados`);
+    ok(motivo && !apagado(motivo), `${lado}: "sem turmas neste semestre/campus" não fica apagado`);
+    const x20 = [...l20.querySelectorAll("button")].find((b) => b.textContent.trim() === "×");
+    ok(x20 && !apagado(x20), `${lado}: o × também não`);
+    ok(!botao(caixa(doc, "INE5820"), "Usar"), `${lado}: o botão não diz mais "Usar"`);
 
-    // Usar a INE5421
-    clique(w, botao(caixa(doc, "INE5820"), "Usar a INE5421"));
+    // Trocar para a INE5421
+    clique(w, botao(caixa(doc, "INE5820"), "Trocar para a INE5421"));
     await espera(60);
     ok(JSON.stringify(ls(w, PREFS).trocas) === '{"INE5820":["INE5421"]}', `${lado}: troca guardada nas preferências da Grade do semestre`);
     ok(!linha(doc, "INE5820") && linha(doc, "INE5421"), `${lado}: a linha da INE5820 vira a da INE5421`);
@@ -90,8 +109,8 @@ const ok = (cond, msg) => { console.log((cond ? "PASS" : "FAIL") + " - " + msg);
     const snap = ls(w, `ufsc_${CURSO}_grade_snapshot`);
     ok(snap && snap.materias.some((m) => m.codigo === "INE5421" && m.noLugarDe === "INE5820"), `${lado}: a grade montada leva a INE5421, no lugar da INE5820`);
 
-    // Usar as duas
-    clique(w, botao(caixa(doc, "INE5822"), "Usar as duas"));
+    // Trocar para as duas
+    clique(w, botao(caixa(doc, "INE5822"), "Trocar para as duas"));
     await espera(60);
     ok(linha(doc, "INE5412") && linha(doc, "INE5424") && !linha(doc, "INE5822"), `${lado}: INE5412 e INE5424 entram no lugar da INE5822`);
     ok(linha(doc, "INE5412").textContent.includes("com a INE5424, no lugar da INE5822"), `${lado}: "com a INE5424, no lugar da INE5822"`);
@@ -100,8 +119,8 @@ const ok = (cond, msg) => { console.log((cond ? "PASS" : "FAIL") + " - " + msg);
     clique(w, botao(doc, "4. Relatório"));
     await espera(60);
     const rel = doc.body.textContent;
-    ok(rel.includes("matrícula na INE5421, que vale por ela"), `${lado}: Relatório diz em qual se matricular (INE5421)`);
-    ok(rel.includes("matrícula na INE5412 + INE5424, que vale por ela"), `${lado}: e as duas da INE5822`);
+    ok(rel.includes("matrícula na INE5421 (equivalente)"), `${lado}: Relatório diz em qual se matricular (INE5421)`);
+    ok(rel.includes("matrícula na INE5412 + INE5424 (equivalentes)"), `${lado}: e as duas da INE5822`);
     ok(rel.includes("no lugar da INE5820"), `${lado}: a tabela de turmas diz "no lugar da INE5820"`);
 
     // Desfazer e tirar
@@ -123,7 +142,7 @@ const ok = (cond, msg) => { console.log((cond ? "PASS" : "FAIL") + " - " + msg);
     await espera(60);
     clique(w2, botao(doc2, "3. Grade"));
     await espera(120);
-    ok(!caixa(doc2, "INE5820") && linha(doc2, "INE5820").textContent.includes("A INE5421, que vale por ela, já está na sua grade."),
+    ok(!caixa(doc2, "INE5820") && linha(doc2, "INE5820").textContent.includes("A equivalente (INE5421) já está na sua grade."),
       `${lado}: equivalente que já está na grade não vira pergunta, só o aviso`);
   }
   console.log(falhas === 0 ? "\nTODOS OS TESTES PASSARAM" : `\n${falhas} FALHA(S)`);

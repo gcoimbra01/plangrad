@@ -2,6 +2,10 @@
 
 Uma ou duas linhas por decisão, com data. As mais novas ficam no topo. O detalhe técnico fica no PR ou na issue citada.
 
+## 2026-12-06 — Entrega 2 fechada
+
+- **O Gabriel fechou a Entrega 2** depois de testar cada parte no link de teste ("ficaram excelentes"). O teste com 2 ou 3 colegas de cursos diferentes fica para depois (era de madrugada). A próxima conversa começa a Entrega 3 pela Grade (conflitos, "Sugerir matérias" e turmas que não cabem), com o rascunho primeiro.
+
 ## 2026-12-06 — Fim da Entrega 2: horas, optativas no Planejar e atividades
 
 Rascunho: https://claude.ai/artifact/P7AniE7vgUKvt9XBWvoHuH.

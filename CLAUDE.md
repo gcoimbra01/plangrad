@@ -226,29 +226,33 @@ Scripts obsoletos: `gerar_db.js`, `gerar_db_v2.js`, `leitor_pdf.js`, `debug_pdf.
   - `ufsc_<curso>_grade_snapshot`, `_dica_hist` e `_planejar_sem_hist`.
 - **Matérias inalcançáveis (fiéis aos PDFs, não é bug, conferidas pelo `teste_database.js`):** EMC5520 (mec_antigo), ENS5182 (sanitária), ECV5229/ECV5260/ECV5308/EPS7067 (prod_civil; as duas primeiras desde que o CAGR tirou uma equivalência em dez/2026), EMC5321 (prod_mecânica), DAS5306 (eletrônica), EGC5017/EGC5038/INE5628/INE5640 (sin_2027).
 
-## Estado atual (06/12/2026, Entrega 2 quase fechada)
+## Estado atual (06/12/2026, Entrega 2 fechada)
 
 ### Próxima sessão começa por aqui
 
-**Entrega 2:** tudo feito. As três últimas melhorias estão em teste (decisões no `DECISOES.md`, 06/12; rascunho https://claude.ai/artifact/P7AniE7vgUKvt9XBWvoHuH):
+A **Entrega 2 está fechada** (06/12/2026): tudo no ar e conferido em produção, cada parte testada pelo Gabriel no link de teste, milestone fechado. O teste com 2 ou 3 colegas de cursos diferentes ficou para depois (era de madrugada).
 
-1. **Esperando o "pode fazer o merge" do Gabriel**, três branches empilhadas (cada uma com link de teste; a última tem as três). Merge **nesta ordem**, mudando a base da seguinte para a `main` depois de cada merge (ver a lição do merge abaixo):
-   - `horas-prerequisito`: selo "Faltam Nh de curso" com barrinha; tocar/clicar na trancada explica (folha no celular, janelinha no PC); trancada sem transparência; optativas de outros cursos somando nas horas (fecha a #6).
-   - `optativas-planejar`: a lista antiga "Optativas Extras" sai; quadro no topo do Planejar + gaveta com "Pôr no plano", "Dá para cursar em 2027.1" e a lista toda com as trancadas acinzentadas e o motivo.
-   - `atividades-optativa`: atividades complementares que contam como optativa (Civil, Mecânica 2025.1, Elétrica, Automação); fecha a #10.
-2. Depois do merge: conferir em produção e fechar o milestone da Entrega 2.
-3. **Revisão 2** (plano): testar com 2 ou 3 colegas de cursos diferentes e replanejar a Entrega 3. O Gabriel quer começar a Entrega 3 pela **Grade: conflitos, "Sugerir matérias" e turmas que não cabem (#64, #65, #66)**, com o rascunho primeiro (poucas pranchetas: celular e PC). #64 e #65 dividem o motor de sugestão: fazer juntas.
-4. **Pendente com o Gabriel:** confirmar com o coordenador de Produção se as 108h de optativas livres ainda valem (hoje o site mostra com "confirme com a coordenação").
-5. Não feito, anotado: o limite de 72h do Bloco Especial (Mecânica 2025.1) e as 288h em 4 das 6 áreas (Elétrica).
+**Próximo passo: Entrega 3** (milestone "Entrega 3 · Clareza e Grade"), começando, a pedido do Gabriel, pela **Grade: conflitos, "Sugerir matérias" e turmas que não cabem (#64, #65, #66)**, ideias dele do teste de 05/12, com a análise combinada nas próprias issues:
 
-**Lição do merge de 05/12:** branches empilhadas + merge "squash" + `database.js` gerado = conflito ao mudar a base da seguinte para a `main`. Resolve com `git rebase --onto origin/main <último commit da anterior> <branch>` e push com `--force-with-lease` (o conteúdo não muda: conferir com `git diff` zero contra o que foi testado). Esperar o check da Vercel antes de cada merge. Em 06/12, só a terceira branch regenera o `database.js`.
+1. **Começar pelo rascunho visual** (canvas de Design, poucas pranchetas: celular e PC), com as opções para ele escolher antes de programar.
+2. #64 e #65 dividem o motor de sugestão: fazer juntas. Regras já combinadas (`DECISOES.md`, 05/12): não mover as linhas sozinho (a ordem é do aluno); a área tracejada só no modo "Mostrar só os conflitos", que sai sozinho com "✓ Conflito resolvido"; trocar de matéria só depois de tentar outra turma, e com confirmação; sugeridas entram no plano só quando o aluno mantém.
+3. Depois, replanejar o resto da Entrega 3 com ele (cores, jargão, fases concluídas, vagas, filtros, compartilhar, Google Agenda).
 
-### Feito antes nesta entrega
+**Pendente com o Gabriel:**
+- Confirmar com o coordenador de Produção se as 108h de optativas livres ainda valem (hoje o site mostra com "confirme com a coordenação").
+- Testar o site com 2 ou 3 colegas de cursos diferentes (a Revisão 2 que ficou para depois).
 
-1. ✅ Carga de optativas certa (Materiais, Produções de 2007.1, Automação) e regras dos 20 currículos (`docs/regras_integralizacao.md`).
-2. ✅ Optativas no Histórico + "Outros requisitos", numa gaveta enxuta aberta pelo quadro "Optativas" no topo do Histórico (opção C; a A foi testada e recusada).
-3. ✅ "O que falta para se formar": seção no Relatório, no PDF e no .txt + faixa discreta em todas as abas; cabeçalho com o ícone e abas maiores.
-4. ✅ Equivalências, estágio de caminhos e Grade com a equivalente (no ar desde 05/12, conferido em produção). Rascunho: https://claude.ai/artifact/7t6tonRLCjnxQTHsC7sJdS.
+**Anotado, sem issue:** o limite de 72h do Bloco Especial (Mecânica 2025.1) e as 288h em 4 das 6 áreas (Elétrica).
+
+**Lição dos merges empilhados (05 e 06/12):** com merge "squash", depois de cada merge a branch seguinte vai para cima da `main` com `git rebase --onto origin/main <último commit da anterior> <branch>`, push com `--force-with-lease` e a base do PR trocada para `main`. Conferir com `git diff` zero contra o commit testado e esperar o check da Vercel antes de cada merge. Em 06/12 os três entraram sem conflito.
+
+### Entrega 2, o que entrou
+
+1. Carga de optativas certa (Materiais, Produções de 2007.1, Automação) e regras dos 20 currículos (`docs/regras_integralizacao.md`).
+2. Optativas no Histórico + "Outros requisitos", numa gaveta enxuta aberta pelo quadro "Optativas" no topo do Histórico.
+3. "O que falta para se formar": seção no Relatório, no PDF e no .txt + faixa discreta em todas as abas; cabeçalho com o ícone e abas maiores.
+4. Equivalências, estágio de caminhos e Grade com a equivalente que tem turma (05/12).
+5. Pré-requisito de horas: "Faltam Nh de curso" com barrinha e tocar na trancada explica; optativas no Planejar (quadro + gaveta com "Pôr no plano"); atividades que contam como optativa (06/12).
 
 ### O que está no ar
 
@@ -260,7 +264,7 @@ Scripts obsoletos: `gerar_db.js`, `gerar_db_v2.js`, `leitor_pdf.js`, `debug_pdf.
   - Buscas tolerantes (PR #41) e, na Grade, matéria do currículo do aluno primeiro e marcada, com créditos (PR #43).
   - Importar o histórico pelo PDF do CAGR, atalho opcional numa área pontilhada "Opcional" (PR #45). Conferido em produção: o worker do pdf.js sai como `application/javascript`.
   - Botão "Marcar a fase inteira" no Histórico (PR #48).
-- **Entrega 2 (em andamento):** carga de optativas certa (PR #53); optativas no Histórico com matérias de outros cursos e cartão "Outros requisitos" (PR #56); "O que falta para se formar" no Relatório e na faixa, cabeçalho novo e topo do Histórico (PR #58); optativas na gaveta aberta pelo quadro do topo (PR #59); nomes inteiros (PR #61), equivalências no Histórico e estágio de caminhos (PR #62) e Grade com a equivalente que tem turma (PR #63), em 05/12.
+- **Entrega 2 (fechada em 06/12, conferida em produção):** carga de optativas certa (PR #53); optativas no Histórico com matérias de outros cursos e cartão "Outros requisitos" (PR #56); "O que falta para se formar" no Relatório e na faixa, cabeçalho novo e topo do Histórico (PR #58); optativas na gaveta aberta pelo quadro do topo (PR #59); nomes inteiros (PR #61), equivalências no Histórico e estágio de caminhos (PR #62) e Grade com a equivalente que tem turma (PR #63), em 05/12; pré-requisito de horas com a explicação da trancada (PR #68), optativas no Planejar (PR #69) e atividades que contam como optativa (PR #70), em 06/12.
 - **Fora das entregas:** ícone do site, o "P de grade" (no lugar do emoji 🎓), com ícone da tela inicial no celular.
 - **Antes:** Grade e sugestão consertadas depois da mudança de formato do MatrUFSC (PR #1).
 
@@ -282,8 +286,8 @@ Scripts obsoletos: `gerar_db.js`, `gerar_db_v2.js`, `leitor_pdf.js`, `debug_pdf.
 No ar até meados de janeiro de 2027, antes da matrícula de 2027.1:
 
 1. Entrega 1, primeiros minutos: **fechada em 02/12**.
-2. Entrega 2, optativas e "o que falta para formar": **feita** (optativas no Histórico e "o que falta" no ar em 04/12; equivalências, estágio de caminhos e Grade com a equivalente no ar em 05/12; horas de pré-requisito, optativas no Planejar e atividades que contam como optativa em teste em 06/12). Falta a Revisão 2.
-3. Entrega 3, clareza e Grade: cores, jargão, fases concluídas, vagas, filtros, compartilhar, Google Agenda; conflitos, "Sugerir matérias" e turmas que não cabem na Grade (ideias do Gabriel de 05/12).
+2. Entrega 2, optativas e "o que falta para formar": **fechada em 06/12** (o teste com colegas ficou para depois).
+3. Entrega 3, clareza e Grade: **próxima**, começando por conflitos, "Sugerir matérias" e turmas que não cabem na Grade (ideias do Gabriel de 05/12); depois cores, jargão, fases concluídas, vagas, filtros, compartilhar, Google Agenda.
 4. Entrega 4, mais cursos: com o database carregado por curso.
 
 Depois do relançamento: SisACAD, campi, dados próprios de turmas, Vite.

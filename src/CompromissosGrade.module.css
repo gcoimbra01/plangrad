@@ -1,0 +1,295 @@
+/* Compromissos fixos na Grade: cinza listrado (não é cor de matéria, nem o
+   laranja do conflito, nem o rosa da sugestão) */
+.listra {
+  flex: none;
+  width: 18px;
+  height: 14px;
+  border-radius: 3px;
+  border: 1px solid #9ca3af;
+  background: repeating-linear-gradient(135deg, #e5e7eb 0 5px, #f9fafb 5px 10px);
+}
+
+.barra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.barraCompacta {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.espaco {
+  flex: 1;
+}
+
+.etiqueta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 99px;
+  background: #ffffff;
+  color: #374151;
+  font: inherit;
+  font-size: 0.82rem;
+  cursor: pointer;
+  text-align: left;
+}
+
+.etiqueta:hover {
+  border-color: #9ca3af;
+}
+
+.quando {
+  color: #4b5563;
+}
+
+.novo {
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid #1e3a8a;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #1e3a8a;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.novo:hover {
+  background: #eff6ff;
+}
+
+/* Linha do compromisso dentro de um grupo do modo "só os conflitos" */
+.linha {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-left: 4px solid #ea580c;
+  background: #fff7ed;
+  border-top: 1px solid #eeeeee;
+  font-size: 0.85rem;
+}
+
+.nomeLinha {
+  color: #111827;
+}
+
+.textoLinha {
+  flex: 1;
+  color: #374151;
+}
+
+.editarLinha {
+  min-height: 32px;
+  padding: 0 10px;
+  border: 1px solid #1e3a8a;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #1e3a8a;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Janela (PC) e folha que sobe (celular) */
+.fundo {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; /* portal: fora do #root */
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgba(17, 24, 39, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.fundoCompacto {
+  align-items: flex-end;
+  padding: 0;
+}
+
+.janela {
+  width: 100%;
+  max-width: 520px;
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+  box-sizing: border-box;
+  background: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.25);
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  font-size: 0.9rem;
+  line-height: 1.4;
+  color: #374151;
+}
+
+.folha {
+  max-width: none;
+  border-radius: 16px 16px 0 0;
+  max-height: 92vh;
+}
+
+.titulo {
+  margin: 0;
+  font-size: 1.15rem;
+  color: #111827;
+}
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.rotulo {
+  font-weight: 600;
+}
+
+.opcional {
+  font-weight: 400;
+  color: #6b7280;
+}
+
+.texto {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid #cccccc;
+  border-radius: 8px;
+  font: inherit;
+  font-size: 1rem;
+}
+
+.dias {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.dia {
+  min-height: 44px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #374151;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.diaLigado {
+  background: #1e3a8a;
+  border-color: #1e3a8a;
+  color: #ffffff;
+}
+
+.horario {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.hora {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 140px;
+}
+
+.hora select {
+  flex: 1;
+  min-height: 44px;
+  padding: 0 8px;
+  border: 1px solid #cccccc;
+  border-radius: 8px;
+  font: inherit;
+  font-size: 1rem;
+  background: #ffffff;
+}
+
+.diaTodo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.diaTodo input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+}
+
+.dica {
+  margin: 0;
+  font-size: 0.82rem;
+  color: #4b5563;
+}
+
+.erro {
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #b91c1c;
+}
+
+.botoes {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.remover {
+  min-height: 44px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: #b91c1c;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.cancelar,
+.salvar {
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 6px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.cancelar {
+  border: 1px solid #1e3a8a;
+  background: #ffffff;
+  color: #1e3a8a;
+}
+
+.salvar {
+  border: none;
+  background: #1e3a8a;
+  color: #ffffff;
+}
+
+@media (max-width: 760px) {
+  .etiqueta,
+  .novo {
+    min-height: 44px;
+  }
+}

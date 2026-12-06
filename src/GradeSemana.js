@@ -6,6 +6,7 @@
 //   laranja (o vermelho ficava parecido com o rosa das sugestões; decisão do
 //   Gabriel, 06/12)
 // - preview: a turma sob o mouse (ou tocada) aparece tracejada
+// - compromisso: o compromisso fixo do aluno, cinza listrado com o nome
 import s from "./GradeSemana.module.css";
 
 const SLOTS = [
@@ -50,6 +51,12 @@ export default function GradeSemana({ celulas, corDe, selecionada, isMobile }) {
                       {/* Empilhado (um código por linha) para não estourar a célula */}
                       {c.codigo}
                       <br />× {c.conflito}
+                    </td>
+                  );
+                if (c.compromisso)
+                  return (
+                    <td key={d} className={`${s.celula} ${s.compromisso}`} title={`${c.codigo} (seu compromisso)`} data-compromisso={c.codigo}>
+                      {c.codigo}
                     </td>
                   );
                 const classe = [s.celula, s.ocupada, c.preview && s.preview, !c.preview && selecionada === c.codigo && s.focada]

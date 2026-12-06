@@ -87,7 +87,7 @@ export default function PainelTurmas({
         onClick={toque ? () => onPreview(previewAtiva ? null : { codigo, grupo: g }) : undefined}
       >
         <td className={s.caixa}>
-          <input type="checkbox" checked={marcada} aria-label={`Usar a turma ${t.id}`} onClick={parar} onChange={() => onToggleTurma(t)} />
+          <input type="checkbox" checked={marcada} aria-label={`Marcar a turma ${t.id}`} onClick={parar} onChange={() => onToggleTurma(t)} />
         </td>
         <td className={s.id}>
           <span className={s.conteudo}>{t.id}</span>

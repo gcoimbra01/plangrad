@@ -47,14 +47,16 @@ ok(P.textoMotivo({ motivo: null }) === "", "motivo: nenhum quando pode cursar");
 const escolhas = [
   { id: "A1", nome: "A", cred: 3 }, { id: "B2", nome: "B", cred: 3 }, { id: "C3", nome: "C", cred: 4 },
   { id: "D4", nome: "D", cred: 3 }, { id: "E5", nome: "E", cred: 2 }, { id: "F6", nome: "F", cred: 3 },
+  { id: "G7", nome: "Intercâmbio", cred: 0 },
 ];
 const porQue = (id) => (id === "D4" ? { motivo: "horas", horas: { falta: 100 }, faltam: [] } : { motivo: null });
 let sit = P.situacaoDasOptativas({
   escolhas, cumpridas: new Set(["F6"]), plano: ["E5"], porQue,
-  turmas: new Map([["A1", 1], ["B2", 3], ["D4", 2]]), sugeridas: new Set(["A1"]),
+  turmas: new Map([["A1", 1], ["B2", 3], ["D4", 2], ["G7", 2]]), sugeridas: new Set(["B2"]),
 });
 ok(sit.noPlano.map((m) => m.id).join() === "E5", "situação: a do plano vai para \"No seu plano\"");
-ok(sit.podem.map((m) => m.id).join() === "A1,B2", "situação: pode cursar, sugerida primeiro e depois por nº de turmas");
+ok(sit.podem.map((m) => m.id).join() === "B2,A1", "situação: pode cursar, a sugerida primeiro e o resto na ordem do currículo");
+ok(![...sit.podem, ...sit.semTurma, ...sit.trancadas].some((m) => m.id === "G7"), "situação: sem horas (intercâmbio, 0 créditos) fica de fora");
 ok(sit.semTurma.map((m) => m.id).join() === "C3", "situação: sem turma no semestre à parte");
 ok(sit.trancadas.length === 1 && sit.trancadas[0].id === "D4" && sit.trancadas[0].motivo === "Faltam 100h de curso", "situação: trancada com o motivo (mesmo tendo turma)");
 ok(![...sit.noPlano, ...sit.podem, ...sit.semTurma, ...sit.trancadas].some((m) => m.id === "F6"), "situação: a já feita não aparece");
@@ -157,7 +159,8 @@ const linhas = (el) => [...el.querySelectorAll("[data-optativa-planejar]")];
     const dar = cartao.querySelector("[data-da-para-cursar]");
     ok(dar.textContent.includes("Dá para cursar em 2027.1"), `${lado}: "Dá para cursar em 2027.1"`);
     const ordem = linhas(dar).map((el) => el.getAttribute("data-optativa-planejar"));
-    ok(ordem[0] === "EQA5561" && ordem[1] === "EQA5226", `${lado}: as com mais turmas primeiro (${ordem.join(",")})`);
+    const naOrdem = classif.escolhas.map((m) => m.id).filter((id) => ordem.includes(id));
+    ok(ordem.length >= 3 && ordem.join() === naOrdem.join(), `${lado}: na ordem do currículo (${ordem.join(",")})`);
     ok(!ordem.includes("EQA5510") && !ordem.includes("EQA5230"), `${lado}: nem a trancada (EQA5510, pede 2400h) nem a já feita aparecem ali`);
     ok(linhas(dar).every((el) => !el.hasAttribute("data-apagada") && el.querySelector("button") && el.querySelector("button").textContent === "Pôr no plano" && /\d turmas? em 2027\.1/.test(el.textContent)),
       `${lado}: cada uma com o nº de turmas e "Pôr no plano"`);

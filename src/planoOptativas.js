@@ -40,7 +40,8 @@ export function situacaoDasOptativas({ escolhas, cumpridas, plano, porQue, turma
   const semTurma = [];
   const trancadas = [];
   for (const m of escolhas) {
-    if (cumpridas.has(m.id)) continue;
+    // Sem horas (intercâmbio, 0 créditos) não ajuda a fechar as optativas
+    if (cumpridas.has(m.id) || !(m.cred > 0)) continue;
     const n = turmas ? turmas.get(m.id) || 0 : null;
     const item = { id: m.id, nome: m.nome, cred: m.cred, horas: (m.cred || 0) * HORAS_POR_CREDITO, turmas: n, sugerida: sug.has(m.id) };
     if (noPlanoSet.has(m.id)) {
@@ -52,8 +53,9 @@ export function situacaoDasOptativas({ escolhas, cumpridas, plano, porQue, turma
     else if (n === 0) semTurma.push(item);
     else podem.push(item);
   }
-  // Sugeridas primeiro; depois quem tem mais turmas (mais chance de caber na grade)
-  podem.sort((a, b) => (b.sugerida - a.sugerida) || ((b.turmas || 0) - (a.turmas || 0)));
+  // Sugeridas primeiro; o resto na ordem do currículo (por nº de turmas, Libras e
+  // afins, com dezenas de turmas, ficariam sempre no topo)
+  podem.sort((a, b) => b.sugerida - a.sugerida);
   return { noPlano, podem, semTurma, trancadas };
 }
 

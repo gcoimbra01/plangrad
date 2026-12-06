@@ -562,29 +562,35 @@ export function OutrosRequisitos({ db, classif, feitas, analise, cumpridas, onAl
 // lado da instrução e da importação no PC, logo abaixo da instrução no celular.
 // Tocar abre a gaveta. (A opção A, uma alça presa na borda da tela, ficou
 // escondida demais e o texto em pé estranho, segundo o Gabriel.)
-export function QuadroOptativas({ contagem, onAbrir }) {
+// No Planejar (06/12) o mesmo quadro mostra também as horas no plano (rosa),
+// outra ação e, quando há, quantas optativas a sugestão escolheu.
+export function QuadroOptativas({ contagem, onAbrir, noPlano = 0, acao = "Marcar as que já fiz", nota = null }) {
   const { total, alvo } = contagem;
   const pct = alvo > 0 ? Math.min(100, (total / alvo) * 100) : 0;
+  const pctPlano = alvo > 0 ? Math.min(100 - pct, (noPlano / alvo) * 100) : 0;
   return (
     <button
       type="button"
       className={s.quadro}
       onClick={onAbrir}
       aria-haspopup="dialog"
-      aria-label={`Optativas: ${total} de ${alvo} horas. Marcar as que já fiz`}
+      aria-label={`Optativas: ${total} de ${alvo} horas${noPlano > 0 ? `, mais ${noPlano} no plano` : ""}. ${acao}`}
       data-abrir-optativas
     >
       <span className={s.quadroLinha}>
         <strong className={s.quadroTitulo}>Optativas</strong>
         <span>
           <strong>{total}h</strong> de {alvo}h
+          {noPlano > 0 && <span className={s.quadroPlano}> · +{noPlano}h no plano</span>}
         </span>
       </span>
       <span className={s.quadroBarra} aria-hidden="true">
         <span style={{ width: `${pct}%` }} />
+        {noPlano > 0 && <span className={s.quadroBarraPlano} style={{ width: `${pctPlano}%` }} />}
       </span>
+      {nota && <span className={s.quadroNota}>{nota}</span>}
       <span className={s.quadroAcao}>
-        Marcar as que já fiz <span aria-hidden="true">›</span>
+        {acao} <span aria-hidden="true">›</span>
       </span>
     </button>
   );
@@ -595,7 +601,7 @@ export function QuadroOptativas({ contagem, onAbrir }) {
 // baixo. Vai para o <body> (portal), como a folha do "Falta", para ficar acima
 // do cabeçalho fixo e da legenda.
 // foco: "optativas" | "requisitos" (o painel "Falta" abre direto no cartão certo).
-export function GavetaOptativas({ mobile, aberta, foco, onFechar, children }) {
+export function GavetaOptativas({ mobile, aberta, foco, onFechar, children, rotulo = "Optativas e outros requisitos" }) {
   const painel = useRef(null);
   const voltar = useRef(null);
   // Em ref: o pai recria a função a cada render, e o efeito abaixo não pode
@@ -633,7 +639,7 @@ export function GavetaOptativas({ mobile, aberta, foco, onFechar, children }) {
         tabIndex={-1}
         role="dialog"
         aria-modal="true"
-        aria-label="Optativas e outros requisitos"
+        aria-label={rotulo}
         className={mobile ? s.gavetaCel : s.gavetaPc}
         data-gaveta-optativas
       >

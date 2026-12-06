@@ -208,25 +208,34 @@ const ok = (cond, msg) => { console.log((cond ? "PASS" : "FAIL") + " - " + msg);
     await espera(60);
     clique(w, botaoPorTexto(doc, "continuar"));
     await espera(60);
-    if (mobile) { clique(w, botaoPorTexto(doc, "Optativas Extras")); await espera(60); }
-    const texto = () => doc.body.textContent;
-    await digitar(w, doc, "Buscar optativa", "gestao");
+    // Optativas no Planejar: a busca fica na gaveta aberta pelo quadro do topo (06/12)
+    clique(w, doc.querySelector("[data-abrir-optativas]"));
+    await espera(60);
+    // O bloco da busca (rótulo, campo e resultados), sem a lista "Dá para cursar"
+    const texto = () => {
+      const campo = doc.querySelector("[data-busca-optativa-plano]");
+      return campo ? campo.parentElement.textContent : "";
+    };
+    await digitar(w, doc, "Digite o nome ou o código", "gestao");
     ok(texto().includes("Gestão da Cadeia de Suprimentos") && !texto().includes("Modelagem de Sistemas Logísticos"), `busca (${lado}): 'gestao' acha Gestão e esconde o resto`);
-    await digitar(w, doc, "Buscar optativa", "logistica");
+    await digitar(w, doc, "Digite o nome ou o código", "logistica");
     ok(texto().includes("Planejamento de Sistemas Logísticos") && texto().includes("Modelagem de Sistemas Logísticos") && !texto().includes("Gestão da Cadeia"), `busca (${lado}): 'logistica' acha os dois Logísticos`);
-    await digitar(w, doc, "Buscar optativa", "EPS 0523");
+    await digitar(w, doc, "Digite o nome ou o código", "EPS 0523");
     ok(texto().includes("Planejamento de Sistemas Logísticos") && !texto().includes("Modelagem de Sistemas Logísticos"), `busca (${lado}): 'EPS 0523' com espaço acha EPS0523`);
-    await digitar(w, doc, "Buscar optativa", "zzqq");
-    ok(texto().includes("Nenhuma optativa encontrada para “zzqq”"), `busca (${lado}): optativa sem resultado avisa`);
+    await digitar(w, doc, "Digite o nome ou o código", "zzqq");
+    ok(texto().includes("Nenhuma da lista com “zzqq”"), `busca (${lado}): optativa sem resultado avisa`);
+    doc.dispatchEvent(new w.KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    await espera(30);
+    const texto2 = () => doc.body.textContent;
     clique(w, botaoPorTexto(doc, "3. Grade"));
     await espera(150);
     await addMateria(w, doc, "eps 5222");
     ok(marcaEquivalente && marcaEquivalente.includes("Vale pela EPS2330"), `busca (${lado}): EPS5222 marcada 'Vale pela EPS2330' (equivalência do currículo)`);
     ok([...doc.querySelectorAll("tr")].some((tr) => tr.textContent.includes("Prof")), `busca (${lado}): Grade adiciona pela busca 'eps 5222'`);
     await digitar(w, doc, "Buscar matéria", "PESQUISA operacional");
-    ok(texto().includes("Já está na sua grade: EPS5222"), `busca (${lado}): matéria que já está na grade avisa em vez de sumir`);
+    ok(texto2().includes("Já está na sua grade: EPS5222"), `busca (${lado}): matéria que já está na grade avisa em vez de sumir`);
     await digitar(w, doc, "Buscar matéria", "zzqq");
-    ok(texto().includes("Nenhuma matéria encontrada para “zzqq” neste semestre"), `busca (${lado}): Grade sem resultado avisa`);
+    ok(texto2().includes("Nenhuma matéria encontrada para “zzqq” neste semestre"), `busca (${lado}): Grade sem resultado avisa`);
     // Mesmo nome em cursos diferentes: o do currículo vem primeiro e marcado
     await digitar(w, doc, "Buscar matéria", "gestao ambiental");
     const linhas = [...doc.querySelectorAll("button")].filter((b) => b.textContent.includes("Gestão Ambiental"));

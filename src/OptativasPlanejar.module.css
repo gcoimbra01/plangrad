@@ -1,0 +1,82 @@
+/* Optativas no Planejar: complementa CartoesHistorico.module.css (mesma gaveta).
+   Rosa do plano: #db2777 (botão) / #f472b6 (barra), como no Planejar. */
+.placar {
+  font-size: 0.95rem;
+  color: #111827;
+  line-height: 1.4;
+}
+.rosa {
+  color: #be185d;
+}
+.barraPlano {
+  height: 100%;
+  background: #f472b6;
+}
+.fecha {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #166534;
+}
+.subtitulo {
+  margin: 0;
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: #111827;
+}
+.turmas {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #166534;
+}
+.sugerida {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #be185d;
+}
+.motivo {
+  font-size: 0.78rem;
+  color: #4b5563;
+}
+.por,
+.porContorno {
+  flex: none;
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.por {
+  border: none;
+  background: #db2777;
+  color: #ffffff;
+}
+.porContorno {
+  border: 1.5px solid #db2777;
+  background: #ffffff;
+  color: #be185d;
+}
+.por:focus-visible,
+.porContorno:focus-visible {
+  outline: 2px solid #1e3a8a;
+  outline-offset: 2px;
+}
+/* Trancada ou sem turma: acinzentada, sem botão, com o motivo escrito */
+.linhaApagada {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 7px 10px;
+  background: #f9fafb;
+  color: #6b7280;
+}
+.listaToda {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px;
+}

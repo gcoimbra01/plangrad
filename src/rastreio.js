@@ -26,6 +26,7 @@ export const EVENTOS = {
   OPTATIVA_MARCADA: "optativa_marcada", // cartão de optativas: origem lista | equivalente | outro_curso | manual | pos
   FALTA_ABERTA: "falta_aberta",
   OPTATIVAS_ABERTAS: "optativas_abertas", // abriu o painel da faixa "Falta para se formar" (em qual aba)
+  OPTATIVA_PLANEJADA: "optativa_planejada", // pôs uma optativa no plano pela gaveta do Planejar (origem: lista | sugerida | busca | outro_curso)
   TRANCADA_EXPLICADA: "trancada_explicada", // tocou numa matéria trancada no Planejar (motivo: horas | materias | ambos)
 };
 

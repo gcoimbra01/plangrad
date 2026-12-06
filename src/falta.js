@@ -2,6 +2,8 @@
 // Uma conta só para a faixa "Falta:" (todas as abas), a seção do Relatório e
 // o PDF/.txt, para os números nunca divergirem. As optativas vêm da mesma
 // contagem do cartão do Histórico (optativas.js).
+// db: o currículo das contas (equivalencias.js → contagem: cada vaga uma vez, o
+// estágio de caminhos como um item só); feitas: o que está cumprido (avaliarFeitas → ok).
 import { HORAS_POR_CREDITO, requisitosDoCurso } from "./optativas";
 
 export function oQueFalta({ db, feitas, classif, contagemOpt }) {
@@ -33,7 +35,7 @@ export function oQueFalta({ db, feitas, classif, contagemOpt }) {
   });
   const estagio = situacao(req.estagio);
   const tcc = situacao(req.tcc);
-  const fasesDe = (s) => [...new Set(s.itens.filter((i) => !i.feito).map((i) => i.fase))].sort((a, b) => a - b);
+  const fasesDe = (s) => [...new Set(s.itens.filter((i) => !i.feito && i.fase > 0).map((i) => i.fase))].sort((a, b) => a - b);
   const fasesEstagioTcc = [...new Set([...fasesDe(estagio), ...fasesDe(tcc)])].sort((a, b) => a - b);
 
   return {
@@ -105,7 +107,7 @@ export function linhasResumo(f, tipica = 54) {
     linhas.push({
       chave: "estagio_tcc",
       titulo: nomes,
-      detalhe: pend > 0 ? textoFases(f.fasesEstagioTcc) : "feitos ✓",
+      detalhe: pend > 0 ? textoFases(f.fasesEstagioTcc) || "ainda não" : "feitos ✓",
       feito: pend === 0,
       destino: "requisitos",
     });

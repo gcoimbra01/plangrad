@@ -1,0 +1,284 @@
+/* Uma matéria na lista da Grade. --cor-bg/--cor-fg: a cor da matéria (vem do Grade.js) */
+.linha {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px 12px;
+  border-bottom: 1px solid #eee;
+  border-left: 4px solid transparent;
+  background: #ffffff;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.focada {
+  background: var(--cor-bg);
+  border-left-color: var(--cor-fg);
+}
+
+.arrastando {
+  background: #f3f4f6;
+  outline: 2px dashed #9ca3af;
+  opacity: 0.4;
+}
+
+.topo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Matéria fora da conta (sem turma ou desmarcada): só a matéria fica apagada
+   (caixa, cor, código, nome, créditos); o motivo, as setas e o × não */
+.apagada {
+  opacity: 0.45;
+}
+
+.alca {
+  cursor: grab;
+  color: #9ca3af;
+  font-size: 0.9rem;
+  letter-spacing: -1px;
+  user-select: none;
+  padding: 0 2px;
+}
+
+.setas {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.seta {
+  border: 1px solid #ddd;
+  background: #ffffff;
+  border-radius: 4px;
+  color: #6b7280;
+  cursor: pointer;
+  font-size: 0.7rem;
+  padding: 1px 5px;
+  line-height: 1.2;
+}
+
+.marcar {
+  margin: 0;
+}
+
+.quadrado {
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+  background: var(--cor-bg);
+  border: 2px solid var(--cor-fg);
+  flex-shrink: 0;
+}
+
+.codigo {
+  min-width: 70px;
+}
+
+.nome {
+  flex: 1;
+  color: #374151;
+}
+
+/* "— sem turmas neste semestre/campus": vermelho cheio, sem apagar */
+.nomeTexto {
+  display: inline;
+}
+
+.semTurma {
+  color: #b91c1c;
+  font-style: normal;
+  font-weight: 600;
+}
+
+.conflito {
+  color: #dc2626;
+}
+
+.nenhuma {
+  color: #6b7280;
+}
+
+.cred {
+  color: #6b7280;
+  white-space: nowrap;
+}
+
+.remover {
+  border: none;
+  background: transparent;
+  color: #b91c1c;
+  cursor: pointer;
+  font-weight: bold;
+  font-size: 1rem;
+  min-width: 32px;
+  min-height: 32px;
+}
+
+/* "↔ no lugar da INE5820 · Desfazer" */
+.troca {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin-left: 120px;
+}
+
+.etiqueta {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #1e3a8a;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  border-radius: 99px;
+  padding: 2px 8px;
+}
+
+.desfazer {
+  border: none;
+  background: none;
+  padding: 4px 2px;
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #1e3a8a;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* Caixa "A INE5421 é equivalente. Gostaria de trocar para ela? [Trocar para a INE5421]" */
+.caixa {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-left: 120px;
+  padding: 10px 12px;
+  border: 1px solid #bfdbfe;
+  border-radius: 8px;
+  background: #eff6ff;
+  color: #1f2937;
+  font-size: 0.84rem;
+  line-height: 1.4;
+  cursor: default;
+}
+
+.caixaLista {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.icone {
+  font-size: 1.1rem;
+  color: #1e3a8a;
+}
+
+.texto {
+  flex: 1;
+}
+
+.opcao {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.usar {
+  min-height: 40px;
+  padding: 0 14px;
+  border: none;
+  border-radius: 6px;
+  background: #1e3a8a;
+  color: #ffffff;
+  font: inherit;
+  font-size: 0.84rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.usar:hover {
+  background: #172554;
+}
+
+.nota,
+.notaLinha {
+  font-size: 0.78rem;
+  color: #4b5563;
+}
+
+.notaLinha {
+  margin-left: 120px;
+}
+
+@media (max-width: 760px) {
+  .linha {
+    padding: 10px;
+  }
+
+  /* Duas linhas: setas, marcar, cor, código, créditos e × em cima; o nome embaixo */
+  .topo {
+    display: grid;
+    grid-template-columns: auto auto auto 1fr auto auto;
+    grid-template-areas:
+      "setas marcar quadrado codigo cred remover"
+      "nome nome nome nome nome nome";
+    column-gap: 8px;
+    row-gap: 4px;
+  }
+
+  .setas,
+  .alca {
+    grid-area: setas;
+  }
+
+  .marcar {
+    grid-area: marcar;
+  }
+
+  .quadrado {
+    grid-area: quadrado;
+  }
+
+  .codigo {
+    grid-area: codigo;
+    min-width: 0;
+  }
+
+  .cred {
+    grid-area: cred;
+  }
+
+  .remover {
+    grid-area: remover;
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .nome {
+    grid-area: nome;
+  }
+
+  .troca,
+  .caixa,
+  .notaLinha {
+    margin-left: 0;
+  }
+
+  .caixa,
+  .opcao {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .caixa > .icone {
+    display: none;
+  }
+
+  .usar {
+    min-height: 44px;
+  }
+}

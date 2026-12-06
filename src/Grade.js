@@ -16,6 +16,8 @@ import { lerDisciplinaMatrufsc, formatoMatrufscValido } from "./sugestao";
 import { EVENTOS, rastreio } from "./rastreio";
 import { filtrarBusca, normalizarBusca, indiceDoCurriculo, prioridadeNoCurriculo } from "./busca";
 import ResultadosBusca from "./ResultadosBusca";
+import LinhaMateria from "./LinhaMateria";
+import { equivalentesComTurma } from "./equivalencias";
 
 // Onboarding local (mesmo padrão do App.js, replicado inline para evitar import
 // circular): faixa de introdução e botão "próximo passo".
@@ -88,7 +90,8 @@ const PALETA = [
 
 // "removidas" foi aposentada: o plano (aba Planejar) é a fonte única de verdade —
 // remover uma matéria do plano na Grade a desconfirma também no Planejar.
-const PREFS_VAZIAS = { extras: [], excluidas: [], turmasDesmarcadas: [], ordem: [] };
+// trocas (05/12/2026): { matéria do plano sem turma: [equivalentes usadas no lugar dela] }
+const PREFS_VAZIAS = { extras: [], excluidas: [], turmasDesmarcadas: [], ordem: [], trocas: {} };
 
 const fmtHora = (h) => `${h.slice(0, 2)}:${h.slice(2)}`;
 
@@ -124,7 +127,9 @@ function gerarCombinacoes(materias, limite = 5000) {
   return res;
 }
 
-export default function GradeHoraria({ plan, db, cursoKey, onRemoverDoPlan, onAdicionarAoPlan, onProxima }) {
+// db: o currículo como a tela mostra (busca); curriculo: o currículo inteiro do
+// PDF (equivalências, inclusive com a gêmea escondida).
+export default function GradeHoraria({ plan, db, curriculo, cursoKey, onRemoverDoPlan, onAdicionarAoPlan, onProxima }) {
   const [semestres, setSemestres] = useState([]);
   const [semestre, setSemestre] = useState("");
   const [campus, setCampus] = useState("FLO");
@@ -214,13 +219,24 @@ export default function GradeHoraria({ plan, db, cursoKey, onRemoverDoPlan, onAd
       .finally(() => setCarregando(false));
   }, [semestre, campus]);
 
-  // Base (ordem de inserção, para cores estáveis): plano + extras
-  const codigosBase = useMemo(() => {
+  // Base (ordem de inserção, para cores estáveis): plano + extras. Matéria do
+  // plano trocada pela equivalente com turma entra como a equivalente.
+  const trocas = useMemo(() => prefs.trocas || {}, [prefs.trocas]);
+  const { codigosBase, noLugarDe } = useMemo(() => {
     const set = new Set();
-    plan.forEach((id) => set.add(id));
+    const lugar = {};
+    plan.forEach((id) => {
+      const subs = trocas[id];
+      if (Array.isArray(subs) && subs.length > 0)
+        subs.forEach((c) => {
+          set.add(c);
+          lugar[c] = id;
+        });
+      else set.add(id);
+    });
     prefs.extras.forEach((id) => set.add(id));
-    return [...set];
-  }, [plan, prefs.extras]);
+    return { codigosBase: [...set], noLugarDe: lugar };
+  }, [plan, prefs.extras, trocas]);
 
   // Ordem de exibição: prefs.ordem (filtrada) + novos ao final
   const codigosOrdenados = useMemo(() => {
@@ -244,8 +260,29 @@ export default function GradeHoraria({ plan, db, cursoKey, onRemoverDoPlan, onAd
       const oferta = dados[id];
       const nome = info ? info.nome : oferta ? oferta.nome : id;
       const cred = info ? info.cred : oferta && oferta.turmas[0] ? Math.round(oferta.turmas[0].horasAula / 18) : 0;
+      const troca = noLugarDe[id]
+        ? { noLugarDe: noLugarDe[id], junto: (trocas[noLugarDe[id]] || []).filter((c) => c !== id) }
+        : { noLugarDe: null, junto: [] };
       if (!oferta || oferta.turmas.length === 0) {
-        return { codigo: id, nome, cred, semOferta: true, grupos: [], gruposTodos: [], incluida: false };
+        // Sem turma: a equivalente que tem turma vira uma pergunta na linha
+        const turmasDe = (c) => (dados[c] ? dados[c].turmas.length : 0);
+        const eq = troca.noLugarDe ? { grupos: [], semTurma: [] } : equivalentesComTurma(curriculo || db, id, turmasDe);
+        const naGrade = eq.grupos.filter((g) => g.some((c) => codigosBase.includes(c)));
+        const alternativas = eq.grupos
+          .filter((g) => !naGrade.includes(g))
+          .map((g) => ({
+            codigos: g,
+            itens: g.map((c) => ({ codigo: c, nome: dados[c].nome, turmas: dados[c].turmas.length })),
+          }));
+        let notaEquivalente = "";
+        if (naGrade.length > 0) notaEquivalente = `A equivalente (${naGrade[0].join(" + ")}) já está na sua grade.`;
+        else if (eq.semTurma.length === 1) notaEquivalente = `A equivalente (${eq.semTurma[0]}) também não tem turma.`;
+        else if (eq.semTurma.length > 1)
+          notaEquivalente = `As equivalentes (${eq.semTurma.slice(0, 3).join(", ")}${eq.semTurma.length > 3 ? "…" : ""}) também não têm turma.`;
+        return {
+          codigo: id, nome, cred, semOferta: true, grupos: [], gruposTodos: [], incluida: false,
+          ...troca, alternativas, notaEquivalente,
+        };
       }
       const porHorario = {};
       for (const t of oferta.turmas) {
@@ -265,9 +302,10 @@ export default function GradeHoraria({ plan, db, cursoKey, onRemoverDoPlan, onAd
         grupos: grupos.filter((g) => g.ativo),
         gruposTodos: grupos,
         incluida: !prefs.excluidas.includes(id),
+        ...troca,
       };
     });
-  }, [dados, codigosOrdenados, db, prefs.turmasDesmarcadas, prefs.excluidas]);
+  }, [dados, codigosOrdenados, codigosBase, noLugarDe, trocas, db, curriculo, prefs.turmasDesmarcadas, prefs.excluidas]);
 
   // Auto-expande a PRIMEIRA matéria ao entrar na aba com matérias vindas do
   // plano e nada selecionado — assim o usuário descobre o painel de turmas. Só
@@ -344,6 +382,8 @@ export default function GradeHoraria({ plan, db, cursoKey, onRemoverDoPlan, onAd
         parcial: diagnostico && diagnostico.excluida ? diagnostico.excluida.codigo : null,
         materias: comb.map(({ codigo, grupo }) => ({
           codigo,
+          // Equivalente usada no lugar da matéria do plano (o Relatório diz em qual se matricular)
+          noLugarDe: noLugarDe[codigo] || null,
           nome: (info[codigo] || {}).nome || codigo,
           cred: (info[codigo] || {}).cred || 0,
           turmas: (grupo.ativas || grupo.turmas || []).map((t) => ({
@@ -355,7 +395,7 @@ export default function GradeHoraria({ plan, db, cursoKey, onRemoverDoPlan, onAd
         })),
       })
     );
-  }, [comb, ativas.length, dados, semestre, campus, cursoKey, idxSeguro, combinacoes.length, diagnostico, materias]);
+  }, [comb, ativas.length, dados, semestre, campus, cursoKey, idxSeguro, combinacoes.length, diagnostico, materias, noLugarDe]);
 
   // Evento do funil (#25): grade calculada com turmas reais. Sai quando o
   // resultado para de mudar (a pessoa pode estar adicionando matérias). Conta
@@ -366,6 +406,7 @@ export default function GradeHoraria({ plan, db, cursoKey, onRemoverDoPlan, onAd
       ? JSON.stringify({
           materias: ativas.length,
           sem_oferta: materias.filter((m) => m.semOferta).length,
+          equivalentes: Object.keys(noLugarDe).length, // usadas no lugar de matéria sem turma
           com_conflito: ativas.length > 0 && combinacoes.length === 0,
           combinacoes: combinacoes.length, // limitado a 5000 pelo gerarCombinacoes
           semestre,
@@ -475,7 +516,32 @@ export default function GradeHoraria({ plan, db, cursoKey, onRemoverDoPlan, onAd
     setCombIdx(0);
   };
 
+  // Equivalente com turma no lugar da matéria do plano (a do plano fica no plano)
+  const usarEquivalente = (original, codigos) => {
+    mudarPrefs({ trocas: { ...trocas, [original]: codigos } });
+    setSelecionada(codigos[0]);
+    setCombIdx(0);
+  };
+  const desfazerTroca = (original) => {
+    const resto = { ...trocas };
+    delete resto[original];
+    mudarPrefs({ trocas: resto });
+    setSelecionada(original);
+    setCombIdx(0);
+  };
+
   const removerMateria = (codigo) => {
+    // Tirar a equivalente tira a matéria do plano que ela substituía
+    const original = noLugarDe[codigo];
+    if (original) {
+      const resto = { ...trocas };
+      delete resto[original];
+      mudarPrefs({ trocas: resto, ordem: prefs.ordem.filter((c) => c !== codigo) });
+      if (plan.includes(original) && onRemoverDoPlan) onRemoverDoPlan(original);
+      if (selecionada === codigo) setSelecionada(null);
+      setCombIdx(0);
+      return;
+    }
     mudarPrefs({
       extras: prefs.extras.filter((c) => c !== codigo),
       ordem: prefs.ordem.filter((c) => c !== codigo),
@@ -680,63 +746,30 @@ export default function GradeHoraria({ plan, db, cursoKey, onRemoverDoPlan, onAd
                   diagnostico && diagnostico.excluida &&
                   (diagnostico.excluida.codigo === m.codigo ||
                     (diagnostico.conflitaCom || []).includes(m.codigo));
+                const pos = codigosOrdenados.indexOf(m.codigo);
                 return (
-                  <div key={m.codigo}
-                    onClick={() => setSelecionada(focada ? null : m.codigo)}
+                  <LinhaMateria
+                    key={m.codigo}
+                    m={m}
+                    cor={cor}
+                    focada={focada}
+                    emConflito={emConflito}
+                    arrastando={dragCodigo === m.codigo}
+                    toque={isTouch}
+                    podeSubir={pos > 0}
+                    podeDescer={pos < codigosOrdenados.length - 1}
+                    noPlano={plan.includes(m.codigo) || Boolean(m.noLugarDe)}
+                    onSelecionar={() => setSelecionada(focada ? null : m.codigo)}
                     onDragOver={(e) => { e.preventDefault(); soltarEm(m.codigo); }}
                     onDrop={(e) => { e.preventDefault(); setDragCodigo(null); }}
-                    style={{
-                      display: "flex", alignItems: "center", gap: "10px", padding: "8px 12px",
-                      cursor: "pointer", borderBottom: "1px solid #eee", fontSize: "0.85rem",
-                      background: dragCodigo === m.codigo ? "#f3f4f6" : focada ? cor.bg : "white",
-                      borderLeft: focada ? `4px solid ${cor.fg}` : "4px solid transparent",
-                      opacity: dragCodigo === m.codigo ? 0.4 : m.incluida && !m.semOferta ? 1 : 0.5,
-                      outline: dragCodigo === m.codigo ? "2px dashed #9ca3af" : "none",
-                      transition: "opacity 0.15s ease, background 0.15s ease",
-                    }}>
-                    {isTouch ? (
-                      <span onClick={(e) => e.stopPropagation()} style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
-                        <button onClick={() => moverMateria(m.codigo, -1)} title="Mover para cima"
-                          disabled={codigosOrdenados.indexOf(m.codigo) === 0}
-                          style={{ border: "1px solid #ddd", background: "white", borderRadius: "4px", color: "#6b7280", cursor: "pointer", fontSize: "0.7rem", padding: "1px 5px", lineHeight: 1.2 }}>
-                          ▲
-                        </button>
-                        <button onClick={() => moverMateria(m.codigo, 1)} title="Mover para baixo"
-                          disabled={codigosOrdenados.indexOf(m.codigo) === codigosOrdenados.length - 1}
-                          style={{ border: "1px solid #ddd", background: "white", borderRadius: "4px", color: "#6b7280", cursor: "pointer", fontSize: "0.7rem", padding: "1px 5px", lineHeight: 1.2 }}>
-                          ▼
-                        </button>
-                      </span>
-                    ) : (
-                      <span draggable
-                        onClick={(e) => e.stopPropagation()}
-                        onDragStart={() => setDragCodigo(m.codigo)}
-                        onDragEnd={() => setDragCodigo(null)}
-                        title="Arraste para reordenar"
-                        style={{ cursor: "grab", color: "#9ca3af", fontSize: "0.9rem", letterSpacing: "-1px", userSelect: "none", padding: "0 2px" }}>
-                        ⋮⋮
-                      </span>
-                    )}
-                    <input type="checkbox" checked={m.incluida && !m.semOferta} disabled={m.semOferta}
-                      onClick={(e) => e.stopPropagation()}
-                      onChange={() => toggleIncluida(m.codigo)} />
-                    <span style={{ width: 14, height: 14, borderRadius: 3, background: cor.bg, border: `2px solid ${cor.fg}`, flexShrink: 0 }}></span>
-                    <strong style={{ minWidth: "70px" }}>{m.codigo}</strong>
-                    <span style={{ flex: 1, color: "#374151" }}>
-                      {m.nome}
-                      {m.semOferta && <em style={{ color: "#b91c1c" }}> — sem turmas neste semestre/campus</em>}
-                      {emConflito && <strong style={{ color: "#dc2626" }}> ⚠ em conflito</strong>}
-                      {!m.semOferta && m.gruposTodos.length > 0 && m.grupos.length === 0 && (
-                        <em style={{ color: "#9ca3af" }}> — nenhuma turma marcada</em>
-                      )}
-                    </span>
-                    <span style={{ color: "#888" }}>{m.cred > 0 ? `${m.cred} cr` : ""}</span>
-                    <button onClick={(e) => { e.stopPropagation(); removerMateria(m.codigo); }}
-                      title={plan.includes(m.codigo) ? "Remover da grade e do planejamento" : "Remover da grade"}
-                      style={{ border: "none", background: "transparent", color: "#b91c1c", cursor: "pointer", fontWeight: "bold", fontSize: "1rem" }}>
-                      ×
-                    </button>
-                  </div>
+                    onDragStart={() => setDragCodigo(m.codigo)}
+                    onDragEnd={() => setDragCodigo(null)}
+                    onMover={(dir) => moverMateria(m.codigo, dir)}
+                    onToggleIncluida={() => toggleIncluida(m.codigo)}
+                    onRemover={() => removerMateria(m.codigo)}
+                    onUsar={(codigos) => usarEquivalente(m.codigo, codigos)}
+                    onDesfazer={() => desfazerTroca(m.noLugarDe)}
+                  />
                 );
               })
             )}

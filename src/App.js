@@ -9,6 +9,7 @@ import { useIsMobile } from "./useMedia";
 import {
   espCredDoCurso,
   extrairTurmas,
+  turmasPelasEquivalentes,
   faseEstimada,
   formatoMatrufscValido,
   inferirSemestreCampus,
@@ -38,6 +39,7 @@ import {
   creditosCumpridos,
   planoSemGemeas,
   rotuloEquivalente,
+  equivalentesComTurma,
 } from "./equivalencias";
 import { EtiquetaEquivalente, EtiquetaNaoPrecisa, GrupoEstagio } from "./MarcasEquivalencia";
 
@@ -444,23 +446,35 @@ function Planejador({
       const json = await r.json();
       // Formato desconhecido = trata como falha (sugere só pelo score, com aviso)
       if (!formatoMatrufscValido(json)) throw new Error("formato MatrUFSC não reconhecido");
-      turmasPorCodigo = extrairTurmas(json, new Set([...disponiveis, ...plan]));
+      // Também as equivalentes: matéria sem turma pode ser sugerida "pela" equivalente
+      const equivalentes = disponiveis.flatMap((id) => {
+        const m = dbCompleto.find((x) => x.id === id);
+        return ((m && m.equivalentes) || []).flat();
+      });
+      turmasPorCodigo = extrairTurmas(json, new Set([...disponiveis, ...plan, ...equivalentes, ...Object.keys(analise.gemeaDe)]));
     } catch (e) {
       turmasPorCodigo = null;
       avisoHorarios = true; // offline etc.: segue só com o score
     }
+
+    // Sem turma, mas a equivalente tem: a sugestão usa as turmas dela (05/12/2026)
+    const { turmas: turmasComEquivalentes, pela } = turmasPelasEquivalentes(
+      turmasPorCodigo,
+      disponiveis,
+      (id) => equivalentesComTurma(dbCompleto, id, (c) => (turmasPorCodigo[c] || []).length).grupos
+    );
 
     const resultado = selecionarSugestoes({
       ranqueadas,
       credPlan: stats.credPlan,
       espCred: ESP_CRED,
       planIds: plan,
-      turmasPorCodigo,
+      turmasPorCodigo: turmasComEquivalentes,
     });
 
     const info = {};
     resultado.sugeridas.forEach(
-      (s) => (info[s.id] = { tipo: "sugerida", motivo: montarMotivo(s) })
+      (s) => (info[s.id] = { tipo: "sugerida", motivo: montarMotivo(s), pela: pela[s.id] })
     );
     resultado.cortadas.forEach(
       (c) => (info[c.id] = { tipo: "cortada", conflitaCom: c.conflitaCom })
@@ -480,6 +494,7 @@ function Planejador({
       creditos: resultado.credSugeridos,
       cortadas: resultado.cortadas.length,
       sem_turmas: resultado.semTurmas.length,
+      pela_equivalente: resultado.sugeridas.filter((s) => pela[s.id]).length,
       ja_completo: resultado.jaCompleto,
       sem_horarios: avisoHorarios, // MatrUFSC falhou: sugeriu só pela pontuação
     });
@@ -671,6 +686,11 @@ function Planejador({
       mode === "planejamento" && sugestao && stBase === "disponivel"
         ? sugestao.info[item.id]
         : null;
+    // Cumprida pela equivalente: código e nome num cinza mais claro, para o
+    // "Equivalente (DAS5332)" em negrito se destacar (pedido do Gabriel, 05/12).
+    // Cinza em vez de transparência: o cartão já é cinza (concluída).
+    const rotulo = rotuloEquivalente(analise, cumpridas, item.id);
+    const pelaEquivalente = Boolean(rotulo && rotulo.forte);
     return (
       <div
         key={item.id}
@@ -709,16 +729,17 @@ function Planejador({
             fontWeight: "bold",
             fontSize: "0.8rem",
             marginBottom: "4px",
-            color: st === "selecionado" ? "white" : "#333",
+            color: st === "selecionado" ? "white" : pelaEquivalente ? "#6b7280" : "#333",
           }}
+          data-pela-equivalente={pelaEquivalente || undefined}
         >
           {item.id}
         </div>
-        <div style={{ lineHeight: "1.2", marginBottom: "6px" }}>
+        <div style={{ lineHeight: "1.2", marginBottom: "6px", color: pelaEquivalente && st !== "selecionado" ? "#6b7280" : undefined }}>
           {item.nome}
         </div>
         {/* "Equivalente (DAS5332)": em negrito quando foi cumprida por ela */}
-        <EtiquetaEquivalente rotulo={rotuloEquivalente(analise, cumpridas, item.id)} />
+        <EtiquetaEquivalente rotulo={rotulo} />
         <EtiquetaNaoPrecisa caminho={naoPrecisa} />
         {/* Rótulo discreto de pré-requisito de HORAS: aparece quando a matéria
             (não concluída/planejada) exige mais horas de curso do que o aluno já
@@ -754,6 +775,11 @@ function Planejador({
             }}
           >
             ✨ {sug.motivo}
+            {sug.pela && (
+              <span style={{ display: "block", color: "#9d174d" }}>
+                sem turma: pela {sug.pela.join(" + ")}
+              </span>
+            )}
           </div>
         )}
         {sug && sug.tipo === "cortada" && (
@@ -1049,6 +1075,7 @@ function Planejador({
         <GradeHoraria
           plan={plan}
           db={db}
+          curriculo={dbCompleto}
           cursoKey={cursoKey}
           onRemoverDoPlan={(id) => setPlan(plan.filter((p) => p !== id))}
           onAdicionarAoPlan={(id) =>

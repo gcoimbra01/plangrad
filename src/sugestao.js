@@ -113,6 +113,37 @@ export function extrairTurmas(json, codigos) {
   return out;
 }
 
+// Matéria sem turma no semestre que tem equivalente com turma (04/12/2026):
+// a sugestão usa as turmas da equivalente ("pela INE5421"). Para duas que
+// juntas valem por uma (INE5412 + INE5424), as "turmas" são as combinações de
+// uma turma de cada, sem choque entre elas (no máximo 50).
+// alternativasDe(id) → grupos de códigos (equivalencias.js → equivalentesComTurma).
+// Devolve { turmas: mapa com as matérias cobertas, pela: { id: [códigos] } }.
+export function turmasPelasEquivalentes(turmasPorCodigo, ids, alternativasDe) {
+  if (!turmasPorCodigo) return { turmas: turmasPorCodigo, pela: {} };
+  const turmas = { ...turmasPorCodigo };
+  const pela = {};
+  for (const id of ids) {
+    if ((turmas[id] || []).length > 0) continue;
+    const grupo = (alternativasDe(id) || []).find((g) => g.every((c) => (turmasPorCodigo[c] || []).length > 0));
+    if (!grupo) continue;
+    let combinadas = [{ id: "", celulas: [] }];
+    for (const c of grupo) {
+      const prox = [];
+      for (const base of combinadas)
+        for (const t of turmasPorCodigo[c]) {
+          if (t.celulas.some((x) => base.celulas.includes(x))) continue;
+          if (prox.length < 50) prox.push({ id: base.id ? `${base.id}+${t.id}` : t.id, celulas: [...base.celulas, ...t.celulas] });
+        }
+      combinadas = prox;
+    }
+    if (combinadas.length === 0) continue;
+    turmas[id] = combinadas;
+    pela[id] = [...grupo];
+  }
+  return { turmas, pela };
+}
+
 // Existe ao menos UM par de turmas (uma de cada matéria) sem choque de célula?
 // Se não existe, as duas matérias são 100% incompatíveis neste semestre.
 export function turmasCompativeis(turmasA, turmasB) {

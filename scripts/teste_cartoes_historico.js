@@ -170,11 +170,12 @@ const ok = (cond, msg) => { console.log((cond ? "PASS" : "FAIL") + " - " + msg);
     await espera(30);
     ok(ls(w, "ufsc_sin_done").includes("CAD5106"), `${lado}: tocar no item da lista marca a optativa`);
 
-    // Planejar continua com a lista antiga de optativas
+    // Planejar: a lista antiga "Optativas Extras" saiu; o quadro abre a gaveta do Planejar (06/12)
     clique(w, botoes(doc, "2. Planejar")[0]);
     await espera(40);
-    ok(!doc.querySelector("[data-cartao-optativas]") && doc.body.textContent.includes("Optativas Extras"), `${lado}: o Planejar continua como estava`);
-    ok(!doc.querySelector("[data-abrir-optativas]") && !doc.querySelector("[data-gaveta-optativas]"), `${lado}: sair do Histórico fecha a gaveta; no Planejar não há o quadro`);
+    ok(!doc.querySelector("[data-cartao-optativas]") && !doc.body.textContent.includes("Optativas Extras"), `${lado}: no Planejar não há o cartão do Histórico nem a lista antiga`);
+    ok(!doc.querySelector("[data-gaveta-optativas]") && !!doc.querySelector("[data-abrir-optativas]") && doc.querySelector("[data-abrir-optativas]").textContent.includes("Escolher optativas para o semestre"),
+      `${lado}: sair do Histórico fecha a gaveta; no Planejar o quadro é "Escolher optativas para o semestre"`);
 
     // --- Produção: contador de pós, atividades e estágio/TCC ---
     w = makeDom({ mobile, curso: "prod_plena", feitas: ["EPS2391"] }).window;

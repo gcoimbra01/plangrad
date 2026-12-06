@@ -19,8 +19,6 @@ import {
 } from "./sugestao";
 import { EVENTOS, NOME_ABA, rastreio } from "./rastreio";
 import { useEventoAoParar } from "./useRastreio";
-import { filtrarBusca } from "./busca";
-import SemResultado from "./SemResultado";
 import Cabecalho from "./Cabecalho";
 import Inicio, { PaginaSemCurso } from "./Inicio";
 import { formatarCurriculo, itemDaChave, lerEscolhaSalva, salvarEscolha } from "./cursos";
@@ -44,6 +42,8 @@ import {
 import { EtiquetaEquivalente, EtiquetaNaoPrecisa, GrupoEstagio } from "./MarcasEquivalencia";
 import { ExplicaTrancada, SeloHoras } from "./ExplicaTrancada";
 import { faltaDeHoras, horasDeCurso, porQueTrancada, textoRodapeHoras } from "./porQueTrancada";
+import { CartaoOptativasPlanejar, useTurmasDoSemestre } from "./OptativasPlanejar";
+import { contagemComPlano, situacaoDasOptativas } from "./planoOptativas";
 
 const FASES = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
 
@@ -142,12 +142,6 @@ function Planejador({
   const [hoverId, setHoverId] = useState(null);
   // "detalhes" (Início) ao voltar ao site; "historico" logo depois de escolher o curso
   const [mode, setMode] = useState(abaInicial || "detalhes");
-  const [buscaOptativa, setBuscaOptativa] = useState("");
-  // Mesma busca no celular e no PC; acento, maiúscula e espaço no código não importam
-  const optativasEncontradas = useMemo(
-    () => filtrarBusca(db.filter((m) => m.fase === 0), buscaOptativa, (m) => [m.id, m.nome]),
-    [db, buscaOptativa]
-  );
   // Gate do Planejar: quem entra com o Histórico vazio precisa ou preencher o
   // Histórico ou optar explicitamente por continuar sem ele. A escolha fica
   // persistida por curso.
@@ -206,8 +200,24 @@ function Planejador({
   // parte do `done` (que guarda códigos do currículo e os de fora que valem
   // por uma matéria dele, por equivalência). ufsc_<curso>_livres
   const [livres, setLivres] = useState(() => lerLivres(cursoKey));
-  // Gaveta das optativas (aba Histórico): null = fechada; "optativas" | "requisitos" = aberta nesse cartão
+  // Gaveta das optativas (Histórico e Planejar): null = fechada; "optativas" | "requisitos" = aberta nesse cartão
   const [gaveta, setGaveta] = useState(null);
+  // Optativas de outros cursos postas no plano pela gaveta do Planejar: o código
+  // fica no plano (como uma matéria adicionada na Grade) e aqui ficam o nome e os
+  // créditos, que o currículo não tem. ufsc_<curso>_plano_extras
+  const [planoExtras, setPlanoExtras] = useState(() => {
+    try {
+      const v = JSON.parse(localStorage.getItem(`ufsc_${cursoKey}_plano_extras`));
+      return Array.isArray(v) ? v.filter((e) => e && e.id) : [];
+    } catch (e) {
+      return [];
+    }
+  });
+  const extrasNoPlano = useMemo(() => planoExtras.filter((e) => plan.includes(e.id)), [planoExtras, plan]);
+  useEffect(() => {
+    if (extrasNoPlano.length > 0) localStorage.setItem(`ufsc_${cursoKey}_plano_extras`, JSON.stringify(extrasNoPlano));
+    else localStorage.removeItem(`ufsc_${cursoKey}_plano_extras`);
+  }, [extrasNoPlano, cursoKey]);
   useEffect(() => {
     if (livres.length > 0) localStorage.setItem(`ufsc_${cursoKey}_livres`, JSON.stringify(livres));
     else localStorage.removeItem(`ufsc_${cursoKey}_livres`);
@@ -235,6 +245,27 @@ function Planejador({
     [analise, cumpridas, classifOpt, contagemOpt]
   );
   const linhasFalta = useMemo(() => linhasResumo(falta, cargaTipica(classifOpt.escolhas)), [falta, classifOpt]);
+  // Optativas no Planejar (06/12): horas contando o plano, turmas do semestre
+  // (carregadas só quando a gaveta abre no Planejar) e as que a sugestão escolheu
+  const contagemPlano = useMemo(
+    () =>
+      contagemComPlano({
+        classif: classifOpt,
+        cumpridas: new Set(okLista.filter((id) => !cumpridas.consumidas.has(id))),
+        plano: plan,
+        livres,
+        planoExtras: extrasNoPlano,
+        carga: (limites && limites.cargaOptativas) || 0,
+        regra: regraOpt,
+      }),
+    [classifOpt, okLista, cumpridas, plan, livres, extrasNoPlano, limites, regraOpt]
+  );
+  const turmasSemestre = useTurmasDoSemestre(mode === "planejamento" && gaveta === "optativas", cursoKey);
+  const sugeridasOpt = useMemo(() => {
+    if (!sugestao) return new Set();
+    const ids = new Set(classifOpt.escolhas.map((m) => m.id));
+    return new Set(Object.keys(sugestao.info).filter((id) => sugestao.info[id].tipo === "sugerida" && ids.has(id)));
+  }, [sugestao, classifOpt]);
 
   // Eventos do funil (#25): saem alguns segundos depois do último clique, com
   // contagens apenas (nunca os códigos das matérias).
@@ -313,6 +344,9 @@ function Planejador({
     db.forEach((m) => {
       if (!doneSet.has(m.id) && plan.includes(m.id)) credPlan += m.cred;
     });
+    extrasNoPlano.forEach((e) => {
+      if (!db.some((m) => m.id === e.id)) credPlan += e.cred || 0;
+    });
 
     // Pré-requisito nos dois sentidos: fez a nova, vale pela antiga e vice-versa
     // (equivalencias.js → codigoOk)
@@ -353,7 +387,7 @@ function Planejador({
       map,
       stats: { credPlan, credFeitos, restante, semPadrao, semRitmo, saldo, horasFeitas },
     };
-  }, [feitasPlanejar, analise, cumpridas, sel, plan, db, ESP_CRED, contagemOpt, grafo]);
+  }, [feitasPlanejar, analise, cumpridas, sel, plan, db, ESP_CRED, contagemOpt, grafo, extrasNoPlano]);
 
   // Preview de hover (só desktop, aba Planejar): ao passar o mouse numa matéria,
   // calcula o que ela TRANCA (amarelo = direto, laranja = indireto) e o que a
@@ -575,8 +609,24 @@ function Planejador({
     }
   };
 
+  // Gaveta das optativas no Planejar: pôr no plano e tirar
+  const porNoPlano = (id, origem) => {
+    if (!plan.includes(id)) setPlan([...plan, id]);
+    rastreio.registrar(EVENTOS.OPTATIVA_PLANEJADA, { origem });
+  };
+  const porForaNoPlano = (m) => {
+    setPlanoExtras((l) => [...l.filter((x) => x.id !== m.id), { id: m.id, nome: m.nome, cred: m.cred }]);
+    if (!plan.includes(m.id)) setPlan([...plan, m.id]);
+    rastreio.registrar(EVENTOS.OPTATIVA_PLANEJADA, { origem: "outro_curso" });
+  };
+  const tirarDoPlano = (id) => {
+    setPlan(plan.filter((c) => c !== id));
+    setSel(sel.filter((c) => c !== id));
+    setPlanoExtras((l) => l.filter((x) => x.id !== id));
+  };
+
   // Gaveta das optativas: o quadro do topo do Histórico abre; o painel "Falta"
-  // também (origem no evento: "cartao" ou "faixa")
+  // também (origem no evento: "cartao" ou "faixa"; no Planejar, "planejar")
   const abrirGaveta = (foco, origem) => {
     setGaveta(foco);
     rastreio.registrar(EVENTOS.OPTATIVAS_ABERTAS, { origem });
@@ -670,7 +720,7 @@ function Planejador({
   // Navegação guiada: troca de aba sempre voltando ao topo (suave)
   const irParaAba = (m) => {
     if (m !== mode) rastreio.registrar(EVENTOS.ABA_ABERTA, { aba: NOME_ABA[m] || m });
-    if (m !== "historico") setGaveta(null);
+    setGaveta(null);
     setMode(m);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
@@ -1171,27 +1221,95 @@ function Planejador({
               onFechar={() => setExplica(null)}
             />
           )}
-          {mode === "planejamento" && !planejarBloqueado && (
-            <IntroAba cor="#db2777">
-              {isMobile ? (
+          {/* Topo do Planejar: instrução e o quadro "Optativas" (opção A, 06/12).
+              No PC lado a lado; no celular um embaixo do outro. */}
+          {mode === "planejamento" && !planejarBloqueado && (() => {
+            const temOpt = classifOpt.escolhas.length > 0;
+            const instrucao = (
+              <IntroAba cor="#db2777" estilo={isMobile ? undefined : { margin: 0, maxWidth: "none" }}>
+                {isMobile ? (
+                  <>
+                    <strong>Monte o próximo semestre.</strong> As matérias em verde
+                    já estão liberadas. Toque uma vez para simular (azul) e de novo
+                    para confirmar (rosa) — as confirmadas entram na sua lista e
+                    seguem para a Grade. Toque numa apagada para ver o que falta
+                    para ela.{temOpt && " As optativas ficam no quadro Optativas, logo abaixo."}
+                  </>
+                ) : (
+                  <>
+                    <strong>Monte o próximo semestre.</strong> As matérias em verde
+                    já estão liberadas para você. Passe o mouse numa matéria para
+                    ver o que ela destrava (amarelo/laranja) e o que ainda falta
+                    para ela (vermelho). Clique para confirmar — ela fica rosa e vai
+                    para a sua lista. Clicando numa apagada, você vê o que falta
+                    para ela.{temOpt && " As optativas ficam no quadro Optativas, aqui ao lado."}
+                  </>
+                )}
+              </IntroAba>
+            );
+            if (!temOpt) return <IntroAba cor="#db2777">{instrucao.props.children}</IntroAba>;
+            const nSug = sugeridasOpt.size;
+            const quadro = (
+              <QuadroOptativas
+                contagem={contagemOpt}
+                noPlano={Math.max(0, contagemPlano.total - contagemOpt.total)}
+                acao="Escolher optativas para o semestre"
+                nota={nSug > 0 ? `${nSug} optativa${nSug > 1 ? "s sugeridas" : " sugerida"} para o seu semestre` : null}
+                onAbrir={() => abrirGaveta("optativas", "planejar")}
+              />
+            );
+            if (isMobile)
+              return (
                 <>
-                  <strong>Monte o próximo semestre.</strong> As matérias em verde
-                  já estão liberadas. Toque uma vez para simular (azul) e de novo
-                  para confirmar (rosa) — as confirmadas entram na sua lista e
-                  seguem para a Grade. Toque numa apagada para ver o que falta
-                  para ela.
+                  {instrucao}
+                  <div style={{ maxWidth: "1000px", margin: "0 auto 16px auto" }}>{quadro}</div>
                 </>
-              ) : (
-                <>
-                  <strong>Monte o próximo semestre.</strong> As matérias em verde
-                  já estão liberadas para você. Passe o mouse numa matéria para
-                  ver o que ela destrava (amarelo/laranja) e o que ainda falta
-                  para ela (vermelho). Clique para confirmar — ela fica rosa e vai
-                  para a sua lista. Clicando numa apagada, você vê o que falta
-                  para ela.
-                </>
+              );
+            return (
+              <div
+                data-topo-planejar
+                style={{
+                  maxWidth: "1280px",
+                  margin: "0 auto 16px auto",
+                  display: "grid",
+                  gridTemplateColumns: "minmax(0, 2.2fr) minmax(0, 0.9fr)",
+                  gap: "14px",
+                  alignItems: "stretch",
+                }}
+              >
+                {instrucao}
+                {quadro}
+              </div>
+            );
+          })()}
+          {/* Gaveta das optativas no Planejar: "Pôr no plano" no lugar de "Já fiz" */}
+          {mode === "planejamento" && (
+            <GavetaOptativas mobile={isMobile} aberta={!!gaveta} foco={gaveta} onFechar={() => setGaveta(null)} rotulo="Optativas para o semestre">
+              {gaveta && (
+                <CartaoOptativasPlanejar
+                  db={db}
+                  classif={classifOpt}
+                  regra={regraOpt}
+                  contagem={contagemOpt}
+                  comPlano={contagemPlano}
+                  situacao={situacaoDasOptativas({
+                    escolhas: classifOpt.escolhas,
+                    cumpridas: cumpridas.ok,
+                    plano: plan,
+                    porQue: infoTrancada,
+                    turmas: turmasSemestre.turmas,
+                    sugeridas: sugeridasOpt,
+                  })}
+                  turmas={turmasSemestre}
+                  cumpridas={okLista}
+                  livres={livres}
+                  planoExtras={extrasNoPlano.filter((e) => !db.some((m) => m.id === e.id))}
+                  onPor={porNoPlano}
+                  onPorFora={porForaNoPlano}
+                  onTirar={tirarDoPlano}
+                />
               )}
-            </IntroAba>
+            </GavetaOptativas>
           )}
         </>
       )}
@@ -1285,76 +1403,6 @@ function Planejador({
               );
             })}
 
-            {/* OPTATIVAS (mobile): no Histórico, ficam na gaveta aberta pelo
-                quadro do topo; no Planejar, a lista antiga */}
-            {mode !== "historico" && db.some((m) => m.fase === 0) && (
-              <div
-                key="optativas"
-                style={{
-                  background: "white",
-                  borderRadius: "8px",
-                  border: "1px dashed #1e3a8a",
-                  overflow: "hidden",
-                }}
-              >
-                <button
-                  onClick={() => toggleFase("opt")}
-                  style={{
-                    width: "100%",
-                    display: "flex",
-                    justifyContent: "space-between",
-                    alignItems: "center",
-                    padding: "12px",
-                    border: "none",
-                    background: abertas.has("opt") ? "#eff6ff" : "white",
-                    cursor: "pointer",
-                    fontSize: "0.9rem",
-                    fontWeight: "bold",
-                    color: "#1e3a8a",
-                  }}
-                >
-                  <span>Optativas Extras</span>
-                  <span style={{ fontSize: "0.75rem", fontWeight: "normal" }}>
-                    {abertas.has("opt") ? "▲" : "▼"}
-                  </span>
-                </button>
-                {abertas.has("opt") && (
-                  <div style={{ padding: "10px", borderTop: "1px solid #eee" }}>
-                    <p style={{ margin: "0 0 10px 0", fontSize: "0.75rem", color: "#92400e", background: "#fef9c3", border: "1px solid #fde68a", borderRadius: "4px", padding: "6px 8px", lineHeight: 1.4 }}>
-                      ⚠ As optativas ainda estão numa versão inicial (V0): a busca é
-                      limitada e pode faltar coisa. Vai melhorar em breve.
-                    </p>
-                    <input
-                      type="text"
-                      placeholder="Buscar optativa..."
-                      value={buscaOptativa}
-                      onChange={(e) => setBuscaOptativa(e.target.value)}
-                      style={{
-                        padding: "8px",
-                        borderRadius: "4px",
-                        border: "1px solid #ccc",
-                        marginBottom: "10px",
-                        width: "100%",
-                        boxSizing: "border-box",
-                      }}
-                    />
-                    <div
-                      style={{
-                        display: "grid",
-                        gridTemplateColumns:
-                          "repeat(auto-fill, minmax(150px, 1fr))",
-                        gap: "8px",
-                      }}
-                    >
-                      {optativasEncontradas.map(cardMateria)}
-                    </div>
-                    {optativasEncontradas.length === 0 && (
-                      <SemResultado>Nenhuma optativa encontrada para “{buscaOptativa.trim()}”.</SemResultado>
-                    )}
-                  </div>
-                )}
-              </div>
-            )}
           </div>
         ) : (
           /* DESKTOP: colunas por fase com scroll horizontal. Wrapper relative
@@ -1402,50 +1450,6 @@ function Planejador({
               );
             })}
 
-            {/* ABA DE OPTATIVAS (desktop): só no Planejar; no Histórico é a coluna fixa */}
-            {mode !== "historico" && db.some((m) => m.fase === 0) && (
-              <div
-                key="optativas"
-                style={{
-                  minWidth: "165px",
-                  display: "flex",
-                  flexDirection: "column",
-                  gap: "8px",
-                  borderLeft: "2px dashed #ccc",
-                  paddingLeft: "12px",
-                }}
-              >
-                <h4
-                  style={{
-                    textAlign: "center",
-                    margin: "0 0 5px 0",
-                    color: "#1e3a8a",
-                  }}
-                >
-                  Optativas Extras
-                </h4>
-                <p style={{ margin: "0 0 10px 0", fontSize: "0.72rem", color: "#92400e", background: "#fef9c3", border: "1px solid #fde68a", borderRadius: "4px", padding: "6px 8px", lineHeight: 1.4 }}>
-                  ⚠ Versão inicial (V0): busca limitada, pode faltar coisa. Vai
-                  melhorar em breve.
-                </p>
-                <input
-                  type="text"
-                  placeholder="Buscar optativa..."
-                  value={buscaOptativa}
-                  onChange={(e) => setBuscaOptativa(e.target.value)}
-                  style={{
-                    padding: "8px",
-                    borderRadius: "4px",
-                    border: "1px solid #ccc",
-                    marginBottom: "10px",
-                  }}
-                />
-                {optativasEncontradas.map(cardMateria)}
-                {optativasEncontradas.length === 0 && (
-                  <SemResultado>Nenhuma optativa encontrada para “{buscaOptativa.trim()}”.</SemResultado>
-                )}
-              </div>
-            )}
           </div>
           {mapaTemMais && (
             <div

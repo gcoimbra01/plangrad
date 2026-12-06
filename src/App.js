@@ -684,6 +684,7 @@ function Planejador({
         cumpridas={cumpridas}
         onAlternar={alternarOptativa}
         abertoInicial={gaveta === "requisitos"}
+        regra={regraOpt}
       />
     </>
   );

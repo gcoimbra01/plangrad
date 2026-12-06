@@ -44,7 +44,7 @@ Levantamento de 04/12/2026, lido nos PDFs do CAGR que estão em `public/curricul
   - optativas de Eng. Mecânica e Tópicos Especiais;
   - Bloco Especial, até 72h-a;
   - pós-graduação e intercâmbio (por validação);
-  - monitoria, 18h-a por semestre, até 54h-a, dentro do Bloco Especial.
+  - monitoria, 18h-a por semestre, até 54h-a, dentro do Bloco Especial. **No site desde 06/12** (EMC5031 a 5033 contam como optativa; o limite de 72h do Bloco Especial ainda não é conferido).
   - **Matéria de outro curso da UFSC não conta.**
 - **Extensão:** 468h-a. **TCC:** 126h-a. **Estágio:** 324h-a (EMC5805, 10ª fase). Portaria 139/2024.
 
@@ -53,7 +53,7 @@ Levantamento de 04/12/2026, lido nos PDFs do CAGR que estão em `public/curricul
 - **Estágio:** EMC5522 (10ª fase).
 
 ### Civil 2020.1 (`civil`) · no site: 432h
-- **Optativas: 432h-a do rol, incluindo até 54h-a de atividades complementares**, de preferência na 8ª e 9ª fases (Portaria 141/2023).
+- **Optativas: 432h-a do rol, incluindo até 54h-a de atividades complementares**, de preferência na 8ª e 9ª fases (Portaria 141/2023). **No site desde 06/12:** a ECV2905 (54h) conta como optativa.
 - Quem migrou do 1991.1: até 270h-a de matérias antigas não equivalentes contam como optativa.
 - **Estágio:** 540h-a (ECV2000). **Projeto Integrador (TCC):** 144h-a (ECV2903 e ECV2002).
 - **Extensão:** ECV2906 (Atividades Extensionistas, 108h-a, optativa). Há regras de transição para quem entrou até 2022.2.
@@ -88,7 +88,7 @@ Levantamento de 04/12/2026, lido nos PDFs do CAGR que estão em `public/curricul
 - **Estágio:** 720h-a (EQA5615).
 
 ### Automação 2024.1 (`automacao`) · no site: 432h
-- **Optativas: 468h-a = 432h-a profissionalizantes + 36h-a livres** (rol de optativas livres, atividades complementares ou outra matéria).
+- **Optativas: 468h-a = 432h-a profissionalizantes + 36h-a livres** (rol de optativas livres, atividades complementares ou outra matéria). **No site desde 06/12:** a DAS5200 (36h) conta nas livres.
 - **Extensão:** 450h-a = 234h nas disciplinas + 216h em Ações de Extensão (no mínimo 108h em Projetos; DAS5300).
 - **TCC:** 360h-a. **Estágio:** 216h-a (DAS5502).
 
@@ -97,7 +97,7 @@ Levantamento de 04/12/2026, lido nos PDFs do CAGR que estão em `public/curricul
 - **TCC:** 360h-a. **Estágio:** 360h-a (curto I + II ou longo).
 
 ### Elétrica 2005.1 (`eletrica`) · no site: 432h
-- **Optativas: 432h-a, no mínimo 288h-a em 4 das 6 áreas de especialização + 144h-a livres.** Até 144h-a de atividades complementares podem substituir as livres (Portaria 347/2014).
+- **Optativas: 432h-a, no mínimo 288h-a em 4 das 6 áreas de especialização + 144h-a livres.** Até 144h-a de atividades complementares podem substituir as livres (Portaria 347/2014). **No site desde 06/12:** as 15 atividades contam nas livres; as 4 das 6 áreas ainda não são conferidas.
 - **TCC:** 360h-a. **Estágio:** 360h-a (curto I + II ou longo).
 
 ### Materiais 2018.1 (`materiais`) · no site: 474h (desde 04/12)

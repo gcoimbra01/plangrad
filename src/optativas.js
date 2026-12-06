@@ -83,7 +83,15 @@ export function gruposDeEscolhas(escolhas) {
 // Regra do currículo com os padrões. livre: "permitido" | "proibido" | "nao_informado"
 export function regraOptativas(curso) {
   const r = (curso && curso.regras && curso.regras.optativas) || {};
-  return { livre: r.livre || "nao_informado", livreMax: r.livreMax, rolMin: r.rolMin, confirmar: !!r.confirmar, aviso: r.aviso || "" };
+  return {
+    livre: r.livre || "nao_informado",
+    livreMax: r.livreMax,
+    rolMin: r.rolMin,
+    confirmar: !!r.confirmar,
+    aviso: r.aviso || "",
+    // Atividades complementares que contam como optativa: { ids, max, comoLivre } (06/12)
+    atividades: r.atividades && r.atividades.ids && r.atividades.ids.length > 0 ? r.atividades : null,
+  };
 }
 
 // Horas de optativa. livres: [{ id, nome, cred }] (matérias de outros cursos).
@@ -91,15 +99,24 @@ export function contarOptativas({ classif, feitas, livres, carga, regra }) {
   const feitasSet = feitas instanceof Set ? feitas : new Set(feitas || []);
   const daLista = [...classif.escolhas, ...classif.contadores.flatMap((c) => c.ids.map((id) => ({ id, cred: c.cred })))];
   const rol = daLista.filter((m) => feitasSet.has(m.id)).reduce((s, m) => s + m.cred * HORAS_POR_CREDITO, 0);
-  const livre = (livres || []).reduce((s, m) => s + (m.cred || 0) * HORAS_POR_CREDITO, 0);
+  // Atividades complementares que o currículo deixa contar como optativa (Civil,
+  // Mecânica 2025.1: dentro da lista; Elétrica, Automação: junto com as livres)
+  const at = regra.atividades;
+  const idsAtiv = at ? new Set(at.ids) : null;
+  const ativFeitas = at ? (classif.atividades || []).filter((m) => idsAtiv.has(m.id) && feitasSet.has(m.id)) : [];
+  const atividades = Math.min(ativFeitas.reduce((s, m) => s + m.cred * HORAS_POR_CREDITO, 0), at ? at.max : 0);
+  const livreMaterias = (livres || []).reduce((s, m) => s + (m.cred || 0) * HORAS_POR_CREDITO, 0);
+  const livre = livreMaterias + (at && at.comoLivre ? atividades : 0);
+  const atividadesNaLista = at && !at.comoLivre ? atividades : 0;
   const alvo = carga || 0;
   // Proibido: nada de outro curso conta. Sem limite escrito: até a carga toda.
   const livreMax = regra.livre === "proibido" ? 0 : regra.livreMax != null ? regra.livreMax : alvo;
   const livreConta = Math.min(livre, livreMax);
   const rolMin = regra.rolMin != null ? regra.rolMin : regra.livreMax != null ? Math.max(0, alvo - regra.livreMax) : null;
-  const total = rol + livreConta;
+  const total = rol + livreConta + atividadesNaLista;
   return {
     rol,
+    atividades,
     livre,
     livreConta,
     livreMax,

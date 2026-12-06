@@ -2,6 +2,12 @@
 
 Uma ou duas linhas por decisão, com data. As mais novas ficam no topo. O detalhe técnico fica no PR ou na issue citada.
 
+## 2026-12-06 — Etapa 2 da Grade: "Sugerir matérias" com o motor único
+
+- **O Planejar passa a usar o mesmo motor da Grade** (opção A do Gabriel): confere a grade inteira (não só pares), só turmas com vaga, respeita os compromissos e as turmas desmarcadas na Grade. Assim as duas abas nunca discordam. Antes de mudar, um teste de caracterização provou que o motor novo sugere o mesmo que o antigo sempre que a sugestão antiga cabia junta.
+- **As sugeridas da Grade ficam até ele decidir** (opção A): "Manter", ×, "Tirar as sugestões" ou trocar de semestre. Sobrevivem à troca de aba, mas não ficam salvas: ao fechar o site, somem.
+- Decidido pelo Claude, sem perguntar (o Gabriel pode mudar): optativa e matéria de outro curso contam como menos importantes que obrigatória (é a pontuação da sugestão); a sugestão da Grade completa até o Esp, como a do Planejar; com o cartão da grade leve na tela, o botão discreto some (dois botões iguais confundiam); grade com conflito: a sugestão parte do que cabe junto; sugerida que deixa de caber fica cinza em vez de sumir; "Ficou de fora" mostra até 3, e "sem turma" só das obrigatórias.
+
 ## 2026-12-06 — Compromissos: respostas do Gabriel ao rascunho
 
 - O compromisso **vale só para o semestre** em que foi criado e **aparece na grade do Relatório**. Gostou da aparência dos compromissos e das preferências.

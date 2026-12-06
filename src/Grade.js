@@ -15,6 +15,10 @@
 //   - Compromissos fixos (06/12/2026, src/compromissos.js): entram nas
 //     combinações como uma "matéria" fixa que nunca sai; ficam nas preferências
 //     do semestre (`compromissos`) e vão para a grade do Relatório
+//   - "Sugerir matérias" (06/12/2026, SugerirGrade.js + motorSugestao.js, o
+//     mesmo motor do Planejar): as sugeridas ficam na lista e tracejadas na
+//     grade até o aluno tocar em "Manter" (entra no plano) ou ×. O estado mora
+//     no App.js, para sobreviver à troca de aba; some ao trocar de semestre
 //   - "Limpar seleção" global e "limpar turmas" por matéria
 //   - Combinações sem conflito com paginador editável; escolhas persistidas
 import React, { useState, useMemo, useEffect, useRef } from "react";
@@ -27,6 +31,7 @@ import LinhaMateria from "./LinhaMateria";
 import { equivalentesComTurma } from "./equivalencias";
 import {
   gerarCombinacoes,
+  cabemJuntas,
   analisarConflitos,
   outraTurmaResolve,
   combinacaoParcial,
@@ -40,6 +45,8 @@ import PainelTurmas from "./PainelTurmas";
 import { BarraConflitos, ModoConflitos, AvisoResolvido } from "./ConflitosGrade";
 import { nomesDosCompromissos, compromissoComoMateria, textoCompromisso, novoId } from "./compromissos";
 import { BarraCompromissos, FormCompromisso, LinhaCompromisso } from "./CompromissosGrade";
+import { linhasDaNota, materiaDoGrupo, materiaParaMotor, montarSugestao, motivoDaSugerida } from "./motorSugestao";
+import { BarraSugeridas, BotaoSugerir, CartaoGradeLeve, LinhaSugerida, NotaSugestao } from "./SugerirGrade";
 
 // Onboarding local (mesmo padrão do App.js, replicado inline para evitar import
 // circular): faixa de introdução e botão "próximo passo".
@@ -128,7 +135,13 @@ function parseHorario(str) {
 
 // db: o currículo como a tela mostra (busca); curriculo: o currículo inteiro do
 // PDF (equivalências, inclusive com a gêmea escondida).
-export default function GradeHoraria({ plan, db, curriculo, cursoKey, onRemoverDoPlan, onAdicionarAoPlan, onProxima }) {
+// ranqueadas: as matérias que o aluno pode cursar, da mais importante para a
+// menos (App.js, o mesmo ranking do Planejar); espCred: o normal do curso.
+// sugestao/onSugestao: as sugeridas esperando "Manter" (estado do App.js).
+export default function GradeHoraria({
+  plan, db, curriculo, cursoKey, onRemoverDoPlan, onAdicionarAoPlan, onProxima,
+  ranqueadas = [], espCred = 0, sugestao = null, onSugestao = () => {},
+}) {
   const [semestres, setSemestres] = useState([]);
   const [semestre, setSemestre] = useState("");
   const [campus, setCampus] = useState("FLO");
@@ -249,11 +262,14 @@ export default function GradeHoraria({ plan, db, curriculo, cursoKey, onRemoverD
   }, [codigosBase, prefs.ordem]);
 
   // Cor estável por matéria (índice na ordem de inserção, não na exibição)
+  // As sugeridas continuam a sequência (ao "Manter", a cor não muda)
+  const idsSugeridos = (sugestao && sugestao.itens ? sugestao.itens : []).map((it) => it.id).filter((id) => !codigosBase.includes(id));
+  const chaveCores = [...codigosBase, ...idsSugeridos].join(",");
   const corDe = useMemo(() => {
     const cores = {};
-    codigosBase.forEach((id, i) => (cores[id] = PALETA[i % PALETA.length]));
+    chaveCores.split(",").filter(Boolean).forEach((id, i) => (cores[id] = PALETA[i % PALETA.length]));
     return cores;
-  }, [codigosBase]);
+  }, [chaveCores]);
 
   const materias = useMemo(() => {
     if (!dados) return [];
@@ -346,14 +362,13 @@ export default function GradeHoraria({ plan, db, curriculo, cursoKey, onRemoverD
   const ordemTextos = useMemo(() => [...codigosOrdenados, ...compMaterias.map((m) => m.codigo)], [codigosOrdenados, compMaterias]);
   const ordemParcial = useMemo(() => [...compMaterias.map((m) => m.codigo), ...codigosOrdenados], [codigosOrdenados, compMaterias]);
 
-  const combinacoes = useMemo(() => (ativas.length === 0 ? [] : gerarCombinacoes(ativas)), [ativas]);
-
-  const idxSeguro = Math.min(combIdx, Math.max(0, combinacoes.length - 1));
+  // As combinações do que está na grade (sem as sugeridas): conflitos, Relatório e eventos
+  const combinacoesBase = useMemo(() => (ativas.length === 0 ? [] : gerarCombinacoes(ativas)), [ativas]);
 
   // Sem combinação com todas: quem bate com quem (src/conflitos.js)
   const analise = useMemo(
-    () => (combinacoes.length > 0 || ativas.length < 2 ? null : analisarConflitos(ativas, ordemTextos)),
-    [combinacoes, ativas, ordemTextos]
+    () => (combinacoesBase.length > 0 || ativas.length < 2 ? null : analisarConflitos(ativas, ordemTextos)),
+    [combinacoesBase, ativas, ordemTextos]
   );
   const materiasPorCodigo = useMemo(
     () => Object.fromEntries([...compMaterias, ...materias].map((m) => [m.codigo, m])),
@@ -370,6 +385,49 @@ export default function GradeHoraria({ plan, db, curriculo, cursoKey, onRemoverD
     const p = combinacaoParcial(ativas, ordemParcial);
     return { ...p, fora: p.fora.filter((c) => !codigosComp.has(c)) };
   }, [analise, ativas, ordemParcial, codigosComp]);
+
+  // --- "Sugerir matérias" -----------------------------------------------------
+  const chaveSug = `${semestre}_${campus}`;
+  // A matéria no formato do motor, com as escolhas de turma do aluno
+  const materiaDe = (c) => (dados && dados[c] ? materiaParaMotor(c, dados[c].turmas, prefs) : null);
+  // Trocou de semestre ou campus: as sugeridas eram de outra grade
+  useEffect(() => {
+    if (semestre && sugestao && sugestao.chave !== chaveSug) onSugestao(null);
+    // eslint-disable-next-line
+  }, [chaveSug, sugestao]);
+  // As sugeridas que ainda esperam "Manter", conferidas de novo contra a grade
+  // de agora (ela pode ter mudado depois da sugestão): a que não cabe mais fica
+  // cinza, só com o ×.
+  const sugeridasGrade = useMemo(() => {
+    if (!sugestao || sugestao.chave !== chaveSug || !dados) return [];
+    const naGrade = new Set([...codigosBase, ...plan]);
+    let acc = parcial ? ativas.filter((m) => !parcial.fora.includes(m.codigo)) : ativas;
+    const out = [];
+    for (const it of sugestao.itens) {
+      if (naGrade.has(it.id)) continue;
+      let m = null;
+      if (it.pela) {
+        const ms = it.pela.map(materiaDe);
+        m = ms.every((x) => x && x.grupos.length > 0) ? materiaDoGrupo(it.id, ms) : null;
+      } else m = materiaDe(it.id);
+      const cabe = Boolean(m && m.grupos.length > 0 && cabemJuntas([...acc, m]));
+      if (cabe) acc = [...acc, m];
+      out.push({ ...it, materia: cabe ? m : null, invalida: !cabe });
+    }
+    return out;
+    // eslint-disable-next-line
+  }, [sugestao, chaveSug, dados, codigosBase, plan, ativas, parcial, prefs.turmasDesmarcadas, prefs.turmasForcadas]);
+  const sugeridasNaGrade = useMemo(() => sugeridasGrade.filter((v) => !v.invalida).map((v) => v.materia), [sugeridasGrade]);
+  const codigosSugeridos = useMemo(() => new Set(sugeridasNaGrade.map((m) => m.codigo)), [sugeridasNaGrade]);
+
+  // As combinações da tela: com as sugeridas tracejadas, quando a grade não tem conflito
+  const combinacoes = useMemo(() => {
+    if (sugeridasNaGrade.length === 0 || combinacoesBase.length === 0) return combinacoesBase;
+    const com = gerarCombinacoes([...ativas, ...sugeridasNaGrade]);
+    return com.length > 0 ? com : combinacoesBase;
+  }, [combinacoesBase, sugeridasNaGrade, ativas]);
+
+  const idxSeguro = Math.min(combIdx, Math.max(0, combinacoes.length - 1));
 
   // Modo "só os conflitos": sai sozinho quando o último conflito acaba
   useEffect(() => {
@@ -399,7 +457,7 @@ export default function GradeHoraria({ plan, db, curriculo, cursoKey, onRemoverD
   useEffect(() => {
     if (!dados || !semestre) return;
     const key = `ufsc_${cursoKey}_grade_snapshot`;
-    const combMaterias = combRelatorio.filter(({ codigo }) => !codigosComp.has(codigo));
+    const combMaterias = combRelatorio.filter(({ codigo }) => !codigosComp.has(codigo) && !codigosSugeridos.has(codigo));
     if (combMaterias.length === 0) {
       if (ativasMaterias.length === 0) localStorage.removeItem(key);
       return;
@@ -437,7 +495,7 @@ export default function GradeHoraria({ plan, db, curriculo, cursoKey, onRemoverD
         })),
       })
     );
-  }, [combRelatorio, ativasMaterias.length, dados, semestre, campus, cursoKey, idxSeguro, combinacoes.length, parcial, materias, noLugarDe, compMaterias, codigosComp]);
+  }, [combRelatorio, ativasMaterias.length, dados, semestre, campus, cursoKey, idxSeguro, combinacoes.length, parcial, materias, noLugarDe, compMaterias, codigosComp, codigosSugeridos]);
 
   // Evento do funil (#25): grade calculada com turmas reais. Sai quando o
   // resultado para de mudar (a pessoa pode estar adicionando matérias). Conta
@@ -450,9 +508,9 @@ export default function GradeHoraria({ plan, db, curriculo, cursoKey, onRemoverD
           compromissos: compromissos.length,
           sem_oferta: materias.filter((m) => m.semOferta).length,
           equivalentes: Object.keys(noLugarDe).length, // usadas no lugar de matéria sem turma
-          com_conflito: ativasMaterias.length > 0 && combinacoes.length === 0,
+          com_conflito: ativasMaterias.length > 0 && combinacoesBase.length === 0,
           conflitos: analise ? analise.total : 0,
-          combinacoes: combinacoes.length, // limitado a 5000 pelo gerarCombinacoes
+          combinacoes: combinacoesBase.length, // limitado a 5000 pelo gerarCombinacoes; sem as sugeridas
           semestre,
           campus,
         })
@@ -478,7 +536,7 @@ export default function GradeHoraria({ plan, db, curriculo, cursoKey, onRemoverD
             // Choque: a matéria vem antes do compromisso ("EPS5229 × Estágio")
             if (atual.compromisso && !comp) cel[k] = { codigo, sala: h.sala, conflito: atual.codigo };
             else cel[k] = { ...atual, conflito: atual.conflito || codigo };
-          } else cel[k] = { codigo, sala: h.sala, compromisso: comp || undefined };
+          } else cel[k] = { codigo, sala: h.sala, compromisso: comp || undefined, sugerida: codigosSugeridos.has(codigo) || undefined };
         }
       }
     }
@@ -493,7 +551,7 @@ export default function GradeHoraria({ plan, db, curriculo, cursoKey, onRemoverD
       }
     }
     return cel;
-  }, [comb, analise, soConflitos, hover, codigosComp]);
+  }, [comb, analise, soConflitos, hover, codigosComp, codigosSugeridos]);
 
   const materiaFoco = materias.find((m) => m.codigo === selecionada) || null;
   const situacoesFoco = useMemo(
@@ -502,6 +560,7 @@ export default function GradeHoraria({ plan, db, curriculo, cursoKey, onRemoverD
   );
 
   const credTotal = materias.filter((m) => m.incluida && !m.semOferta).reduce((s, m) => s + m.cred, 0);
+  const credSugeridos = sugeridasGrade.filter((v) => !v.invalida).reduce((s, v) => s + (v.cred || 0), 0);
 
   // A partir de 2 letras. `jaNaGrade` separa o que a pessoa procurou mas já
   // está na grade, para avisar em vez de dizer "nada encontrado".
@@ -735,6 +794,72 @@ export default function GradeHoraria({ plan, db, curriculo, cursoKey, onRemoverD
 
   const algumaMarcada = materias.some((m) => !m.semOferta && m.grupos.length > 0);
 
+  // "Sugerir matérias": o mesmo motor do Planejar, com a grade de agora
+  const infoCurriculo = (id) => db.find((m) => m.id === id) || (curriculo || []).find((m) => m.id === id) || null;
+  const nomeDe = (id) => {
+    const info = infoCurriculo(id);
+    return info ? info.nome : dados && dados[id] ? dados[id].nome : id;
+  };
+  const sugerir = () => {
+    if (!dados) return;
+    const r = montarSugestao({
+      ranqueadas,
+      credAtual: credTotal,
+      espCred,
+      base: ativas,
+      ordemBase: ordemParcial,
+      materiaDe,
+      alternativasDe: (id) => equivalentesComTurma(curriculo || db, id, (c) => (dados[c] ? dados[c].turmas.length : 0)).grupos,
+      jaNaGrade: new Set([...codigosBase, ...plan]),
+    });
+    const nota = linhasDaNota({
+      r,
+      credAtual: credTotal,
+      espCred,
+      nomeDe,
+      ehCompromisso: ehComp,
+      obrigatoria: (id) => {
+        const info = infoCurriculo(id);
+        return Boolean(info && info.tipo === "obrigatoria");
+      },
+      nenhumaLiberada: ranqueadas.filter((c) => !codigosBase.includes(c.id)).length === 0,
+    });
+    const itens = r.sugeridas.map((s) => ({ id: s.id, cred: s.cred, pela: s.pela, motivo: motivoDaSugerida(s, infoCurriculo(s.id)) }));
+    onSugestao({ chave: chaveSug, itens, nota });
+    setCombIdx(0);
+    rastreio.registrar(EVENTOS.SUGESTAO_USADA, {
+      origem: "grade",
+      sugeridas: r.sugeridas.length,
+      creditos: r.credSugeridos,
+      cortadas: r.cortadas.length,
+      sem_turmas: r.semTurmas.length,
+      sem_vaga: r.semVaga.length,
+      pela_equivalente: r.sugeridas.filter((s) => s.pela).length,
+      ja_completo: r.jaCompleto,
+      sem_horarios: false,
+    });
+  };
+  // Tira uma sugerida (ou todas, sem id); sem nada para mostrar, o estado some
+  const tirarSugerida = (id) =>
+    onSugestao((atual) => {
+      if (!atual) return null;
+      const itens = id ? atual.itens.filter((it) => it.id !== id) : [];
+      return itens.length === 0 && (!atual.nota || atual.nota.length === 0 || !id) ? null : { ...atual, itens };
+    });
+  const fecharNota = () =>
+    onSugestao((atual) => (!atual ? null : atual.itens.length === 0 ? null : { ...atual, nota: [] }));
+  // "Manter": entra no plano (pela equivalente, já com a troca feita)
+  const manterSugerida = (it) => {
+    if (it.pela) mudarPrefs({ trocas: { ...trocas, [it.id]: it.pela } });
+    if (onAdicionarAoPlan) onAdicionarAoPlan(it.id);
+    tirarSugerida(it.id);
+    setCombIdx(0);
+    rastreio.registrar(EVENTOS.SUGESTAO_MANTIDA, { origem: "grade", pela_equivalente: Boolean(it.pela) });
+  };
+  const temSugeridas = sugeridasGrade.length > 0;
+  const notaSugestao = sugestao && sugestao.chave === chaveSug ? sugestao.nota || [] : [];
+  const gradeLeve = espCred > 0 && credTotal < espCred && !temSugeridas;
+
   // Uma linha da lista (a mesma no modo "só os conflitos")
   const linhaDe = (m) => {
     const focada = selecionada === m.codigo;
@@ -764,6 +889,22 @@ export default function GradeHoraria({ plan, db, curriculo, cursoKey, onRemoverD
       />
     );
   };
+
+  const linhasSugeridas = () =>
+    sugeridasGrade.map((v) => (
+      <LinhaSugerida
+        key={`sug-${v.id}`}
+        codigo={v.id}
+        nome={nomeDe(v.id)}
+        cred={v.cred}
+        motivo={v.motivo}
+        cor={corDe[v.id] || PALETA[0]}
+        invalida={v.invalida}
+        compacta={isMobile}
+        onManter={() => manterSugerida(v)}
+        onTirar={() => tirarSugerida(v.id)}
+      />
+    ));
 
   const cardStyle = {
     background: "white",
@@ -811,6 +952,7 @@ export default function GradeHoraria({ plan, db, curriculo, cursoKey, onRemoverD
         </div>
         <div style={{ fontSize: "0.85rem", color: "#374151" }}>
           Créditos: <strong style={{ color: "#db2777" }}>{credTotal}</strong>
+          {credSugeridos > 0 && <span style={{ color: "#9d174d" }}> + {credSugeridos} sugeridos</span>}
         </div>
       </div>
 
@@ -821,19 +963,24 @@ export default function GradeHoraria({ plan, db, curriculo, cursoKey, onRemoverD
 
       {!carregando && dados && (
         <>
-          {/* Busca de matérias */}
-          <div style={{ position: "relative", marginBottom: "8px" }}>
-            <input
-              type="text"
-              placeholder="Buscar matéria por código ou nome para adicionar (ex: FSC5002, Cálculo...)"
-              value={busca}
-              onChange={(e) => setBusca(e.target.value)}
-              style={{ width: "100%", padding: "12px", borderRadius: "8px", border: "1px solid #ccc", fontSize: "0.95rem", boxSizing: "border-box" }}
-            />
-            {buscaAtiva && (
-              <ResultadosBusca busca={busca} resultados={resultadosBusca} jaNaGrade={jaNaGrade} onEscolher={adicionarMateria} />
-            )}
+          {/* Busca de matérias + "Sugerir matérias" (discreto; com a grade leve, vira o cartão abaixo) */}
+          <div style={{ display: "flex", flexDirection: isMobile ? "column" : "row", gap: "8px", marginBottom: "8px" }}>
+            <div style={{ position: "relative", flex: 1, minWidth: 0 }}>
+              <input
+                type="text"
+                placeholder="Buscar matéria por código ou nome para adicionar (ex: FSC5002, Cálculo...)"
+                value={busca}
+                onChange={(e) => setBusca(e.target.value)}
+                style={{ width: "100%", padding: "12px", borderRadius: "8px", border: "1px solid #ccc", fontSize: "0.95rem", boxSizing: "border-box" }}
+              />
+              {buscaAtiva && (
+                <ResultadosBusca busca={busca} resultados={resultadosBusca} jaNaGrade={jaNaGrade} onEscolher={adicionarMateria} />
+              )}
+            </div>
+            {!gradeLeve && <BotaoSugerir onClick={sugerir} compacta={isMobile} />}
           </div>
+
+          {gradeLeve && <CartaoGradeLeve cred={credTotal} esp={espCred} compacta={isMobile} onSugerir={sugerir} />}
 
           {/* Limpar seleção global + aviso dos conflitos (no celular, o aviso vem antes) */}
           {materias.length > 0 && (
@@ -859,6 +1006,16 @@ export default function GradeHoraria({ plan, db, curriculo, cursoKey, onRemoverD
 
           {resolvido && <AvisoResolvido />}
 
+          {temSugeridas && !soConflitos && (
+            <BarraSugeridas
+              qtd={sugeridasGrade.filter((v) => !v.invalida).length || sugeridasGrade.length}
+              cred={credSugeridos}
+              todasCabem={sugeridasGrade.every((v) => !v.invalida)}
+              compacta={isMobile}
+              onTirar={() => tirarSugerida(null)}
+            />
+          )}
+
           {soConflitos && analise ? (
             <ModoConflitos
               analise={analise}
@@ -877,18 +1034,23 @@ export default function GradeHoraria({ plan, db, curriculo, cursoKey, onRemoverD
           ) : (
             /* Tabela de matérias (a ordem é do aluno: nada pula de lugar) */
             <div style={{ ...cardStyle, marginBottom: "12px", padding: 0, overflow: "hidden" }}>
-              {materias.length === 0 ? (
+              {materias.length === 0 && !temSugeridas ? (
                 <p style={{ padding: "15px", color: "#555", margin: 0, lineHeight: 1.6 }}>
                   Nenhuma matéria na mesa. Confirme matérias na aba <strong>Planejar</strong> (elas entram aqui
                   automaticamente) ou adicione pela busca acima.
                 </p>
               ) : (
-                materias.map(linhaDe)
+                <>
+                  {materias.map(linhaDe)}
+                  {linhasSugeridas()}
+                </>
               )}
             </div>
           )}
 
-          {(materias.some((m) => m.incluida && !m.semOferta) || compromissos.length > 0) && (
+          {!soConflitos && <NotaSugestao linhas={notaSugestao} onFechar={fecharNota} />}
+
+          {(materias.some((m) => m.incluida && !m.semOferta) || compromissos.length > 0 || sugeridasNaGrade.length > 0) && (
             <div style={{ display: "flex", gap: "12px", alignItems: "flex-start", flexWrap: "wrap" }}>
               {/* Grade semanal */}
               <div style={{ ...cardStyle, flex: "2 1 500px", minWidth: 0 }}>

@@ -6,6 +6,7 @@
 //   laranja (o vermelho ficava parecido com o rosa das sugestões; decisão do
 //   Gabriel, 06/12)
 // - preview: a turma sob o mouse (ou tocada) aparece tracejada
+// - sugerida: matéria do "Sugerir matérias" esperando "Manter", tracejada (06/12/2026)
 // - compromisso: o compromisso fixo do aluno, cinza listrado com o nome
 import s from "./GradeSemana.module.css";
 
@@ -59,11 +60,11 @@ export default function GradeSemana({ celulas, corDe, selecionada, isMobile }) {
                       {c.codigo}
                     </td>
                   );
-                const classe = [s.celula, s.ocupada, c.preview && s.preview, !c.preview && selecionada === c.codigo && s.focada]
+                const classe = [s.celula, s.ocupada, (c.preview || c.sugerida) && s.preview, !c.preview && !c.sugerida && selecionada === c.codigo && s.focada]
                   .filter(Boolean)
                   .join(" ");
                 return (
-                  <td key={d} className={classe} style={{ "--cor-bg": cor.bg, "--cor-fg": cor.fg }} title={titulo} data-celula={c.codigo} data-preview={c.preview || undefined}>
+                  <td key={d} className={classe} style={{ "--cor-bg": cor.bg, "--cor-fg": cor.fg }} title={c.sugerida ? `${titulo} (sugerida)` : titulo} data-celula={c.codigo} data-preview={c.preview || undefined} data-sugerida={c.sugerida || undefined}>
                     {c.codigo}
                   </td>
                 );

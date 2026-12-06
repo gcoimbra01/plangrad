@@ -93,8 +93,10 @@ export function formatoMatrufscValido(json) {
   });
 }
 
-// JSON do MatrUFSC -> mapa { CODIGO: [{ id, celulas }] }, só dos códigos de
-// interesse (Set). Turma sem horário (ex.: EAD) fica com celulas [] = compatível com tudo.
+// JSON do MatrUFSC -> mapa { CODIGO: [{ id, celulas, vagas… }] }, só dos códigos
+// de interesse (Set; `{ has: () => true }` = todos). Turma sem horário (ex.: EAD)
+// fica com celulas [] = compatível com tudo. As vagas (06/12/2026) são as do
+// Grade.js, para o motor da sugestão usar a mesma regra (conflitos.js → turmaAtiva).
 export function extrairTurmas(json, codigos) {
   const out = {};
   for (const disc of (json && json.disciplinas) || []) {
@@ -107,6 +109,9 @@ export function extrairTurmas(json, codigos) {
       out[codigo].push({
         id: t[0],
         celulas: (t[7] || []).flatMap(parseHorarioCelulas),
+        vagasTotal: t[2],
+        matriculados: t[3],
+        vagasLivres: t[5],
       });
     }
   }

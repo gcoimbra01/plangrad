@@ -9,14 +9,14 @@ import { useIsMobile } from "./useMedia";
 import {
   espCredDoCurso,
   extrairTurmas,
-  turmasPelasEquivalentes,
   faseEstimada,
   formatoMatrufscValido,
   inferirSemestreCampus,
   montarMotivo,
   ranquearDisponiveis,
-  selecionarSugestoes,
 } from "./sugestao";
+import { materiaDoGrupo, materiaParaMotor, montarSugestao, textoImpede } from "./motorSugestao";
+import { compromissoComoMateria, nomesDosCompromissos } from "./compromissos";
 import { EVENTOS, NOME_ABA, rastreio } from "./rastreio";
 import { useEventoAoParar } from "./useRastreio";
 import Cabecalho from "./Cabecalho";
@@ -161,9 +161,14 @@ function Planejador({
 
   // Sugestão inteligente de matérias (botão da aba Planejar). NÃO persiste em
   // localStorage — morre ao limpar/recarregar. info indexa por código:
-  // { [id]: { tipo: "sugerida"|"cortada"|"semTurmas", motivo?, conflitaCom? } }
+  // { [id]: { tipo: "sugerida"|"cortada"|"semTurmas"|"semVaga", motivo?, conflitaCom? } }
   const [sugestao, setSugestao] = useState(null);
   const [sugerindo, setSugerindo] = useState(false);
+  // "Sugerir matérias" da Grade: as sugeridas esperando "Manter". Mora aqui (e
+  // não no Grade.js) para sobreviver à troca de aba; não vai para o
+  // localStorage: ao fechar o site, some (decisão do Gabriel, 06/12/2026).
+  // { chave: "20271_FLO", itens: [{ id, cred, pela, motivo }], nota: [linhas] }
+  const [sugestaoGrade, setSugestaoGrade] = useState(null);
 
   // Indicador minimalista de scroll do mapa (desktop Planejar): um fade sutil
   // na borda direita, visível SÓ quando há colunas de fase fora da tela e ainda
@@ -292,6 +297,7 @@ function Planejador({
   // Mexer no PLANO não limpa: o fluxo é justamente ir confirmando as sugeridas.
   useEffect(() => {
     setSugestao(null);
+    setSugestaoGrade(null);
   }, [done]);
 
   // Grafo de dependência (compartilhado pelo mapa de cores e pelo preview de
@@ -316,8 +322,10 @@ function Planejador({
   // Modelo de pré-requisitos/equivalências (DNF): req e equivalentes são arrays
   // de "grupos-E" — a exigência é satisfeita se ALGUM grupo tiver TODOS os
   // códigos cumpridos. Ex: (A e B) ou C  =>  [["A","B"],["C"]]
-  const { map, stats } = useMemo(() => {
+  const { map, stats, liberadas } = useMemo(() => {
     const map = {};
+    // Para a sugestão: o que o aluno pode cursar, sem a cor da seleção do celular
+    const liberadas = [];
 
     const { tree } = grafo;
 
@@ -372,6 +380,7 @@ function Planejador({
       else if (plan.includes(m.id)) st = "planejado";
       else if (sel.includes(m.id)) st = "selecionado";
       else if (reqOk(m) && horasOk) st = "disponivel";
+      if (!doneSet.has(m.id) && !plan.includes(m.id) && reqOk(m) && horasOk) liberadas.push(m.id);
 
       if (st !== "concluido" && st !== "planejado" && st !== "selecionado") {
         const amarelo = sel.some((sId) => (tree[sId] || []).includes(m.id));
@@ -395,6 +404,7 @@ function Planejador({
 
     return {
       map,
+      liberadas,
       stats: { credPlan, credFeitos, restante, semPadrao, semRitmo, saldo, horasFeitas },
     };
   }, [feitasPlanejar, analise, cumpridas, sel, plan, db, ESP_CRED, contagemOpt, grafo, extrasNoPlano]);
@@ -448,11 +458,19 @@ function Planejador({
     return { diretos, indiretos, vermelho };
   }, [hoverId, isMobile, mode, cumpridas, grafo]);
 
-  // --- SUGESTÃO INTELIGENTE DE MATÉRIAS (botão da aba Planejar) ---
-  // Orquestra a lógica pura de src/sugestao.js: ranqueia as disponíveis por
-  // score e busca as turmas reais do MatrUFSC (mesma fonte da aba Grade) para
-  // cortar sugestões 100% incompatíveis de horário com o plano/entre si.
-  // Clicar de novo no botão limpa. Se o fetch falhar, sugere só pelo score.
+  // --- SUGESTÃO DE MATÉRIAS (botão do Planejar e "Sugerir matérias" da Grade) ---
+  // As matérias que o aluno pode cursar, da mais importante para a menos
+  // (pontuação de src/sugestao.js). O mesmo ranking serve às duas abas, e as
+  // duas usam o mesmo motor (src/motorSugestao.js, 06/12/2026).
+  const ranqueadasSugestao = useMemo(
+    () => ranquearDisponiveis(db, grafo.tree, feitasPlanejar, liberadas, faseEstimada(analise.contagem, cumpridas.ok)),
+    [db, grafo, feitasPlanejar, liberadas, analise, cumpridas]
+  );
+
+  // Botão do Planejar: busca as turmas do semestre da Grade e roda o motor com
+  // o que a Grade sabe (turmas desmarcadas, lotadas, compromissos, trocas pela
+  // equivalente). Clicar de novo limpa. Se o MatrUFSC falhar, sugere só pela
+  // pontuação, com aviso.
   const sugerirMaterias = async () => {
     if (sugestao) {
       setSugestao(null);
@@ -460,22 +478,9 @@ function Planejador({
     }
     setSugerindo(true);
 
-    const doneSet = feitasPlanejar;
-    const disponiveis = db
-      .filter((m) => map[m.id] === "disponivel")
-      .map((m) => m.id);
-    const faseEst = faseEstimada(analise.contagem, cumpridas.ok);
-    const ranqueadas = ranquearDisponiveis(
-      db,
-      grafo.tree,
-      doneSet,
-      disponiveis,
-      faseEst
-    );
-
-    // Semestre/campus: os que o usuário já usa na Grade (prefs/snapshot);
-    // sem pista, o default da Grade (semestre mais novo do index.json + FLO)
-    let turmasPorCodigo = null;
+    let materiaDe = null;
+    let base = [];
+    let nomesComp = new Set();
     let avisoHorarios = false;
     try {
       let { semestre, campus } = inferirSemestreCampus(cursoKey, localStorage);
@@ -492,42 +497,66 @@ function Planejador({
       );
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
       const json = await r.json();
-      // Formato desconhecido = trata como falha (sugere só pelo score, com aviso)
+      // Formato desconhecido = trata como falha (sugere só pela pontuação, com aviso)
       if (!formatoMatrufscValido(json)) throw new Error("formato MatrUFSC não reconhecido");
-      // Também as equivalentes: matéria sem turma pode ser sugerida "pela" equivalente
-      const equivalentes = disponiveis.flatMap((id) => {
-        const m = dbCompleto.find((x) => x.id === id);
-        return ((m && m.equivalentes) || []).flat();
-      });
-      turmasPorCodigo = extrairTurmas(json, new Set([...disponiveis, ...plan, ...equivalentes, ...Object.keys(analise.gemeaDe)]));
+      // O que o aluno escolheu na Grade deste semestre e campus
+      let prefs = {};
+      try {
+        prefs = JSON.parse(localStorage.getItem(`ufsc_${cursoKey}_grade_${semestre}_${campus}`)) || {};
+      } catch (e) {
+        prefs = {};
+      }
+      const turmas = extrairTurmas(json, { has: () => true });
+      materiaDe = (c) => (turmas[c] ? materiaParaMotor(c, turmas[c], prefs) : null);
+      // O que já está na grade: compromissos primeiro, depois o plano (a matéria
+      // trocada pela equivalente vale pelas turmas dela). Sem turma com vaga, não
+      // dá para conferir e não bloqueia ninguém.
+      const comps = prefs.compromissos || [];
+      const nomes = nomesDosCompromissos(comps);
+      const compMaterias = comps.map((c) => compromissoComoMateria(c, nomes[c.id]));
+      nomesComp = new Set(compMaterias.map((m) => m.codigo));
+      const doPlano = plan
+        .map((id) => {
+          const subs = (prefs.trocas || {})[id];
+          if (Array.isArray(subs) && subs.length > 0) {
+            const ms = subs.map(materiaDe);
+            return ms.every((m) => m && m.grupos.length > 0) ? materiaDoGrupo(id, ms) : null;
+          }
+          const m = materiaDe(id);
+          return m && m.grupos.length > 0 ? m : null;
+        })
+        .filter(Boolean);
+      base = [...compMaterias, ...doPlano];
     } catch (e) {
-      turmasPorCodigo = null;
-      avisoHorarios = true; // offline etc.: segue só com o score
+      materiaDe = null;
+      avisoHorarios = true; // offline etc.: segue só com a pontuação
     }
 
-    // Sem turma, mas a equivalente tem: a sugestão usa as turmas dela (05/12/2026)
-    const { turmas: turmasComEquivalentes, pela } = turmasPelasEquivalentes(
-      turmasPorCodigo,
-      disponiveis,
-      (id) => equivalentesComTurma(dbCompleto, id, (c) => (turmasPorCodigo[c] || []).length).grupos
-    );
-
-    const resultado = selecionarSugestoes({
-      ranqueadas,
-      credPlan: stats.credPlan,
+    const resultado = montarSugestao({
+      ranqueadas: ranqueadasSugestao,
+      credAtual: stats.credPlan,
       espCred: ESP_CRED,
-      planIds: plan,
-      turmasPorCodigo: turmasComEquivalentes,
+      base,
+      materiaDe,
+      // Sem turma, mas a equivalente tem: a sugestão usa as turmas dela (05/12/2026)
+      alternativasDe: (id) =>
+        equivalentesComTurma(dbCompleto, id, (c) => {
+          const m = materiaDe && materiaDe(c);
+          return m ? m.total : 0;
+        }).grupos,
     });
 
+    const textoConflito = (lista) =>
+      lista.length === 1 && nomesComp.has(lista[0]) ? `o compromisso “${lista[0]}”` : textoImpede(lista);
     const info = {};
     resultado.sugeridas.forEach(
-      (s) => (info[s.id] = { tipo: "sugerida", motivo: montarMotivo(s), pela: pela[s.id] })
+      (s) => (info[s.id] = { tipo: "sugerida", motivo: montarMotivo(s), pela: s.pela })
     );
     resultado.cortadas.forEach(
-      (c) => (info[c.id] = { tipo: "cortada", conflitaCom: c.conflitaCom })
+      (c) => (info[c.id] = { tipo: "cortada", conflitaCom: textoConflito(c.conflitaCom) })
     );
     resultado.semTurmas.forEach((id) => (info[id] = { tipo: "semTurmas" }));
+    resultado.semVaga.forEach((id) => (info[id] = { tipo: "semVaga" }));
 
     setSugestao({
       info,
@@ -538,11 +567,13 @@ function Planejador({
     });
     setSugerindo(false);
     rastreio.registrar(EVENTOS.SUGESTAO_USADA, {
+      origem: "planejar",
       sugeridas: resultado.sugeridas.length,
       creditos: resultado.credSugeridos,
       cortadas: resultado.cortadas.length,
       sem_turmas: resultado.semTurmas.length,
-      pela_equivalente: resultado.sugeridas.filter((s) => pela[s.id]).length,
+      sem_vaga: resultado.semVaga.length,
+      pela_equivalente: resultado.sugeridas.filter((s) => s.pela).length,
       ja_completo: resultado.jaCompleto,
       sem_horarios: avisoHorarios, // MatrUFSC falhou: sugeriu só pela pontuação
     });
@@ -874,9 +905,20 @@ function Planejador({
               color: "#9ca3af",
               marginBottom: "6px",
             }}
-            title="Todas as turmas desta matéria chocam com as do seu plano/sugestões"
+            title="Nenhuma turma desta matéria cabe junto com o seu plano, os seus compromissos e as outras sugestões"
           >
             incompatível com {sug.conflitaCom}
+          </div>
+        )}
+        {sug && sug.tipo === "semVaga" && (
+          <div
+            style={{
+              fontSize: "0.65rem",
+              color: "#9ca3af",
+              marginBottom: "6px",
+            }}
+          >
+            sem turma com vaga neste semestre
           </div>
         )}
         {sug && sug.tipo === "semTurmas" && (
@@ -1167,6 +1209,10 @@ function Planejador({
             setPlan((p) => (p.includes(id) ? p : [...p, id]))
           }
           onProxima={() => irParaAba("relatorio")}
+          ranqueadas={ranqueadasSugestao}
+          espCred={ESP_CRED}
+          sugestao={sugestaoGrade}
+          onSugestao={setSugestaoGrade}
         />
       )}
 

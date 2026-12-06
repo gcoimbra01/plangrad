@@ -166,28 +166,20 @@ const ok = (cond, msg) => { console.log((cond ? "PASS" : "FAIL") + " - " + msg);
     await espera(60);
     clique(w, botaoPorTexto(doc, "continuar"));
     await espera(80);
-    // Matérias com reqHoras (estágio/TCC) exibem o selo discreto "⏱ Nh" no card
-    const cardHoras = [...doc.querySelectorAll("div")].find(
-      (d) => d.style && d.style.borderRadius === "6px" && /⏱\s*\d+h/.test(d.textContent)
-    );
-    ok(!!cardHoras, "horas: card de matéria com reqHoras mostra o selo ⏱ Nh");
-    // O selo é um elemento próprio, pequeno e com cor sutil (stone #78716c)
-    const selo = [...doc.querySelectorAll("div")].find(
-      (d) => /^⏱\s*\d+h$/.test(d.textContent.trim()) &&
-        ((d.getAttribute("style") || "").includes("78716c") ||
-          (d.getAttribute("style") || "").includes("120, 113, 108"))
-    );
-    ok(!!selo, "horas: selo é elemento discreto com cor sutil (stone), sem nova cor de estado");
-    // Hover na matéria com reqHoras leva a exigência para a legenda do rodapé
+    // Matérias com reqHoras (estágio/TCC) mostram o selo "Faltam Nh de curso" com barrinha (06/12)
+    const selos = [...doc.querySelectorAll("[data-selo-horas]")];
+    ok(selos.length > 0 && selos.every((el) => /^Faltam \d+h de curso$/.test(el.textContent.trim())),
+      "horas: card de matéria com reqHoras mostra o selo \"Faltam Nh de curso\"");
+    ok(selos.length > 0 && selos.every((el) => el.children.length === 2),
+      "horas: o selo tem o texto e a barrinha");
+    const cardHoras = selos[0] && selos[0].closest("[data-materia]");
+    // Hover na matéria com reqHoras leva a conta para a legenda do rodapé
     if (cardHoras) {
       cardHoras.dispatchEvent(new w.MouseEvent("mouseover", { bubbles: true, cancelable: true }));
       await espera(50);
     }
-    ok(
-      doc.body.textContent.includes("requer") &&
-        doc.body.textContent.includes("de curso — você tem"),
-      "horas: hover mostra a exigência de horas na legenda do rodapé"
-    );
+    ok(/pede \d+h de curso\. Você tem \d+h: faltam \d+h\./.test(doc.body.textContent),
+      "horas: hover mostra quanto falta na legenda do rodapé");
   }
   // ===== SUGESTÃO INTELIGENTE DE MATÉRIAS (botão da aba Planejar) =====
   {

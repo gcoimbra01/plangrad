@@ -26,6 +26,7 @@ export const EVENTOS = {
   OPTATIVA_MARCADA: "optativa_marcada", // cartão de optativas: origem lista | equivalente | outro_curso | manual | pos
   FALTA_ABERTA: "falta_aberta",
   OPTATIVAS_ABERTAS: "optativas_abertas", // abriu o painel da faixa "Falta para se formar" (em qual aba)
+  TRANCADA_EXPLICADA: "trancada_explicada", // tocou numa matéria trancada no Planejar (motivo: horas | materias | ambos)
 };
 
 // Nomes das abas como aparecem no site (o `mode` interno do App.js é outro)

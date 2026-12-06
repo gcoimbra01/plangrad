@@ -42,6 +42,8 @@ import {
   equivalentesComTurma,
 } from "./equivalencias";
 import { EtiquetaEquivalente, EtiquetaNaoPrecisa, GrupoEstagio } from "./MarcasEquivalencia";
+import { ExplicaTrancada, SeloHoras } from "./ExplicaTrancada";
+import { faltaDeHoras, horasDeCurso, porQueTrancada, textoRodapeHoras } from "./porQueTrancada";
 
 const FASES = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
 
@@ -296,8 +298,10 @@ function Planejador({
     let credFeitos = 0;
     let credFeitosObrig = 0;
     let credPlan = 0;
-    // 1 crédito = 18 horas-aula; o estágio de caminhos conta pelo caminho mais adiantado
-    const horasFeitas = creditosCumpridos(analise, cumpridas) * 18;
+    // 1 crédito = 18 horas-aula; o estágio de caminhos conta pelo caminho mais
+    // adiantado. Somam também as optativas de outros cursos que contam (até o
+    // limite do currículo): antes ficavam de fora e trancavam matéria à toa.
+    const horasFeitas = horasDeCurso(creditosCumpridos(analise, cumpridas), contagemOpt.livreConta);
 
     analise.contagem.forEach((m) => {
       if (m.tipo === "obrigatoria") totalObrig += m.cred;
@@ -514,8 +518,39 @@ function Planejador({
     rastreio.registrar(EVENTOS.FASE_INTEIRA, { fase, acao: marcar ? "marcar" : "desmarcar", materias: ids.length });
   };
 
-  const toggle = (id, stAtual) => {
+  // Matéria trancada no Planejar: tocar (celular) ou clicar (PC) explica o porquê
+  const [explica, setExplica] = useState(null); // { id, ancora } | null
+  useEffect(() => setExplica(null), [mode, done]);
+  const porIdCompleto = useMemo(() => {
+    const m = {};
+    dbCompleto.forEach((d) => (m[d.id] = d));
+    db.forEach((d) => (m[d.id] = d));
+    return m;
+  }, [dbCompleto, db]);
+  const infoTrancada = (id) =>
+    porQueTrancada({
+      materia: porIdCompleto[id],
+      horasFeitas: stats.horasFeitas,
+      horasPlano: stats.credPlan * 18,
+      codigoOk: cumpridas.codigoOk,
+      porId: porIdCompleto,
+      plano: plan,
+    });
+  const abrirExplica = (id, ev) => {
+    if (!porIdCompleto[id]) return;
+    const el = ev && ev.currentTarget;
+    const r = el && el.getBoundingClientRect ? el.getBoundingClientRect() : null;
+    setExplica({ id, ancora: r ? { left: r.left, right: r.right, top: r.top, bottom: r.bottom } : null });
+    const info = infoTrancada(id);
+    if (info.motivo) rastreio.registrar(EVENTOS.TRANCADA_EXPLICADA, { motivo: info.motivo });
+  };
+
+  const toggle = (id, stAtual, ev) => {
     if (mode === "relatorio" || mode === "detalhes") return;
+    if (mode === "planejamento" && stAtual === "trancado") {
+      abrirExplica(id, ev);
+      return;
+    }
     if (mode === "historico") {
       // Cumprida (direto ou por equivalência) desmarca; senão marca
       if (cumpridas.ok.has(id)) {
@@ -691,10 +726,17 @@ function Planejador({
     // Cinza em vez de transparência: o cartão já é cinza (concluída).
     const rotulo = rotuloEquivalente(analise, cumpridas, item.id);
     const pelaEquivalente = Boolean(rotulo && rotulo.forte);
+    // Trancada no Planejar: texto cinza, sem transparência (com 40% o selo de
+    // horas não dava para ler). Tocar/clicar explica o porquê.
+    const apagada = st === "trancado" && mode === "planejamento";
+    const faltaHoras =
+      mode === "planejamento" && stBase !== "concluido" && stBase !== "planejado"
+        ? faltaDeHoras(item, stats.horasFeitas)
+        : 0;
     return (
       <div
         key={item.id}
-        onClick={() => toggle(item.id, stBase)}
+        onClick={(e) => toggle(item.id, stBase, e)}
         onMouseEnter={
           !isMobile && mode === "planejamento"
             ? () => setHoverId(item.id)
@@ -708,10 +750,10 @@ function Planejador({
         data-materia={item.id}
         style={{
           background: naoPrecisa ? "#f3f4f6" : getColor(st),
-          color: st === "selecionado" ? "white" : "black",
+          color: st === "selecionado" ? "white" : apagada ? "#6b7280" : "black",
           border: naoPrecisa
             ? "1.5px dashed #4b5563"
-            : st === "disponivel" ? "2px solid #22c55e" : "1px solid #ccc",
+            : st === "disponivel" ? "2px solid #22c55e" : apagada ? "1px solid #e5e7eb" : "1px solid #ccc",
           borderRadius: "6px",
           padding: "8px",
           cursor: "pointer",
@@ -719,17 +761,17 @@ function Planejador({
           boxShadow:
             sug && sug.tipo === "sugerida"
               ? "0 0 0 3px #db2777"
-              : "0 1px 2px rgba(0,0,0,0.1)",
-          outline: emFoco ? "2px solid #1e3a8a" : "none",
-          opacity: st === "trancado" && mode === "planejamento" ? 0.4 : 1,
+              : apagada ? "none" : "0 1px 2px rgba(0,0,0,0.1)",
+          outline: emFoco || (explica && explica.id === item.id) ? "2px solid #1e3a8a" : "none",
         }}
+        data-trancada={apagada || undefined}
       >
         <div
           style={{
             fontWeight: "bold",
             fontSize: "0.8rem",
             marginBottom: "4px",
-            color: st === "selecionado" ? "white" : pelaEquivalente ? "#6b7280" : "#333",
+            color: st === "selecionado" ? "white" : pelaEquivalente || apagada ? "#6b7280" : "#333",
           }}
           data-pela-equivalente={pelaEquivalente || undefined}
         >
@@ -741,27 +783,9 @@ function Planejador({
         {/* "Equivalente (DAS5332)": em negrito quando foi cumprida por ela */}
         <EtiquetaEquivalente rotulo={rotulo} />
         <EtiquetaNaoPrecisa caminho={naoPrecisa} />
-        {/* Rótulo discreto de pré-requisito de HORAS: aparece quando a matéria
-            (não concluída/planejada) exige mais horas de curso do que o aluno já
-            tem. Explica por que ela fica trancada sem parecer bug. Não é uma nova
-            cor de estado — só um selo pequeno e sutil dentro do card. */}
-        {stBase !== "concluido" &&
-          stBase !== "planejado" &&
-          (item.reqHoras || 0) > stats.horasFeitas && (
-            <div
-              style={{
-                fontSize: "0.65rem",
-                color: "#78716c",
-                marginBottom: "6px",
-                display: "flex",
-                alignItems: "center",
-                gap: "3px",
-              }}
-              title={`Requer ${item.reqHoras}h de curso — você tem ${stats.horasFeitas}h`}
-            >
-              ⏱ {item.reqHoras}h
-            </div>
-          )}
+        {/* Pré-requisito de horas (só no Planejar; no Histórico o aluno só marca
+            o que fez): "Faltam 146h de curso" + barrinha (Gabriel, 06/12) */}
+        {faltaHoras > 0 && <SeloHoras falta={faltaHoras} pede={item.reqHoras} />}
         {/* Motivo curto da sugestão (rosa) e, por transparência, o porquê das
             descartadas (cinza sutil) — exigência do fluxo: nada some em
             silêncio. */}
@@ -1137,6 +1161,16 @@ function Planejador({
               {cartoesOptativas}
             </GavetaOptativas>
           )}
+          {/* Por que a matéria está trancada (tocou/clicou numa trancada no Planejar) */}
+          {mode === "planejamento" && explica && porIdCompleto[explica.id] && (
+            <ExplicaTrancada
+              materia={porIdCompleto[explica.id]}
+              info={infoTrancada(explica.id)}
+              mobile={isMobile}
+              ancora={explica.ancora}
+              onFechar={() => setExplica(null)}
+            />
+          )}
           {mode === "planejamento" && !planejarBloqueado && (
             <IntroAba cor="#db2777">
               {isMobile ? (
@@ -1144,7 +1178,8 @@ function Planejador({
                   <strong>Monte o próximo semestre.</strong> As matérias em verde
                   já estão liberadas. Toque uma vez para simular (azul) e de novo
                   para confirmar (rosa) — as confirmadas entram na sua lista e
-                  seguem para a Grade.
+                  seguem para a Grade. Toque numa apagada para ver o que falta
+                  para ela.
                 </>
               ) : (
                 <>
@@ -1152,7 +1187,8 @@ function Planejador({
                   já estão liberadas para você. Passe o mouse numa matéria para
                   ver o que ela destrava (amarelo/laranja) e o que ainda falta
                   para ela (vermelho). Clique para confirmar — ela fica rosa e vai
-                  para a sua lista.
+                  para a sua lista. Clicando numa apagada, você vê o que falta
+                  para ela.
                 </>
               )}
             </IntroAba>
@@ -1648,8 +1684,7 @@ function Planejador({
                       color: "#78716c",
                     }}
                   >
-                    ⏱ requer {grafo.byId[hoverId].reqHoras}h de curso — você tem{" "}
-                    {stats.horasFeitas}h
+                    {textoRodapeHoras(grafo.byId[hoverId], stats.horasFeitas)}
                   </div>
                 )}
             </>

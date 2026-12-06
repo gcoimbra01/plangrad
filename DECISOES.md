@@ -2,6 +2,14 @@
 
 Uma ou duas linhas por decisão, com data. As mais novas ficam no topo. O detalhe técnico fica no PR ou na issue citada.
 
+## 2026-12-06 — Grade: compromissos fixos e preferências de horário (#74)
+
+- **Ideia de um amigo do Gabriel**, que ele também quis ao testar a Grade: bloquear horários (trabalho, estágio) e preferir horários (sem aula cedo, sem aula à noite). Ele temia "muita coisa"; concordamos que o risco é a tela, não a lógica, então tudo fica atrás de botões acima da grade.
+- **Compromisso é regra** (turma que bate fica fora, como conflito); **preferência é gosto** (nunca tira turma, só põe primeiro as combinações que respeitam), senão quem marca "sem aula cedo" podia ficar sem nenhuma combinação.
+- **Ordem:** compromissos (opção A) agora, **antes** do "Sugerir matérias" (para a sugestão já nascer respeitando); preferências (opção C) depois, junto com os filtros nas combinações (#15).
+- O botão fica acima da grade (ideia do Gabriel), na largura toda: do tamanho de uma coluna de dia não cabia no celular. Rascunho: seção 4 de https://claude.ai/artifact/FEmJQ6mLEL8oPEaxs5E5Ln.
+- **Etapa 1 da Grade e a correção do plano publicadas** depois do teste do Gabriel ("testei todas as funcionalidades, muito bom"). Achado no teste: matéria marcada como feita no Histórico ficava na Grade (só saía do plano ao desmarcar); corrigido para sair do plano venha de onde vier.
+
 ## 2026-12-06 — Entrega 3: Grade (conflitos, turmas que não cabem, vagas e "Sugerir matérias")
 
 Rascunho: https://claude.ai/artifact/FEmJQ6mLEL8oPEaxs5E5Ln. Escopo do rascunho: as três ideias de 05/12 + vagas (opção B). Em duas etapas: 1ª conflitos, turmas que não cabem e vagas; 2ª "Sugerir matérias" e trocar de matéria (mesmo motor).

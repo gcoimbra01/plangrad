@@ -28,6 +28,9 @@ export const EVENTOS = {
   OPTATIVAS_ABERTAS: "optativas_abertas", // abriu o painel da faixa "Falta para se formar" (em qual aba)
   OPTATIVA_PLANEJADA: "optativa_planejada", // pôs uma optativa no plano pela gaveta do Planejar (origem: lista | sugerida | busca | outro_curso)
   TRANCADA_EXPLICADA: "trancada_explicada", // tocou numa matéria trancada no Planejar (motivo: horas | materias | ambos)
+  CONFLITOS_MOSTRADOS: "conflitos_mostrados", // Grade: tocou em "Mostrar só os conflitos" (quantos conflitos)
+  OUTRA_TURMA_USADA: "outra_turma_usada", // Grade: usou a turma sugerida para resolver um conflito
+  CONFLITO_RESOLVIDO: "conflito_resolvido", // Grade: o modo "só os conflitos" terminou sem nenhum conflito
 };
 
 // Nomes das abas como aparecem no site (o `mode` interno do App.js é outro)

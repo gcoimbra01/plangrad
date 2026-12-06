@@ -1,0 +1,186 @@
+/* Painel de turmas da matéria escolhida na Grade */
+.painel {
+  background: #ffffff;
+  border-radius: 10px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+}
+
+.titulo {
+  padding: 10px 12px;
+  font-weight: bold;
+  font-size: 0.9rem;
+}
+
+.tabela {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.75rem;
+}
+
+.tabela th {
+  padding: 6px;
+  background: #f8f9fa;
+  text-align: left;
+  color: #555555;
+}
+
+.tabela th.soEsta {
+  font-size: 0.65rem;
+  text-align: center;
+}
+
+.turma td {
+  padding: 5px 6px;
+  border-top: 1px dashed #eeeeee;
+  vertical-align: top;
+}
+
+.naGrade {
+  background: #eff6ff;
+}
+
+.previewAtiva {
+  background: #fef9c3;
+}
+
+/* Não cabe: cinza, mas continua clicável */
+.naoCabe {
+  background: #f3f4f6;
+  color: #6b7280;
+}
+
+/* Desmarcada (ou lotada fora das combinações): só o conteúdo fica apagado; a
+   caixinha e o motivo continuam legíveis */
+.desmarcada .conteudo {
+  opacity: 0.5;
+}
+
+.caixa {
+  text-align: center;
+  width: 28px;
+}
+
+.id {
+  font-weight: bold;
+}
+
+.vagas {
+  white-space: nowrap;
+}
+
+.ok {
+  color: #166534;
+}
+
+.lotada {
+  color: #b91c1c;
+  font-weight: 600;
+}
+
+.semVagas {
+  color: #4b5563;
+}
+
+.conteudo {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.horas {
+  color: #374151;
+  font-weight: 600;
+}
+
+.naoCabe .horas {
+  color: #6b7280;
+}
+
+.professores {
+  color: #6b7280;
+}
+
+.motivoConflito,
+.motivoVaga,
+.motivoCabe {
+  display: block;
+  margin-top: 3px;
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+/* Laranja escuro, sem caixa: o conflito sem chamar mais atenção que a turma */
+.motivoConflito {
+  color: #9a3412;
+}
+
+.motivoVaga,
+.motivoCabe {
+  color: #4b5563;
+}
+
+.divisor td {
+  padding: 6px 8px;
+  font-size: 0.72rem;
+  font-weight: bold;
+  color: #4b5563;
+  background: #f9fafb;
+  border-top: 1px solid #e5e7eb;
+}
+
+.rodape {
+  padding: 8px 12px;
+  border-top: 1px solid #eeeeee;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.nota {
+  font-size: 0.72rem;
+  color: #4b5563;
+}
+
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+}
+
+.limpar,
+.marcarTodas {
+  border: none;
+  background: transparent;
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: bold;
+  cursor: pointer;
+  padding: 4px 0;
+}
+
+.limpar {
+  color: #be185d;
+}
+
+.marcarTodas {
+  color: #2563eb;
+}
+
+.limpar:disabled,
+.marcarTodas:disabled {
+  color: #9ca3af;
+  cursor: default;
+}
+
+@media (max-width: 760px) {
+  .limpar,
+  .marcarTodas {
+    min-height: 44px;
+  }
+
+  .caixa input {
+    width: 20px;
+    height: 20px;
+  }
+}

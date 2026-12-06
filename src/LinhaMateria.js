@@ -8,7 +8,18 @@
 // "Trocar para a INE5421" ("equivalente" é a palavra que o aluno da UFSC usa).
 // A equivalente entra na grade "no lugar da INE5820"; o plano continua com a
 // INE5820 (a vaga do currículo).
+//
+// Conflito de horário (06/12/2026): a linha fica no lugar (a ordem é do aluno),
+// em laranja claro, com "Conflito com EMC5407 (ter 10:10)".
 import s from "./LinhaMateria.module.css";
+
+// Por que a matéria tem turma mas nenhuma conta nas combinações
+const SEM_TURMA_ATIVA = {
+  nenhumaMarcada: "nenhuma turma marcada",
+  lotadas: "todas as turmas estão lotadas",
+  semVagas: "sem vagas oferecidas",
+  semVaga: "nenhuma turma com vaga",
+};
 
 const turmasTxt = (n) => `${n} ${n === 1 ? "turma" : "turmas"}`;
 const NUMERAIS = { 2: "duas", 3: "três", 4: "quatro" };
@@ -87,7 +98,7 @@ export default function LinhaMateria({
   m,
   cor,
   focada,
-  emConflito,
+  conflito,
   arrastando,
   toque,
   podeSubir,
@@ -111,7 +122,7 @@ export default function LinhaMateria({
   // diz por quê.
   const apagada = !(m.incluida && !m.semOferta);
   const ap = (classe) => (apagada ? `${classe} ${s.apagada}` : classe);
-  const classes = [s.linha, focada && s.focada, arrastando && s.arrastando].filter(Boolean).join(" ");
+  const classes = [s.linha, focada && s.focada, conflito && s.emConflito, arrastando && s.arrastando].filter(Boolean).join(" ");
   return (
     <div
       className={classes}
@@ -120,6 +131,7 @@ export default function LinhaMateria({
       onDragOver={onDragOver}
       onDrop={onDrop}
       data-linha-materia={m.codigo}
+      data-conflito={conflito || undefined}
     >
       <div className={s.topo} data-apagada={apagada || undefined}>
         {toque ? (
@@ -150,8 +162,10 @@ export default function LinhaMateria({
         <span className={s.nome}>
           <span className={ap(s.nomeTexto)}>{m.nome}</span>
           {m.semOferta && <em className={s.semTurma}> — sem turmas neste semestre/campus</em>}
-          {emConflito && <strong className={s.conflito}> ⚠ em conflito</strong>}
-          {!m.semOferta && m.gruposTodos.length > 0 && m.grupos.length === 0 && <em className={s.nenhuma}> — nenhuma turma marcada</em>}
+          {conflito && <span className={s.conflito}> · Conflito com {conflito}</span>}
+          {!m.semOferta && m.gruposTodos.length > 0 && m.grupos.length === 0 && (
+            <em className={s.nenhuma}> — {SEM_TURMA_ATIVA[m.motivoSemTurma] || SEM_TURMA_ATIVA.nenhumaMarcada}</em>
+          )}
         </span>
         <span className={ap(s.cred)}>{m.cred > 0 ? `${m.cred} cr` : ""}</span>
         <button

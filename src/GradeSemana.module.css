@@ -1,0 +1,79 @@
+/* Grade da semana. --cor-bg/--cor-fg: a cor da matéria (vem do Grade.js) */
+.rolagem {
+  overflow-x: auto;
+}
+
+.tabela {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 0.75rem;
+}
+
+.canto {
+  padding: 4px;
+  width: 48px;
+  position: sticky;
+  left: 0;
+  background: #ffffff;
+  z-index: 2;
+}
+
+.dia {
+  padding: 6px 4px;
+  color: #444444;
+  border: 1px solid #e5e7eb;
+  background: #f8f9fa;
+  font-weight: 600;
+}
+
+.hora {
+  padding: 3px 6px;
+  color: #666666;
+  text-align: right;
+  white-space: nowrap;
+  font-size: 0.7rem;
+  position: sticky;
+  left: 0;
+  background: #ffffff;
+  z-index: 1;
+}
+
+.celula {
+  border: 1px solid #e5e7eb;
+  padding: 5px 3px;
+  text-align: center;
+  min-width: 68px;
+  height: 22px;
+  background: #ffffff;
+  color: #000000;
+}
+
+.ocupada {
+  background: var(--cor-bg);
+  color: var(--cor-fg);
+  font-weight: bold;
+}
+
+.focada {
+  border: 2px solid var(--cor-fg);
+}
+
+.preview {
+  border: 2px dashed var(--cor-fg);
+}
+
+/* Conflito: laranja (o vermelho ficava parecido com o rosa das sugestões) */
+.conflito {
+  background: #fed7aa;
+  color: #7c2d12;
+  font-weight: bold;
+  border: 2px solid #ea580c;
+  font-size: 0.62rem;
+  line-height: 1.15;
+}
+
+@media (max-width: 760px) {
+  .celula {
+    min-width: 58px;
+  }
+}

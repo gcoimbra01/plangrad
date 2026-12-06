@@ -48,7 +48,8 @@ const espera = (ms) => new Promise((r) => setTimeout(r, ms));
 const MATRUFSC = { data_extracao: "06/07/2026", disciplinas: [
   ["EPS5222", "Pesquisa Operacional I", [
     ["01208A", 72, 30, 10, 0, 20, 0, ["3.1010-2 / SALA1"], ["Prof A"], null, "Normal"],
-    ["01208B", 72, 30, 30, 0, 0, 0, ["5.1330-2 / SALA2"], ["Prof B"], null, "Normal"],
+    // Com vaga: desde 06/12/2026 a turma lotada fica fora das combinações
+    ["01208B", 72, 30, 25, 0, 5, 0, ["5.1330-2 / SALA2"], ["Prof B"], null, "Normal"],
   ]],
 ] };
 

@@ -12,6 +12,9 @@ import { FaltaPorFase, ResumoFalta } from "./OQueFalta";
 import { useIsMobile } from "./useMedia";
 import { EVENTOS, rastreio } from "./rastreio";
 
+// "ficou" ou "ficaram" de fora (desde 06/12/2026 pode ser mais de uma matéria)
+const ficou = (snapshot) => ((snapshot.foraDaGrade || []).length > 1 ? "ficaram" : "ficou");
+
 const DIA_ABREV = { 2: "Seg", 3: "Ter", 4: "Qua", 5: "Qui", 6: "Sex", 7: "Sáb" };
 const DIAS = [2, 3, 4, 5, 6, 7];
 const SLOTS = [
@@ -230,7 +233,7 @@ export default function Relatorio({ cursoKey, cursoNome, db, plan, stats, espCre
     if (snapshot) {
       txt += `\n\nGRADE DE HORÁRIOS (${snapshot.semestre} - ${snapshot.campus}` +
         `${snapshot.totalCombinacoes > 1 ? `, combinação ${snapshot.combinacao}/${snapshot.totalCombinacoes}` : ""}):\n`;
-      if (snapshot.parcial) txt += `ATENÇÃO: sem combinação sem conflitos — ${snapshot.parcial} ficou de fora.\n`;
+      if (snapshot.parcial) txt += `ATENÇÃO: sem combinação sem conflitos — ${snapshot.parcial} ${ficou(snapshot)} de fora.\n`;
       txt += snapshot.materias
         .map(
           (m) =>
@@ -317,7 +320,7 @@ export default function Relatorio({ cursoKey, cursoNome, db, plan, stats, espCre
       }
       if (snapshot.parcial) {
         doc.setFontSize(9).setFont(undefined, "bold").setTextColor(194, 65, 12);
-        doc.text(`Atenção: sem combinação sem conflitos — ${snapshot.parcial} ficou de fora desta grade.`, 19, y + 5);
+        doc.text(`Atenção: sem combinação sem conflitos — ${snapshot.parcial} ${ficou(snapshot)} de fora desta grade.`, 19, y + 5);
         y += 5;
       }
       autoTable(doc, {
@@ -553,7 +556,7 @@ export default function Relatorio({ cursoKey, cursoNome, db, plan, stats, espCre
                     fontSize: "0.85rem",
                   }}
                 >
-                  ⚠ Não há combinação sem conflitos: <strong>{snapshot.parcial}</strong> ficou de fora desta grade.
+                  ⚠ Não há combinação sem conflitos: <strong>{snapshot.parcial}</strong> {ficou(snapshot)} de fora desta grade.
                 </div>
               )}
 

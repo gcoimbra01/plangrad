@@ -1,0 +1,191 @@
+/* Conflitos de horário na Grade: laranja (o vermelho ficava parecido com o rosa
+   das sugestões; decisão do Gabriel, 06/12/2026) */
+.barra {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #fff7ed;
+  border: 1px solid #fdba74;
+  border-radius: 8px;
+  padding: 8px 12px;
+  color: #7c2d12;
+  font-size: 0.88rem;
+  line-height: 1.4;
+}
+
+.barraCompacta {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.barraTexto {
+  flex: 1;
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+
+.icone {
+  flex: none;
+  color: #c2410c;
+  margin-top: 1px;
+}
+
+.mostrar {
+  min-height: 40px;
+  padding: 0 14px;
+  border: none;
+  border-radius: 6px;
+  background: #c2410c;
+  color: #ffffff;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.mostrar:hover {
+  background: #9a3412;
+}
+
+.resolvido {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  background: #f0fdf4;
+  border: 1px solid #86efac;
+  border-radius: 8px;
+  padding: 10px 12px;
+  color: #14532d;
+  font-size: 0.88rem;
+  margin-bottom: 8px;
+}
+
+.modo {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.topoModo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.sair {
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid #1e3a8a;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #1e3a8a;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.contagem {
+  font-size: 0.88rem;
+  color: #374151;
+}
+
+.grupos {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+}
+
+.gruposDois {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* Área tracejada: só existe no modo "só os conflitos" */
+.grupo {
+  border: 2px dashed #fb923c;
+  background: #fff7ed;
+  border-radius: 10px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tituloGrupo {
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #7c2d12;
+}
+
+.linhas {
+  background: #ffffff;
+  border-radius: 10px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  overflow: hidden;
+}
+
+.nota {
+  margin: 0;
+  font-size: 0.78rem;
+  color: #4b5563;
+  line-height: 1.4;
+}
+
+.saida {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 12px;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  border-radius: 8px;
+  padding: 10px 12px;
+  color: #1f2937;
+  font-size: 0.84rem;
+  line-height: 1.4;
+}
+
+.saidaTexto {
+  flex: 1 1 220px;
+}
+
+.usar {
+  min-height: 40px;
+  padding: 0 14px;
+  border: none;
+  border-radius: 6px;
+  background: #1e3a8a;
+  color: #ffffff;
+  font: inherit;
+  font-size: 0.84rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.usar:hover {
+  background: #172554;
+}
+
+@media (max-width: 760px) {
+  .gruposDois {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .mostrar,
+  .sair,
+  .usar {
+    min-height: 44px;
+  }
+
+  .usar {
+    flex: 1 1 100%;
+  }
+}

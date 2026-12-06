@@ -246,11 +246,13 @@ Scripts obsoletos: `gerar_db.js`, `gerar_db_v2.js`, `leitor_pdf.js`, `debug_pdf.
 
 ### Próxima sessão começa por aqui
 
-A **Entrega 2 está fechada** (06/12/2026). A **Entrega 3** (milestone "Entrega 3 · Clareza e Grade") começou pela Grade, com o rascunho https://claude.ai/artifact/FEmJQ6mLEL8oPEaxs5E5Ln e as escolhas do Gabriel em `DECISOES.md` (06/12). Em duas etapas:
+A **Entrega 3** (milestone "Entrega 3 · Clareza e Grade") está andando pela Grade, com o rascunho https://claude.ai/artifact/FEmJQ6mLEL8oPEaxs5E5Ln e as escolhas do Gabriel em `DECISOES.md` (06/12).
 
-1. **Etapa 1 — conflitos, turmas que não cabem e vagas (#64, #66 e a parte de vagas da #29):** branch `grade-conflitos`, esperando o teste do Gabriel no link da Vercel. Depois do merge, conferir em produção.
-2. **Etapa 2 — "Sugerir matérias" na Grade (#65) e "Trocar de matéria" no modo conflitos (resto da #64):** mesmo motor. Primeiro separar a orquestração da sugestão que hoje está no `App.js` (`sugerirMaterias`) numa função pura usada pelo Planejar e pela Grade; na Grade, checar a grade inteira (pares não bastam), usar só turmas com vaga e respeitar as escolhas (opção C para o botão, opção A para as sugeridas tracejadas na grade, empate sai a mais de baixo na lista).
-3. Depois, replanejar o resto da Entrega 3 com ele (cores, jargão, fases concluídas, rolagem, filtros, Relatório, compartilhar, Google Agenda; o resto da #29: aviso de turma lotada fora da Grade).
+1. **No ar em 06/12:** Etapa 1 da Grade (conflitos, turmas que não cabem, vagas; PR #72) e a correção do plano (matéria marcada como feita sai do plano e da Grade; PR #73). Conferidos em produção.
+2. **Agora: compromissos fixos (#74, opção A).** Rascunho na **seção 4** do canvas (botão "+ Compromisso" acima da grade, formulário curto, bloco listrado, "Conflito com Estágio"), **esperando o Gabriel olhar**. Para o motor de `src/conflitos.js`, um compromisso é uma "matéria" fixa com um horário só, que nunca sai: entra em `ativas`, nas combinações, nos conflitos (o grupo diz "mude o horário do Estágio" em vez do ×) e no painel de turmas. Perguntas em aberto no rascunho: vale só para o semestre (proposta) ou para todos; aparece na grade do Relatório (proposta: sim, listrado).
+3. **Depois: Etapa 2 — "Sugerir matérias" na Grade (#65) e "Trocar de matéria" no modo conflitos (resto da #64).** Mesmo motor. Primeiro separar a orquestração da sugestão que hoje está no `App.js` (`sugerirMaterias`) numa função pura usada pelo Planejar e pela Grade; na Grade, checar a grade inteira (pares não bastam), usar só turmas com vaga, respeitar os compromissos e as escolhas (opção C para o botão, opção A para as sugeridas tracejadas na grade, empate sai a mais de baixo na lista).
+4. **Depois: preferências de horário (#74, opção C) junto com os filtros nas combinações (#15).** Só reordenam, nunca tiram turma.
+5. Por fim, replanejar o resto da Entrega 3 com ele (cores, jargão, fases concluídas, rolagem, Relatório, compartilhar, Google Agenda).
 
 **Pendente com o Gabriel:**
 - Confirmar com o coordenador de Produção se as 108h de optativas livres ainda valem (hoje o site mostra com "confirme com a coordenação").
@@ -279,6 +281,7 @@ A **Entrega 2 está fechada** (06/12/2026). A **Entrega 3** (milestone "Entrega 
   - Importar o histórico pelo PDF do CAGR, atalho opcional numa área pontilhada "Opcional" (PR #45). Conferido em produção: o worker do pdf.js sai como `application/javascript`.
   - Botão "Marcar a fase inteira" no Histórico (PR #48).
 - **Entrega 2 (fechada em 06/12, conferida em produção):** carga de optativas certa (PR #53); optativas no Histórico com matérias de outros cursos e cartão "Outros requisitos" (PR #56); "O que falta para se formar" no Relatório e na faixa, cabeçalho novo e topo do Histórico (PR #58); optativas na gaveta aberta pelo quadro do topo (PR #59); nomes inteiros (PR #61), equivalências no Histórico e estágio de caminhos (PR #62) e Grade com a equivalente que tem turma (PR #63), em 05/12; pré-requisito de horas com a explicação da trancada (PR #68), optativas no Planejar (PR #69) e atividades que contam como optativa (PR #70), em 06/12.
+- **Entrega 3 (em andamento):** Grade com conflitos ("Conflito com X (ter 10:10)", modo "só os conflitos", saída por outra turma), turmas que não cabem em cinza no fim, vagas e lotada fora das combinações (PR #72); matéria marcada como feita sai do plano e da Grade (PR #73). Em 06/12.
 - **Fora das entregas:** ícone do site, o "P de grade" (no lugar do emoji 🎓), com ícone da tela inicial no celular.
 - **Antes:** Grade e sugestão consertadas depois da mudança de formato do MatrUFSC (PR #1).
 
@@ -301,7 +304,7 @@ No ar até meados de janeiro de 2027, antes da matrícula de 2027.1:
 
 1. Entrega 1, primeiros minutos: **fechada em 02/12**.
 2. Entrega 2, optativas e "o que falta para formar": **fechada em 06/12** (o teste com colegas ficou para depois).
-3. Entrega 3, clareza e Grade: **próxima**, começando por conflitos, "Sugerir matérias" e turmas que não cabem na Grade (ideias do Gabriel de 05/12); depois cores, jargão, fases concluídas, vagas, filtros, compartilhar, Google Agenda.
+3. Entrega 3, clareza e Grade: **em andamento**. No ar: conflitos, turmas que não cabem e vagas (06/12). Agora: compromissos fixos; depois "Sugerir matérias", preferências de horário com os filtros, cores, jargão, fases concluídas, compartilhar, Google Agenda.
 4. Entrega 4, mais cursos: com o database carregado por curso.
 
 Depois do relançamento: SisACAD, campi, dados próprios de turmas, Vite.

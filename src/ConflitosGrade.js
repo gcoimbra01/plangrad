@@ -23,10 +23,21 @@ const ALERTA = (
 
 const NUMERAL = { 2: "duas", 3: "três", 4: "quatro", 5: "cinco" };
 const plural = (n, um, varios) => (n === 1 ? um : varios);
+const nenhum = () => false;
 
-export function BarraConflitos({ analise, compacta, onMostrar }) {
+// "4 matérias", "1 matéria e o Estágio", "2 matérias e os seus compromissos"
+function quem(membros, ehCompromisso) {
+  const mats = membros.filter((c) => !ehCompromisso(c)).length;
+  const comps = membros.filter((c) => ehCompromisso(c));
+  const partes = [`${mats} ${plural(mats, "matéria", "matérias")}`];
+  if (comps.length === 1) partes.push(`o ${comps[0]}`);
+  else if (comps.length > 1) partes.push("os seus compromissos");
+  return juntarE(partes);
+}
+
+export function BarraConflitos({ analise, compacta, onMostrar, ehCompromisso = nenhum }) {
   const n = analise.total;
-  const materias = new Set(analise.grupos.flatMap((g) => g.membros)).size;
+  const membros = [...new Set(analise.grupos.flatMap((g) => g.membros))];
   return (
     <div className={`${s.barra} ${compacta ? s.barraCompacta : ""}`} role="status" data-barra-conflitos>
       <span className={s.barraTexto}>
@@ -35,7 +46,7 @@ export function BarraConflitos({ analise, compacta, onMostrar }) {
           <strong>
             {n} {plural(n, "conflito", "conflitos")} de horário
           </strong>
-          {compacta ? ` entre ${materias} matérias.` : <>: {juntarE(analise.resumo)}.</>}
+          {compacta ? ` entre ${quem(membros, ehCompromisso)}.` : <>: {juntarE(analise.resumo)}.</>}
         </span>
       </span>
       <button type="button" className={s.mostrar} onClick={onMostrar}>
@@ -58,8 +69,10 @@ export function AvisoResolvido() {
   );
 }
 
-function SaidaDoGrupo({ grupo, saida, onUsarTurma }) {
-  const qtd = NUMERAL[grupo.membros.length] || grupo.membros.length;
+function SaidaDoGrupo({ grupo, saida, onUsarTurma, ehCompromisso }) {
+  const materias = grupo.membros.filter((c) => !ehCompromisso(c));
+  const comps = grupo.membros.filter((c) => ehCompromisso(c));
+  const qtd = NUMERAL[materias.length] || materias.length;
   if (saida && saida.solucao) {
     const { codigo, turma, onde } = saida.solucao;
     return (
@@ -80,16 +93,23 @@ function SaidaDoGrupo({ grupo, saida, onUsarTurma }) {
         Nenhuma outra turma resolve.
         {lot && ` A ${lot.turma} da ${lot.codigo} (${lot.onde}) caberia, mas está ${lot.tipo === "lotada" ? "lotada" : "sem vagas oferecidas"}.`}
       </p>
-      <p className={s.nota}>
-        Para resolver, tire uma das {qtd} pelo ×. Ela continua disponível no Planejar para outro semestre.
-      </p>
+      {comps.length > 0 ? (
+        <p className={s.nota}>
+          Para resolver, tire {materias.length === 1 ? `a ${materias[0]}` : `uma das ${qtd}`} pelo × (ela continua disponível no
+          Planejar para outro semestre) ou mude o compromisso “{comps[0]}”.
+        </p>
+      ) : (
+        <p className={s.nota}>
+          Para resolver, tire uma das {qtd} pelo ×. Ela continua disponível no Planejar para outro semestre.
+        </p>
+      )}
     </>
   );
 }
 
-export function ModoConflitos({ analise, saidas, renderLinha, onSair, onUsarTurma }) {
-  const emConflito = new Set(analise.grupos.flatMap((g) => g.membros)).size;
-  const fora = analise.fora.length;
+export function ModoConflitos({ analise, saidas, renderLinha, onSair, onUsarTurma, ehCompromisso = nenhum }) {
+  const emConflito = [...new Set(analise.grupos.flatMap((g) => g.membros))].filter((c) => !ehCompromisso(c)).length;
+  const fora = analise.fora.filter((c) => !ehCompromisso(c)).length;
   return (
     <div className={s.modo} data-modo-conflitos>
       <div className={s.topoModo}>
@@ -97,7 +117,8 @@ export function ModoConflitos({ analise, saidas, renderLinha, onSair, onUsarTurm
           ← Voltar para a lista toda
         </button>
         <span className={s.contagem}>
-          Mostrando só as <strong>{emConflito} matérias em conflito</strong>.
+          Mostrando só {plural(emConflito, "a ", `as ${emConflito} `)}
+          <strong>{plural(emConflito, "matéria em conflito", "matérias em conflito")}</strong>.
           {fora > 0 && ` ${plural(fora, "A outra continua", `As outras ${fora} continuam`)} na grade.`}
         </span>
       </div>
@@ -107,7 +128,7 @@ export function ModoConflitos({ analise, saidas, renderLinha, onSair, onUsarTurm
             <h3 className={s.tituloGrupo}>Conflito: {g.titulo}</h3>
             {g.tipo === "juntas" && <p className={s.nota}>Duas a duas elas cabem, mas não todas juntas.</p>}
             <div className={s.linhas}>{g.membros.map((c) => renderLinha(c))}</div>
-            <SaidaDoGrupo grupo={g} saida={saidas[i]} onUsarTurma={onUsarTurma} />
+            <SaidaDoGrupo grupo={g} saida={saidas[i]} onUsarTurma={onUsarTurma} ehCompromisso={ehCompromisso} />
           </section>
         ))}
       </div>

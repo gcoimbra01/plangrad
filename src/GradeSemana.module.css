@@ -62,6 +62,18 @@
   border: 2px dashed var(--cor-fg);
 }
 
+/* Compromisso fixo: cinza listrado com o nome */
+.compromisso {
+  background: repeating-linear-gradient(135deg, #e5e7eb 0 6px, #f9fafb 6px 12px);
+  color: #374151;
+  font-weight: bold;
+  border: 1px solid #9ca3af;
+  font-size: 0.68rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 90px;
+}
+
 /* Conflito: laranja (o vermelho ficava parecido com o rosa das sugestões) */
 .conflito {
   background: #fed7aa;

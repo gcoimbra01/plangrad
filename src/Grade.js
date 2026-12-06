@@ -12,6 +12,9 @@
 //   - Painel de turmas (PainelTurmas.js): as que não cabem ficam cinza e no
 //     fim; lotada e sem vagas oferecidas ficam fora das combinações até o aluno
 //     marcar mesmo assim (`turmasForcadas`)
+//   - Compromissos fixos (06/12/2026, src/compromissos.js): entram nas
+//     combinações como uma "matéria" fixa que nunca sai; ficam nas preferências
+//     do semestre (`compromissos`) e vão para a grade do Relatório
 //   - "Limpar seleção" global e "limpar turmas" por matéria
 //   - Combinações sem conflito com paginador editável; escolhas persistidas
 import React, { useState, useMemo, useEffect, useRef } from "react";
@@ -35,6 +38,8 @@ import {
 import GradeSemana from "./GradeSemana";
 import PainelTurmas from "./PainelTurmas";
 import { BarraConflitos, ModoConflitos, AvisoResolvido } from "./ConflitosGrade";
+import { nomesDosCompromissos, compromissoComoMateria, textoCompromisso, novoId } from "./compromissos";
+import { BarraCompromissos, FormCompromisso, LinhaCompromisso } from "./CompromissosGrade";
 
 // Onboarding local (mesmo padrão do App.js, replicado inline para evitar import
 // circular): faixa de introdução e botão "próximo passo".
@@ -109,7 +114,8 @@ const PALETA = [
 // trocas (05/12/2026): { matéria do plano sem turma: [equivalentes usadas no lugar dela] }
 // turmasForcadas (06/12/2026): turmas lotadas ou sem vagas oferecidas que o
 // aluno marcou mesmo assim (sem isso, elas ficam fora das combinações)
-const PREFS_VAZIAS = { extras: [], excluidas: [], turmasDesmarcadas: [], turmasForcadas: [], ordem: [], trocas: {} };
+// compromissos (06/12/2026): [{ id, nome, dias, inicio, fim, diaTodo }] — valem só para este semestre
+const PREFS_VAZIAS = { extras: [], excluidas: [], turmasDesmarcadas: [], turmasForcadas: [], ordem: [], trocas: {}, compromissos: [] };
 
 // "3.1010-2 / EF1-EFI203" -> { dia: 3, slots: ["1010","1100"], sala: "EF1-EFI203" }
 function parseHorario(str) {
@@ -138,6 +144,7 @@ export default function GradeHoraria({ plan, db, curriculo, cursoKey, onRemoverD
   const [hover, setHover] = useState(null); // { codigo, grupo } da turma sob o mouse (pré-visualização)
   const [soConflitos, setSoConflitos] = useState(false); // modo "Mostrar só os conflitos"
   const [resolvido, setResolvido] = useState(false); // aviso "✓ Conflito resolvido"
+  const [formComp, setFormComp] = useState(null); // null | { id? } — formulário do compromisso aberto
 
   const isMobile = useIsMobile();
   // No touch não existe hover nem drag HTML5: a pré-visualização vira toque na
@@ -321,10 +328,23 @@ export default function GradeHoraria({ plan, db, curriculo, cursoKey, onRemoverD
     }
   }, [materias, selecionada]);
 
-  const ativas = useMemo(
+  // Compromissos fixos: "matérias" com um horário só, que vêm primeiro e nunca saem
+  const compromissos = useMemo(() => prefs.compromissos || [], [prefs.compromissos]);
+  const nomesComp = useMemo(() => nomesDosCompromissos(compromissos), [compromissos]);
+  const textosComp = useMemo(() => Object.fromEntries(compromissos.map((c) => [c.id, textoCompromisso(c)])), [compromissos]);
+  const compMaterias = useMemo(() => compromissos.map((c) => compromissoComoMateria(c, nomesComp[c.id])), [compromissos, nomesComp]);
+  const codigosComp = useMemo(() => new Set(compMaterias.map((m) => m.codigo)), [compMaterias]);
+  const ehComp = (codigo) => codigosComp.has(codigo);
+
+  const ativasMaterias = useMemo(
     () => materias.filter((m) => m.incluida && !m.semOferta && m.grupos.length > 0),
     [materias]
   );
+  const ativas = useMemo(() => [...compMaterias, ...ativasMaterias], [compMaterias, ativasMaterias]);
+  // Ordem para os textos (matéria antes do compromisso) e para quem fica de fora
+  // no Relatório (o compromisso nunca sai: vem primeiro)
+  const ordemTextos = useMemo(() => [...codigosOrdenados, ...compMaterias.map((m) => m.codigo)], [codigosOrdenados, compMaterias]);
+  const ordemParcial = useMemo(() => [...compMaterias.map((m) => m.codigo), ...codigosOrdenados], [codigosOrdenados, compMaterias]);
 
   const combinacoes = useMemo(() => (ativas.length === 0 ? [] : gerarCombinacoes(ativas)), [ativas]);
 
@@ -332,16 +352,24 @@ export default function GradeHoraria({ plan, db, curriculo, cursoKey, onRemoverD
 
   // Sem combinação com todas: quem bate com quem (src/conflitos.js)
   const analise = useMemo(
-    () => (combinacoes.length > 0 || ativas.length < 2 ? null : analisarConflitos(ativas, codigosOrdenados)),
-    [combinacoes, ativas, codigosOrdenados]
+    () => (combinacoes.length > 0 || ativas.length < 2 ? null : analisarConflitos(ativas, ordemTextos)),
+    [combinacoes, ativas, ordemTextos]
   );
-  const materiasPorCodigo = useMemo(() => Object.fromEntries(materias.map((m) => [m.codigo, m])), [materias]);
+  const materiasPorCodigo = useMemo(
+    () => Object.fromEntries([...compMaterias, ...materias].map((m) => [m.codigo, m])),
+    [materias, compMaterias]
+  );
   const saidas = useMemo(
-    () => (analise ? analise.grupos.map((g) => outraTurmaResolve(g, materiasPorCodigo, analise.fora, prefs, codigosOrdenados)) : []),
-    [analise, materiasPorCodigo, prefs.turmasDesmarcadas, prefs.turmasForcadas, codigosOrdenados]
+    () => (analise ? analise.grupos.map((g) => outraTurmaResolve(g, materiasPorCodigo, analise.fora, prefs, ordemTextos)) : []),
+    [analise, materiasPorCodigo, prefs.turmasDesmarcadas, prefs.turmasForcadas, ordemTextos]
   );
   // Para o Relatório: encaixa na ordem da lista; a mais de baixo fica de fora
-  const parcial = useMemo(() => (analise ? combinacaoParcial(ativas, codigosOrdenados) : null), [analise, ativas, codigosOrdenados]);
+  // (os compromissos vêm antes de todas e nunca saem)
+  const parcial = useMemo(() => {
+    if (!analise) return null;
+    const p = combinacaoParcial(ativas, ordemParcial);
+    return { ...p, fora: p.fora.filter((c) => !codigosComp.has(c)) };
+  }, [analise, ativas, ordemParcial, codigosComp]);
 
   // Modo "só os conflitos": sai sozinho quando o último conflito acaba
   useEffect(() => {
@@ -371,8 +399,9 @@ export default function GradeHoraria({ plan, db, curriculo, cursoKey, onRemoverD
   useEffect(() => {
     if (!dados || !semestre) return;
     const key = `ufsc_${cursoKey}_grade_snapshot`;
-    if (combRelatorio.length === 0) {
-      if (ativas.length === 0) localStorage.removeItem(key);
+    const combMaterias = combRelatorio.filter(({ codigo }) => !codigosComp.has(codigo));
+    if (combMaterias.length === 0) {
+      if (ativasMaterias.length === 0) localStorage.removeItem(key);
       return;
     }
     const info = {};
@@ -387,7 +416,13 @@ export default function GradeHoraria({ plan, db, curriculo, cursoKey, onRemoverD
         // Sem combinação completa: a melhor parcial (na ordem da lista) e quem ficou de fora
         parcial: parcial && parcial.fora.length > 0 ? juntarE(parcial.fora) : null,
         foraDaGrade: parcial ? parcial.fora : [],
-        materias: combRelatorio.map(({ codigo, grupo }) => ({
+        // Compromissos fixos do semestre: só para a grade do Relatório (listrados)
+        compromissos: compMaterias.map((m) => ({
+          nome: m.codigo,
+          texto: m.texto,
+          horarios: m.grupos[0].horarios.map((h) => ({ dia: h.dia, slots: h.slots })),
+        })),
+        materias: combMaterias.map(({ codigo, grupo }) => ({
           codigo,
           // Equivalente usada no lugar da matéria do plano (o Relatório diz em qual se matricular)
           noLugarDe: noLugarDe[codigo] || null,
@@ -402,7 +437,7 @@ export default function GradeHoraria({ plan, db, curriculo, cursoKey, onRemoverD
         })),
       })
     );
-  }, [combRelatorio, ativas.length, dados, semestre, campus, cursoKey, idxSeguro, combinacoes.length, parcial, materias, noLugarDe]);
+  }, [combRelatorio, ativasMaterias.length, dados, semestre, campus, cursoKey, idxSeguro, combinacoes.length, parcial, materias, noLugarDe, compMaterias, codigosComp]);
 
   // Evento do funil (#25): grade calculada com turmas reais. Sai quando o
   // resultado para de mudar (a pessoa pode estar adicionando matérias). Conta
@@ -411,10 +446,11 @@ export default function GradeHoraria({ plan, db, curriculo, cursoKey, onRemoverD
   const resumoGrade =
     dados && semestre && materias.length > 0
       ? JSON.stringify({
-          materias: ativas.length,
+          materias: ativasMaterias.length,
+          compromissos: compromissos.length,
           sem_oferta: materias.filter((m) => m.semOferta).length,
           equivalentes: Object.keys(noLugarDe).length, // usadas no lugar de matéria sem turma
-          com_conflito: ativas.length > 0 && combinacoes.length === 0,
+          com_conflito: ativasMaterias.length > 0 && combinacoes.length === 0,
           conflitos: analise ? analise.total : 0,
           combinacoes: combinacoes.length, // limitado a 5000 pelo gerarCombinacoes
           semestre,
@@ -433,11 +469,16 @@ export default function GradeHoraria({ plan, db, curriculo, cursoKey, onRemoverD
     const naTela = soConflitos && analise ? analise.atribuicao : comb;
     for (const { codigo, grupo } of naTela) {
       if (hover && codigo === hover.codigo) continue; // a turma sob o mouse substitui a da combinação
+      const comp = codigosComp.has(codigo);
       for (const h of grupo.horarios) {
         for (const sl of h.slots) {
           const k = `${h.dia}-${sl}`;
-          if (cel[k] && cel[k].codigo !== codigo) cel[k] = { ...cel[k], conflito: cel[k].conflito || codigo };
-          else cel[k] = { codigo, sala: h.sala };
+          const atual = cel[k];
+          if (atual && atual.codigo !== codigo) {
+            // Choque: a matéria vem antes do compromisso ("EPS5229 × Estágio")
+            if (atual.compromisso && !comp) cel[k] = { codigo, sala: h.sala, conflito: atual.codigo };
+            else cel[k] = { ...atual, conflito: atual.conflito || codigo };
+          } else cel[k] = { codigo, sala: h.sala, compromisso: comp || undefined };
         }
       }
     }
@@ -445,13 +486,14 @@ export default function GradeHoraria({ plan, db, curriculo, cursoKey, onRemoverD
       for (const h of hover.grupo.horarios) {
         for (const sl of h.slots) {
           const k = `${h.dia}-${sl}`;
-          if (cel[k]) cel[k] = { ...cel[k], conflito: hover.codigo };
+          if (cel[k] && cel[k].compromisso) cel[k] = { codigo: hover.codigo, sala: h.sala, conflito: cel[k].codigo };
+          else if (cel[k]) cel[k] = { ...cel[k], conflito: hover.codigo };
           else cel[k] = { codigo: hover.codigo, sala: h.sala, preview: true };
         }
       }
     }
     return cel;
-  }, [comb, analise, soConflitos, hover]);
+  }, [comb, analise, soConflitos, hover, codigosComp]);
 
   const materiaFoco = materias.find((m) => m.codigo === selecionada) || null;
   const situacoesFoco = useMemo(
@@ -595,6 +637,24 @@ export default function GradeHoraria({ plan, db, curriculo, cursoKey, onRemoverD
     setSelecionada(codigo);
     setCombIdx(0);
     rastreio.registrar(EVENTOS.OUTRA_TURMA_USADA);
+  };
+
+  // Compromissos fixos: criar, editar, remover (valem só para este semestre)
+  const salvarCompromisso = (dadosComp) => {
+    const lista = prefs.compromissos || [];
+    if (formComp && formComp.id) {
+      mudarPrefs({ compromissos: lista.map((c) => (c.id === formComp.id ? { ...c, ...dadosComp } : c)) });
+    } else {
+      mudarPrefs({ compromissos: [...lista, { ...dadosComp, id: novoId(lista) }] });
+      rastreio.registrar(EVENTOS.COMPROMISSO_CRIADO, { compromissos: lista.length + 1 });
+    }
+    setFormComp(null);
+    setCombIdx(0);
+  };
+  const removerCompromisso = () => {
+    mudarPrefs({ compromissos: (prefs.compromissos || []).filter((c) => c.id !== formComp.id) });
+    setFormComp(null);
+    setCombIdx(0);
   };
 
   const mostrarConflitos = () => {
@@ -793,7 +853,7 @@ export default function GradeHoraria({ plan, db, curriculo, cursoKey, onRemoverD
                 }}>
                 ✕ Limpar seleção de TODAS as turmas
               </button>
-              {analise && !soConflitos && <BarraConflitos analise={analise} compacta={isMobile} onMostrar={mostrarConflitos} />}
+              {analise && !soConflitos && <BarraConflitos analise={analise} compacta={isMobile} ehCompromisso={ehComp} onMostrar={mostrarConflitos} />}
             </div>
           )}
 
@@ -803,7 +863,14 @@ export default function GradeHoraria({ plan, db, curriculo, cursoKey, onRemoverD
             <ModoConflitos
               analise={analise}
               saidas={saidas}
-              renderLinha={(c) => materiasPorCodigo[c] && linhaDe(materiasPorCodigo[c])}
+              ehCompromisso={ehComp}
+              renderLinha={(c) => {
+                if (ehComp(c)) {
+                  const m = compMaterias.find((x) => x.codigo === c);
+                  return <LinhaCompromisso key={c} nome={c} texto={m.texto} onEditar={() => setFormComp({ id: m.id })} />;
+                }
+                return materiasPorCodigo[c] && linhaDe(materiasPorCodigo[c]);
+              }}
               onSair={() => setSoConflitos(false)}
               onUsarTurma={usarTurma}
             />
@@ -821,11 +888,24 @@ export default function GradeHoraria({ plan, db, curriculo, cursoKey, onRemoverD
             </div>
           )}
 
-          {materias.some((m) => m.incluida && !m.semOferta) && (
+          {(materias.some((m) => m.incluida && !m.semOferta) || compromissos.length > 0) && (
             <div style={{ display: "flex", gap: "12px", alignItems: "flex-start", flexWrap: "wrap" }}>
               {/* Grade semanal */}
               <div style={{ ...cardStyle, flex: "2 1 500px", minWidth: 0 }}>
+                <BarraCompromissos
+                  compromissos={compromissos}
+                  nomes={nomesComp}
+                  textos={textosComp}
+                  compacta={isMobile}
+                  onNovo={() => setFormComp({})}
+                  onEditar={(id) => setFormComp({ id })}
+                />
                 <GradeSemana celulas={gradeCelulas} corDe={corDe} selecionada={selecionada} isMobile={isMobile} />
+                {compromissos.length > 0 && (
+                  <p style={{ textAlign: "center", margin: "10px 0 0", fontSize: "0.75rem", color: "#4b5563" }}>
+                    Listrado = seu compromisso. Nenhuma turma entra nesse horário.
+                  </p>
+                )}
                 {analise && (
                   <p style={{ textAlign: "center", margin: "10px 0 0", fontSize: "0.75rem", color: "#4b5563" }}>
                     Ainda não há combinação sem conflito: os choques aparecem em laranja.
@@ -880,6 +960,17 @@ export default function GradeHoraria({ plan, db, curriculo, cursoKey, onRemoverD
                 )}
               </div>
             </div>
+          )}
+
+          {formComp && (
+            <FormCompromisso
+              inicial={formComp.id ? compromissos.find((c) => c.id === formComp.id) : null}
+              nomeAtual={formComp.id ? nomesComp[formComp.id] : ""}
+              compacta={isMobile}
+              onSalvar={salvarCompromisso}
+              onRemover={removerCompromisso}
+              onFechar={() => setFormComp(null)}
+            />
           )}
 
           {/* Próximo passo: Relatório (só quando há matérias na mesa) */}

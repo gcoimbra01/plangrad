@@ -181,9 +181,14 @@ export default function Relatorio({ cursoKey, cursoNome, db, plan, stats, espCre
     return cores;
   }, [snapshot]);
 
-  // célula "dia-slot" -> { codigo, sala } para a mini-grade semanal
+  // célula "dia-slot" -> { codigo, sala, compromisso? } para a mini-grade semanal.
+  // Os compromissos fixos do semestre (06/12/2026) entram primeiro e listrados;
+  // a matéria ganha da célula se as duas caírem no mesmo horário.
   const celulas = useMemo(() => {
     const cel = {};
+    ((snapshot && snapshot.compromissos) || []).forEach((c) =>
+      c.horarios.forEach((h) => h.slots.forEach((s) => (cel[`${h.dia}-${s}`] = { codigo: c.nome, compromisso: true })))
+    );
     ((snapshot && snapshot.materias) || []).forEach((m) =>
       m.horarios.forEach((h) => h.slots.forEach((s) => (cel[`${h.dia}-${s}`] = { codigo: m.codigo, sala: h.sala })))
     );
@@ -234,6 +239,8 @@ export default function Relatorio({ cursoKey, cursoNome, db, plan, stats, espCre
       txt += `\n\nGRADE DE HORÁRIOS (${snapshot.semestre} - ${snapshot.campus}` +
         `${snapshot.totalCombinacoes > 1 ? `, combinação ${snapshot.combinacao}/${snapshot.totalCombinacoes}` : ""}):\n`;
       if (snapshot.parcial) txt += `ATENÇÃO: sem combinação sem conflitos — ${snapshot.parcial} ${ficou(snapshot)} de fora.\n`;
+      if ((snapshot.compromissos || []).length > 0)
+        txt += `Compromissos: ${snapshot.compromissos.map((c) => `${c.nome} (${c.texto})`).join("; ")}\n`;
       txt += snapshot.materias
         .map(
           (m) =>
@@ -353,7 +360,15 @@ export default function Relatorio({ cursoKey, cursoNome, db, plan, stats, espCre
           columnStyles: { 0: { fontStyle: "bold", fillColor: [243, 244, 246] } },
           didParseCell: (data) => {
             if (data.section !== "body" || data.column.index === 0 || !data.cell.raw) return;
-            const cor = corDe[String(data.cell.raw).split("\n")[0]];
+            const nome = String(data.cell.raw).split("\n")[0];
+            const cel = celulas[`${diasGrade[data.column.index - 1]}-${slotsGrade[data.row.index]}`];
+            if (cel && cel.compromisso) {
+              data.cell.styles.fillColor = [229, 231, 235];
+              data.cell.styles.textColor = [55, 65, 81];
+              data.cell.styles.fontStyle = "italic";
+              return;
+            }
+            const cor = corDe[nome];
             if (cor) {
               data.cell.styles.fillColor = hexRgb(cor.bg);
               data.cell.styles.textColor = hexRgb(cor.fg);
@@ -628,16 +643,18 @@ export default function Relatorio({ cursoKey, cursoNome, db, plan, stats, espCre
                           </td>
                           {diasGrade.map((d) => {
                             const c = celulas[`${d}-${s}`];
-                            const cor = c ? corDe[c.codigo] : null;
+                            const cor = c && !c.compromisso ? corDe[c.codigo] : null;
+                            const listra = "repeating-linear-gradient(135deg, #e5e7eb 0 6px, #f9fafb 6px 12px)";
                             return (
                               <td
                                 key={d}
+                                data-compromisso={c && c.compromisso ? c.codigo : undefined}
                                 style={{
                                   border: "1px solid #e5e7eb",
                                   padding: "3px 2px",
                                   minWidth: "52px",
-                                  background: cor ? cor.bg : "white",
-                                  color: cor ? cor.fg : undefined,
+                                  background: c && c.compromisso ? listra : cor ? cor.bg : "white",
+                                  color: c && c.compromisso ? "#374151" : cor ? cor.fg : undefined,
                                   fontWeight: c ? "bold" : undefined,
                                 }}
                               >

@@ -31,6 +31,7 @@ export const EVENTOS = {
   CONFLITOS_MOSTRADOS: "conflitos_mostrados", // Grade: tocou em "Mostrar só os conflitos" (quantos conflitos)
   OUTRA_TURMA_USADA: "outra_turma_usada", // Grade: usou a turma sugerida para resolver um conflito
   CONFLITO_RESOLVIDO: "conflito_resolvido", // Grade: o modo "só os conflitos" terminou sem nenhum conflito
+  COMPROMISSO_CRIADO: "compromisso_criado", // Grade: criou um compromisso fixo (quantos tem agora)
 };
 
 // Nomes das abas como aparecem no site (o `mode` interno do App.js é outro)

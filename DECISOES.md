@@ -2,6 +2,11 @@
 
 Uma ou duas linhas por decisão, com data. As mais novas ficam no topo. O detalhe técnico fica no PR ou na issue citada.
 
+## 2026-12-06 — Compromissos: respostas do Gabriel ao rascunho
+
+- O compromisso **vale só para o semestre** em que foi criado e **aparece na grade do Relatório**. Gostou da aparência dos compromissos e das preferências.
+- **Preferência personalizada:** ideia do Gabriel, aceita. Uma linha "+ Outro horário que prefiro evitar" dentro de "Preferências de horário", que abre um formulário igual ao do compromisso, mas com o título "Horário que prefiro evitar" e contorno tracejado leve na grade (e não listrado), para não confundir regra com gosto. Entra com as preferências, depois do "Sugerir matérias".
+
 ## 2026-12-06 — Grade: compromissos fixos e preferências de horário (#74)
 
 - **Ideia de um amigo do Gabriel**, que ele também quis ao testar a Grade: bloquear horários (trabalho, estágio) e preferir horários (sem aula cedo, sem aula à noite). Ele temia "muita coisa"; concordamos que o risco é a tela, não a lógica, então tudo fica atrás de botões acima da grade.

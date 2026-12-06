@@ -42,7 +42,7 @@ App React (Create React App) que lê os currículos oficiais do CAGR (PDF), deix
 - **Dados pessoais:** o repositório é público. **Nunca** colocar histórico, notas ou dados reais de aluno em código, testes, issues ou PRs: testes só com dados inventados. Documento pessoal enviado pelo Gabriel serve só para entender o formato e não é guardado.
 - **Decisões:** uma ou duas linhas com data no `DECISOES.md`.
 - **Mensagens para o Gabriel:** em português simples, dizendo o que mudou e o que testar, **sem depender de números de issue/PR** (eles o confundem). Ele aprova o merge com uma frase ("pode fazer o merge"). Ele usa ditado por voz: "dar margem" = "dar merge".
-- **Rascunhos visuais:** canvas de Design no claude.ai do Gabriel (privados). Página inicial: https://claude.ai/artifact/7RhNsEiT97L9xKApJyMLaV · importação: https://claude.ai/artifact/BBCbvZ24CEUeXMUBuGumTz · ícone: https://claude.ai/artifact/V9jRHTj8FDse3eVKBvWQWv · optativas e "o que falta": https://claude.ai/artifact/7k3SV4HEf5zBCfF5nnkGXG · equivalências, estágio e Grade: https://claude.ai/artifact/7t6tonRLCjnxQTHsC7sJdS. Exemplos sempre inventados, nunca parecidos com o histórico dele.
+- **Rascunhos visuais:** canvas de Design no claude.ai do Gabriel (privados). Página inicial: https://claude.ai/artifact/7RhNsEiT97L9xKApJyMLaV · importação: https://claude.ai/artifact/BBCbvZ24CEUeXMUBuGumTz · ícone: https://claude.ai/artifact/V9jRHTj8FDse3eVKBvWQWv · optativas e "o que falta": https://claude.ai/artifact/7k3SV4HEf5zBCfF5nnkGXG · equivalências, estágio e Grade: https://claude.ai/artifact/7t6tonRLCjnxQTHsC7sJdS · horas de pré-requisito e optativas no Planejar: https://claude.ai/artifact/P7AniE7vgUKvt9XBWvoHuH. Exemplos sempre inventados, nunca parecidos com o histórico dele.
 - **Ajuste pequeno de tela já aprovada** (texto, tamanho, destaque) pode ir direto para o link de teste, que serve de rascunho.
 - **Estilo (CSS):** migração **gradual** para CSS Modules (`Componente.module.css`). Componente novo ou mexido migra **inteiro**: estilo inline sempre ganha do CSS, e misturar os dois no mesmo elemento gera conflito. O resto continua inline até ser mexido. Testado em 02/12: funciona no CRA, no esbuild do preview e no Vite.
 - **Repositórios:** hoje se trabalha no público (`plangrad`). O privado (`plangrad-dev`) está parado em 14/07 e fica guardado. Com o site em uso pleno (2027.1), a ideia é copiar a `main` para o privado, ligar a Vercel ao privado e deixar o público como vitrine, atualizado a cada lançamento.
@@ -226,25 +226,29 @@ Scripts obsoletos: `gerar_db.js`, `gerar_db_v2.js`, `leitor_pdf.js`, `debug_pdf.
   - `ufsc_<curso>_grade_snapshot`, `_dica_hist` e `_planejar_sem_hist`.
 - **Matérias inalcançáveis (fiéis aos PDFs, não é bug, conferidas pelo `teste_database.js`):** EMC5520 (mec_antigo), ENS5182 (sanitária), ECV5229/ECV5260/ECV5308/EPS7067 (prod_civil; as duas primeiras desde que o CAGR tirou uma equivalência em dez/2026), EMC5321 (prod_mecânica), DAS5306 (eletrônica), EGC5017/EGC5038/INE5628/INE5640 (sin_2027).
 
-## Estado atual (05/12/2026, Entrega 2 em andamento)
+## Estado atual (06/12/2026, Entrega 2 quase fechada)
 
 ### Próxima sessão começa por aqui
 
-**Entrega 2 em andamento** (decisões no `DECISOES.md`, plano na issue #31, rascunho em https://claude.ai/artifact/7k3SV4HEf5zBCfF5nnkGXG):
+**Entrega 2:** tudo feito. As três últimas melhorias estão em teste (decisões no `DECISOES.md`, 06/12; rascunho https://claude.ai/artifact/P7AniE7vgUKvt9XBWvoHuH):
+
+1. **Esperando o "pode fazer o merge" do Gabriel**, três branches empilhadas (cada uma com link de teste; a última tem as três). Merge **nesta ordem**, mudando a base da seguinte para a `main` depois de cada merge (ver a lição do merge abaixo):
+   - `horas-prerequisito`: selo "Faltam Nh de curso" com barrinha; tocar/clicar na trancada explica (folha no celular, janelinha no PC); trancada sem transparência; optativas de outros cursos somando nas horas (fecha a #6).
+   - `optativas-planejar`: a lista antiga "Optativas Extras" sai; quadro no topo do Planejar + gaveta com "Pôr no plano", "Dá para cursar em 2027.1" e a lista toda com as trancadas acinzentadas e o motivo.
+   - `atividades-optativa`: atividades complementares que contam como optativa (Civil, Mecânica 2025.1, Elétrica, Automação); fecha a #10.
+2. Depois do merge: conferir em produção e fechar o milestone da Entrega 2.
+3. **Revisão 2** (plano): testar com 2 ou 3 colegas de cursos diferentes e replanejar a Entrega 3. O Gabriel quer começar a Entrega 3 pela **Grade: conflitos, "Sugerir matérias" e turmas que não cabem (#64, #65, #66)**, com o rascunho primeiro (poucas pranchetas: celular e PC). #64 e #65 dividem o motor de sugestão: fazer juntas.
+4. **Pendente com o Gabriel:** confirmar com o coordenador de Produção se as 108h de optativas livres ainda valem (hoje o site mostra com "confirme com a coordenação").
+5. Não feito, anotado: o limite de 72h do Bloco Especial (Mecânica 2025.1) e as 288h em 4 das 6 áreas (Elétrica).
+
+**Lição do merge de 05/12:** branches empilhadas + merge "squash" + `database.js` gerado = conflito ao mudar a base da seguinte para a `main`. Resolve com `git rebase --onto origin/main <último commit da anterior> <branch>` e push com `--force-with-lease` (o conteúdo não muda: conferir com `git diff` zero contra o que foi testado). Esperar o check da Vercel antes de cada merge. Em 06/12, só a terceira branch regenera o `database.js`.
+
+### Feito antes nesta entrega
 
 1. ✅ Carga de optativas certa (Materiais, Produções de 2007.1, Automação) e regras dos 20 currículos (`docs/regras_integralizacao.md`).
-2. ✅ Optativas no Histórico + "Outros requisitos" (no ar desde 04/12), desde a tarde de 04/12 numa gaveta enxuta aberta pelo quadro "Optativas" no topo do Histórico (opção C; a A foi testada e recusada).
-3. ✅ "O que falta para se formar": seção no Relatório, no PDF e no .txt + faixa discreta em todas as abas; cabeçalho com o ícone e abas maiores; topo do Histórico sem o aviso verde da importação (no ar desde 04/12).
-4. ✅ Equivalências, estágio de caminhos e Grade com a equivalente (no ar desde 05/12, conferido em produção). Rascunho: https://claude.ai/artifact/7t6tonRLCjnxQTHsC7sJdS. Decisões no `DECISOES.md` (04/12 noite e 05/12).
-   - Nomes de matéria inteiros (6, leitor do PDF).
-   - Gêmeas com "Equivalente (X)"; cumprida pela equivalente em negrito, com código e nome em cinza claro; pré-requisito nos dois sentidos; estágio "1 longo ou 2 curtos" em Elétrica e Eletrônica; contas por vaga (fechou a #36).
-   - Na Grade, "A X é equivalente. Gostaria de trocar para ela? [Trocar para a X]" quando a matéria não tem turma e a equivalente tem; sugestão do Planejar pela equivalente; linha da Grade em duas linhas no celular.
-   - **Lição do merge de 05/12:** branches empilhadas + merge "squash" + `database.js` gerado = conflito ao mudar a base da seguinte para a `main`. Resolve com `git rebase --onto origin/main <último commit da anterior> <branch>` e push com `--force-with-lease` (o conteúdo não muda: conferir com `git diff` zero contra o que foi testado). Esperar o check da Vercel antes de cada merge.
-5. **Próxima conversa:** perguntar ao Gabriel o que vem primeiro:
-   - **Grade: conflitos, "Sugerir matérias" e turmas que não cabem (#64, #65, #66)**, ideias dele do teste de 05/12, com a análise combinada nas próprias issues. Começa pelo rascunho (poucas pranchetas: celular e PC). #64 e #65 dividem o motor de sugestão: fazer juntas. São da Entrega 3.
-   - ou o resto da Entrega 2: pré-requisito de horas visível no celular (#6) e optativas no Planejar (lista antiga).
-6. **Pendente com o Gabriel:** confirmar com o coordenador de Produção se as 108h de optativas livres ainda valem (hoje o site mostra com "confirme com a coordenação").
-7. Ainda não tratado: atividades que contam como optativa até um limite (Civil, Elétrica, Automação, monitoria na Mecânica 2025.1) e as optativas no Planejar (lista antiga).
+2. ✅ Optativas no Histórico + "Outros requisitos", numa gaveta enxuta aberta pelo quadro "Optativas" no topo do Histórico (opção C; a A foi testada e recusada).
+3. ✅ "O que falta para se formar": seção no Relatório, no PDF e no .txt + faixa discreta em todas as abas; cabeçalho com o ícone e abas maiores.
+4. ✅ Equivalências, estágio de caminhos e Grade com a equivalente (no ar desde 05/12, conferido em produção). Rascunho: https://claude.ai/artifact/7t6tonRLCjnxQTHsC7sJdS.
 
 ### O que está no ar
 
@@ -278,7 +282,7 @@ Scripts obsoletos: `gerar_db.js`, `gerar_db_v2.js`, `leitor_pdf.js`, `debug_pdf.
 No ar até meados de janeiro de 2027, antes da matrícula de 2027.1:
 
 1. Entrega 1, primeiros minutos: **fechada em 02/12**.
-2. Entrega 2, optativas e "o que falta para formar": **em andamento** (optativas no Histórico e "o que falta" no ar em 04/12; equivalências, estágio de caminhos e Grade com a equivalente no ar em 05/12; faltam o pré-requisito de horas no celular e as optativas no Planejar).
+2. Entrega 2, optativas e "o que falta para formar": **feita** (optativas no Histórico e "o que falta" no ar em 04/12; equivalências, estágio de caminhos e Grade com a equivalente no ar em 05/12; horas de pré-requisito, optativas no Planejar e atividades que contam como optativa em teste em 06/12). Falta a Revisão 2.
 3. Entrega 3, clareza e Grade: cores, jargão, fases concluídas, vagas, filtros, compartilhar, Google Agenda; conflitos, "Sugerir matérias" e turmas que não cabem na Grade (ideias do Gabriel de 05/12).
 4. Entrega 4, mais cursos: com o database carregado por curso.
 

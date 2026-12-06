@@ -2,6 +2,16 @@
 
 Uma ou duas linhas por decisão, com data. As mais novas ficam no topo. O detalhe técnico fica no PR ou na issue citada.
 
+## 2026-12-06 — Fim da Entrega 2: horas, optativas no Planejar e atividades
+
+Rascunho: https://claude.ai/artifact/P7AniE7vgUKvt9XBWvoHuH.
+
+- **Pré-requisito de horas: mistura do Gabriel das opções do rascunho.** Selo com barrinha (C), mas o texto diz só quanto falta ("Faltam 146h de curso"), e tocar/clicar na trancada explica (B): folha no celular, janelinha ao lado do cartão no PC. A explicação vale para qualquer trancada: horas (pede, tem, falta e "com o seu plano libera no semestre seguinte") e/ou "Falta fazer antes" (o caminho de pré-requisitos com menos matérias faltando, marcando as que já estão no plano).
+- **O selo some do Histórico** (lá o aluno só marca o que fez) e o cartão trancado do Planejar deixa de ficar 40% transparente: texto cinza, para o selo dar para ler.
+- **Erro achado em 06/12:** as optativas de outros cursos não somavam nas horas de curso. Agora somam, até o limite que conta como optativa.
+- **Optativas no Planejar: opção A.** Quadro no topo + a mesma gaveta do Histórico, com "Pôr no plano". O Gabriel aceita perder o "o que destrava" do mouse: optativa raramente destrava matéria, e quem está tão adiantado precisa de menos apoio. As que o aluno pode fazer vêm na frente; as trancadas ficam **acinzentadas**, com o motivo escrito (desempate deixado para o Claude: o apagado já quer dizer "não dá" no Planejar e na Grade, e o verde em toda linha de uma lista viraria ruído).
+- **Atividades que contam como optativa entram agora** (Civil, Mecânica 2025.1, Elétrica e Automação).
+
 ## 2026-12-05 — Ajustes depois do teste do Gabriel
 
 - **Grade, palavra "equivalente":** a caixa diz "A INE5421 · … é equivalente. Gostaria de trocar para ela?" e o botão "Trocar para a INE5421" ("equivalente" é a palavra que o aluno da UFSC já usa; o botão responde à pergunta). Pelo mesmo motivo: "A equivalente (INE5421) já está na sua grade" e, no Relatório, "matrícula na INE5421 (equivalente)".

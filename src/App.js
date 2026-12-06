@@ -138,6 +138,16 @@ function Planejador({
   );
 
   const [sel, setSel] = useState([]);
+  // Matéria que passou a contar como feita (clique no Histórico, "Marcar a fase
+  // inteira", gaveta das optativas, importação do PDF, ou cumprida por uma
+  // equivalente) sai do plano e da seleção. Antes só saía ao DESMARCAR: ao
+  // marcar, o Planejar escondia (o cinza ganha do rosa), mas a Grade e o
+  // Relatório continuavam com ela (achado do Gabriel em 06/12/2026).
+  useEffect(() => {
+    const feita = (c) => feitasPlanejar.has(c);
+    if (plan.some(feita)) setPlan((p) => p.filter((c) => !feita(c)));
+    if (sel.some(feita)) setSel((s) => s.filter((c) => !feita(c)));
+  }, [feitasPlanejar]);
   // Matéria sob o mouse (só desktop): dispara o preview amarelo/laranja/vermelho
   const [hoverId, setHoverId] = useState(null);
   // "detalhes" (Início) ao voltar ao site; "historico" logo depois de escolher o curso

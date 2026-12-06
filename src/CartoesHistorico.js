@@ -114,8 +114,13 @@ export function CartaoOptativas({
   );
 
   const { alvo, total, rol, livre, livreConta, livreMax, rolMin, falta, faltaRol, passouLivre } = contagem;
+  // Atividades complementares que contam como optativa (06/12): na lista (Civil,
+  // Mecânica 2025.1) ou junto com as de outros cursos (Elétrica, Automação)
+  const at = regra.atividades;
+  const ativNaLista = at && !at.comoLivre ? contagem.atividades || 0 : 0;
+  const deFora = at && at.comoLivre ? "De outros cursos e atividades" : "De outros cursos";
   const pct = (h) => (alvo > 0 ? Math.min(100, (h / alvo) * 100) : 0);
-  const pctRol = pct(rol);
+  const pctRol = pct(rol + ativNaLista);
   const pctLivre = Math.min(100 - pctRol, pct(livreConta));
   const tipica = cargaTipica(classif.escolhas);
   const temBusca = busca.trim().length > 0;
@@ -157,7 +162,7 @@ export function CartaoOptativas({
             </span>
             <span>
               <i className={s.corLivre} aria-hidden="true" />
-              De outros cursos: <strong>{livreConta}h</strong>
+              {deFora}: <strong>{livreConta}h</strong>
               {regra.livreMax != null && <> · até {livreMax}h</>}
             </span>
           </div>
@@ -171,8 +176,18 @@ export function CartaoOptativas({
         </span>
         {passouLivre && (
           <p className={s.aviso}>
-            Só {livreMax}h de outros cursos contam. As {livre - livreMax}h a mais não entram na conta.
+            Só {livreMax}h {at && at.comoLivre ? "de outros cursos e atividades complementares" : "de outros cursos"} contam. As{" "}
+            {livre - livreMax}h a mais não entram na conta.
           </p>
+        )}
+        {at && (
+          <span className={s.dica} data-dica-atividades>
+            {at.comoLivre
+              ? `Atividades complementares também contam, junto com as de outros cursos (até ${livreMax}h).`
+              : `Até ${at.max}h de atividades complementares contam aqui.`}{" "}
+            Marque em “Outros requisitos”, mais abaixo.
+            {contagem.atividades > 0 && ` Você já tem ${contagem.atividades}h.`}
+          </span>
         )}
       </div>
 
@@ -437,7 +452,8 @@ export function CartaoOptativas({
 // de cara); o painel "Falta" abre a gaveta já com ele aberto (abertoInicial).
 // db: o currículo das contas (o estágio de caminhos é um item só, ID_ESTAGIO);
 // analise/cumpridas (equivalencias.js) desenham a caixa "1 longo ou 2 curtos".
-export function OutrosRequisitos({ db, classif, feitas, analise, cumpridas, onAlternar, abertoInicial = false }) {
+export function OutrosRequisitos({ db, classif, feitas, analise, cumpridas, onAlternar, abertoInicial = false, regra = null }) {
+  const contaComoOptativa = new Set((regra && regra.atividades && regra.atividades.ids) || []);
   const feitasSet = useMemo(() => new Set(feitas), [feitas]);
   const req = useMemo(() => requisitosDoCurso(db, classif), [db, classif]);
   const [aberto, setAberto] = useState(abertoInicial);
@@ -550,6 +566,11 @@ export function OutrosRequisitos({ db, classif, feitas, analise, cumpridas, onAl
                 {m.cred > 0 && ` · ${horas(m)}h`}
               </strong>
               <span>{m.nome}</span>
+              {contaComoOptativa.has(m.id) && (
+                <span className={s.vale} data-conta-optativa>
+                  Conta como optativa, até {regra.atividades.max}h
+                </span>
+              )}
             </button>
           ))}
         </div>

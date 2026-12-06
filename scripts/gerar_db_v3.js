@@ -184,15 +184,30 @@ function aplicarCargaOptativas(limites, cargaDaCapa, regraDoCurso, textoDoPdf, w
 // O trecho não vai para o database: só serve para conferir aqui.
 const CAMPOS_REGRA_OPTATIVAS = ["livre", "livreMax", "rolMin", "confirmar", "aviso"];
 
-function aplicarRegraOptativas(regraDoCurso, textoDoPdf, warnings) {
+function aplicarRegraOptativas(regraDoCurso, textoDoPdf, warnings, disciplinas = []) {
   const regra = regraDoCurso && regraDoCurso.optativas;
   if (!regra) return { livre: "nao_informado" };
-  if (!normTrecho(textoDoPdf.join("\n")).includes(normTrecho(regra.trecho))) {
+  const texto = normTrecho(textoDoPdf.join("\n"));
+  if (!texto.includes(normTrecho(regra.trecho))) {
     warnings.push(`regras_curriculos: trecho da regra de optativas não está mais no PDF; ficou "nao_informado". Conferir o texto novo.`);
     return { livre: "nao_informado" };
   }
   const out = {};
   for (const c of CAMPOS_REGRA_OPTATIVAS) if (regra[c] !== undefined) out[c] = regra[c];
+  // Atividades complementares que contam como optativa (06/12/2026): só com o
+  // próprio trecho no PDF e com as matérias na seção de optativas do currículo
+  const at = regra.atividades;
+  if (at) {
+    const daSecao = disciplinas.filter((d) => d.fase === 0);
+    const ids = at.ids
+      ? at.ids.filter((id) => daSecao.some((d) => d.id === id))
+      : daSecao.filter((d) => d.cred > 0 && (d.rol || "").trim().toLowerCase() === at.rol.toLowerCase()).map((d) => d.id); // sem o intercâmbio (0 créditos)
+    if (!texto.includes(normTrecho(at.trecho)))
+      warnings.push("regras_curriculos: trecho das atividades que contam como optativa não está mais no PDF; elas voltam a não contar.");
+    else if (ids.length === 0 || (at.ids && ids.length !== at.ids.length))
+      warnings.push(`regras_curriculos: atividades que contam como optativa não estão todas no PDF (${(at.ids || [at.rol]).join(", ")}); elas voltam a não contar.`);
+    else out.atividades = { ids, max: at.max, comoLivre: !!at.comoLivre };
+  }
   return out;
 }
 
@@ -419,7 +434,7 @@ function parseCurriculum(pdfData, cursoKey, nomeCurso, centro) {
   if (!/^\d{5}$/.test(capa.versao)) warnings.push(`capa: versão do currículo não lida ("${capa.versao}")`);
 
   aplicarCargaOptativas(limites, cargaDaCapa, REGRAS[cursoKey], textoDoPdf, warnings);
-  const regras = { optativas: aplicarRegraOptativas(REGRAS[cursoKey], textoDoPdf, warnings) };
+  const regras = { optativas: aplicarRegraOptativas(REGRAS[cursoKey], textoDoPdf, warnings, disciplinas) };
   const estagio = aplicarRegraEstagio(REGRAS[cursoKey], textoDoPdf, new Set(disciplinas.map((d) => d.id)), warnings);
   if (estagio) regras.estagio = estagio;
 

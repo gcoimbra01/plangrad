@@ -21,6 +21,11 @@
 //   confirmar: true quando o próprio PDF deixa dúvida; aviso: a frase curta que o
 //   site mostra ao aluno nesse caso (com "Confirme com a coordenação.").
 //   nota: o porquê, para quem lê o código (não vai para o site).
+//   atividades (06/12/2026): atividades complementares do PDF que contam como
+//     optativa. ids (ou rol: o nome da seção do PDF, e o gerar_db pega todas as
+//     matérias dela); max: horas-aula máximas; comoLivre: true quando contam
+//     junto com as de outros cursos, dentro do livreMax (Elétrica, Automação).
+//     Tem o próprio trecho: sem ele no PDF, as atividades voltam a não contar.
 //
 // estagio: o estágio que pode ser feito por caminhos diferentes (04/12/2026).
 //   caminhos: [{ ids, nome }] — basta cumprir TODAS as matérias de UM caminho;
@@ -84,6 +89,15 @@ module.exports = {
       livre: "proibido",
       trecho: "Disciplinas de outros cursos da UFSC não serão consideradas no cálculo da carga de optativas",
       nota: "Matéria de outro curso da UFSC não conta (Portaria 139/2024).",
+      atividades: {
+        ids: ["EMC5031", "EMC5032", "EMC5033"],
+        max: 54,
+        comoLivre: false,
+        trecho: "O aluno poderá computar 54h-a de Atividades Complementares de Monitoria",
+        nota:
+          "Monitoria, 18h por semestre, até 54h, dentro do Bloco Especial. O limite de 72h do Bloco " +
+          "Especial (matérias EPS + monitoria) ainda não é conferido pelo site.",
+      },
     },
   },
   mec_antigo: {
@@ -112,6 +126,13 @@ module.exports = {
       livre: "proibido",
       trecho: "deverão cumprir 432h-a em disciplinas pertencentes ao rol de Disciplinas Optativas",
       nota: "As 432h são da lista do curso (até 54h podem ser atividades complementares).",
+      atividades: {
+        ids: ["ECV2905"],
+        max: 54,
+        comoLivre: false,
+        trecho: "podendo ser validada até 54h-a em Atividades Complementares",
+        nota: "A ECV2905 (Atividades Complementares, 54h) conta dentro das 432h da lista.",
+      },
     },
   },
   cco: {
@@ -166,6 +187,13 @@ module.exports = {
         "36h-a deverão ser cursadas em disciplinas optativas livres do rol de optativas do currículo ou " +
         "atividades complementares ou qualquer disciplina da UFSC",
       nota: "432h de optativas profissionalizantes + 36h livres (qualquer matéria da UFSC ou atividades complementares).",
+      atividades: {
+        ids: ["DAS5200"],
+        max: 36,
+        comoLivre: true,
+        trecho: "Poderão ser computas 36h-a de atividades complementares para fins de cumprimento da carga horária de disciplinas optativas livres",
+        nota: "A DAS5200 (Atividades Complementares, 36h) conta nas 36h livres, junto com as matérias de outros cursos.",
+      },
     },
   },
   eletrica: {
@@ -177,6 +205,15 @@ module.exports = {
       nota:
         "Pelo menos 288h em 4 das 6 áreas de especialização; até 144h de outros cursos, que podem ser " +
         "trocadas por atividades complementares (Portaria 347/2014).",
+      atividades: {
+        rol: "Atividades Complementares",
+        max: 144,
+        comoLivre: true,
+        trecho:
+          "O aluno pode validar até 144 h/a em Atividades Complementares em substituição e/ou complementação " +
+          "às 144 horas-aula disciplinas de livre escolha",
+        nota: "Monitoria, pesquisa e extensão (EEL7853 a EEL7882) contam nas 144h livres, junto com as matérias de outros cursos.",
+      },
     },
     estagio: {
       rotulo: "1 longo ou 2 curtos",

@@ -17,7 +17,16 @@ export const CURSOS = {
     },
     "regras": {
       "optativas": {
-        "livre": "proibido"
+        "livre": "proibido",
+        "atividades": {
+          "ids": [
+            "EMC5031",
+            "EMC5032",
+            "EMC5033"
+          ],
+          "max": 54,
+          "comoLivre": false
+        }
       }
     },
     "disciplinas": [
@@ -7333,7 +7342,14 @@ export const CURSOS = {
     },
     "regras": {
       "optativas": {
-        "livre": "proibido"
+        "livre": "proibido",
+        "atividades": {
+          "ids": [
+            "ECV2905"
+          ],
+          "max": 54,
+          "comoLivre": false
+        }
       }
     },
     "disciplinas": [
@@ -9109,7 +9125,28 @@ export const CURSOS = {
       "optativas": {
         "livre": "permitido",
         "livreMax": 144,
-        "rolMin": 288
+        "rolMin": 288,
+        "atividades": {
+          "ids": [
+            "EEL7853",
+            "EEL7854",
+            "EEL7855",
+            "EEL7856",
+            "EEL7857",
+            "EEL7873",
+            "EEL7874",
+            "EEL7875",
+            "EEL7876",
+            "EEL7877",
+            "EEL7878",
+            "EEL7879",
+            "EEL7880",
+            "EEL7881",
+            "EEL7882"
+          ],
+          "max": 144,
+          "comoLivre": true
+        }
       },
       "estagio": {
         "rotulo": "1 longo ou 2 curtos",
@@ -28826,7 +28863,14 @@ export const CURSOS = {
       "optativas": {
         "livre": "permitido",
         "livreMax": 36,
-        "rolMin": 432
+        "rolMin": 432,
+        "atividades": {
+          "ids": [
+            "DAS5200"
+          ],
+          "max": 36,
+          "comoLivre": true
+        }
       }
     },
     "disciplinas": [

@@ -223,5 +223,26 @@ for (const [key, curso] of Object.entries(CURSOS)) {
   ok(aplicarRegraOptativas(undefined, [], []).livre === "nao_informado", "curso sem regra: não informado");
 }
 
+// 12. Nome inteiro (04/12/2026): o nome pode ocupar 3 linhas no PDF (EAS5332, EQA5533)
+//     ou quebrar na virada da página (EAS5955). Nome terminado em "e", "de", "em"… ficou cortado.
+{
+  const nomeDe = (k, id) => (CURSOS[k].disciplinas.find((d) => d.id === id) || {}).nome;
+  const casos = [
+    ["automacao", "EAS5332", "Introdução aos Sistemas Microcontrolados, Embarcados e Ciberfísicos"],
+    ["automacao", "EAS5955", "Tópicos Avançados em Controle e Automação V"],
+    ["alimentos", "EQA5533", "Laboratório de Fenômenos de Transporte e Operações Unitárias para Engenharia de Alimentos"],
+    ["eletronica", "EEL7094", "Metodologia Científica e Processo de Design Tecnológico e Universal em Engenharia"],
+    ["arq", "ARQ2014", "PROCESSOS ARTÍSTICOS CONTEMPORÂNEOS NA EXPERIÊNCIA CORPORAL DA ARQUITETURA E DA CIDADE"],
+  ];
+  for (const [k, id, nome] of casos) ok(nomeDe(k, id) === nome, `${k} ${id}: nome inteiro (achei "${nomeDe(k, id)}")`);
+  const cortados = [];
+  for (const [k, c] of Object.entries(CURSOS))
+    for (const d of c.disciplinas) if (/(\s(e|de|da|do|das|dos|em|para|com|ao|aos)|,)$/i.test(d.nome.trim())) cortados.push(`${k} ${d.id}`);
+  ok(cortados.length === 0, `nenhum nome terminado em "e", "de", "em"… (achei ${cortados.join(", ") || "nenhum"})`);
+  const ementa = [];
+  for (const [k, c] of Object.entries(CURSOS)) for (const d of c.disciplinas) if (d.nome.length > 110) ementa.push(`${k} ${d.id}`);
+  ok(ementa.length === 0, `nenhum nome com a ementa grudada (mais de 110 letras: ${ementa.join(", ") || "nenhum"})`);
+}
+
 console.log(falhas === 0 ? "\nTODOS OS TESTES PASSARAM" : "\n" + falhas + " FALHAS");
 process.exit(falhas === 0 ? 0 : 1);

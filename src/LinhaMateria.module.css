@@ -17,6 +17,12 @@
   border-left-color: var(--cor-fg);
 }
 
+/* Em conflito de horário: laranja claro (decisão do Gabriel, 06/12/2026) */
+.emConflito {
+  background: #fff7ed;
+  border-left-color: #ea580c;
+}
+
 .arrastando {
   background: #f3f4f6;
   outline: 2px dashed #9ca3af;
@@ -94,8 +100,11 @@
   font-weight: 600;
 }
 
+/* "· Conflito com EMC5407 (ter 10:10)": laranja escuro, sem caixa */
 .conflito {
-  color: #dc2626;
+  color: #9a3412;
+  font-weight: 600;
+  font-size: 0.8rem;
 }
 
 .nenhuma {

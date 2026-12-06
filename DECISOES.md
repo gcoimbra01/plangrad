@@ -2,6 +2,18 @@
 
 Uma ou duas linhas por decisão, com data. As mais novas ficam no topo. O detalhe técnico fica no PR ou na issue citada.
 
+## 2026-12-06 — Entrega 3: Grade (conflitos, turmas que não cabem, vagas e "Sugerir matérias")
+
+Rascunho: https://claude.ai/artifact/FEmJQ6mLEL8oPEaxs5E5Ln. Escopo do rascunho: as três ideias de 05/12 + vagas (opção B). Em duas etapas: 1ª conflitos, turmas que não cabem e vagas; 2ª "Sugerir matérias" e trocar de matéria (mesmo motor).
+
+- **Três ou mais que cabem duas a duas mas não juntas: opção A**, um grupo só ("não cabem as três juntas"), em vez de culpar uma delas.
+- **Lotada: opção B.** Sai das combinações, desmarcada, com o motivo; o aluno pode marcar mesmo assim (`turmasForcadas`). Turma com 0 vagas oferecidas também ("Sem vagas oferecidas"). Dado de 05/12: em 2027.1 ninguém estava matriculado ainda e as 461 turmas "sem vaga" eram de 0 vagas oferecidas; em 2026.2, depois da matrícula, ~20% estavam lotadas.
+- **Texto do conflito:** "Conflito com EMC5407 (ter 10:10)", sem pílula, em laranja escuro (o Gabriel achou o "não cabe: bate com…" poluído).
+- **Cor do conflito: laranja**, não vermelho: o vermelho ficava parecido com o rosa das sugestões, que é a cor já usada no site (ideia do Gabriel; concordamos). A paleta das matérias perdeu o laranja e o vermelho (8 cores) para nenhuma matéria parecer um choque.
+- **"Sugerir matérias" (2ª etapa): opção C** (sempre ao lado da busca; com a grade leve, ganha um cartão) e **opção A** (as sugeridas aparecem tracejadas na grade antes de "Manter").
+- **Trocar de matéria (2ª etapa):** sai a menos importante pelo critério da sugestão do Planejar; **empate: sai a que está mais abaixo na lista** (regra do Gabriel). A mesma regra decide quem fica de fora no Relatório quando há conflito.
+- Aceitos sem mudança: botão "← Voltar para a lista toda"; vagas como "12 livres" (antes da matrícula, "40 vagas"); sugeridas em rosa tracejado; linha "Ficou de fora: … (motivo)"; com conflito, a turma é comparada matéria por matéria (senão tudo fica cinza).
+
 ## 2026-12-06 — Entrega 2 fechada
 
 - **O Gabriel fechou a Entrega 2** depois de testar cada parte no link de teste ("ficaram excelentes"). O teste com 2 ou 3 colegas de cursos diferentes fica para depois (era de madrugada). A próxima conversa começa a Entrega 3 pela Grade (conflitos, "Sugerir matérias" e turmas que não cabem), com o rascunho primeiro.

@@ -1,0 +1,70 @@
+// GradeSemana.js — a grade da semana da aba Grade (saiu do Grade.js em
+// 06/12/2026, já em CSS Modules).
+//
+// celulas: { "dia-slot": { codigo, sala, conflito?, preview? } }
+// - conflito: duas matérias no mesmo horário ("EMC5361 × EMC5407"), em
+//   laranja (o vermelho ficava parecido com o rosa das sugestões; decisão do
+//   Gabriel, 06/12)
+// - preview: a turma sob o mouse (ou tocada) aparece tracejada
+import s from "./GradeSemana.module.css";
+
+const SLOTS = [
+  "0730", "0820", "0910", "1010", "1100",
+  "1330", "1420", "1510", "1620", "1710",
+  "1830", "1920", "2020", "2110",
+];
+const DIAS = [2, 3, 4, 5, 6, 7];
+const DIA_NOME = { 2: "Segunda", 3: "Terça", 4: "Quarta", 5: "Quinta", 6: "Sexta", 7: "Sábado" };
+const fmtHora = (h) => `${h.slice(0, 2)}:${h.slice(2)}`;
+
+export default function GradeSemana({ celulas, corDe, selecionada, isMobile }) {
+  return (
+    <div className={s.rolagem}>
+      <table className={s.tabela} data-grade-semana>
+        <thead>
+          <tr>
+            {/* Coluna de horas fixa (sticky) para não sumir na rolagem lateral */}
+            <th className={s.canto} />
+            {DIAS.map((d) => (
+              <th key={d} className={s.dia}>
+                {isMobile ? DIA_NOME[d].slice(0, 3) : DIA_NOME[d]}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {SLOTS.map((sl) => (
+            <tr key={sl}>
+              <td className={s.hora} data-hora>
+                {fmtHora(sl)}
+              </td>
+              {DIAS.map((d) => {
+                const k = `${d}-${sl}`;
+                const c = celulas[k];
+                if (!c) return <td key={d} className={s.celula} />;
+                const cor = corDe[c.codigo] || { bg: "#f3f4f6", fg: "#374151" };
+                const titulo = `${c.codigo}${c.conflito ? ` × ${c.conflito}` : ""}${c.sala ? " — " + c.sala : ""}`;
+                if (c.conflito)
+                  return (
+                    <td key={d} className={`${s.celula} ${s.conflito}`} title={titulo} data-conflito={`${c.codigo}×${c.conflito}`}>
+                      {/* Empilhado (um código por linha) para não estourar a célula */}
+                      {c.codigo}
+                      <br />× {c.conflito}
+                    </td>
+                  );
+                const classe = [s.celula, s.ocupada, c.preview && s.preview, !c.preview && selecionada === c.codigo && s.focada]
+                  .filter(Boolean)
+                  .join(" ");
+                return (
+                  <td key={d} className={classe} style={{ "--cor-bg": cor.bg, "--cor-fg": cor.fg }} title={titulo} data-celula={c.codigo} data-preview={c.preview || undefined}>
+                    {c.codigo}
+                  </td>
+                );
+              })}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}

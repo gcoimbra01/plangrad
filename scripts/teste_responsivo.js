@@ -117,12 +117,15 @@ const ok = (cond, msg) => { console.log((cond ? "PASS" : "FAIL") + " - " + msg);
     ok(linhas.length >= 2, "mobile: linhas de turma (achou " + linhas.length + ")");
     if (linhas.length >= 2) {
       clique(w, linhas[1]); await espera(50);
-      ok([...doc.querySelectorAll("td")].some((td) => (td.getAttribute("style") || "").includes("dashed")), "mobile: toque = preview tracejada");
+      // Desde 06/12/2026 a grade está em CSS Modules (GradeSemana.js): a célula tracejada tem data-preview
+      ok(!!doc.querySelector("td[data-preview]"), "mobile: toque = preview tracejada");
       clique(w, linhas[1]); await espera(50);
-      ok(![...doc.querySelectorAll("td")].some((td) => (td.getAttribute("style") || "").includes("dashed")), "mobile: 2º toque desliga preview");
+      ok(!doc.querySelector("td[data-preview]"), "mobile: 2º toque desliga preview");
       const cima = doc.querySelectorAll("button[title='Mover para cima']");
       if (!doc.body.textContent.includes("sticky")) {}
-      ok([...doc.querySelectorAll("td")].some((td) => (td.getAttribute("style") || "").includes("sticky")), "grade: coluna de horas sticky");
+      // O jsdom ignora o CSS: confere a coluna de horas na tela e o sticky no CSS Module
+      const cssGrade = require("fs").readFileSync(require("path").join(__dirname, "..", "src", "GradeSemana.module.css"), "utf8");
+      ok(doc.querySelectorAll("td[data-hora]").length > 0 && /\.hora\s*\{[^}]*position:\s*sticky/.test(cssGrade), "grade: coluna de horas sticky");
     } else {
       console.log("DEBUG html do card de materias:\n", (doc.querySelector("table") ? doc.querySelector("table").parentElement.innerHTML : "sem tabela").slice(0, 1500));
     }

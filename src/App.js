@@ -13,6 +13,7 @@ import {
   formatoMatrufscValido,
   inferirSemestreCampus,
   montarMotivo,
+  pontuar,
   ranquearDisponiveis,
 } from "./sugestao";
 import { materiaDoGrupo, materiaParaMotor, montarSugestao, textoImpede, textoSobrecarga } from "./motorSugestao";
@@ -469,6 +470,18 @@ function Planejador({
     () => ranquearDisponiveis(db, grafo.tree, feitasPlanejar, liberadas, faseEstimada(analise.contagem, cumpridas.ok)),
     [db, grafo, feitasPlanejar, liberadas, analise, cumpridas]
   );
+  // Importância de cada matéria do plano, com a mesma pontuação da sugestão:
+  // decide quem sai no "Trocar de matéria" da Grade (07/12/2026). Matéria de
+  // fora do currículo vale 0 (é a menos importante).
+  const importanciaPlano = useMemo(() => {
+    const faseEst = faseEstimada(analise.contagem, cumpridas.ok);
+    const out = {};
+    plan.forEach((id) => {
+      const m = grafo.byId[id];
+      out[id] = m ? pontuar(m, grafo.tree, feitasPlanejar, faseEst).score : 0;
+    });
+    return out;
+  }, [plan, grafo, feitasPlanejar, analise, cumpridas]);
 
   // Botão do Planejar: busca as turmas do semestre da Grade e roda o motor com
   // o que a Grade sabe (turmas desmarcadas, lotadas, compromissos, trocas pela
@@ -1212,10 +1225,14 @@ function Planejador({
           db={db}
           curriculo={dbCompleto}
           cursoKey={cursoKey}
-          onRemoverDoPlan={(id) => setPlan(plan.filter((p) => p !== id))}
+          onRemoverDoPlan={(id) => setPlan((p) => p.filter((x) => x !== id))}
           onAdicionarAoPlan={(id) =>
             setPlan((p) => (p.includes(id) ? p : [...p, id]))
           }
+          onTrocarNoPlano={(saem, entram) =>
+            setPlan((p) => [...p.filter((x) => !saem.includes(x)), ...entram.filter((x) => !p.includes(x))])
+          }
+          importancia={importanciaPlano}
           onProxima={() => irParaAba("relatorio")}
           ranqueadas={ranqueadasSugestao}
           espCred={ESP_CRED}

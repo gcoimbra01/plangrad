@@ -1,0 +1,130 @@
+/* Janela "Trocar de matéria?" (PC) e folha que sobe (celular), 07/12/2026.
+   Mesmas medidas do formulário do compromisso (CompromissosGrade.module.css). */
+.fundo {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; /* portal: fora do #root */
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgba(17, 24, 39, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.fundoCompacto {
+  align-items: flex-end;
+  padding: 0;
+}
+
+.janela {
+  width: 100%;
+  max-width: 480px;
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+  box-sizing: border-box;
+  background: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.25);
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  color: #374151;
+  font-size: 0.9rem;
+  line-height: 1.4;
+  outline: none;
+}
+
+.folha {
+  max-width: none;
+  border-radius: 16px 16px 0 0;
+  max-height: 92vh;
+}
+
+.titulo {
+  margin: 0;
+  font-size: 1.1rem;
+  color: #111827;
+}
+
+.caixaSai,
+.caixaEntra {
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.caixaEntra {
+  border-color: #bfdbfe;
+  background: #eff6ff;
+}
+
+.rotulo {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #4b5563;
+}
+
+.item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.materia strong {
+  color: #111827;
+}
+
+.nota {
+  font-size: 0.78rem;
+  color: #4b5563;
+}
+
+.creditos {
+  margin: 0;
+}
+
+.botoes {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.cancelar,
+.trocar {
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 6px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.cancelar {
+  border: 1px solid #1e3a8a;
+  background: #ffffff;
+  color: #1e3a8a;
+}
+
+.trocar {
+  border: none;
+  background: #1e3a8a;
+  color: #ffffff;
+}
+
+.trocar:hover {
+  background: #172554;
+}
+
+@media (max-width: 760px) {
+  .cancelar,
+  .trocar {
+    flex: 1;
+  }
+}

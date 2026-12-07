@@ -46,6 +46,8 @@ import { BarraConflitos, ModoConflitos, AvisoResolvido } from "./ConflitosGrade"
 import { nomesDosCompromissos, compromissoComoMateria, textoCompromisso, novoId } from "./compromissos";
 import { BarraCompromissos, FormCompromisso, LinhaCompromisso } from "./CompromissosGrade";
 import { linhasDaNota, materiaDoGrupo, materiaParaMotor, montarSugestao, motivoDaSugerida, textoSobrecarga } from "./motorSugestao";
+import { montarTrocas } from "./trocarMateria";
+import { ConfirmarTroca } from "./ConfirmarTroca";
 import { BarraSugeridas, BotaoSugerir, CartaoGradeLeve, LinhaSugerida, NotaSugestao } from "./SugerirGrade";
 
 // Onboarding local (mesmo padrão do App.js, replicado inline para evitar import
@@ -142,9 +144,14 @@ const LIMITE_GRADE_LEVE = 0.8;
 // ranqueadas: as matérias que o aluno pode cursar, da mais importante para a
 // menos (App.js, o mesmo ranking do Planejar); espCred: o normal do curso.
 // sugestao/onSugestao: as sugeridas esperando "Manter" (estado do App.js).
+// importancia: { código do plano: pontos } (App.js; decide quem sai na troca);
+// onTrocarNoPlano(saem, entram): o "Trocar de matéria" num passo só.
+// abrirConflitos: o Relatório pediu "Resolver na Grade" (abre no modo "só os
+// conflitos"); onConflitosAbertos: avisa o App que já abriu.
 export default function GradeHoraria({
-  plan, db, curriculo, cursoKey, onRemoverDoPlan, onAdicionarAoPlan, onProxima,
+  plan, db, curriculo, cursoKey, onRemoverDoPlan, onAdicionarAoPlan, onTrocarNoPlano, onProxima,
   ranqueadas = [], espCred = 0, maxCred = 31, sugestao = null, onSugestao = () => {},
+  importancia = {}, abrirConflitos = false, onConflitosAbertos = () => {},
 }) {
   const [semestres, setSemestres] = useState([]);
   const [semestre, setSemestre] = useState("");
@@ -162,6 +169,7 @@ export default function GradeHoraria({
   const [soConflitos, setSoConflitos] = useState(false); // modo "Mostrar só os conflitos"
   const [resolvido, setResolvido] = useState(false); // aviso "✓ Conflito resolvido"
   const [formComp, setFormComp] = useState(null); // null | { id? } — formulário do compromisso aberto
+  const [trocaAberta, setTrocaAberta] = useState(null); // índice do grupo cuja troca está na janela
 
   const isMobile = useIsMobile();
   // No touch não existe hover nem drag HTML5: a pré-visualização vira toque na
@@ -424,6 +432,34 @@ export default function GradeHoraria({
   const sugeridasNaGrade = useMemo(() => sugeridasGrade.filter((v) => !v.invalida).map((v) => v.materia), [sugeridasGrade]);
   const codigosSugeridos = useMemo(() => new Set(sugeridasNaGrade.map((m) => m.codigo)), [sugeridasNaGrade]);
 
+  // --- "Trocar de matéria" (modo "só os conflitos", 07/12/2026) ----------------
+  // Para cada grupo que nenhuma outra turma resolve: sai o lado menos importante
+  // (opção C do Gabriel), entra a mais importante que cabe (o motor da sugestão).
+  // Só calcula no modo "só os conflitos", que é onde a troca aparece.
+  const trocasConflito = useMemo(() => {
+    if (!soConflitos || !analise || !dados) return [];
+    const credAtual = materias.filter((m) => m.incluida && !m.semOferta).reduce((x, m) => x + m.cred, 0);
+    const pendentes = sugestao && sugestao.itens ? sugestao.itens.map((it) => it.id) : [];
+    return montarTrocas({
+      analise,
+      todas: materiasPorCodigo,
+      saidas,
+      importancia: (c) => importancia[noLugarDe[c] || c] || 0,
+      ordem: codigosOrdenados,
+      ehCompromisso: (c) => codigosComp.has(c),
+      ranqueadas,
+      materiaDe,
+      alternativasDe: (id) => equivalentesComTurma(curriculo || db, id, (c) => (dados[c] ? dados[c].turmas.length : 0)).grupos,
+      jaNaGrade: new Set([...codigosBase, ...plan, ...pendentes]),
+      credAtual,
+      credDe: (c) => (materiasPorCodigo[c] ? materiasPorCodigo[c].cred || 0 : 0),
+      maxCred,
+    });
+    // eslint-disable-next-line
+  }, [soConflitos, analise, dados, materias, materiasPorCodigo, saidas, importancia, noLugarDe, codigosOrdenados, codigosComp, ranqueadas, codigosBase, plan, sugestao, maxCred, prefs.turmasDesmarcadas, prefs.turmasForcadas]);
+  // A janela fecha sozinha se a troca deixar de existir (a grade mudou)
+  const trocaNaJanela = trocaAberta !== null && trocasConflito[trocaAberta] && trocasConflito[trocaAberta].entram.length > 0 ? trocasConflito[trocaAberta] : null;
+
   // As combinações da tela: com as sugeridas tracejadas, quando a grade não tem conflito
   const combinacoes = useMemo(() => {
     if (sugeridasNaGrade.length === 0 || combinacoesBase.length === 0) return combinacoesBase;
@@ -447,6 +483,18 @@ export default function GradeHoraria({
     const t = setTimeout(() => setResolvido(false), 8000);
     return () => clearTimeout(t);
   }, [resolvido]);
+  // Veio do Relatório ("Resolver na Grade"): abre direto no modo "só os conflitos"
+  // assim que as turmas carregam (se o conflito já não existir, só segue)
+  useEffect(() => {
+    if (!abrirConflitos || !dados || carregando) return;
+    if (analise) {
+      setSoConflitos(true);
+      setResolvido(false);
+      rastreio.registrar(EVENTOS.CONFLITOS_MOSTRADOS, { conflitos: analise.total, origem: "relatorio" });
+    }
+    onConflitosAbertos();
+    // eslint-disable-next-line
+  }, [abrirConflitos, dados, carregando, analise]);
 
   // A grade da tela: a combinação escolhida; com conflito, as que cabem mais
   // um horário para cada matéria em conflito (os choques ficam em laranja)
@@ -702,6 +750,43 @@ export default function GradeHoraria({
     rastreio.registrar(EVENTOS.OUTRA_TURMA_USADA);
   };
 
+  // "Trocar": tira do plano as que saem (a equivalente leva junto a matéria do
+  // plano que ela substituía) e põe as que entram no lugar delas na lista
+  const aplicarTroca = (troca) => {
+    const saemCod = troca.saem.map((x) => x.codigo);
+    const naGrade = (e) => (e.pela ? e.pela : [e.id]);
+    const novasTrocas = { ...trocas };
+    saemCod.forEach((c) => {
+      if (noLugarDe[c]) delete novasTrocas[noLugarDe[c]];
+    });
+    troca.entram.forEach((e) => {
+      if (e.pela) novasTrocas[e.id] = e.pela;
+    });
+    const novaOrdem = [];
+    codigosOrdenados.forEach((c) => {
+      if (c === saemCod[0]) novaOrdem.push(...troca.entram.flatMap(naGrade));
+      else if (!saemCod.includes(c)) novaOrdem.push(c);
+    });
+    mudarPrefs({ trocas: novasTrocas, ordem: novaOrdem, extras: prefs.extras.filter((c) => !saemCod.includes(c)) });
+    const doPlano = saemCod.map((c) => noLugarDe[c] || c);
+    const entramIds = troca.entram.map((e) => e.id);
+    if (onTrocarNoPlano) onTrocarNoPlano(doPlano, entramIds);
+    else {
+      doPlano.forEach((c) => onRemoverDoPlan && onRemoverDoPlan(c));
+      entramIds.forEach((c) => onAdicionarAoPlan && onAdicionarAoPlan(c));
+    }
+    if (troca.entram.length > 0) setSelecionada(naGrade(troca.entram[0])[0]);
+    setTrocaAberta(null);
+    setCombIdx(0);
+    rastreio.registrar(EVENTOS.MATERIA_TROCADA, {
+      saem: troca.saem.length,
+      entram: troca.entram.length,
+      creditos_antes: troca.credAntes,
+      creditos_depois: troca.credDepois,
+      pela_equivalente: troca.entram.filter((e) => e.pela).length,
+    });
+  };
+
   // Compromissos fixos: criar, editar, remover (valem só para este semestre)
   const salvarCompromisso = (dadosComp) => {
     const lista = prefs.compromissos || [];
@@ -723,7 +808,7 @@ export default function GradeHoraria({
   const mostrarConflitos = () => {
     setSoConflitos(true);
     setResolvido(false);
-    rastreio.registrar(EVENTOS.CONFLITOS_MOSTRADOS, { conflitos: analise ? analise.total : 0 });
+    rastreio.registrar(EVENTOS.CONFLITOS_MOSTRADOS, { conflitos: analise ? analise.total : 0, origem: "grade" });
   };
 
   // "Limpar" = DESMARCAR todas as turmas; o usuário então marca só as que quer
@@ -1040,6 +1125,9 @@ export default function GradeHoraria({
             <ModoConflitos
               analise={analise}
               saidas={saidas}
+              trocas={trocasConflito}
+              nomeDe={nomeDe}
+              onVerTroca={setTrocaAberta}
               ehCompromisso={ehComp}
               renderLinha={(c) => {
                 if (ehComp(c)) {
@@ -1152,6 +1240,16 @@ export default function GradeHoraria({
               onSalvar={salvarCompromisso}
               onRemover={removerCompromisso}
               onFechar={() => setFormComp(null)}
+            />
+          )}
+
+          {trocaNaJanela && (
+            <ConfirmarTroca
+              troca={trocaNaJanela}
+              nomeDe={nomeDe}
+              compacta={isMobile}
+              onConfirmar={() => aplicarTroca(trocaNaJanela)}
+              onFechar={() => setTrocaAberta(null)}
             />
           )}
 

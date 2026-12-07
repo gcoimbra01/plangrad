@@ -311,6 +311,14 @@ function parseCurriculum(pdfData, cursoKey, nomeCurso, centro) {
       if (estagioMatch) limites.horasEstagio = parseInt(estagioMatch[1], 10);
       const optMatch = text.match(/Optativas[^:]*:\s*(\d+)\s*H\/A/i);
       if (optMatch) cargaDaCapa = parseInt(optMatch[1], 10);
+      // "Número de aulas semanais: Mínimo: 14 Máximo: 31" (créditos por semestre;
+      // varia por currículo, de 26 a 33 no máximo). Antes o site usava 14 e 31
+      // fixos para todos (achado do Gabriel em 06/12/2026).
+      const aulasMatch = text.match(/aulas\s+semanais:\s*M[ií]nimo:\s*(\d+)\s*M[aá]ximo:\s*(\d+)/i);
+      if (aulasMatch) {
+        limites.aulasMin = parseInt(aulasMatch[1], 10);
+        limites.aulasMax = parseInt(aulasMatch[2], 10);
+      }
 
       // Cabeçalhos de seção de optativas (formato varia por curso):
       //   mec_novo: "Rol de Disciplinas Optativas..."  | mec_antigo: "Disciplinas Optativas", "Área de Fabricação"...

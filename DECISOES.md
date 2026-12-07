@@ -2,6 +2,12 @@
 
 Uma ou duas linhas por decisão, com data. As mais novas ficam no topo. O detalhe técnico fica no PR ou na issue citada.
 
+## 2026-12-06 — Máximo de créditos de cada curso e aviso de sobrecarga
+
+- No teste da grade cheia, a sugestão levou a grade a 36 créditos. Agora ela **nunca passa do máximo** (pula a matéria que estouraria e tenta uma menor; no máximo, não sugere e diz por quê).
+- O máximo **não é 31 para todos** (o Gabriel lembrou): a capa de cada currículo traz "Número de aulas semanais: Mínimo/Máximo" (máximos de 26 a 33). O site passou a ler isso no database e a usar no Mín/Máx do Planejar e na sugestão; antes eram 14 e 31 fixos desde o começo do projeto.
+- Texto do aviso, do Gabriel: "No momento, sua grade possui x créditos a mais que o esperado, cuidado para não se sobrecarregar!". Decidido pelo Claude: o x acompanha a grade de agora (muda ao "Manter"); com x = 0, "já possui os créditos esperados".
+
 ## 2026-12-06 — "Sugerir matérias": regras mudadas pelo Gabriel depois de testar
 
 - Visual aprovado ("nada a mudar"); duas regras mudaram. **Cartão da grade leve:** só abaixo de 80% do normal do curso (22 de 24 já é bom) e só uma vez por semestre: some ao usar a sugestão ("se ele escolheu menos créditos, cabe a nós aceitar") ou ao dispensar ("Estou ciente" no PC, × no celular). **Grade cheia:** o botão continua funcionando e sugere a mais, com um aviso leve de sobrecarga.

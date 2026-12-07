@@ -175,6 +175,10 @@ export function textoImpede(conflitaCom) {
 //   aluno ainda pode pedir mais (Gabriel, 06/12/2026: "temos que dar a opção,
 //   mesmo que se sobrecarregue"). Aí o alvo vira credAtual + extraAcima (umas
 //   duas matérias) e o resultado vem com acimaDoNormal, para um aviso leve.
+// - maxCred: o máximo de créditos por semestre do currículo (capa do PDF, de 26
+//   a 33; 31 é só a reserva). A sugestão nunca passa dele:
+//   a matéria que estouraria fica de fora e o motor tenta uma menor (Gabriel,
+//   06/12: a grade chegou a 36). Já no máximo, não sugere nada (noMaximo).
 // Devolve { sugeridas: [{ ...cand, materia, pela }], cortadas: [{ id,
 // conflitaCom, onde }], semTurmas, semVaga, credSugeridos, acimaDoNormal,
 // jaCompleto (sempre false desde 06/12; fica pelo evento), checagem, foraDaBase }.
@@ -188,6 +192,7 @@ export function montarSugestao({
   alternativasDe = () => [],
   jaNaGrade = new Set(),
   extraAcima = 8,
+  maxCred = 31,
 }) {
   const sugeridas = [];
   const cortadas = [];
@@ -197,9 +202,11 @@ export function montarSugestao({
   const checagem = typeof materiaDe === "function";
   const vazio = { sugeridas, cortadas, semTurmas, semVaga, credSugeridos, checagem, foraDaBase: [] };
 
-  // Já no normal do curso: sugere umas duas a mais (o aluno decide com "Manter")
+  // Já no normal do curso: sugere umas duas a mais (o aluno decide com "Manter"),
+  // sem nunca passar do máximo do curso
   const acimaDoNormal = credAtual >= espCred;
-  const alvo = acimaDoNormal ? credAtual + extraAcima : espCred;
+  const alvo = Math.min(acimaDoNormal ? credAtual + extraAcima : espCred, maxCred);
+  if (credAtual >= maxCred) return { ...vazio, acimaDoNormal, noMaximo: true, jaCompleto: false };
 
   // Grade com conflito: a sugestão parte do que cabe junto (quem sai segue a ordem)
   let fixas = base;
@@ -216,6 +223,7 @@ export function montarSugestao({
 
   for (const cand of ranqueadas) {
     if (jaNaGrade.has(cand.id)) continue;
+    if (credAtual + credSugeridos + cand.cred > maxCred) continue; // passaria do máximo
     let materia = null;
     let pela = null;
     if (checagem) {
@@ -254,10 +262,21 @@ export function montarSugestao({
     if (credAtual + credSugeridos >= alvo) break;
   }
 
-  return { ...vazio, credSugeridos, foraDaBase, acimaDoNormal, jaCompleto: false };
+  return { ...vazio, credSugeridos, foraDaBase, acimaDoNormal, noMaximo: false, jaCompleto: false };
 }
 
 // --- Textos da Grade ---------------------------------------------------------
+// Aviso leve de sobrecarga, com os créditos de agora (muda ao "Manter"). Texto
+// do Gabriel (06/12): "No momento, sua grade possui x créditos a mais que o
+// esperado, cuidado para não se sobrecarregar!". Exatamente no normal (x = 0),
+// a variante diz que a grade já tem o esperado.
+export function textoSobrecarga(credAtual, espCred) {
+  const x = credAtual - espCred;
+  if (x < 0) return "";
+  if (x === 0) return "No momento, sua grade já possui os créditos esperados, cuidado para não se sobrecarregar!";
+  return `No momento, sua grade possui ${x} ${x === 1 ? "crédito" : "créditos"} a mais que o esperado, cuidado para não se sobrecarregar!`;
+}
+
 // "Obrigatória da 5ª fase · destrava 2 matérias · pela INE5421"
 // info: a matéria do currículo ({ tipo, fase }), se houver
 export function motivoDaSugerida(s, info) {
@@ -284,13 +303,16 @@ function juntarComE(lista) {
 // - r: o resultado de montarSugestao; credAtual, espCred
 // - nomeDe(codigo), ehCompromisso(codigo), obrigatoria(codigo)
 // - nenhumaLiberada: o aluno não tem matéria liberada para cursar
-export function linhasDaNota({ r, credAtual, espCred, nomeDe, ehCompromisso = () => false, obrigatoria = () => true, nenhumaLiberada = false }) {
+export function linhasDaNota({ r, credAtual, espCred, maxCred = 31, nomeDe, ehCompromisso = () => false, obrigatoria = () => true, nenhumaLiberada = false }) {
   if (nenhumaLiberada)
     return ["Não há matéria liberada para sugerir. No Histórico, marque o que você já fez: é isso que libera as próximas."];
+  if (r.noMaximo)
+    return [
+      credAtual > maxCred
+        ? `Sua grade tem ${credAtual} créditos, acima do máximo do seu curso (${maxCred} por semestre). Não sugeri nada.`
+        : `Sua grade já está no máximo de créditos do seu curso (${maxCred} por semestre). Não sugeri nada.`,
+    ];
   const linhas = [];
-  // Aviso leve: grade já no normal, as sugeridas são a mais
-  if (r.acimaDoNormal && r.sugeridas.length > 0)
-    linhas.push(`Sua grade já tem ${credAtual} créditos, o normal do seu curso é uns ${espCred}. Estas são a mais: veja se dá conta de tudo.`);
   if (r.sugeridas.length === 0) linhas.push("Nenhuma matéria que você pode cursar cabe na sua grade agora.");
   const fora = r.cortadas.slice(0, 3).map((c) => {
     const quem = `${c.id} · ${nomeDe(c.id)}`;

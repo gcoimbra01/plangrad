@@ -260,5 +260,18 @@ for (const [key, curso] of Object.entries(CURSOS)) {
   ok(aplicarRegraEstagio(regra, ["um único programa de 360h"], new Set(["A1", "B1"]), avisos) === undefined && avisos.length === 2, "matéria do caminho fora do currículo: regra ignorada, com aviso");
 }
 
+// Mín e Máx de créditos por semestre, da capa ("Número de aulas semanais:
+// Mínimo: 14 Máximo: 31"). Antes de 06/12/2026 o site usava 14 e 31 para todos.
+{
+  const todos = Object.entries(CURSOS);
+  const semLimite = todos.filter(([, c]) => !(c.limites.aulasMin > 0 && c.limites.aulasMax > c.limites.aulasMin)).map(([k]) => k);
+  ok(semLimite.length === 0, `todos os ${todos.length} currículos têm Mín e Máx de créditos lidos da capa (sem: ${semLimite.join(", ") || "nenhum"})`);
+  const lim = (k) => [CURSOS[k].limites.aulasMin, CURSOS[k].limites.aulasMax].join("/");
+  ok(lim("mec_novo") === "13/29" && lim("prod_plena") === "14/31" && lim("arq") === "14/33" && lim("sin") === "10/26" && lim("sin_2027") === "19/27" && lim("materiais") === "14/27",
+    "valores conferidos com os PDFs: Mecânica 2025.1 13/29, Produção 14/31, Arquitetura 14/33, SIN 10/26 e 2027.1 19/27, Materiais 14/27");
+  const maximos = new Set(todos.map(([, c]) => c.limites.aulasMax));
+  ok(maximos.size >= 5, `o máximo varia entre os cursos (${[...maximos].sort().join(", ")}): não é 31 para todos`);
+}
+
 console.log(falhas === 0 ? "\nTODOS OS TESTES PASSARAM" : "\n" + falhas + " FALHAS");
 process.exit(falhas === 0 ? 0 : 1);

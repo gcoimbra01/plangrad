@@ -13,6 +13,8 @@ export const CURSOS = {
       "cargaOptativas": 288,
       "horasEstagio": 324,
       "horasTCC": 126,
+      "aulasMin": 13,
+      "aulasMax": 29,
       "fonteCargaOptativas": "capa"
     },
     "regras": {
@@ -2364,6 +2366,8 @@ export const CURSOS = {
       "cargaOptativas": 576,
       "horasEstagio": 324,
       "horasTCC": 126,
+      "aulasMin": 13,
+      "aulasMax": 29,
       "fonteCargaOptativas": "capa"
     },
     "regras": {
@@ -5965,6 +5969,8 @@ export const CURSOS = {
       "cargaOptativas": 378,
       "horasEstagio": 216,
       "horasTCC": 126,
+      "aulasMin": 14,
+      "aulasMax": 31,
       "fonteCargaOptativas": "capa"
     },
     "regras": {
@@ -7338,6 +7344,8 @@ export const CURSOS = {
       "cargaOptativas": 432,
       "horasEstagio": 540,
       "horasTCC": 126,
+      "aulasMin": 16,
+      "aulasMax": 30,
       "fonteCargaOptativas": "capa"
     },
     "regras": {
@@ -9119,6 +9127,8 @@ export const CURSOS = {
       "cargaOptativas": 432,
       "horasEstagio": 360,
       "horasTCC": 126,
+      "aulasMin": 15,
+      "aulasMax": 27,
       "fonteCargaOptativas": "capa"
     },
     "regras": {
@@ -12114,6 +12124,8 @@ export const CURSOS = {
       "cargaOptativas": 162,
       "horasEstagio": 180,
       "horasTCC": 126,
+      "aulasMin": 14,
+      "aulasMax": 33,
       "fonteCargaOptativas": "capa"
     },
     "regras": {
@@ -13527,6 +13539,8 @@ export const CURSOS = {
       "cargaOptativas": 432,
       "horasEstagio": 324,
       "horasTCC": 126,
+      "aulasMin": 15,
+      "aulasMax": 30,
       "fonteCargaOptativas": "capa"
     },
     "regras": {
@@ -15027,6 +15041,8 @@ export const CURSOS = {
       "cargaOptativas": 162,
       "horasEstagio": 360,
       "horasTCC": 126,
+      "aulasMin": 14,
+      "aulasMax": 29,
       "fonteCargaOptativas": "capa"
     },
     "regras": {
@@ -16914,6 +16930,8 @@ export const CURSOS = {
       "cargaOptativas": 108,
       "horasEstagio": 324,
       "horasTCC": 126,
+      "aulasMin": 14,
+      "aulasMax": 31,
       "fonteCargaOptativas": "texto"
     },
     "regras": {
@@ -19626,6 +19644,8 @@ export const CURSOS = {
       "cargaOptativas": 198,
       "horasEstagio": 324,
       "horasTCC": 126,
+      "aulasMin": 14,
+      "aulasMax": 31,
       "fonteCargaOptativas": "texto"
     },
     "regras": {
@@ -22270,6 +22290,8 @@ export const CURSOS = {
       "cargaOptativas": 126,
       "horasEstagio": 324,
       "horasTCC": 126,
+      "aulasMin": 14,
+      "aulasMax": 31,
       "fonteCargaOptativas": "texto"
     },
     "regras": {
@@ -25315,6 +25337,8 @@ export const CURSOS = {
       "cargaOptativas": 108,
       "horasEstagio": 324,
       "horasTCC": 126,
+      "aulasMin": 14,
+      "aulasMax": 31,
       "fonteCargaOptativas": "capa"
     },
     "regras": {
@@ -27049,6 +27073,8 @@ export const CURSOS = {
       "cargaOptativas": 216,
       "horasEstagio": 720,
       "horasTCC": 126,
+      "aulasMin": 13,
+      "aulasMax": 30,
       "fonteCargaOptativas": "capa"
     },
     "regras": {
@@ -28857,6 +28883,8 @@ export const CURSOS = {
       "cargaOptativas": 468,
       "horasEstagio": 324,
       "horasTCC": 126,
+      "aulasMin": 14,
+      "aulasMax": 31,
       "fonteCargaOptativas": "texto"
     },
     "regras": {
@@ -30720,6 +30748,8 @@ export const CURSOS = {
       "cargaOptativas": 720,
       "horasEstagio": 360,
       "horasTCC": 126,
+      "aulasMin": 14,
+      "aulasMax": 28,
       "fonteCargaOptativas": "capa"
     },
     "regras": {
@@ -32488,6 +32518,8 @@ export const CURSOS = {
       "cargaOptativas": 474,
       "horasEstagio": 324,
       "horasTCC": 126,
+      "aulasMin": 14,
+      "aulasMax": 27,
       "fonteCargaOptativas": "texto"
     },
     "regras": {
@@ -33845,6 +33877,8 @@ export const CURSOS = {
       "cargaOptativas": 288,
       "horasEstagio": 324,
       "horasTCC": 126,
+      "aulasMin": 10,
+      "aulasMax": 26,
       "fonteCargaOptativas": "capa"
     },
     "regras": {
@@ -35294,6 +35328,8 @@ export const CURSOS = {
       "cargaOptativas": 288,
       "horasEstagio": 324,
       "horasTCC": 126,
+      "aulasMin": 12,
+      "aulasMax": 27,
       "fonteCargaOptativas": "padrao"
     },
     "regras": {
@@ -37037,6 +37073,8 @@ export const CURSOS = {
       "cargaOptativas": 288,
       "horasEstagio": 324,
       "horasTCC": 126,
+      "aulasMin": 16,
+      "aulasMax": 30,
       "fonteCargaOptativas": "padrao"
     },
     "regras": {
@@ -38033,6 +38071,8 @@ export const CURSOS = {
       "cargaOptativas": 288,
       "horasEstagio": 324,
       "horasTCC": 126,
+      "aulasMin": 19,
+      "aulasMax": 27,
       "fonteCargaOptativas": "padrao"
     },
     "regras": {

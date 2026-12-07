@@ -14,7 +14,8 @@ export const EVENTOS = {
   CURSO_ESCOLHIDO: "curso_escolhido", // trocou o curso no seletor
   ABA_ABERTA: "aba_aberta", // qualquer troca de aba (menu, botões de próximo passo)
   HISTORICO_MARCADO: "historico_marcado", // parou de marcar o histórico
-  SUGESTAO_USADA: "sugestao_usada", // clicou em "sugerir matérias" e recebeu o resultado
+  SUGESTAO_USADA: "sugestao_usada", // clicou em "sugerir matérias" e recebeu o resultado (origem: planejar ou grade)
+  SUGESTAO_MANTIDA: "sugestao_mantida", // Grade: tocou em "Manter" numa sugerida (entrou no plano)
   PLANO_CONFIRMADO: "plano_confirmado", // parou de mexer na lista do semestre
   GRADE_MONTADA: "grade_montada", // grade calculada com turmas reais
   PDF_BAIXADO: "pdf_baixado",

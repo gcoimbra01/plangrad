@@ -246,7 +246,25 @@ export function analisarConflitos(ativas, ordem = []) {
   grupos.sort((g1, g2) => pos(g1.membros[0]) - pos(g2.membros[0]));
   const emConflito = new Set(grupos.flatMap((g) => g.membros));
   const foraMaterias = ativas.filter((m) => !emConflito.has(m.codigo));
-  const combFora = gerarCombinacoes(foraMaterias, 1)[0] || [];
+  // As de fora numa combinação que deixe lugar para as em conflito: entre as
+  // primeiras combinações, a que menos bate com o melhor horário de cada uma.
+  // Antes era sempre a primeira, e uma matéria de fora com outra turma livre
+  // aparecia na grade batendo com uma em conflito (achado em 07/12/2026, com a
+  // grade do Relatório gerada mesmo assim).
+  const membrosConflito = ativas.filter((m) => emConflito.has(m.codigo));
+  const choqueCom = (ocup) =>
+    membrosConflito.reduce((soma, m) => soma + Math.min(...m.grupos.map((gr) => gr.celulas.filter((c) => ocup.has(c)).length)), 0);
+  const candidatas = gerarCombinacoes(foraMaterias, 300);
+  let combFora = candidatas[0] || [];
+  let menorChoque = Infinity;
+  for (const cand of candidatas) {
+    const ch = choqueCom(new Set(cand.flatMap(({ grupo }) => grupo.celulas)));
+    if (ch < menorChoque) {
+      menorChoque = ch;
+      combFora = cand;
+      if (ch === 0) break;
+    }
+  }
   const ocupadasFora = new Set(combFora.flatMap(({ grupo }) => grupo.celulas));
 
   // 3. Um horário para cada matéria em conflito e os textos

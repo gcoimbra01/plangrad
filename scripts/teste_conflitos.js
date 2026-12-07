@@ -172,5 +172,26 @@ igual(C.combinacaoParcial(s1.ativas, ORDEM1).fora, ["EMC5407", "EMC5506"], "saem
 const ORDEM_INV = ["EMC5407", "EMC5361", "EMC5506", "EMC5110", "EMC5202", "EEL5113"];
 igual(C.combinacaoParcial(s1.ativas, ORDEM_INV).fora, ["EMC5361", "EMC5110"], "trocando a ordem, saem as outras");
 
+console.log("\n# A grade com conflito deixa lugar para as que estão em conflito (07/12/2026)");
+{
+  // EMC5440 está fora do conflito e tem duas turmas: a A bate com a EMC5509, a B não.
+  // A grade deve usar a B (antes usava a primeira combinação, a A, e pintava um
+  // choque EMC5440 × EMC5509 que não é conflito).
+  const TT = {
+    EMC5440: [t("A", ["2.0730-2", "4.0730-2"]), t("B", ["3.1620-2", "5.1620-2"])],
+    EMC5509: [t("06203", ["2.0730-3"])],
+    EMC5110: [t("05203", ["2.0820-2"])],
+  };
+  const ordem = ["EMC5440", "EMC5509", "EMC5110"];
+  const prefs = { turmasDesmarcadas: [], turmasForcadas: [] };
+  const ativas = ordem.map((c) => materia(c, TT[c], prefs));
+  const a = C.analisarConflitos(ativas, ordem);
+  igual(a.resumo, ["EMC5509 × EMC5110 (seg 08:20)"], "o conflito é só EMC5509 × EMC5110");
+  igual(a.combFora.map((x) => x.grupo.turmas[0].id), ["B"], "a de fora usa a turma que não bate (B)");
+  const ocup = {};
+  [...a.combFora, ...a.atribuicao].forEach(({ codigo, grupo }) => grupo.celulas.forEach((c) => (ocup[c] = [...(ocup[c] || []), codigo])));
+  ok(!Object.values(ocup).some((l) => l.includes("EMC5440") && l.length > 1), "nenhuma célula com a EMC5440 batendo");
+}
+
 console.log(`\n${total - falhas}/${total} asserções ok`);
 process.exit(falhas ? 1 : 0);

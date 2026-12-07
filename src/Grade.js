@@ -485,16 +485,29 @@ export default function GradeHoraria({
   }, [resolvido]);
   // Veio do Relatório ("Resolver na Grade"): abre direto no modo "só os conflitos"
   // assim que as turmas carregam (se o conflito já não existir, só segue)
+  const rolarAteConflitos = useRef(false);
   useEffect(() => {
     if (!abrirConflitos || !dados || carregando) return;
     if (analise) {
       setSoConflitos(true);
       setResolvido(false);
+      rolarAteConflitos.current = true;
       rastreio.registrar(EVENTOS.CONFLITOS_MOSTRADOS, { conflitos: analise.total, origem: "relatorio" });
     }
     onConflitosAbertos();
     // eslint-disable-next-line
   }, [abrirConflitos, dados, carregando, analise]);
+  // No celular os conflitos ficam abaixo da instrução e dos controles: rola até eles
+  useEffect(() => {
+    if (!soConflitos || !rolarAteConflitos.current) return;
+    rolarAteConflitos.current = false;
+    const el = document.querySelector("[data-modo-conflitos]");
+    if (!el) return;
+    // Desconta o cabeçalho fixo (abas e faixa), senão o topo fica escondido atrás dele
+    const fixo = document.querySelector("[data-cabecalho-fixo]");
+    const altura = fixo ? fixo.getBoundingClientRect().height : 0;
+    window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - altura - 8, behavior: "smooth" });
+  }, [soConflitos]);
 
   // A grade da tela: a combinação escolhida; com conflito, as que cabem mais
   // um horário para cada matéria em conflito (os choques ficam em laranja)

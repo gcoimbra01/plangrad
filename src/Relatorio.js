@@ -536,12 +536,16 @@ export default function Relatorio({ cursoKey, cursoNome, db, plan, stats, espCre
         </div>
       </div>
 
-      <IntroAba cor="#1e3a8a">
-        <strong>Seu plano, pronto para a matrícula.</strong> Aqui está o resumo
-        do que você selecionou, com turmas e horários. Baixe em PDF ou .txt para
-        consultar na hora de se matricular. Quando quiser recomeçar do zero, use
-        "Limpar dados" no fim da página.
-      </IntroAba>
+      {/* Bloqueado pelo conflito: o aviso laranja vem logo abaixo do título (no
+          celular, a instrução empurrava o aviso para o fim da tela) */}
+      {!bloqueado && (
+        <IntroAba cor="#1e3a8a">
+          <strong>Seu plano, pronto para a matrícula.</strong> Aqui está o resumo
+          do que você selecionou, com turmas e horários. Baixe em PDF ou .txt para
+          consultar na hora de se matricular. Quando quiser recomeçar do zero, use
+          "Limpar dados" no fim da página.
+        </IntroAba>
+      )}
 
       {vazio ? (
         <p style={{ color: "#666" }}>

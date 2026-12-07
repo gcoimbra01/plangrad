@@ -1010,6 +1010,7 @@ function Planejador({
           centralizar de fato em telas bem largas / ultrawide. */}
       <div style={{ maxWidth: "1840px", margin: "0 auto" }}>
       <div
+        data-cabecalho-fixo
         style={{
           marginBottom: "20px",
           borderBottom: "2px solid #ddd",

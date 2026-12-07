@@ -2,6 +2,14 @@
 
 Uma ou duas linhas por decisão, com data. As mais novas ficam no topo. O detalhe técnico fica no PR ou na issue citada.
 
+## 2026-12-07 — "Trocar de matéria" e Relatório com conflito
+
+- **Relatório com a grade em conflito: bloqueia (ideia do Gabriel), opção B.** A aba abre; no lugar do resumo, um aviso laranja com o conflito, "Resolver na Grade" (abre a Grade já no modo "só os conflitos") e "Gerar mesmo assim". O "O que falta" continua. Substitui a regra de 06/12 (o Relatório tirava a menos importante sem perguntar). Travar a aba inteira (opção A) foi descartado: no celular a aba desativada não explica nada e esconderia o "O que falta".
+- **"Gerar mesmo assim":** o CAGR aceita pedir turmas que batem (Gabriel). O resumo sai com as duas matérias, o choque em laranja na grade da página e do PDF, e um aviso; o .txt ganha uma linha.
+- **Trocar de matéria, quando uma bate com duas: opção C.** Sai o lado que soma menos importância (X contra Y + Z); empate, o lado com menos matérias; depois, a mais de baixo na lista. Compromisso nunca sai.
+- Decidido pelo Claude (o Gabriel pode mudar): uma por uma (nunca entram mais matérias do que saem; a janela diz se os créditos mudam); a troca só aparece quando nenhuma outra turma resolve (como no rascunho); a que entra fica no lugar da que saiu na lista; "Gerar mesmo assim" vale enquanto o conflito for o mesmo; o Relatório bloqueado não mostra a instrução da aba (no celular ela empurrava o aviso para baixo); "Resolver na Grade" rola até os conflitos.
+- **Erro achado ao testar no link:** com conflito, a grade escolhia as matérias de fora sem olhar as que estão em conflito e podia pintar um choque falso (uma matéria com outra turma livre "batendo" com uma em conflito). Corrigido; o erro também aparecia na aba Grade, desde 06/12.
+
 ## 2026-12-06 — Máximo de créditos de cada curso e aviso de sobrecarga
 
 - No teste da grade cheia, a sugestão levou a grade a 36 créditos. Agora ela **nunca passa do máximo** (pula a matéria que estouraria e tenta uma menor; no máximo, não sugere e diz por quê).

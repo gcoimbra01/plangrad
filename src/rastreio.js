@@ -33,6 +33,9 @@ export const EVENTOS = {
   OUTRA_TURMA_USADA: "outra_turma_usada", // Grade: usou a turma sugerida para resolver um conflito
   CONFLITO_RESOLVIDO: "conflito_resolvido", // Grade: o modo "só os conflitos" terminou sem nenhum conflito
   COMPROMISSO_CRIADO: "compromisso_criado", // Grade: criou um compromisso fixo (quantos tem agora)
+  MATERIA_TROCADA: "materia_trocada", // Grade: confirmou o "Trocar de matéria" de um conflito (quantas saem/entram, créditos)
+  RELATORIO_BLOQUEADO: "relatorio_bloqueado", // Relatório: abriu com a grade em conflito (quantos conflitos)
+  RELATORIO_MESMO_ASSIM: "relatorio_mesmo_assim", // Relatório: tocou em "Gerar mesmo assim" com a grade em conflito
 };
 
 // Nomes das abas como aparecem no site (o `mode` interno do App.js é outro)

@@ -1,0 +1,124 @@
+/* Relatório com a grade em conflito (07/12/2026): o laranja do conflito da Grade */
+.bloqueio {
+  margin-top: 20px;
+  background: #fff7ed;
+  border: 1px solid #fdba74;
+  border-radius: 10px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  color: #7c2d12;
+}
+
+.topo {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+
+.icone {
+  flex: none;
+  color: #c2410c;
+  margin-top: 2px;
+}
+
+.texto {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.titulo {
+  margin: 0;
+  font-size: 1.05rem;
+  color: #7c2d12;
+}
+
+.lista {
+  margin: 0;
+  padding-left: 18px;
+  font-weight: 600;
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+
+.explica {
+  margin: 0;
+  font-size: 0.92rem;
+  color: #374151;
+}
+
+.botoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.botoesCompactos {
+  flex-direction: column;
+}
+
+.resolver,
+.mesmoAssim {
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 6px;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.resolver {
+  border: none;
+  background: #c2410c;
+  color: #ffffff;
+}
+
+.resolver:hover {
+  background: #9a3412;
+}
+
+.mesmoAssim {
+  border: 1px solid #9a3412;
+  background: #ffffff;
+  color: #9a3412;
+  font-weight: 600;
+}
+
+.mesmoAssim:hover {
+  background: #ffedd5;
+}
+
+.nota {
+  margin: 0;
+  font-size: 0.78rem;
+  color: #4b5563;
+}
+
+.aviso {
+  margin-top: 8px;
+  padding: 8px 12px;
+  background: #ffedd5;
+  color: #9a3412;
+  border-radius: 6px;
+  font-size: 0.85rem;
+  line-height: 1.45;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  align-items: center;
+}
+
+.link {
+  border: none;
+  background: transparent;
+  padding: 0;
+  color: #1e3a8a;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}

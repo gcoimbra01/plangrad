@@ -13,6 +13,7 @@ import {
   formatoMatrufscValido,
   inferirSemestreCampus,
   montarMotivo,
+  pontuar,
   ranquearDisponiveis,
 } from "./sugestao";
 import { materiaDoGrupo, materiaParaMotor, montarSugestao, textoImpede, textoSobrecarga } from "./motorSugestao";
@@ -169,6 +170,8 @@ function Planejador({
   // localStorage: ao fechar o site, some (decisão do Gabriel, 06/12/2026).
   // { chave: "20271_FLO", itens: [{ id, cred, pela, motivo }], nota: [linhas] }
   const [sugestaoGrade, setSugestaoGrade] = useState(null);
+  // Relatório → "Resolver na Grade": a Grade abre no modo "só os conflitos" (07/12/2026)
+  const [abrirConflitos, setAbrirConflitos] = useState(false);
 
   // Indicador minimalista de scroll do mapa (desktop Planejar): um fade sutil
   // na borda direita, visível SÓ quando há colunas de fase fora da tela e ainda
@@ -469,6 +472,18 @@ function Planejador({
     () => ranquearDisponiveis(db, grafo.tree, feitasPlanejar, liberadas, faseEstimada(analise.contagem, cumpridas.ok)),
     [db, grafo, feitasPlanejar, liberadas, analise, cumpridas]
   );
+  // Importância de cada matéria do plano, com a mesma pontuação da sugestão:
+  // decide quem sai no "Trocar de matéria" da Grade (07/12/2026). Matéria de
+  // fora do currículo vale 0 (é a menos importante).
+  const importanciaPlano = useMemo(() => {
+    const faseEst = faseEstimada(analise.contagem, cumpridas.ok);
+    const out = {};
+    plan.forEach((id) => {
+      const m = grafo.byId[id];
+      out[id] = m ? pontuar(m, grafo.tree, feitasPlanejar, faseEst).score : 0;
+    });
+    return out;
+  }, [plan, grafo, feitasPlanejar, analise, cumpridas]);
 
   // Botão do Planejar: busca as turmas do semestre da Grade e roda o motor com
   // o que a Grade sabe (turmas desmarcadas, lotadas, compromissos, trocas pela
@@ -995,6 +1010,7 @@ function Planejador({
           centralizar de fato em telas bem largas / ultrawide. */}
       <div style={{ maxWidth: "1840px", margin: "0 auto" }}>
       <div
+        data-cabecalho-fixo
         style={{
           marginBottom: "20px",
           borderBottom: "2px solid #ddd",
@@ -1212,10 +1228,16 @@ function Planejador({
           db={db}
           curriculo={dbCompleto}
           cursoKey={cursoKey}
-          onRemoverDoPlan={(id) => setPlan(plan.filter((p) => p !== id))}
+          onRemoverDoPlan={(id) => setPlan((p) => p.filter((x) => x !== id))}
           onAdicionarAoPlan={(id) =>
             setPlan((p) => (p.includes(id) ? p : [...p, id]))
           }
+          onTrocarNoPlano={(saem, entram) =>
+            setPlan((p) => [...p.filter((x) => !saem.includes(x)), ...entram.filter((x) => !p.includes(x))])
+          }
+          importancia={importanciaPlano}
+          abrirConflitos={abrirConflitos}
+          onConflitosAbertos={() => setAbrirConflitos(false)}
           onProxima={() => irParaAba("relatorio")}
           ranqueadas={ranqueadasSugestao}
           espCred={ESP_CRED}
@@ -1391,6 +1413,10 @@ function Planejador({
           falta={falta}
           linhasFalta={linhasFalta}
           onLimpar={limparDados}
+          onResolverNaGrade={() => {
+            setAbrirConflitos(true);
+            irParaAba("grade");
+          }}
         />
       ) : (
         (mode === "historico" ||

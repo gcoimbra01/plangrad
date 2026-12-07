@@ -5,15 +5,13 @@
 // repetir a lógica de combinações. Downloads: PDF (jsPDF + autotable,
 // escolha do Gabriel) como ação principal e .txt como secundária; limpeza
 // dos dados fica numa "zona de perigo" separada, com confirmação.
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { jsPDF } from "jspdf";
 import autoTable from "jspdf-autotable";
 import { FaltaPorFase, ResumoFalta } from "./OQueFalta";
 import { useIsMobile } from "./useMedia";
 import { EVENTOS, rastreio } from "./rastreio";
-
-// "ficou" ou "ficaram" de fora (desde 06/12/2026 pode ser mais de uma matéria)
-const ficou = (snapshot) => ((snapshot.foraDaGrade || []).length > 1 ? "ficaram" : "ficou");
+import { AvisoConflitoGrade, BloqueioConflito, tituloConflitos } from "./ConflitoRelatorio";
 
 const DIA_ABREV = { 2: "Seg", 3: "Ter", 4: "Qua", 5: "Qui", 6: "Sex", 7: "Sáb" };
 const DIAS = [2, 3, 4, 5, 6, 7];
@@ -124,7 +122,8 @@ function StatCard({ label, valor, sub, cor, bg }) {
   );
 }
 
-export default function Relatorio({ cursoKey, cursoNome, db, plan, stats, espCred, falta, linhasFalta, onLimpar }) {
+// onResolverNaGrade: "Resolver na Grade" (o App abre a Grade no modo "só os conflitos")
+export default function Relatorio({ cursoKey, cursoNome, db, plan, stats, espCred, falta, linhasFalta, onLimpar, onResolverNaGrade = () => {} }) {
   const isMobile = useIsMobile();
 
   // Lido a cada entrada na aba (o componente desmonta ao trocar de aba);
@@ -140,6 +139,41 @@ export default function Relatorio({ cursoKey, cursoNome, db, plan, stats, espCre
     }
     // eslint-disable-next-line
   }, [cursoKey, nonce]);
+
+  // Grade com conflito (07/12/2026, opção B do Gabriel): o resumo fica bloqueado
+  // até resolver na Grade ou escolher "Gerar mesmo assim", que vale enquanto o
+  // conflito for o mesmo (a assinatura muda com ele). Grade salva antes de 07/12
+  // (com `parcial`): bloqueia sem detalhes; abrir a Grade regrava.
+  const conflito = useMemo(() => {
+    if (!snapshot) return null;
+    if (snapshot.conflito) return snapshot.conflito;
+    if (snapshot.parcial) return { total: 0, resumo: [], assinatura: null };
+    return null;
+  }, [snapshot]);
+  const chaveMesmoAssim = `ufsc_${cursoKey}_relatorio_mesmo_assim`;
+  const [assinaturaAceita, setAssinaturaAceita] = useState(() => {
+    try {
+      return localStorage.getItem(chaveMesmoAssim);
+    } catch {
+      return null;
+    }
+  });
+  const mesmoAssim = Boolean(conflito && conflito.assinatura && assinaturaAceita === conflito.assinatura);
+  const bloqueado = Boolean(conflito && !mesmoAssim);
+  const gerarMesmoAssim = () => {
+    try {
+      localStorage.setItem(chaveMesmoAssim, conflito.assinatura);
+    } catch {
+      // sem localStorage: vale só até sair da aba
+    }
+    setAssinaturaAceita(conflito.assinatura);
+    rastreio.registrar(EVENTOS.RELATORIO_MESMO_ASSIM, { conflitos: conflito.total || 0 });
+  };
+  // Uma vez por entrada na aba (o componente desmonta ao trocar de aba)
+  useEffect(() => {
+    if (bloqueado) rastreio.registrar(EVENTOS.RELATORIO_BLOQUEADO, { conflitos: conflito.total || 0 });
+    // eslint-disable-next-line
+  }, []);
 
   // Info das matérias do snapshot da Grade, indexada por código — usada como
   // fonte de nome/créditos para matérias do plano que NÃO estão no currículo
@@ -181,19 +215,31 @@ export default function Relatorio({ cursoKey, cursoNome, db, plan, stats, espCre
     return cores;
   }, [snapshot]);
 
-  // célula "dia-slot" -> { codigo, sala, compromisso? } para a mini-grade semanal.
-  // Os compromissos fixos do semestre (06/12/2026) entram primeiro e listrados;
-  // a matéria ganha da célula se as duas caírem no mesmo horário.
+  // célula "dia-slot" -> { codigo, sala, compromisso?, conflito? } para a mini-grade
+  // semanal. Os compromissos fixos do semestre (06/12/2026) entram primeiro e
+  // listrados. Gerado mesmo assim com conflito (07/12): duas matérias no mesmo
+  // horário, ou matéria no horário do compromisso, viram "A × B" em laranja.
   const celulas = useMemo(() => {
     const cel = {};
     ((snapshot && snapshot.compromissos) || []).forEach((c) =>
       c.horarios.forEach((h) => h.slots.forEach((s) => (cel[`${h.dia}-${s}`] = { codigo: c.nome, compromisso: true })))
     );
     ((snapshot && snapshot.materias) || []).forEach((m) =>
-      m.horarios.forEach((h) => h.slots.forEach((s) => (cel[`${h.dia}-${s}`] = { codigo: m.codigo, sala: h.sala })))
+      m.horarios.forEach((h) =>
+        h.slots.forEach((s) => {
+          const k = `${h.dia}-${s}`;
+          const atual = cel[k];
+          if (atual && (atual.compromisso || atual.codigo !== m.codigo) && snapshot.conflito)
+            cel[k] = atual.compromisso
+              ? { codigo: m.codigo, sala: h.sala, conflito: atual.codigo }
+              : { ...atual, conflito: atual.conflito ? `${atual.conflito} × ${m.codigo}` : m.codigo };
+          else cel[k] = { codigo: m.codigo, sala: h.sala };
+        })
+      )
     );
     return cel;
   }, [snapshot]);
+  const textoCelula = (c) => (c.conflito ? `${c.codigo} × ${c.conflito}` : c.codigo);
 
   // Faixa contínua do primeiro ao último slot usado (grade compacta sem "buracos escondidos")
   const slotsGrade = useMemo(() => {
@@ -213,6 +259,7 @@ export default function Relatorio({ cursoKey, cursoNome, db, plan, stats, espCre
     materias: materiasPlan.length,
     creditos: credPlanTotal,
     com_grade: !!snapshot,
+    com_conflito: Boolean(conflito),
   });
 
   const baixarBlob = (conteudo, nomeArq, tipo) => {
@@ -238,7 +285,8 @@ export default function Relatorio({ cursoKey, cursoNome, db, plan, stats, espCre
     if (snapshot) {
       txt += `\n\nGRADE DE HORÁRIOS (${snapshot.semestre} - ${snapshot.campus}` +
         `${snapshot.totalCombinacoes > 1 ? `, combinação ${snapshot.combinacao}/${snapshot.totalCombinacoes}` : ""}):\n`;
-      if (snapshot.parcial) txt += `ATENÇÃO: sem combinação sem conflitos — ${snapshot.parcial} ${ficou(snapshot)} de fora.\n`;
+      if (conflito && conflito.resumo.length > 0)
+        txt += `ATENÇÃO: esta grade tem ${tituloConflitos(conflito.total || conflito.resumo.length)} — ${conflito.resumo.join("; ")}.\n`;
       if ((snapshot.compromissos || []).length > 0)
         txt += `Compromissos: ${snapshot.compromissos.map((c) => `${c.nome} (${c.texto})`).join("; ")}\n`;
       txt += snapshot.materias
@@ -325,10 +373,14 @@ export default function Relatorio({ cursoKey, cursoNome, db, plan, stats, espCre
         doc.text(`Combinação ${snapshot.combinacao} de ${snapshot.totalCombinacoes} sem conflito`, 19, y + 5);
         y += 5;
       }
-      if (snapshot.parcial) {
+      if (conflito && conflito.resumo.length > 0) {
         doc.setFontSize(9).setFont(undefined, "bold").setTextColor(194, 65, 12);
-        doc.text(`Atenção: sem combinação sem conflitos — ${snapshot.parcial} ${ficou(snapshot)} de fora desta grade.`, 19, y + 5);
-        y += 5;
+        const linhas = doc.splitTextToSize(
+          `Atenção: esta grade tem ${tituloConflitos(conflito.total || conflito.resumo.length)} — ${conflito.resumo.join("; ")}. Os horários que batem estão em laranja.`,
+          pageW - 33
+        );
+        doc.text(linhas, 19, y + 5);
+        y += 5 * linhas.length;
       }
       autoTable(doc, {
         startY: y + 4,
@@ -352,6 +404,7 @@ export default function Relatorio({ cursoKey, cursoNome, db, plan, stats, espCre
             fmtSlot(s),
             ...diasGrade.map((d) => {
               const c = celulas[`${d}-${s}`];
+              if (c && c.conflito) return textoCelula(c);
               return c ? `${c.codigo}${c.sala ? `\n${c.sala}` : ""}` : "";
             }),
           ]),
@@ -362,6 +415,12 @@ export default function Relatorio({ cursoKey, cursoNome, db, plan, stats, espCre
             if (data.section !== "body" || data.column.index === 0 || !data.cell.raw) return;
             const nome = String(data.cell.raw).split("\n")[0];
             const cel = celulas[`${diasGrade[data.column.index - 1]}-${slotsGrade[data.row.index]}`];
+            if (cel && cel.conflito) {
+              data.cell.styles.fillColor = [254, 215, 170];
+              data.cell.styles.textColor = [124, 45, 18];
+              data.cell.styles.fontStyle = "bold";
+              return;
+            }
             if (cel && cel.compromisso) {
               data.cell.styles.fillColor = [229, 231, 235];
               data.cell.styles.textColor = [55, 65, 81];
@@ -477,12 +536,16 @@ export default function Relatorio({ cursoKey, cursoNome, db, plan, stats, espCre
         </div>
       </div>
 
-      <IntroAba cor="#1e3a8a">
-        <strong>Seu plano, pronto para a matrícula.</strong> Aqui está o resumo
-        do que você selecionou, com turmas e horários. Baixe em PDF ou .txt para
-        consultar na hora de se matricular. Quando quiser recomeçar do zero, use
-        "Limpar dados" no fim da página.
-      </IntroAba>
+      {/* Bloqueado pelo conflito: o aviso laranja vem logo abaixo do título (no
+          celular, a instrução empurrava o aviso para o fim da tela) */}
+      {!bloqueado && (
+        <IntroAba cor="#1e3a8a">
+          <strong>Seu plano, pronto para a matrícula.</strong> Aqui está o resumo
+          do que você selecionou, com turmas e horários. Baixe em PDF ou .txt para
+          consultar na hora de se matricular. Quando quiser recomeçar do zero, use
+          "Limpar dados" no fim da página.
+        </IntroAba>
+      )}
 
       {vazio ? (
         <p style={{ color: "#666" }}>
@@ -490,14 +553,17 @@ export default function Relatorio({ cursoKey, cursoNome, db, plan, stats, espCre
           <strong>3. Grade</strong>.
         </p>
       ) : null}
-      {vazio && falta && (
+      {!vazio && bloqueado && (
+        <BloqueioConflito conflito={conflito} compacta={isMobile} onResolver={onResolverNaGrade} onMesmoAssim={gerarMesmoAssim} />
+      )}
+      {(vazio || bloqueado) && falta && (
         <section style={{ marginTop: "28px" }} data-secao-falta>
           <SecaoTitulo num="1" cor="#1e3a8a" titulo="O que falta para se formar" sub="Obrigatórias, optativas, estágio e TCC" />
           <ResumoFalta falta={falta} linhas={linhasFalta || []} esp={espCred} semestres={stats.semPadrao} />
           <FaltaPorFase falta={falta} />
         </section>
       )}
-      {vazio ? null : (
+      {vazio || bloqueado ? null : (
         <>
           {/* Disciplinas do plano */}
           {materiasPlan.length > 0 && (
@@ -560,20 +626,7 @@ export default function Relatorio({ cursoKey, cursoNome, db, plan, stats, espCre
                   Combinação {snapshot.combinacao} de {snapshot.totalCombinacoes} sem conflito (escolhida na aba Grade).
                 </div>
               )}
-              {snapshot.parcial && (
-                <div
-                  style={{
-                    marginTop: "8px",
-                    padding: "8px 12px",
-                    background: "#ffedd5",
-                    color: "#9a3412",
-                    borderRadius: "6px",
-                    fontSize: "0.85rem",
-                  }}
-                >
-                  ⚠ Não há combinação sem conflitos: <strong>{snapshot.parcial}</strong> {ficou(snapshot)} de fora desta grade.
-                </div>
-              )}
+              {conflito && conflito.resumo.length > 0 && <AvisoConflitoGrade conflito={conflito} onResolver={onResolverNaGrade} />}
 
               <div style={{ overflowX: "auto", marginTop: "10px" }}>
                 <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "0.85rem" }}>
@@ -643,22 +696,24 @@ export default function Relatorio({ cursoKey, cursoNome, db, plan, stats, espCre
                           </td>
                           {diasGrade.map((d) => {
                             const c = celulas[`${d}-${s}`];
-                            const cor = c && !c.compromisso ? corDe[c.codigo] : null;
+                            const choque = Boolean(c && c.conflito);
+                            const cor = c && !c.compromisso && !choque ? corDe[c.codigo] : null;
                             const listra = "repeating-linear-gradient(135deg, #e5e7eb 0 6px, #f9fafb 6px 12px)";
                             return (
                               <td
                                 key={d}
                                 data-compromisso={c && c.compromisso ? c.codigo : undefined}
+                                data-conflito={choque ? textoCelula(c) : undefined}
                                 style={{
-                                  border: "1px solid #e5e7eb",
+                                  border: choque ? "2px solid #ea580c" : "1px solid #e5e7eb",
                                   padding: "3px 2px",
                                   minWidth: "52px",
-                                  background: c && c.compromisso ? listra : cor ? cor.bg : "white",
-                                  color: c && c.compromisso ? "#374151" : cor ? cor.fg : undefined,
+                                  background: choque ? "#fed7aa" : c && c.compromisso ? listra : cor ? cor.bg : "white",
+                                  color: choque ? "#7c2d12" : c && c.compromisso ? "#374151" : cor ? cor.fg : undefined,
                                   fontWeight: c ? "bold" : undefined,
                                 }}
                               >
-                                {c ? c.codigo : ""}
+                                {c ? textoCelula(c) : ""}
                               </td>
                             );
                           })}

@@ -5,6 +5,7 @@
 // - EMC5361 só na turma A (a B e a C desmarcadas) bate com a EMC5407 (ter 10:10)
 // - EMC5110 bate com a EMC5506 (sex 08:20); a 05215C da EMC5506 caberia, mas está lotada
 // - "Mostrar só os conflitos", "Usar a turma 05215B", o × e o "✓ Conflito resolvido"
+// - O snapshot do Relatório leva o conflito e as 6 matérias (07/12/2026)
 // - Painel de turmas: as que cabem primeiro, cinza no fim, lotada fora das combinações
 // - Antes da matrícula: "40 vagas" e "sem vagas oferecidas"; três que só não cabem juntas
 // Uso: node scripts/teste_grade_conflitos.js (jsdom no NODE_PATH)
@@ -114,10 +115,13 @@ const PREFS1 = { extras: [], excluidas: [], turmasDesmarcadas: ["EMC5361|05215B"
     ok(doc.querySelector("td[data-celula='EMC5202']"), `${lado}: e as matérias sem conflito`);
     ok(doc.body.textContent.includes("os choques aparecem em laranja"), `${lado}: legenda dos choques`);
 
-    // Relatório: quem fica de fora (a de mais baixo na lista)
+    // Relatório: recebe o conflito e a grade da tela, com as duas que batem
+    // (desde 07/12/2026 ninguém sai sozinho; o Relatório bloqueia o resumo)
     const snap = ls(w, `ufsc_${CURSO}_grade_snapshot`);
-    ok(snap && snap.parcial === "EMC5407 e EMC5506" && snap.foraDaGrade.length === 2, `${lado}: Relatório: "EMC5407 e EMC5506" ficaram de fora (${snap && snap.parcial})`);
-    ok(snap && snap.materias.length === 4, `${lado}: e a grade do Relatório tem as outras 4`);
+    ok(snap && snap.conflito && snap.conflito.total === 2 &&
+      JSON.stringify(snap.conflito.resumo) === '["EMC5361 × EMC5407 (ter 10:10)","EMC5110 × EMC5506 (sex 08:20)"]',
+      `${lado}: Relatório recebe os dois conflitos (${snap && snap.conflito && snap.conflito.resumo})`);
+    ok(snap && snap.materias.length === 6 && !("parcial" in snap), `${lado}: e a grade com as 6 matérias, sem "ficou de fora"`);
 
     // --- Modo "só os conflitos" --------------------------------------------
     clique(w, botao(barra, "Mostrar só os conflitos"));

@@ -7,6 +7,7 @@
 // - EMC5202, EMC5110, EEL5113 e EMC5417 cabem
 // - EMC5506 só tem turma na terça 10:10, junto com a EMC5407
 // - EMC5336 tem turma, mas lotada
+// - (grade cheia) EMC5509, EMC5550 e EMC5507, da 6ª fase, também cabem
 // Uso: node scripts/teste_grade_sugerir.js (jsdom no NODE_PATH)
 const { JSDOM } = require("jsdom");
 const fs = require("fs");
@@ -42,9 +43,16 @@ const MATRUFSC = {
     ["EMC5336", "Controle de Sistemas Dinâmicos", [turma("06215", ["6.1330-2 / S8"], 40, 0)]],
   ],
 };
+// Só no cenário da grade cheia: mais três da 6ª fase com turma que cabe
+const EXTRAS = [
+  ["EMC5509", "Conformação de Metais", [turma("06215", ["6.1330-2 / S9"])]],
+  ["EMC5550", "Projeto de Máquinas", [turma("06215", ["2.1010-2 / S10"])]],
+  ["EMC5507", "Máquinas Térmicas", [turma("06215", ["4.1010-2 / S11"])]],
+];
 const SUGERIDAS = ["EMC5202", "EMC5110", "EEL5113", "EMC5417"];
 
-function makeDom(mobile) {
+function makeDom(mobile, plano = ["EMC5361", "EMC5407"], prefs = null, extras = false) {
+  const dadosTurmas = extras ? { ...MATRUFSC, disciplinas: [...MATRUFSC.disciplinas, ...EXTRAS] } : MATRUFSC;
   const dom = new JSDOM('<!doctype html><html><body><div id="root"></div></body></html>', {
     url: "https://localhost/", runScripts: "outside-only", pretendToBeVisual: true,
   });
@@ -58,10 +66,11 @@ function makeDom(mobile) {
     media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {},
   });
   w.fetch = (url) =>
-    Promise.resolve({ ok: true, json: () => Promise.resolve(String(url).includes("index.json") ? { semesters: ["20271", "20262"] } : MATRUFSC) });
+    Promise.resolve({ ok: true, json: () => Promise.resolve(String(url).includes("index.json") ? { semesters: ["20271", "20262"] } : dadosTurmas) });
   w.localStorage.setItem("plangrad_curso", JSON.stringify({ key: CURSO, situacao: "ok", faixa: null }));
   w.localStorage.setItem(`ufsc_${CURSO}_done`, JSON.stringify(FEITAS));
-  w.localStorage.setItem(`ufsc_${CURSO}_plan`, JSON.stringify(["EMC5361", "EMC5407"]));
+  w.localStorage.setItem(`ufsc_${CURSO}_plan`, JSON.stringify(plano));
+  if (prefs) w.localStorage.setItem(PREFS, JSON.stringify(prefs));
   w.localStorage.setItem("plangrad_debug_eventos", "1");
   w.eval(bundle);
   return dom;
@@ -162,11 +171,12 @@ const ok = (cond, msg) => { console.log((cond ? "PASS" : "FAIL") + " - " + msg);
     await espera(60);
     ok(sugeridas(doc).length === 0 && !doc.querySelector("[data-barra-sugeridas]") && !doc.querySelector("[data-nota-sugestao]"),
       `${lado}: "Tirar as sugestões" limpa tudo`);
-    cartao = doc.querySelector("[data-cartao-grade-leve]");
-    ok(cartao && cartao.textContent.includes("Sua grade tem 12 créditos"), `${lado}: e o cartão volta (12 créditos)`);
+    ok(!doc.querySelector("[data-cartao-grade-leve]") && doc.querySelector("[data-sugerir-materias]"),
+      `${lado}: o cartão não volta (ele já viu a sugestão e escolheu menos créditos); fica o botão discreto`);
+    ok(JSON.parse(w.localStorage.getItem(PREFS)).cartaoLeveVisto === true, `${lado}: guardado nas preferências do semestre`);
 
     // --- Trocar de semestre limpa -------------------------------------------------
-    clique(w, cartao.querySelector("[data-sugerir-materias]"));
+    clique(w, doc.querySelector("[data-sugerir-materias]"));
     await espera(120);
     ok(sugeridas(doc).length > 0, `${lado}: sugeriu de novo`);
     const selSem = [...doc.querySelectorAll("select")].find((s) => [...s.options].some((o) => o.value === "20262"));
@@ -195,6 +205,56 @@ const ok = (cond, msg) => { console.log((cond ? "PASS" : "FAIL") + " - " + msg);
     ok(evp && evp[2].origem === "planejar", `${lado}: evento sugestao_usada com origem "planejar"`);
     w.console.info = logOriginal;
   }
+  // --- Cartão: dispensar, 80% e grade cheia (Gabriel, 06/12) ---------------------
+  for (const mobile of [true, false]) {
+    const lado = mobile ? "celular" : "PC";
+    // Dispensar: "Estou ciente" no PC, × no celular
+    let w = makeDom(mobile).window, doc = w.document;
+    await espera(60);
+    clique(w, botao(doc, "3. Grade"));
+    await espera(150);
+    const cartao = doc.querySelector("[data-cartao-grade-leve]");
+    const fechar = mobile ? cartao.querySelector('button[aria-label="Fechar o aviso de poucos créditos"]') : botao(cartao, "Estou ciente");
+    ok(fechar && (mobile ? !botao(cartao, "Estou ciente") : !cartao.querySelector('button[aria-label^="Fechar"]')),
+      `${lado}: o cartão tem ${mobile ? "só o ×" : "“Estou ciente”"}`);
+    clique(w, fechar);
+    await espera(60);
+    ok(!doc.querySelector("[data-cartao-grade-leve]") && doc.querySelectorAll("[data-sugerir-materias]").length === 1 && sugeridas(doc).length === 0,
+      `${lado}: dispensado, o cartão some, volta o botão discreto e nada é sugerido`);
+    const prefs = JSON.parse(w.localStorage.getItem(PREFS));
+    w = makeDom(mobile, ["EMC5361", "EMC5407"], prefs).window;
+    doc = w.document;
+    await espera(60);
+    clique(w, botao(doc, "3. Grade"));
+    await espera(150);
+    ok(!doc.querySelector("[data-cartao-grade-leve]"), `${lado}: e não volta ao abrir o site de novo`);
+
+    // 80%: 21 de 24 créditos já é uma boa quantidade
+    w = makeDom(mobile, ["EMC5361", "EMC5407", "EMC5202", "EMC5110", "EEL5113", "EMC5417"]).window;
+    doc = w.document;
+    await espera(60);
+    clique(w, botao(doc, "3. Grade"));
+    await espera(150);
+    ok(!doc.querySelector("[data-cartao-grade-leve]") && doc.querySelector("[data-sugerir-materias]"), `${lado}: com 21 de 24 créditos (mais de 80%), sem cartão`);
+
+    // Grade cheia (24 de 24): o botão ainda sugere, com aviso leve
+    w = makeDom(mobile, ["EMC5361", "EMC5407", "EMC5202", "EMC5110", "EEL5113", "EMC5417", "EMC5509"], null, true).window;
+    doc = w.document;
+    await espera(60);
+    clique(w, botao(doc, "3. Grade"));
+    await espera(150);
+    ok(doc.body.textContent.includes("Créditos: 24"), `${lado}: grade com 24 créditos, o normal do curso`);
+    clique(w, doc.querySelector("[data-sugerir-materias]"));
+    await espera(120);
+    ok(mesmas(sugeridas(doc), ["EMC5550", "EMC5507"]), `${lado}: o botão funciona e sugere umas duas a mais (${sugeridas(doc)})`);
+    const nota = doc.querySelector("[data-nota-sugestao]");
+    ok(nota && nota.textContent.includes("Sua grade já tem 24 créditos, o normal do seu curso é uns 24. Estas são a mais: veja se dá conta de tudo."),
+      `${lado}: com o aviso leve de sobrecarga`);
+    clique(w, botao(doc.querySelector('[data-linha-sugerida="EMC5550"]'), "Manter"));
+    await espera(80);
+    ok(plano(w).includes("EMC5550"), `${lado}: e dá para manter (28 créditos)`);
+  }
+
   console.log(falhas === 0 ? "\nTODOS OS TESTES PASSARAM" : `\n${falhas} FALHAS`);
   process.exit(falhas === 0 ? 0 : 1);
 })();

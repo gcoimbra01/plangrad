@@ -2,6 +2,11 @@
 
 Uma ou duas linhas por decisão, com data. As mais novas ficam no topo. O detalhe técnico fica no PR ou na issue citada.
 
+## 2026-12-06 — "Sugerir matérias": regras mudadas pelo Gabriel depois de testar
+
+- Visual aprovado ("nada a mudar"); duas regras mudaram. **Cartão da grade leve:** só abaixo de 80% do normal do curso (22 de 24 já é bom) e só uma vez por semestre: some ao usar a sugestão ("se ele escolheu menos créditos, cabe a nós aceitar") ou ao dispensar ("Estou ciente" no PC, × no celular). **Grade cheia:** o botão continua funcionando e sugere a mais, com um aviso leve de sobrecarga.
+- Decidido pelo Claude: com a grade no normal, a sugestão traz até +8 créditos (umas duas matérias; tocar de novo depois de "Manter" traz as próximas); o "já visto" fica nas preferências do semestre, para não voltar a cada visita. Vale também para o Planejar (motor único).
+
 ## 2026-12-06 — Etapa 2 da Grade: "Sugerir matérias" com o motor único
 
 - **O Planejar passa a usar o mesmo motor da Grade** (opção A do Gabriel): confere a grade inteira (não só pares), só turmas com vaga, respeita os compromissos e as turmas desmarcadas na Grade. Assim as duas abas nunca discordam. Antes de mudar, um teste de caracterização provou que o motor novo sugere o mesmo que o antigo sempre que a sugestão antiga cabia junta.

@@ -18,10 +18,17 @@ export function BotaoSugerir({ onClick, compacta }) {
   );
 }
 
-// Grade leve (ou vazia): o cartão que chama a sugestão
-export function CartaoGradeLeve({ cred, esp, compacta, onSugerir }) {
+// Grade leve (ou vazia): o cartão que chama a sugestão. Sai de vez com
+// "Estou ciente" (PC) ou × (celular, para ocupar menos tela); aí volta o
+// botão discreto ao lado da busca.
+export function CartaoGradeLeve({ cred, esp, compacta, onSugerir, onDispensar }) {
   return (
     <div className={`${s.cartao} ${compacta ? s.cartaoCompacto : ""}`} data-cartao-grade-leve>
+      {compacta && (
+        <button type="button" className={s.fecharCartao} onClick={onDispensar} aria-label="Fechar o aviso de poucos créditos" title="Fechar">
+          ×
+        </button>
+      )}
       <span className={s.cartaoTexto}>
         {cred > 0 ? (
           <>
@@ -32,9 +39,16 @@ export function CartaoGradeLeve({ cred, esp, compacta, onSugerir }) {
         )}{" "}
         No seu curso, o normal é uns <strong>{esp}</strong> por semestre.
       </span>
-      <button type="button" className={s.cartaoBotao} onClick={onSugerir} data-sugerir-materias>
-        ✨ Sugerir matérias
-      </button>
+      <span className={s.cartaoBotoes}>
+        <button type="button" className={s.cartaoBotao} onClick={onSugerir} data-sugerir-materias>
+          ✨ Sugerir matérias
+        </button>
+        {!compacta && (
+          <button type="button" className={s.ciente} onClick={onDispensar}>
+            Estou ciente
+          </button>
+        )}
+      </span>
     </div>
   );
 }

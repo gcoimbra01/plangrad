@@ -39,8 +39,51 @@
 }
 
 .cartaoCompacto {
+  position: relative;
   flex-direction: column;
   align-items: stretch;
+  padding-right: 44px;
+}
+
+.cartaoBotoes {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cartaoCompacto .cartaoBotoes {
+  margin-right: -30px;
+}
+
+.cartaoCompacto .cartaoBotao {
+  flex: 1;
+}
+
+.ciente {
+  flex: none;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid #f9a8d4;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #9d174d;
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.fecharCartao {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  border: none;
+  background: transparent;
+  color: #9d174d;
+  cursor: pointer;
+  font-size: 1.1rem;
+  min-width: 40px;
+  min-height: 40px;
 }
 
 .cartaoTexto {

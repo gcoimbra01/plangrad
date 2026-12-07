@@ -135,6 +135,10 @@ function parseHorario(str) {
 
 // db: o currículo como a tela mostra (busca); curriculo: o currículo inteiro do
 // PDF (equivalências, inclusive com a gêmea escondida).
+// Abaixo desta fração do normal do curso (Esp), a Grade mostra o cartão
+// "Sua grade tem N créditos…" (Gabriel, 06/12/2026: 22 de 24 já é bom)
+const LIMITE_GRADE_LEVE = 0.8;
+
 // ranqueadas: as matérias que o aluno pode cursar, da mais importante para a
 // menos (App.js, o mesmo ranking do Planejar); espCred: o normal do curso.
 // sugestao/onSugestao: as sugeridas esperando "Manter" (estado do App.js).
@@ -802,6 +806,9 @@ export default function GradeHoraria({
   };
   const sugerir = () => {
     if (!dados) return;
+    // Viu a sugestão uma vez: o cartão da grade leve não volta neste semestre
+    // (se depois ele mantiver menos créditos, é escolha dele; Gabriel, 06/12)
+    if (!prefs.cartaoLeveVisto) mudarPrefs({ cartaoLeveVisto: true });
     const r = montarSugestao({
       ranqueadas,
       credAtual: credTotal,
@@ -835,7 +842,7 @@ export default function GradeHoraria({
       sem_turmas: r.semTurmas.length,
       sem_vaga: r.semVaga.length,
       pela_equivalente: r.sugeridas.filter((s) => s.pela).length,
-      ja_completo: r.jaCompleto,
+      ja_completo: r.acimaDoNormal, // pediu mais com a grade já no normal do curso
       sem_horarios: false,
     });
   };
@@ -858,7 +865,11 @@ export default function GradeHoraria({
   };
   const temSugeridas = sugeridasGrade.length > 0;
   const notaSugestao = sugestao && sugestao.chave === chaveSug ? sugestao.nota || [] : [];
-  const gradeLeve = espCred > 0 && credTotal < espCred && !temSugeridas;
+  // Cartão da grade leve: abaixo de 80% do normal do curso, só até o aluno usar
+  // a sugestão ou dispensar ("Estou ciente" no PC, × no celular). Fica nas
+  // preferências do semestre, então não volta a cada visita (Gabriel, 06/12).
+  const gradeLeve = espCred > 0 && credTotal < LIMITE_GRADE_LEVE * espCred && !temSugeridas && !prefs.cartaoLeveVisto;
+  const dispensarCartaoLeve = () => mudarPrefs({ cartaoLeveVisto: true });
 
   // Uma linha da lista (a mesma no modo "só os conflitos")
   const linhaDe = (m) => {
@@ -980,7 +991,9 @@ export default function GradeHoraria({
             {!gradeLeve && <BotaoSugerir onClick={sugerir} compacta={isMobile} />}
           </div>
 
-          {gradeLeve && <CartaoGradeLeve cred={credTotal} esp={espCred} compacta={isMobile} onSugerir={sugerir} />}
+          {gradeLeve && (
+            <CartaoGradeLeve cred={credTotal} esp={espCred} compacta={isMobile} onSugerir={sugerir} onDispensar={dispensarCartaoLeve} />
+          )}
 
           {/* Limpar seleção global + aviso dos conflitos (no celular, o aviso vem antes) */}
           {materias.length > 0 && (

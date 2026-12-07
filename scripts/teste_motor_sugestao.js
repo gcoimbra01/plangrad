@@ -91,6 +91,7 @@ console.log("\n1) Caracterização: o motor novo = o Planejar antigo quando a su
   let diferentes = 0;
   let problemas = 0;
   let comEquivalente = 0;
+  let acima = 0;
   for (let k = 0; k < 400; k++) {
     const r = sorteio(1000 + k);
     const pega = (arr) => arr[Math.floor(r() * arr.length)];
@@ -137,7 +138,16 @@ console.log("\n1) Caracterização: o motor novo = o Planejar antigo quando a su
     const materiaAntiga = (s) => (pela[s.id] ? M.materiaDoGrupo(s.id, pela[s.id].map(materiaDe)) : materiaDe(s.id));
     const antigaCabe = M.cabemJuntas([...plan.map(materiaDe), ...antigo.sugeridas.map(materiaAntiga)]);
     const ids = (l) => l.map((x) => x.id || x);
-    if (antigaCabe) {
+    if (credPlan >= espCred) {
+      // Mudança pedida pelo Gabriel (06/12): plano já no normal ainda sugere, até +8 cr
+      acima++;
+      // Para quando passa de +8: antes da última, ainda estava abaixo
+      const ultima = novo.sugeridas.length > 0 ? novo.sugeridas[novo.sugeridas.length - 1].cred : 0;
+      if (!antigo.jaCompleto || !novo.acimaDoNormal || novo.credSugeridos - ultima >= 8) {
+        problemas++;
+        console.log("   plano cheio fora da regra no cenário", k);
+      }
+    } else if (antigaCabe) {
       const mesmo =
         JSON.stringify(ids(novo.sugeridas)) === JSON.stringify(ids(antigo.sugeridas)) &&
         JSON.stringify(ids(novo.cortadas)) === JSON.stringify(ids(antigo.cortadas)) &&
@@ -160,7 +170,7 @@ console.log("\n1) Caracterização: o motor novo = o Planejar antigo quando a su
       }
     }
   }
-  ok(problemas === 0, `400 cenários sem diferença inesperada (${iguais} iguais ao antigo, ${diferentes} em que o antigo sugeria o que não cabia junto)`);
+  ok(problemas === 0, `400 cenários sem diferença inesperada (${iguais} iguais ao antigo, ${diferentes} em que o antigo sugeria o que não cabia junto, ${acima} com o plano já no normal, em que o antigo não sugeria nada e o novo sugere até +8 cr)`);
   ok(iguais >= 200, `a maioria dos cenários é igual ao antigo (${iguais})`);
   ok(diferentes >= 5, `há cenários em que o antigo errava, e o novo corrige (${diferentes})`);
   ok(comEquivalente >= 20, `cenários com sugestão pela equivalente iguais ao antigo (${comEquivalente})`);
@@ -277,11 +287,16 @@ const cand = (id, cred = 4, score = 10) => ({ id, cred, fase: 5, score, destrava
   igual(duas.sugeridas[0].materia.grupos.map((g) => g.partes.map((p) => p.grupo.ativas[0].id)), [["P1b", "P2a"]], "duas juntas: só a combinação sem choque");
 }
 {
-  // Sem dados de turma (MatrUFSC fora do ar): só pela pontuação, e já completo
+  // Sem dados de turma (MatrUFSC fora do ar): só pela pontuação
   const res = M.montarSugestao({ ranqueadas: [cand("AAA0001"), cand("BBB0001"), cand("CCC0001")], credAtual: 10, espCred: 18 });
   igual([res.checagem, res.sugeridas.map((s) => s.id)], [false, ["AAA0001", "BBB0001"]], "sem turmas: sugere pela pontuação até o Esp");
-  const cheio = M.montarSugestao({ ranqueadas: [cand("AAA0001")], credAtual: 22, espCred: 22, materiaDe: () => null });
-  igual([cheio.jaCompleto, cheio.sugeridas.length], [true, 0], "plano já no normal do curso: não sugere");
+  // Plano já no normal do curso: ainda sugere, umas duas a mais (+8 cr), com aviso leve (Gabriel, 06/12)
+  const cheio = M.montarSugestao({ ranqueadas: ["AAA0001", "BBB0001", "CCC0001", "DDD0001"].map((c) => cand(c)), credAtual: 22, espCred: 22 });
+  igual([cheio.acimaDoNormal, cheio.sugeridas.map((s) => s.id)], [true, ["AAA0001", "BBB0001"]], "plano já no normal: sugere mais umas duas (até +8 cr)");
+  const nota = M.linhasDaNota({ r: cheio, credAtual: 22, espCred: 22, nomeDe: (c) => c });
+  ok(nota[0] === "Sua grade já tem 22 créditos, o normal do seu curso é uns 22. Estas são a mais: veja se dá conta de tudo.", "com o aviso leve de sobrecarga");
+  const abaixo = M.montarSugestao({ ranqueadas: [cand("AAA0001")], credAtual: 10, espCred: 22 });
+  ok(abaixo.acimaDoNormal === false && M.linhasDaNota({ r: abaixo, credAtual: 10, espCred: 22, nomeDe: (c) => c }).length === 0, "abaixo do normal: sem aviso");
 }
 
 // ============================================================================

@@ -562,7 +562,7 @@ function Planejador({
       info,
       qtd: resultado.sugeridas.length,
       cred: resultado.credSugeridos,
-      jaCompleto: resultado.jaCompleto,
+      acimaDoNormal: resultado.acimaDoNormal,
       avisoHorarios,
     });
     setSugerindo(false);
@@ -574,7 +574,7 @@ function Planejador({
       sem_turmas: resultado.semTurmas.length,
       sem_vaga: resultado.semVaga.length,
       pela_equivalente: resultado.sugeridas.filter((s) => s.pela).length,
-      ja_completo: resultado.jaCompleto,
+      ja_completo: resultado.acimaDoNormal, // pediu mais com o plano já no normal do curso
       sem_horarios: avisoHorarios, // MatrUFSC falhou: sugeriu só pela pontuação
     });
   };
@@ -1095,13 +1095,14 @@ function Planejador({
                       lineHeight: "1.4",
                     }}
                   >
-                    {sugestao.jaCompleto
-                      ? "Seu plano já atinge os créditos esperados do semestre."
-                      : sugestao.qtd === 0
+                    {sugestao.qtd === 0
                       ? "Nenhuma sugestão possível — veja os avisos nos cards."
                       : `${sugestao.qtd} sugerida${
                           sugestao.qtd > 1 ? "s" : ""
                         } (${sugestao.cred} cr), com contorno rosa — clique para confirmar.`}
+                    {sugestao.acimaDoNormal &&
+                      sugestao.qtd > 0 &&
+                      " Seu plano já tem o normal do curso: estas são a mais, veja se dá conta."}
                     {sugestao.avisoHorarios &&
                       " Checagem de horários indisponível agora — sugerido só pelo currículo."}
                   </div>

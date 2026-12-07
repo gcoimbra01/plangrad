@@ -171,9 +171,13 @@ export function textoImpede(conflitaCom) {
 //   de turma. Sem materiaDe (MatrUFSC fora do ar), sugere só pela pontuação.
 // - alternativasDe(codigo): grupos de equivalentes com turma (equivalencias.js)
 // - jaNaGrade: códigos que já estão na grade (não sugerir de novo, nem pela equivalente)
+// - extraAcima: com o plano já no normal do curso (credAtual >= espCred), o
+//   aluno ainda pode pedir mais (Gabriel, 06/12/2026: "temos que dar a opção,
+//   mesmo que se sobrecarregue"). Aí o alvo vira credAtual + extraAcima (umas
+//   duas matérias) e o resultado vem com acimaDoNormal, para um aviso leve.
 // Devolve { sugeridas: [{ ...cand, materia, pela }], cortadas: [{ id,
-// conflitaCom, onde }], semTurmas, semVaga, credSugeridos, jaCompleto,
-// checagem, foraDaBase }.
+// conflitaCom, onde }], semTurmas, semVaga, credSugeridos, acimaDoNormal,
+// jaCompleto (sempre false desde 06/12; fica pelo evento), checagem, foraDaBase }.
 export function montarSugestao({
   ranqueadas,
   credAtual = 0,
@@ -183,6 +187,7 @@ export function montarSugestao({
   materiaDe = null,
   alternativasDe = () => [],
   jaNaGrade = new Set(),
+  extraAcima = 8,
 }) {
   const sugeridas = [];
   const cortadas = [];
@@ -192,7 +197,9 @@ export function montarSugestao({
   const checagem = typeof materiaDe === "function";
   const vazio = { sugeridas, cortadas, semTurmas, semVaga, credSugeridos, checagem, foraDaBase: [] };
 
-  if (credAtual >= espCred) return { ...vazio, jaCompleto: true };
+  // Já no normal do curso: sugere umas duas a mais (o aluno decide com "Manter")
+  const acimaDoNormal = credAtual >= espCred;
+  const alvo = acimaDoNormal ? credAtual + extraAcima : espCred;
 
   // Grade com conflito: a sugestão parte do que cabe junto (quem sai segue a ordem)
   let fixas = base;
@@ -244,10 +251,10 @@ export function montarSugestao({
     }
     sugeridas.push({ ...cand, materia, pela });
     credSugeridos += cand.cred;
-    if (credAtual + credSugeridos >= espCred) break;
+    if (credAtual + credSugeridos >= alvo) break;
   }
 
-  return { ...vazio, credSugeridos, foraDaBase, jaCompleto: false };
+  return { ...vazio, credSugeridos, foraDaBase, acimaDoNormal, jaCompleto: false };
 }
 
 // --- Textos da Grade ---------------------------------------------------------
@@ -278,11 +285,12 @@ function juntarComE(lista) {
 // - nomeDe(codigo), ehCompromisso(codigo), obrigatoria(codigo)
 // - nenhumaLiberada: o aluno não tem matéria liberada para cursar
 export function linhasDaNota({ r, credAtual, espCred, nomeDe, ehCompromisso = () => false, obrigatoria = () => true, nenhumaLiberada = false }) {
-  if (r.jaCompleto)
-    return [`Sua grade já tem ${credAtual} créditos, o normal do seu curso (uns ${espCred}). Não sugeri nada.`];
   if (nenhumaLiberada)
     return ["Não há matéria liberada para sugerir. No Histórico, marque o que você já fez: é isso que libera as próximas."];
   const linhas = [];
+  // Aviso leve: grade já no normal, as sugeridas são a mais
+  if (r.acimaDoNormal && r.sugeridas.length > 0)
+    linhas.push(`Sua grade já tem ${credAtual} créditos, o normal do seu curso é uns ${espCred}. Estas são a mais: veja se dá conta de tudo.`);
   if (r.sugeridas.length === 0) linhas.push("Nenhuma matéria que você pode cursar cabe na sua grade agora.");
   const fora = r.cortadas.slice(0, 3).map((c) => {
     const quem = `${c.id} · ${nomeDe(c.id)}`;

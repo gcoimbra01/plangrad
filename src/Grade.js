@@ -38,7 +38,6 @@ import {
   situacaoDosHorarios,
   situacaoVaga,
   turmaAtiva,
-  juntarE,
 } from "./conflitos";
 import GradeSemana from "./GradeSemana";
 import PainelTurmas from "./PainelTurmas";
@@ -390,8 +389,9 @@ export default function GradeHoraria({
     () => (analise ? analise.grupos.map((g) => outraTurmaResolve(g, materiasPorCodigo, analise.fora, prefs, ordemTextos)) : []),
     [analise, materiasPorCodigo, prefs.turmasDesmarcadas, prefs.turmasForcadas, ordemTextos]
   );
-  // Para o Relatório: encaixa na ordem da lista; a mais de baixo fica de fora
-  // (os compromissos vêm antes de todas e nunca saem)
+  // O que cabe junto quando há conflito, na ordem da lista (a mais de baixo fica
+  // de fora; os compromissos vêm antes de todas e nunca saem). Desde 07/12/2026
+  // só a sugestão usa: é a base de onde ela parte com a grade em conflito.
   const parcial = useMemo(() => {
     if (!analise) return null;
     const p = combinacaoParcial(ativas, ordemParcial);
@@ -499,7 +499,10 @@ export default function GradeHoraria({
   // A grade da tela: a combinação escolhida; com conflito, as que cabem mais
   // um horário para cada matéria em conflito (os choques ficam em laranja)
   const comb = combinacoes[idxSeguro] || (analise ? [...analise.combFora, ...analise.atribuicao] : []);
-  const combRelatorio = combinacoes[idxSeguro] || (parcial ? parcial.comb : []);
+  // O Relatório recebe a mesma grade da tela: com conflito, as duas matérias que
+  // batem (desde 07/12/2026 ninguém sai sozinho; o Relatório fica bloqueado até
+  // o aluno resolver ou escolher "Gerar mesmo assim")
+  const combRelatorio = comb;
 
   useEffect(() => setCombInput(String(idxSeguro + 1)), [idxSeguro]);
 
@@ -523,9 +526,9 @@ export default function GradeHoraria({
         campus: CAMPI[campus] || campus,
         combinacao: idxSeguro + 1,
         totalCombinacoes: combinacoes.length,
-        // Sem combinação completa: a melhor parcial (na ordem da lista) e quem ficou de fora
-        parcial: parcial && parcial.fora.length > 0 ? juntarE(parcial.fora) : null,
-        foraDaGrade: parcial ? parcial.fora : [],
+        // Grade com conflito: o que bate com o quê (o Relatório bloqueia o resumo
+        // até resolver; "Gerar mesmo assim" vale enquanto o conflito for o mesmo)
+        conflito: analise ? { total: analise.total, resumo: analise.resumo, assinatura: analise.resumo.join(" | ") } : null,
         // Compromissos fixos do semestre: só para a grade do Relatório (listrados)
         compromissos: compMaterias.map((m) => ({
           nome: m.codigo,
@@ -547,7 +550,7 @@ export default function GradeHoraria({
         })),
       })
     );
-  }, [combRelatorio, ativasMaterias.length, dados, semestre, campus, cursoKey, idxSeguro, combinacoes.length, parcial, materias, noLugarDe, compMaterias, codigosComp, codigosSugeridos]);
+  }, [combRelatorio, ativasMaterias.length, dados, semestre, campus, cursoKey, idxSeguro, combinacoes.length, analise, materias, noLugarDe, compMaterias, codigosComp, codigosSugeridos]);
 
   // Evento do funil (#25): grade calculada com turmas reais. Sai quando o
   // resultado para de mudar (a pessoa pode estar adicionando matérias). Conta

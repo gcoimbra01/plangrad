@@ -170,6 +170,8 @@ function Planejador({
   // localStorage: ao fechar o site, some (decisão do Gabriel, 06/12/2026).
   // { chave: "20271_FLO", itens: [{ id, cred, pela, motivo }], nota: [linhas] }
   const [sugestaoGrade, setSugestaoGrade] = useState(null);
+  // Relatório → "Resolver na Grade": a Grade abre no modo "só os conflitos" (07/12/2026)
+  const [abrirConflitos, setAbrirConflitos] = useState(false);
 
   // Indicador minimalista de scroll do mapa (desktop Planejar): um fade sutil
   // na borda direita, visível SÓ quando há colunas de fase fora da tela e ainda
@@ -1233,6 +1235,8 @@ function Planejador({
             setPlan((p) => [...p.filter((x) => !saem.includes(x)), ...entram.filter((x) => !p.includes(x))])
           }
           importancia={importanciaPlano}
+          abrirConflitos={abrirConflitos}
+          onConflitosAbertos={() => setAbrirConflitos(false)}
           onProxima={() => irParaAba("relatorio")}
           ranqueadas={ranqueadasSugestao}
           espCred={ESP_CRED}
@@ -1408,6 +1412,10 @@ function Planejador({
           falta={falta}
           linhasFalta={linhasFalta}
           onLimpar={limparDados}
+          onResolverNaGrade={() => {
+            setAbrirConflitos(true);
+            irParaAba("grade");
+          }}
         />
       ) : (
         (mode === "historico" ||

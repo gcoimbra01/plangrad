@@ -45,7 +45,7 @@ import PainelTurmas from "./PainelTurmas";
 import { BarraConflitos, ModoConflitos, AvisoResolvido } from "./ConflitosGrade";
 import { nomesDosCompromissos, compromissoComoMateria, textoCompromisso, novoId } from "./compromissos";
 import { BarraCompromissos, FormCompromisso, LinhaCompromisso } from "./CompromissosGrade";
-import { linhasDaNota, materiaDoGrupo, materiaParaMotor, montarSugestao, motivoDaSugerida } from "./motorSugestao";
+import { linhasDaNota, materiaDoGrupo, materiaParaMotor, montarSugestao, motivoDaSugerida, textoSobrecarga } from "./motorSugestao";
 import { BarraSugeridas, BotaoSugerir, CartaoGradeLeve, LinhaSugerida, NotaSugestao } from "./SugerirGrade";
 
 // Onboarding local (mesmo padrão do App.js, replicado inline para evitar import
@@ -144,7 +144,7 @@ const LIMITE_GRADE_LEVE = 0.8;
 // sugestao/onSugestao: as sugeridas esperando "Manter" (estado do App.js).
 export default function GradeHoraria({
   plan, db, curriculo, cursoKey, onRemoverDoPlan, onAdicionarAoPlan, onProxima,
-  ranqueadas = [], espCred = 0, sugestao = null, onSugestao = () => {},
+  ranqueadas = [], espCred = 0, maxCred = 31, sugestao = null, onSugestao = () => {},
 }) {
   const [semestres, setSemestres] = useState([]);
   const [semestre, setSemestre] = useState("");
@@ -813,6 +813,7 @@ export default function GradeHoraria({
       ranqueadas,
       credAtual: credTotal,
       espCred,
+      maxCred,
       base: ativas,
       ordemBase: ordemParcial,
       materiaDe,
@@ -823,6 +824,7 @@ export default function GradeHoraria({
       r,
       credAtual: credTotal,
       espCred,
+      maxCred,
       nomeDe,
       ehCompromisso: ehComp,
       obrigatoria: (id) => {
@@ -832,7 +834,7 @@ export default function GradeHoraria({
       nenhumaLiberada: ranqueadas.filter((c) => !codigosBase.includes(c.id)).length === 0,
     });
     const itens = r.sugeridas.map((s) => ({ id: s.id, cred: s.cred, pela: s.pela, motivo: motivoDaSugerida(s, infoCurriculo(s.id)) }));
-    onSugestao({ chave: chaveSug, itens, nota });
+    onSugestao({ chave: chaveSug, itens, nota, acimaDoNormal: r.acimaDoNormal && r.sugeridas.length > 0 });
     setCombIdx(0);
     rastreio.registrar(EVENTOS.SUGESTAO_USADA, {
       origem: "grade",
@@ -854,7 +856,7 @@ export default function GradeHoraria({
       return itens.length === 0 && (!atual.nota || atual.nota.length === 0 || !id) ? null : { ...atual, itens };
     });
   const fecharNota = () =>
-    onSugestao((atual) => (!atual ? null : atual.itens.length === 0 ? null : { ...atual, nota: [] }));
+    onSugestao((atual) => (!atual ? null : atual.itens.length === 0 ? null : { ...atual, nota: [], acimaDoNormal: false }));
   // "Manter": entra no plano (pela equivalente, já com a troca feita)
   const manterSugerida = (it) => {
     if (it.pela) mudarPrefs({ trocas: { ...trocas, [it.id]: it.pela } });
@@ -864,7 +866,12 @@ export default function GradeHoraria({
     rastreio.registrar(EVENTOS.SUGESTAO_MANTIDA, { origem: "grade", pela_equivalente: Boolean(it.pela) });
   };
   const temSugeridas = sugeridasGrade.length > 0;
-  const notaSugestao = sugestao && sugestao.chave === chaveSug ? sugestao.nota || [] : [];
+  // O aviso de sobrecarga vem primeiro e acompanha os créditos de agora (muda ao "Manter")
+  const avisoSobrecarga = sugestao && sugestao.chave === chaveSug && sugestao.acimaDoNormal ? textoSobrecarga(credTotal, espCred) : "";
+  const notaSugestao = [
+    ...(avisoSobrecarga ? [avisoSobrecarga] : []),
+    ...(sugestao && sugestao.chave === chaveSug ? sugestao.nota || [] : []),
+  ];
   // Cartão da grade leve: abaixo de 80% do normal do curso, só até o aluno usar
   // a sugestão ou dispensar ("Estou ciente" no PC, × no celular). Fica nas
   // preferências do semestre, então não volta a cada visita (Gabriel, 06/12).

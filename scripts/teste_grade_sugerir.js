@@ -246,13 +246,33 @@ const ok = (cond, msg) => { console.log((cond ? "PASS" : "FAIL") + " - " + msg);
     ok(doc.body.textContent.includes("Créditos: 24"), `${lado}: grade com 24 créditos, o normal do curso`);
     clique(w, doc.querySelector("[data-sugerir-materias]"));
     await espera(120);
-    ok(mesmas(sugeridas(doc), ["EMC5550", "EMC5507"]), `${lado}: o botão funciona e sugere umas duas a mais (${sugeridas(doc)})`);
-    const nota = doc.querySelector("[data-nota-sugestao]");
-    ok(nota && nota.textContent.includes("Sua grade já tem 24 créditos, o normal do seu curso é uns 24. Estas são a mais: veja se dá conta de tudo."),
-      `${lado}: com o aviso leve de sobrecarga`);
-    clique(w, botao(doc.querySelector('[data-linha-sugerida="EMC5550"]'), "Manter"));
+    ok(mesmas(sugeridas(doc), ["EMC5507"]), `${lado}: o botão funciona e sugere a mais (${sugeridas(doc)})`);
+    ok(doc.body.textContent.includes("+ 4 sugeridos"), `${lado}: até o máximo da Mecânica 2025.1 (29): a EMC5507 entra (28), a EMC5550 passaria (31)`);
+    let nota = doc.querySelector("[data-nota-sugestao]");
+    ok(nota && nota.textContent.includes("No momento, sua grade já possui os créditos esperados, cuidado para não se sobrecarregar!"),
+      `${lado}: com o aviso leve de sobrecarga (24 de 24)`);
+    clique(w, botao(doc.querySelector('[data-linha-sugerida="EMC5507"]'), "Manter"));
     await espera(80);
-    ok(plano(w).includes("EMC5550"), `${lado}: e dá para manter (28 créditos)`);
+    ok(plano(w).includes("EMC5507"), `${lado}: e dá para manter (28 créditos)`);
+    nota = doc.querySelector("[data-nota-sugestao]");
+    ok(nota && nota.textContent.includes("No momento, sua grade possui 4 créditos a mais que o esperado, cuidado para não se sobrecarregar!"),
+      `${lado}: o aviso acompanha os créditos de agora ("possui 4 créditos a mais")`);
+
+    // No máximo do curso (31): não sugere nada e diz por quê
+    w = makeDom(mobile, ["EMC5361", "EMC5407", "EMC5202", "EMC5110", "EEL5113", "EMC5417", "EMC5509", "EMC5550", "EMC5507"], null, true).window;
+    doc = w.document;
+    await espera(60);
+    clique(w, botao(doc, "3. Grade"));
+    await espera(150);
+    clique(w, doc.querySelector("[data-sugerir-materias]"));
+    await espera(120);
+    nota = doc.querySelector("[data-nota-sugestao]");
+    ok(sugeridas(doc).length === 0 && nota && nota.textContent.includes("Sua grade tem 31 créditos, acima do máximo do seu curso (29 por semestre). Não sugeri nada."),
+      `${lado}: com 31 créditos (o máximo do curso é 29), nada sugerido, e diz por quê`);
+    // O Planejar mostra o Mín e o Máx do currículo, não 14 e 31 fixos
+    clique(w, botao(doc, "2. Planejar"));
+    await espera(80);
+    ok(doc.body.textContent.includes("Mín: 13") && doc.body.textContent.includes("Máx: 29"), `${lado}: o Planejar mostra "Mín: 13" e "Máx: 29" (Mecânica 2025.1)`);
   }
 
   console.log(falhas === 0 ? "\nTODOS OS TESTES PASSARAM" : `\n${falhas} FALHAS`);

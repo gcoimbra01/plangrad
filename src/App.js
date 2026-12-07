@@ -15,7 +15,7 @@ import {
   montarMotivo,
   ranquearDisponiveis,
 } from "./sugestao";
-import { materiaDoGrupo, materiaParaMotor, montarSugestao, textoImpede } from "./motorSugestao";
+import { materiaDoGrupo, materiaParaMotor, montarSugestao, textoImpede, textoSobrecarga } from "./motorSugestao";
 import { compromissoComoMateria, nomesDosCompromissos } from "./compromissos";
 import { EVENTOS, NOME_ABA, rastreio } from "./rastreio";
 import { useEventoAoParar } from "./useRastreio";
@@ -201,8 +201,11 @@ function Planejador({
     return new Set([1]);
   });
 
-  const MIN_CRED = 14;
-  const MAX_CRED = 31;
+  // Mín e Máx de créditos por semestre: de cada currículo, lidos da capa do PDF
+  // ("Número de aulas semanais: Mínimo: 14 Máximo: 31"). Até 06/12/2026 eram 14
+  // e 31 fixos para todos; o máximo real vai de 26 (SIN) a 33 (Arquitetura).
+  const MIN_CRED = (limites && limites.aulasMin) || 14;
+  const MAX_CRED = (limites && limites.aulasMax) || 31;
   const ESP_CRED = espCred;
 
   // Salva no navegador automaticamente
@@ -536,6 +539,7 @@ function Planejador({
       ranqueadas: ranqueadasSugestao,
       credAtual: stats.credPlan,
       espCred: ESP_CRED,
+      maxCred: MAX_CRED,
       base,
       materiaDe,
       // Sem turma, mas a equivalente tem: a sugestão usa as turmas dela (05/12/2026)
@@ -563,6 +567,7 @@ function Planejador({
       qtd: resultado.sugeridas.length,
       cred: resultado.credSugeridos,
       acimaDoNormal: resultado.acimaDoNormal,
+      noMaximo: resultado.noMaximo,
       avisoHorarios,
     });
     setSugerindo(false);
@@ -1095,14 +1100,16 @@ function Planejador({
                       lineHeight: "1.4",
                     }}
                   >
-                    {sugestao.qtd === 0
+                    {sugestao.noMaximo
+                      ? `Seu plano já está no máximo de créditos do seu curso (${MAX_CRED} por semestre).`
+                      : sugestao.qtd === 0
                       ? "Nenhuma sugestão possível — veja os avisos nos cards."
                       : `${sugestao.qtd} sugerida${
                           sugestao.qtd > 1 ? "s" : ""
                         } (${sugestao.cred} cr), com contorno rosa — clique para confirmar.`}
                     {sugestao.acimaDoNormal &&
                       sugestao.qtd > 0 &&
-                      " Seu plano já tem o normal do curso: estas são a mais, veja se dá conta."}
+                      ` ${textoSobrecarga(stats.credPlan, ESP_CRED)}`}
                     {sugestao.avisoHorarios &&
                       " Checagem de horários indisponível agora — sugerido só pelo currículo."}
                   </div>
@@ -1212,6 +1219,7 @@ function Planejador({
           onProxima={() => irParaAba("relatorio")}
           ranqueadas={ranqueadasSugestao}
           espCred={ESP_CRED}
+          maxCred={MAX_CRED}
           sugestao={sugestaoGrade}
           onSugestao={setSugestaoGrade}
         />

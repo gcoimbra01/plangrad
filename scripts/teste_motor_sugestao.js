@@ -293,10 +293,28 @@ const cand = (id, cred = 4, score = 10) => ({ id, cred, fase: 5, score, destrava
   // Plano já no normal do curso: ainda sugere, umas duas a mais (+8 cr), com aviso leve (Gabriel, 06/12)
   const cheio = M.montarSugestao({ ranqueadas: ["AAA0001", "BBB0001", "CCC0001", "DDD0001"].map((c) => cand(c)), credAtual: 22, espCred: 22 });
   igual([cheio.acimaDoNormal, cheio.sugeridas.map((s) => s.id)], [true, ["AAA0001", "BBB0001"]], "plano já no normal: sugere mais umas duas (até +8 cr)");
-  const nota = M.linhasDaNota({ r: cheio, credAtual: 22, espCred: 22, nomeDe: (c) => c });
-  ok(nota[0] === "Sua grade já tem 22 créditos, o normal do seu curso é uns 22. Estas são a mais: veja se dá conta de tudo.", "com o aviso leve de sobrecarga");
+  // Aviso de sobrecarga (texto do Gabriel), com os créditos de agora
+  ok(M.textoSobrecarga(26, 24) === "No momento, sua grade possui 2 créditos a mais que o esperado, cuidado para não se sobrecarregar!", "aviso: “possui 2 créditos a mais que o esperado”");
+  ok(M.textoSobrecarga(25, 24).includes("possui 1 crédito a mais") && M.textoSobrecarga(24, 24).includes("já possui os créditos esperados") && M.textoSobrecarga(20, 24) === "",
+    "aviso: singular, exatamente no normal, e nada abaixo dele");
   const abaixo = M.montarSugestao({ ranqueadas: [cand("AAA0001")], credAtual: 10, espCred: 22 });
   ok(abaixo.acimaDoNormal === false && M.linhasDaNota({ r: abaixo, credAtual: 10, espCred: 22, nomeDe: (c) => c }).length === 0, "abaixo do normal: sem aviso");
+  // Nunca passa do máximo do curso (31): a que estouraria fica de fora e tenta uma menor
+  const teto = M.montarSugestao({ ranqueadas: [cand("AAA0001", 4), cand("BBB0001", 4), cand("CCC0001", 1)], credAtual: 26, espCred: 24 });
+  igual([teto.sugeridas.map((s) => s.id), 26 + teto.credSugeridos], [["AAA0001", "CCC0001"], 31], "26 créditos: sugere até 31, pulando a que passaria (4 + 1, não 4 + 4)");
+  const abaixoTeto = M.montarSugestao({ ranqueadas: [cand("AAA0001", 6), cand("BBB0001", 4)], credAtual: 27, espCred: 28 });
+  igual(abaixoTeto.sugeridas.map((s) => s.id), ["BBB0001"], "abaixo do normal também: a de 6 passaria de 31, entra a de 4");
+  const noMax = M.montarSugestao({ ranqueadas: [cand("AAA0001", 2)], credAtual: 31, espCred: 24 });
+  igual([noMax.noMaximo, noMax.sugeridas.length], [true, 0], "já no máximo: não sugere");
+  ok(M.linhasDaNota({ r: noMax, credAtual: 31, espCred: 24, maxCred: 31, nomeDe: (c) => c })[0] === "Sua grade já está no máximo de créditos do seu curso (31 por semestre). Não sugeri nada.", "e diz por quê");
+  // O máximo é de cada currículo (Mecânica 2025.1: 29; Arquitetura: 33), não 31 para todos
+  const mec = M.montarSugestao({ ranqueadas: [cand("AAA0001", 4), cand("BBB0001", 2)], credAtual: 26, espCred: 24, maxCred: 29 });
+  igual(mec.sugeridas.map((s) => s.id), ["BBB0001"], "máximo de 29: com 26, a de 4 passaria (30); entra a de 2 (28)");
+  const arq = M.montarSugestao({ ranqueadas: [cand("AAA0001", 4), cand("BBB0001", 2)], credAtual: 26, espCred: 24, maxCred: 33 });
+  igual(arq.sugeridas.map((s) => s.id), ["AAA0001", "BBB0001"], "máximo de 33: com 26, entram as duas (32)");
+  const acima = M.montarSugestao({ ranqueadas: [cand("AAA0001", 2)], credAtual: 31, espCred: 24, maxCred: 29 });
+  ok(acima.noMaximo && M.linhasDaNota({ r: acima, credAtual: 31, espCred: 24, maxCred: 29, nomeDe: (c) => c })[0] === "Sua grade tem 31 créditos, acima do máximo do seu curso (29 por semestre). Não sugeri nada.",
+    "acima do máximo do curso: diz que passou");
 }
 
 // ============================================================================

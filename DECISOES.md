@@ -2,6 +2,13 @@
 
 Uma ou duas linhas por decisão, com data. As mais novas ficam no topo. O detalhe técnico fica no PR ou na issue citada.
 
+## 2026-12-12 — Preferências de horário (seção 6 do rascunho)
+
+- **Textos da linha embaixo de "‹ 1 / 48 combinações ›"** (Gabriel): respeita tudo → "Esta combinação respeita todas as suas preferências."; não respeita → "Esta combinação não respeita sua preferência de evitar aula à noite." (ou "…sua preferência “Academia”" para um horário que ele criou); nenhuma respeita → "Nenhuma combinação respeita todas as suas preferências." + "As primeiras são as que chegam mais perto."; só uma → "Apenas esta combinação respeita todas as suas preferências."; sem preferência → nada. Ele escreveu "Essa" na B; ficou "Esta" em todas, para combinar com a A e a D.
+- **"Sugerir matérias" ignora as preferências: opção A** (Gabriel). Anotada como ideia, passível de mudança: a B, usar a preferência como desempate entre matérias igualmente importantes.
+- **Aprovado o que o Claude decidiu sozinho:** ordem das combinações (mais preferências respeitadas → menos aulas nos horários evitados → a ordem de antes) e preferências valendo para qualquer curso (uma chave só, `plangrad_pref_horario`).
+- Decidido na implementação: "aulas mais juntas" conta como respeitada na combinação com o menor horário vago possível (o almoço e o intervalo das 18:00 não contam); "um dia sem aula" olha de segunda a sexta, e compromisso não conta como aula.
+
 ## 2026-12-11 — Conflitos mais simples (teste do Gabriel com uma grade dele)
 
 - Depois de uma semana longe do site, o Gabriel testou como aluno e achou: os dois quadros laranja poluídos; "tire uma das três" errado (uma matéria batia com duas e só tirar ELA resolvia); o grupo trocando de lado ao perder uma matéria (parecia conflito novo); a célula do choque difícil de ler; a troca oferecendo uma optativa de Antropologia sem opção de recusar; e uma optativa de "Dá para cursar" que não cabia na grade.

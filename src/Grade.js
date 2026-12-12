@@ -22,7 +22,7 @@
 //   - "Limpar seleção" global e "limpar turmas" por matéria
 //   - Combinações sem conflito com paginador editável; escolhas persistidas
 import React, { useState, useMemo, useEffect, useRef } from "react";
-import { useIsMobile, useIsTouch } from "./useMedia";
+import { useIsMobile, useIsTouch, useIsLargo } from "./useMedia";
 import { lerDisciplinaMatrufsc, formatoMatrufscValido } from "./sugestao";
 import { EVENTOS, rastreio } from "./rastreio";
 import { filtrarBusca, normalizarBusca, indiceDoCurriculo, prioridadeNoCurriculo } from "./busca";
@@ -184,6 +184,7 @@ export default function GradeHoraria({
   // No touch não existe hover nem drag HTML5: a pré-visualização vira toque na
   // linha da turma e a reordenação vira botões ↑↓
   const isTouch = useIsTouch();
+  const isLargo = useIsLargo(); // conflito ao lado da grade só com espaço (11/12/2026)
 
   const storageKey = `ufsc_${cursoKey}_grade_${semestre}_${campus}`;
   const [prefs, setPrefs] = useState(PREFS_VAZIAS);
@@ -702,7 +703,7 @@ export default function GradeHoraria({
   }, [comb, analise, soConflitos, hover, codigosComp, codigosSugeridos, conflitoAtual]);
 
   const materiaFoco = materias.find((m) => m.codigo === selecionada) || null;
-  const ladoALado = Boolean(soConflitos && analise && !isMobile);
+  const ladoALado = Boolean(soConflitos && analise && isLargo);
   const situacoesFoco = useMemo(
     () => (materiaFoco && !materiaFoco.semOferta ? situacaoDosHorarios(materiaFoco, ativas, Boolean(analise), comb) : {}),
     [materiaFoco, ativas, analise, comb]

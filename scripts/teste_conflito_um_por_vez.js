@@ -151,7 +151,7 @@ function makeDom(mobile, plano = PLANO, extra = []) {
   w.TextDecoder = TextDecoder;
   w.scrollTo = () => {};
   w.HTMLElement.prototype.scrollIntoView = () => {};
-  w.matchMedia = (q) => ({ matches: q.includes("max-width") ? mobile : q.includes("coarse") ? mobile : false, media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} });
+  w.matchMedia = (q) => ({ matches: q.includes("max-width") ? mobile : q.includes("coarse") ? mobile : q.includes("min-width") ? !mobile : false, media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} });
   w.fetch = (url) => Promise.resolve({ ok: true, json: () => Promise.resolve(String(url).includes("index.json") ? { semesters: ["20271"] } : { campus: "FLO", cursos: [], data_extracao: "11/12/26 - 10:00", disciplinas: [...DISC, ...extra] }) });
   w.localStorage.setItem("plangrad_curso", JSON.stringify({ key: CURSO, situacao: "ok", faixa: null }));
   w.localStorage.setItem(`ufsc_${CURSO}_done`, JSON.stringify(["EMC5807"]));

@@ -39,3 +39,7 @@ export const useIsMobile = () => useMediaQuery("(max-width: 760px)");
 // Dispositivo de toque (dedo = ponteiro "grosso"). Diferente de tela pequena:
 // um notebook com touchscreen é coarse+largo; um celular é coarse+estreito.
 export const useIsTouch = () => useMediaQuery("(pointer: coarse)");
+
+// Tela larga o bastante para pôr o conflito ao lado da grade (11/12/2026).
+// Abaixo de ~1100 px a coluna do conflito ficava espremida e quebrava cada linha.
+export const useIsLargo = () => useMediaQuery("(min-width: 1100px)");

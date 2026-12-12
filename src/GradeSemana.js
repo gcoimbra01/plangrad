@@ -8,6 +8,10 @@
 // - preview: a turma sob o mouse (ou tocada) aparece tracejada
 // - sugerida: matéria do "Sugerir matérias" esperando "Manter", tracejada (06/12/2026)
 // - compromisso: o compromisso fixo do aluno, cinza listrado com o nome
+// - apagada: no modo conflitos (11/12/2026), o que não é do conflito na tela
+// Conflito (11/12/2026): as duas matérias do mesmo tamanho, uma em cima da
+// outra, separadas por um traço. Antes a segunda vinha com "× " na frente, em
+// letra miúda, e parecia legenda da primeira (teste do Gabriel).
 import s from "./GradeSemana.module.css";
 
 const SLOTS = [
@@ -46,25 +50,31 @@ export default function GradeSemana({ celulas, corDe, selecionada, isMobile }) {
                 if (!c) return <td key={d} className={s.celula} />;
                 const cor = corDe[c.codigo] || { bg: "#f3f4f6", fg: "#374151" };
                 const titulo = `${c.codigo}${c.conflito ? ` × ${c.conflito}` : ""}${c.sala ? " — " + c.sala : ""}`;
+                const apagada = c.apagada ? s.apagada : "";
                 if (c.conflito)
                   return (
-                    <td key={d} className={`${s.celula} ${s.conflito}`} title={titulo} data-conflito={`${c.codigo}×${c.conflito}`}>
-                      {/* Empilhado (um código por linha) para não estourar a célula */}
-                      {c.codigo}
-                      <br />× {c.conflito}
+                    <td
+                      key={d}
+                      className={`${s.celula} ${s.conflito} ${apagada}`}
+                      title={`${c.codigo} e ${c.conflito} no mesmo horário`}
+                      data-conflito={`${c.codigo}×${c.conflito}`}
+                      data-apagada={c.apagada || undefined}
+                    >
+                      <span className={s.choque}>{c.codigo}</span>
+                      <span className={s.choque}>{c.conflito}</span>
                     </td>
                   );
                 if (c.compromisso)
                   return (
-                    <td key={d} className={`${s.celula} ${s.compromisso}`} title={`${c.codigo} (seu compromisso)`} data-compromisso={c.codigo}>
+                    <td key={d} className={`${s.celula} ${s.compromisso} ${apagada}`} title={`${c.codigo} (seu compromisso)`} data-compromisso={c.codigo}>
                       {c.codigo}
                     </td>
                   );
-                const classe = [s.celula, s.ocupada, (c.preview || c.sugerida) && s.preview, !c.preview && !c.sugerida && selecionada === c.codigo && s.focada]
+                const classe = [s.celula, s.ocupada, (c.preview || c.sugerida) && s.preview, !c.preview && !c.sugerida && selecionada === c.codigo && s.focada, apagada]
                   .filter(Boolean)
                   .join(" ");
                 return (
-                  <td key={d} className={classe} style={{ "--cor-bg": cor.bg, "--cor-fg": cor.fg }} title={c.sugerida ? `${titulo} (sugerida)` : titulo} data-celula={c.codigo} data-preview={c.preview || undefined} data-sugerida={c.sugerida || undefined}>
+                  <td key={d} className={classe} style={{ "--cor-bg": cor.bg, "--cor-fg": cor.fg }} title={c.sugerida ? `${titulo} (sugerida)` : titulo} data-celula={c.codigo} data-preview={c.preview || undefined} data-sugerida={c.sugerida || undefined} data-apagada={c.apagada || undefined}>
                     {c.codigo}
                   </td>
                 );

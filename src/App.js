@@ -16,8 +16,7 @@ import {
   pontuar,
   ranquearDisponiveis,
 } from "./sugestao";
-import { materiaDoGrupo, materiaParaMotor, montarSugestao, textoImpede, textoSobrecarga } from "./motorSugestao";
-import { compromissoComoMateria, nomesDosCompromissos } from "./compromissos";
+import { baseDaGrade, materiaParaMotor, montarSugestao, naoCabeNaGrade, textoImpede, textoNaoCabe, textoSobrecarga } from "./motorSugestao";
 import { EVENTOS, NOME_ABA, rastreio } from "./rastreio";
 import { useEventoAoParar } from "./useRastreio";
 import Cabecalho from "./Cabecalho";
@@ -44,6 +43,7 @@ import { EtiquetaEquivalente, EtiquetaNaoPrecisa, GrupoEstagio } from "./MarcasE
 import { ExplicaTrancada, SeloHoras } from "./ExplicaTrancada";
 import { faltaDeHoras, horasDeCurso, porQueTrancada, textoRodapeHoras } from "./porQueTrancada";
 import { CartaoOptativasPlanejar, useTurmasDoSemestre } from "./OptativasPlanejar";
+import { AvisoMaximo } from "./AvisoMaximo";
 import { contagemComPlano, situacaoDasOptativas } from "./planoOptativas";
 
 const FASES = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
@@ -282,6 +282,25 @@ function Planejador({
     [classifOpt, okLista, cumpridas, plan, livres, extrasNoPlano, limites, regraOpt]
   );
   const turmasSemestre = useTurmasDoSemestre(mode === "planejamento" && gaveta === "optativas", cursoKey);
+  // "Dá para cursar" confere a grade (11/12/2026): a optativa que não cabe com
+  // o plano e os compromissos do semestre fica acinzentada, com o motivo
+  const naoCabeOpt = useMemo(() => {
+    if (turmasSemestre.status !== "ok" || !turmasSemestre.porCodigo) return () => "";
+    let prefs = {};
+    try {
+      prefs = JSON.parse(localStorage.getItem(`ufsc_${cursoKey}_grade_${turmasSemestre.semestre}_${turmasSemestre.campus}`)) || {};
+    } catch (e) {
+      prefs = {};
+    }
+    const porCodigo = turmasSemestre.porCodigo;
+    const materiaDe = (c) => (porCodigo[c] ? materiaParaMotor(c, porCodigo[c], prefs) : null);
+    const { base, nomesComp } = baseDaGrade({ plano: plan, prefs, materiaDe });
+    const cache = {};
+    return (id) => {
+      if (!(id in cache)) cache[id] = textoNaoCabe(naoCabeNaGrade(materiaDe(id), base), (c) => nomesComp.has(c));
+      return cache[id];
+    };
+  }, [turmasSemestre, plan, cursoKey]);
   const sugeridasOpt = useMemo(() => {
     if (!sugestao) return new Set();
     const ids = new Set(classifOpt.escolhas.map((m) => m.id));
@@ -529,22 +548,9 @@ function Planejador({
       // O que já está na grade: compromissos primeiro, depois o plano (a matéria
       // trocada pela equivalente vale pelas turmas dela). Sem turma com vaga, não
       // dá para conferir e não bloqueia ninguém.
-      const comps = prefs.compromissos || [];
-      const nomes = nomesDosCompromissos(comps);
-      const compMaterias = comps.map((c) => compromissoComoMateria(c, nomes[c.id]));
-      nomesComp = new Set(compMaterias.map((m) => m.codigo));
-      const doPlano = plan
-        .map((id) => {
-          const subs = (prefs.trocas || {})[id];
-          if (Array.isArray(subs) && subs.length > 0) {
-            const ms = subs.map(materiaDe);
-            return ms.every((m) => m && m.grupos.length > 0) ? materiaDoGrupo(id, ms) : null;
-          }
-          const m = materiaDe(id);
-          return m && m.grupos.length > 0 ? m : null;
-        })
-        .filter(Boolean);
-      base = [...compMaterias, ...doPlano];
+      const daGrade = baseDaGrade({ plano: plan, prefs, materiaDe });
+      nomesComp = daGrade.nomesComp;
+      base = daGrade.base;
     } catch (e) {
       materiaDe = null;
       avisoHorarios = true; // offline etc.: segue só com a pontuação
@@ -1067,6 +1073,7 @@ function Planejador({
               >
                 {stats.credPlan} créditos
               </div>
+              <AvisoMaximo cred={stats.credPlan} max={MAX_CRED} />
             </div>
             <div
               style={{ borderLeft: "1px solid #ddd", paddingLeft: "15px" }}
@@ -1229,6 +1236,12 @@ function Planejador({
           curriculo={dbCompleto}
           cursoKey={cursoKey}
           onRemoverDoPlan={(id) => setPlan((p) => p.filter((x) => x !== id))}
+          onExtrasFora={(lista) =>
+            setPlanoExtras((l) => {
+              const novas = lista.filter((e) => !l.some((x) => x.id === e.id));
+              return novas.length > 0 ? [...l, ...novas] : l;
+            })
+          }
           onAdicionarAoPlan={(id) =>
             setPlan((p) => (p.includes(id) ? p : [...p, id]))
           }
@@ -1387,6 +1400,7 @@ function Planejador({
                     porQue: infoTrancada,
                     turmas: turmasSemestre.turmas,
                     sugeridas: sugeridasOpt,
+                    naoCabe: naoCabeOpt,
                   })}
                   turmas={turmasSemestre}
                   cumpridas={okLista}

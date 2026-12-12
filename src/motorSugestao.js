@@ -17,7 +17,8 @@
 // Lógica pura, sem React e sem rede: quem chama monta as matérias.
 // Formato de matéria (o mesmo de conflitos.js): { codigo, grupos: [{ celulas }] },
 // um grupo por horário com pelo menos uma turma ativa.
-import { cabemJuntas, combinacaoParcial, sobrepoe, textoCelulas, turmaAtiva } from "./conflitos";
+import { cabemJuntas, combinacaoParcial, juntarE, sobrepoe, textoCelulas, turmaAtiva } from "./conflitos";
+import { compromissoComoMateria, nomesDosCompromissos } from "./compromissos";
 
 // Turmas de uma matéria → formato do motor. Turmas de mesmo horário viram um
 // grupo (a mesma assinatura do Grade.js); fica só o grupo com turma ativa.
@@ -150,6 +151,54 @@ export function quemImpede(cand, base) {
     if (cabemNoLimite([...sem, cand], 20000) === false) conjunto = sem;
   }
   return { conflitaCom: conjunto.map((m) => m.codigo), onde: "" };
+}
+
+// A grade do aluno no formato do motor: compromissos primeiro, depois o plano
+// (a matéria trocada pela equivalente vale pelas turmas dela). Sem turma com
+// vaga, a matéria não dá para conferir e não bloqueia ninguém. Saiu do botão do
+// Planejar em 11/12/2026 para as optativas do Planejar usarem a mesma grade.
+export function baseDaGrade({ plano = [], prefs = {}, materiaDe }) {
+  const comps = prefs.compromissos || [];
+  const nomes = nomesDosCompromissos(comps);
+  const compMaterias = comps.map((c) => compromissoComoMateria(c, nomes[c.id]));
+  const doPlano = plano
+    .map((id) => {
+      const subs = (prefs.trocas || {})[id];
+      if (Array.isArray(subs) && subs.length > 0) {
+        const ms = subs.map(materiaDe);
+        return ms.every((m) => m && m.grupos.length > 0) ? materiaDoGrupo(id, ms) : null;
+      }
+      const m = materiaDe(id);
+      return m && m.grupos.length > 0 ? m : null;
+    })
+    .filter(Boolean);
+  return { base: [...compMaterias, ...doPlano], nomesComp: new Set(compMaterias.map((m) => m.codigo)) };
+}
+
+// A matéria cabe na grade? null = cabe (ou não tem turma para conferir).
+// Senão, { conflitaCom, onde }. Com a grade já em conflito, confere contra o
+// que cabe junto (compromissos primeiro). Antes de 11/12/2026, "Dá para cursar"
+// nas optativas do Planejar não conferia a grade (teste do Gabriel: a EPS0423
+// foi oferecida, entrou e bateu na Grade).
+export function naoCabeNaGrade(cand, base) {
+  if (!cand || cand.grupos.length === 0) return null;
+  let b = base;
+  if (!cabemJuntas(b)) {
+    const p = combinacaoParcial(b, b.map((m) => m.codigo));
+    b = b.filter((m) => !p.fora.includes(m.codigo));
+  }
+  if (cabemJuntas([...b, cand])) return null;
+  return quemImpede(cand, b);
+}
+
+// "Não cabe na sua grade: conflito com a EPS2370 (seg 10:10)"
+export function textoNaoCabe(r, ehCompromisso = () => false) {
+  if (!r) return "";
+  const l = r.conflitaCom || [];
+  const nome = (c) => (ehCompromisso(c) ? `o compromisso “${c}”` : `a ${c}`);
+  if (l.length === 1) return `Não cabe na sua grade: conflito com ${nome(l[0])}${r.onde ? ` (${r.onde})` : ""}`;
+  if (l.length === 0 || l.length > 3) return "Não cabe na sua grade como ela está";
+  return `Não cabe na sua grade: não cabe junto com ${juntarE(l.map(nome))}`;
 }
 
 // "EMC5110" / "EMC5110 e EMC5202 juntas" (para o Planejar e a Grade)

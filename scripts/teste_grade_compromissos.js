@@ -118,12 +118,14 @@ const ok = (cond, msg) => { console.log((cond ? "PASS" : "FAIL") + " - " + msg);
       `${lado}: turma B da EMC5361 cinza, "Conflito com Estágio (seg e qua 13:30)"`);
 
     // --- Modo "só os conflitos" ----------------------------------------------
-    clique(w, botao(bc, "Mostrar só os conflitos"));
+    clique(w, botao(bc, "Resolver os conflitos"));
     await espera(60);
     const g = doc.querySelector('[data-grupo-conflito="EPS5229+Estágio"]');
     ok(g && g.querySelector('[data-linha-materia="EPS5229"]') && g.querySelector('[data-linha-compromisso="Estágio"]'), `${lado}: o grupo tem a matéria e o compromisso`);
-    ok(g && g.textContent.includes("tire a EPS5229 pelo ×") && g.textContent.includes("mude o compromisso “Estágio”"), `${lado}: "tire a EPS5229 pelo × … ou mude o compromisso"`);
-    ok(doc.querySelector("[data-modo-conflitos]").textContent.includes("Mostrando só a matéria em conflito."), `${lado}: "Mostrando só a matéria em conflito" (singular)`);
+    ok(g && g.textContent.includes("A EPS5229 bate com o compromisso “Estágio”"), `${lado}: "A EPS5229 bate com o compromisso “Estágio” (…)"`);
+    ok(g && g.querySelector("[data-recomenda='EPS5229']") && g.textContent.includes("Para caber, a EPS5229 vai ter que ficar para o próximo semestre."),
+      `${lado}: quem fica para depois é a matéria, nunca o compromisso`);
+    ok(g && g.textContent.includes("Se o compromisso “Estágio” puder mudar, toque em Editar na linha dele."), `${lado}: e diz que dá para editar o compromisso`);
 
     // Editar pelo grupo: tirar a segunda resolve o conflito
     clique(w, botao(g, "Editar"));

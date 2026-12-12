@@ -125,8 +125,15 @@ export function montarTrocas({
   credAtual = 0,
   credDe = () => 0,
   maxCred = 31,
+  maxOpcoes = 1,
+  opcaoDe = () => 0,
 }) {
   if (!analise) return [];
+  // Obrigatórias primeiro (11/12/2026): trocar uma obrigatória por uma optativa
+  // de outra área, quando há obrigatória que cabe, parecia aleatório ao Gabriel.
+  // A ordem dentro de cada bloco continua a da importância.
+  const ehObrig = (r) => Number(r.fase) >= 1;
+  const ordenadas = [...ranqueadas.filter(ehObrig), ...ranqueadas.filter((r) => !ehObrig(r))];
   const fora = analise.fora.map((c) => todas[c]).filter(Boolean);
   const decisoes = analise.grupos.map((g) =>
     quemSai({ membros: g.membros, todas, fora: analise.fora, importancia, ordem, ehCompromisso })
@@ -174,20 +181,31 @@ export function montarTrocas({
     const saem = d.saem.map((c) => ({ codigo: c, cred: credDe(c) || 0 }));
     const credSaem = saem.reduce((s, x) => s + x.cred, 0);
     const credSemElas = credAtual - credSaem;
-    const r = montarSugestao({
-      ranqueadas,
-      credAtual: credSemElas,
-      espCred: Math.max(credAtual, credSemElas + 1), // repõe os créditos que saem
-      base,
-      materiaDe,
-      alternativasDe,
-      jaNaGrade: new Set([...jaNaGrade, ...d.saem, ...propostas]),
-      maxCred,
-      extraAcima: 0,
-    });
-    // Uma por uma: nunca entram mais matérias do que saem (o semestre fica
-    // perto dos créditos de antes, e a janela diz quanto muda)
-    const escolhidas = r.sugeridas.slice(0, d.saem.length);
+    // As opções de troca ("‹ Opção 1 de 4 ›", 11/12/2026): cada uma sem as
+    // matérias das anteriores, até maxOpcoes. Uma por uma: nunca entram mais
+    // matérias do que saem (o semestre fica perto dos créditos de antes, e a
+    // janela diz quanto muda).
+    const opcoes = [];
+    const vistas = [];
+    for (let k = 0; k < maxOpcoes; k++) {
+      const r = montarSugestao({
+        ranqueadas: ordenadas,
+        credAtual: credSemElas,
+        espCred: Math.max(credAtual, credSemElas + 1), // repõe os créditos que saem
+        base,
+        materiaDe,
+        alternativasDe,
+        jaNaGrade: new Set([...jaNaGrade, ...d.saem, ...propostas, ...vistas]),
+        maxCred,
+        extraAcima: 0,
+      });
+      const op = r.sugeridas.slice(0, d.saem.length);
+      if (op.length === 0) break;
+      opcoes.push(op);
+      op.forEach((x) => vistas.push(x.id));
+    }
+    const opcao = Math.max(0, Math.min(Number(opcaoDe(g)) || 0, opcoes.length - 1));
+    const escolhidas = opcoes[opcao] || [];
     let acc = base;
     const entram = escolhidas.map((s) => {
       const turmas = s.pela ? [] : turmasQueCabem(s.materia, acc);
@@ -195,7 +213,14 @@ export function montarTrocas({
       propostas.add(s.id);
       return { id: s.id, cred: s.cred, fase: s.fase, pela: s.pela || null, turmas, materia: s.materia };
     });
-    trocas.push({ saem, entram, credAntes: credAtual, credDepois: credSemElas + entram.reduce((x, e) => x + e.cred, 0) });
+    trocas.push({
+      saem,
+      entram,
+      credAntes: credAtual,
+      credDepois: credSemElas + entram.reduce((x, e) => x + e.cred, 0),
+      opcao, // a opção na tela (0 = a primeira)
+      opcoes: opcoes.length, // quantas opções há (até maxOpcoes)
+    });
   });
   return trocas;
 }
@@ -239,3 +264,50 @@ export function textoCreditosTroca(troca) {
   if (troca.credDepois === troca.credAntes) return `O semestre continua com ${troca.credAntes} créditos.`;
   return `O semestre passa de ${troca.credAntes} para ${troca.credDepois} créditos.`;
 }
+
+// --- Recomendação de quem sai (11/12/2026) -----------------------------------
+// O modo conflitos sempre diz QUAL tirar (antes dizia "tire uma das três", e no
+// caso de uma matéria que bate com duas só tirar ela resolvia: teste do Gabriel).
+//   grupo: de analisarConflitos; saem: códigos que saem (quemSai);
+//   importancia(codigo); ehCompromisso.
+// Devolve { frase, porque }.
+export function textoRecomendacao({ grupo, saem, importancia = () => 0, ehCompromisso = () => false }) {
+  const materias = grupo.membros.filter((c) => !ehCompromisso(c));
+  const comps = grupo.membros.filter((c) => ehCompromisso(c));
+  const quem = juntarE(saem.map((c) => `a ${c}`));
+  const frase =
+    saem.length === 1
+      ? `Para caber, ${quem} vai ter que ficar para o próximo semestre.`
+      : `Para caber, ${quem} vão ter que ficar para o próximo semestre.`;
+  const peso = (c) => Number(importancia(c)) || 0;
+  const ficam = materias.filter((c) => !saem.includes(c));
+  const pesaMenos = saem.reduce((x, c) => x + peso(c), 0) < ficam.reduce((x, c) => x + peso(c), 0);
+  let porque = "";
+  if (comps.length > 0) {
+    porque = ""; // a tela já diz, embaixo, que o compromisso pode ser editado
+  } else if (grupo.tipo === "juntas") {
+    const tres = materias.length === 3;
+    const menor = tres && saem.length === 1 && ficam.every((c) => peso(saem[0]) < peso(c));
+    porque = `Duas a duas elas cabem, mas não ${tres ? "as três" : "todas"} juntas. ${
+      menor ? "Das três, é a que menos atrasa o seu curso." : "É a saída que menos atrasa o seu curso."
+    }`;
+  } else if (saem.length === 1) {
+    const pares = grupo.pares || [];
+    const doHub = pares.filter((p) => p.a === saem[0] || p.b === saem[0]).length;
+    if (pares.length > 1 && doHub === pares.length) {
+      const n = NUMERAIS[pares.length] || pares.length;
+      porque = `Tirando só ela, os ${n} choques somem. Tirar outra resolveria só um deles.`;
+    } else if (materias.length === 2) {
+      porque = pesaMenos
+        ? "Das duas, é a que menos atrasa o seu curso."
+        : "As duas pesam igual no seu curso: sugerimos a que está mais abaixo na sua lista.";
+    } else porque = "É a saída que menos atrasa o seu curso.";
+  } else {
+    // Opção C do Gabriel: a do meio pesa mais que as outras juntas
+    porque = `${ficam.length === 1 ? `A ${ficam[0]}` : "As que ficam"} ${
+      ficam.length === 1 ? "pesa" : "pesam"
+    } mais no seu curso do que as outras juntas.`;
+  }
+  return { frase, porque };
+}
+const NUMERAIS = { 2: "dois", 3: "três", 4: "quatro", 5: "cinco" };

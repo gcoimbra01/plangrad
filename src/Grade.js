@@ -22,7 +22,7 @@
 //   - "Limpar seleção" global e "limpar turmas" por matéria
 //   - Combinações sem conflito com paginador editável; escolhas persistidas
 import React, { useState, useMemo, useEffect, useRef } from "react";
-import { useIsMobile, useIsTouch } from "./useMedia";
+import { useIsMobile, useIsTouch, useIsLargo } from "./useMedia";
 import { lerDisciplinaMatrufsc, formatoMatrufscValido } from "./sugestao";
 import { EVENTOS, rastreio } from "./rastreio";
 import { filtrarBusca, normalizarBusca, indiceDoCurriculo, prioridadeNoCurriculo } from "./busca";
@@ -47,6 +47,7 @@ import { BarraCompromissos, FormCompromisso, LinhaCompromisso } from "./Compromi
 import { linhasDaNota, materiaDoGrupo, materiaParaMotor, montarSugestao, motivoDaSugerida, textoSobrecarga } from "./motorSugestao";
 import { montarTrocas } from "./trocarMateria";
 import { ConfirmarTroca } from "./ConfirmarTroca";
+import { AvisoMaximo } from "./AvisoMaximo";
 import { BarraSugeridas, BotaoSugerir, CartaoGradeLeve, LinhaSugerida, NotaSugestao } from "./SugerirGrade";
 
 // Onboarding local (mesmo padrão do App.js, replicado inline para evitar import
@@ -123,6 +124,8 @@ const PALETA = [
 // turmasForcadas (06/12/2026): turmas lotadas ou sem vagas oferecidas que o
 // aluno marcou mesmo assim (sem isso, elas ficam fora das combinações)
 // compromissos (06/12/2026): [{ id, nome, dias, inicio, fim, diaTodo }] — valem só para este semestre
+// Quantas opções de troca o "‹ Opção 1 de N ›" mostra no máximo (11/12/2026)
+const MAX_OPCOES_TROCA = 6;
 const PREFS_VAZIAS = { extras: [], excluidas: [], turmasDesmarcadas: [], turmasForcadas: [], ordem: [], trocas: {}, compromissos: [] };
 
 // "3.1010-2 / EF1-EFI203" -> { dia: 3, slots: ["1010","1100"], sala: "EF1-EFI203" }
@@ -150,7 +153,7 @@ const LIMITE_GRADE_LEVE = 0.8;
 export default function GradeHoraria({
   plan, db, curriculo, cursoKey, onRemoverDoPlan, onAdicionarAoPlan, onTrocarNoPlano, onProxima,
   ranqueadas = [], espCred = 0, maxCred = 31, sugestao = null, onSugestao = () => {},
-  importancia = {}, abrirConflitos = false, onConflitosAbertos = () => {},
+  importancia = {}, abrirConflitos = false, onConflitosAbertos = () => {}, onExtrasFora = null,
 }) {
   const [semestres, setSemestres] = useState([]);
   const [semestre, setSemestre] = useState("");
@@ -165,15 +168,23 @@ export default function GradeHoraria({
   const [combInput, setCombInput] = useState("1");
   const [dragCodigo, setDragCodigo] = useState(null);
   const [hover, setHover] = useState(null); // { codigo, grupo } da turma sob o mouse (pré-visualização)
-  const [soConflitos, setSoConflitos] = useState(false); // modo "Mostrar só os conflitos"
+  const [soConflitos, setSoConflitos] = useState(false); // modo conflitos ("Resolver os conflitos"; um por vez desde 11/12/2026)
   const [resolvido, setResolvido] = useState(false); // aviso "✓ Conflito resolvido"
   const [formComp, setFormComp] = useState(null); // null | { id? } — formulário do compromisso aberto
   const [trocaAberta, setTrocaAberta] = useState(null); // índice do grupo cuja troca está na janela
+  // Modo conflitos, um por vez (opção 1, 11/12/2026): o grupo na tela (pelos
+  // membros, porque os índices mudam quando a grade muda), o aviso depois de uma
+  // mudança e as opções de troca que o aluno pulou ("Mostrar outra opção")
+  const [conflitoAtual, setConflitoAtual] = useState(null); // membros do grupo na tela
+  const [avisoModo, setAvisoModo] = useState(null); // { tipo: "resolvido" | "parcial", resta }
+  const [opcaoTroca, setOpcaoTroca] = useState({}); // { membros.join("+"): índice da opção de troca na tela }
+  const ordemGruposRef = useRef([]); // grupos (Set de membros) na ordem em que apareceram
 
   const isMobile = useIsMobile();
   // No touch não existe hover nem drag HTML5: a pré-visualização vira toque na
   // linha da turma e a reordenação vira botões ↑↓
   const isTouch = useIsTouch();
+  const isLargo = useIsLargo(); // conflito ao lado da grade só com espaço (11/12/2026)
 
   const storageKey = `ufsc_${cursoKey}_grade_${semestre}_${campus}`;
   const [prefs, setPrefs] = useState(PREFS_VAZIAS);
@@ -343,6 +354,24 @@ export default function GradeHoraria({
     });
   }, [dados, codigosOrdenados, codigosBase, noLugarDe, trocas, db, curriculo, prefs.turmasDesmarcadas, prefs.turmasForcadas, prefs.excluidas]);
 
+  // Matéria de fora do currículo posta no plano pela Grade (12/12/2026, teste do
+  // Gabriel): o Planejar só sabia nome e créditos das que vinham da gaveta das
+  // optativas, então a da Grade não somava em "Selecionado" nem aparecia em "No
+  // seu plano". Avisa o App com nome e créditos (ele guarda em plano_extras).
+  const chaveFora = useMemo(() => {
+    if (!dados) return "";
+    const doCurriculo = new Set((curriculo || db || []).map((m) => m.id));
+    return JSON.stringify(
+      materias
+        .filter((m) => plan.includes(m.codigo) && !doCurriculo.has(m.codigo) && m.cred > 0)
+        .map((m) => ({ id: m.codigo, nome: m.nome, cred: m.cred }))
+    );
+  }, [materias, plan, dados, curriculo, db]);
+  useEffect(() => {
+    if (onExtrasFora && chaveFora) onExtrasFora(JSON.parse(chaveFora));
+    // eslint-disable-next-line
+  }, [chaveFora]);
+
   // Auto-expande a PRIMEIRA matéria ao entrar na aba com matérias vindas do
   // plano e nada selecionado — assim o usuário descobre o painel de turmas. Só
   // na inicialização (guardado por ref): se ele fechar depois, não reabrimos.
@@ -389,6 +418,64 @@ export default function GradeHoraria({
     () => (analise ? analise.grupos.map((g) => outraTurmaResolve(g, materiasPorCodigo, analise.fora, prefs, ordemTextos)) : []),
     [analise, materiasPorCodigo, prefs.turmasDesmarcadas, prefs.turmasForcadas, ordemTextos]
   );
+  // Os grupos na ordem da tela, estável (11/12/2026): um grupo que perde uma
+  // matéria continua no mesmo lugar. Antes a ordem era pela primeira matéria de
+  // cada grupo na lista, e tirar a primeira fazia o grupo trocar de lado com
+  // outro (parecia um conflito novo; teste do Gabriel).
+  const gruposOrd = useMemo(() => {
+    if (!analise) {
+      ordemGruposRef.current = []; // sem conflito: a próxima vez começa do zero
+      return [];
+    }
+    const lista = ordemGruposRef.current;
+    const lugar = (g) => {
+      const k = lista.findIndex((set) => g.membros.some((c) => set.has(c)));
+      if (k !== -1) return k;
+      lista.push(new Set(g.membros));
+      return lista.length - 1;
+    };
+    const comLugar = analise.grupos.map((g, i) => ({ g, i, lugar: lugar(g) }));
+    comLugar.forEach(({ g, lugar: k }) => g.membros.forEach((c) => lista[k].add(c)));
+    return comLugar.sort((a, b) => a.lugar - b.lugar);
+  }, [analise]);
+  const idxAtual = useMemo(() => {
+    if (!conflitoAtual || gruposOrd.length === 0) return 0;
+    const k = gruposOrd.findIndex(({ g }) => g.membros.some((c) => conflitoAtual.includes(c)));
+    return k === -1 ? 0 : k;
+  }, [gruposOrd, conflitoAtual]);
+  // Depois de uma mudança: o grupo na tela sumiu (resolvido) → o próximo, com o
+  // aviso; perdeu um choque mas continua → "Um dos choques foi resolvido"
+  const atualAntes = useRef(null); // { membros, pares, lugar }
+  useEffect(() => {
+    if (!soConflitos || gruposOrd.length === 0) {
+      atualAntes.current = null;
+      return;
+    }
+    const antes = atualAntes.current;
+    let k = conflitoAtual ? gruposOrd.findIndex(({ g }) => g.membros.some((c) => conflitoAtual.includes(c))) : 0;
+    if (k === -1) {
+      // Resolvido: vai para o que vinha depois dele na tela (ou o primeiro)
+      const depois = gruposOrd.findIndex(({ lugar }) => antes && lugar > antes.lugar);
+      k = depois === -1 ? 0 : depois;
+      setAvisoModo({ tipo: "resolvido", resta: gruposOrd.length });
+    } else if (antes && gruposOrd[k].lugar === antes.lugar) {
+      const g = gruposOrd[k].g;
+      const choques = (g.pares || []).length || 1;
+      if (g.membros.length < antes.membros || choques < antes.pares) setAvisoModo({ tipo: "parcial" });
+    }
+    const g = gruposOrd[k].g;
+    atualAntes.current = { membros: g.membros.length, pares: (g.pares || []).length || 1, lugar: gruposOrd[k].lugar };
+    if (!conflitoAtual || g.membros.join("+") !== conflitoAtual.join("+")) setConflitoAtual(g.membros);
+    // eslint-disable-next-line
+  }, [gruposOrd, soConflitos]);
+  const irParaConflito = (k) => {
+    const alvo = gruposOrd[Math.max(0, Math.min(gruposOrd.length - 1, k))];
+    if (!alvo) return;
+    setAvisoModo(null);
+    atualAntes.current = { membros: alvo.g.membros.length, pares: (alvo.g.pares || []).length || 1, lugar: alvo.lugar };
+    setConflitoAtual(alvo.g.membros);
+  };
+
   // O que cabe junto quando há conflito, na ordem da lista (a mais de baixo fica
   // de fora; os compromissos vêm antes de todas e nunca saem). Desde 07/12/2026
   // só a sugestão usa: é a base de onde ela parte com a grade em conflito.
@@ -454,9 +541,11 @@ export default function GradeHoraria({
       credAtual,
       credDe: (c) => (materiasPorCodigo[c] ? materiasPorCodigo[c].cred || 0 : 0),
       maxCred,
+      maxOpcoes: MAX_OPCOES_TROCA,
+      opcaoDe: (g) => opcaoTroca[g.membros.join("+")] || 0,
     });
     // eslint-disable-next-line
-  }, [soConflitos, analise, dados, materias, materiasPorCodigo, saidas, importancia, noLugarDe, codigosOrdenados, codigosComp, ranqueadas, codigosBase, plan, sugestao, maxCred, prefs.turmasDesmarcadas, prefs.turmasForcadas]);
+  }, [soConflitos, analise, dados, materias, materiasPorCodigo, saidas, importancia, noLugarDe, codigosOrdenados, codigosComp, ranqueadas, codigosBase, plan, sugestao, maxCred, prefs.turmasDesmarcadas, prefs.turmasForcadas, opcaoTroca]);
   // A janela fecha sozinha se a troca deixar de existir (a grade mudou)
   const trocaNaJanela = trocaAberta !== null && trocasConflito[trocaAberta] && trocasConflito[trocaAberta].entram.length > 0 ? trocasConflito[trocaAberta] : null;
 
@@ -473,6 +562,9 @@ export default function GradeHoraria({
   useEffect(() => {
     if (soConflitos && !analise) {
       setSoConflitos(false);
+      setAvisoModo(null);
+      setConflitoAtual(null);
+      setOpcaoTroca({});
       setResolvido(true);
       rastreio.registrar(EVENTOS.CONFLITO_RESOLVIDO);
     }
@@ -589,10 +681,13 @@ export default function GradeHoraria({
   }, [resumoGrade]);
 
   // célula "dia-slot" -> { codigo, sala, conflito?, preview? }
-  // No modo "só os conflitos", a grade mostra só as matérias em conflito.
+  // No modo conflitos, a grade toda, com o conflito da tela em destaque (11/12/2026).
   const gradeCelulas = useMemo(() => {
     const cel = {};
-    const naTela = soConflitos && analise ? analise.atribuicao : comb;
+    // Desde 11/12/2026 o modo mostra a grade toda, com só as matérias do
+    // conflito na tela em destaque (as outras apagadas)
+    const naTela = comb;
+    const foco = soConflitos && analise && conflitoAtual ? new Set(conflitoAtual) : null;
     for (const { codigo, grupo } of naTela) {
       if (hover && codigo === hover.codigo) continue; // a turma sob o mouse substitui a da combinação
       const comp = codigosComp.has(codigo);
@@ -618,10 +713,15 @@ export default function GradeHoraria({
         }
       }
     }
+    if (foco)
+      Object.values(cel).forEach((c) => {
+        if (!foco.has(c.codigo) && !(c.conflito && foco.has(c.conflito))) c.apagada = true;
+      });
     return cel;
-  }, [comb, analise, soConflitos, hover, codigosComp, codigosSugeridos]);
+  }, [comb, analise, soConflitos, hover, codigosComp, codigosSugeridos, conflitoAtual]);
 
   const materiaFoco = materias.find((m) => m.codigo === selecionada) || null;
+  const ladoALado = Boolean(soConflitos && analise && isLargo);
   const situacoesFoco = useMemo(
     () => (materiaFoco && !materiaFoco.semOferta ? situacaoDosHorarios(materiaFoco, ativas, Boolean(analise), comb) : {}),
     [materiaFoco, ativas, analise, comb]
@@ -766,6 +866,33 @@ export default function GradeHoraria({
     rastreio.registrar(EVENTOS.OUTRA_TURMA_USADA);
   };
 
+  // "Deixar X para depois" (11/12/2026): o mesmo × da linha, para a matéria que o
+  // site recomenda tirar (ela continua liberada no Planejar)
+  // (uma atualização só: o × chamado em sequência perderia a primeira mudança)
+  const deixarParaDepois = (codigos) => {
+    const novasTrocas = { ...trocas };
+    const doPlano = codigos.map((c) => {
+      const original = noLugarDe[c];
+      if (original) delete novasTrocas[original];
+      return original || c;
+    });
+    mudarPrefs({
+      trocas: novasTrocas,
+      extras: prefs.extras.filter((c) => !codigos.includes(c)),
+      ordem: prefs.ordem.filter((c) => !codigos.includes(c)),
+    });
+    doPlano.filter((c) => plan.includes(c)).forEach((c) => onRemoverDoPlan && onRemoverDoPlan(c));
+    if (codigos.includes(selecionada)) setSelecionada(null);
+    setCombIdx(0);
+    rastreio.registrar(EVENTOS.CONFLITO_DEIXADA, { materias: codigos.length });
+  };
+  const sairDosConflitos = () => {
+    setSoConflitos(false);
+    setAvisoModo(null);
+    setConflitoAtual(null);
+    setOpcaoTroca({});
+  };
+
   // "Trocar": tira do plano as que saem (a equivalente leva junto a matéria do
   // plano que ela substituía) e põe as que entram no lugar delas na lista
   const aplicarTroca = (troca) => {
@@ -822,6 +949,8 @@ export default function GradeHoraria({
   };
 
   const mostrarConflitos = () => {
+    setConflitoAtual(null);
+    setAvisoModo(null);
     setSoConflitos(true);
     setResolvido(false);
     rastreio.registrar(EVENTOS.CONFLITOS_MOSTRADOS, { conflitos: analise ? analise.total : 0, origem: "grade" });
@@ -1040,6 +1169,111 @@ export default function GradeHoraria({
     fontSize: "0.9rem",
   };
 
+  // Partes da tela que mudam de lugar no modo conflitos do PC (11/12/2026)
+  const temGrade = materias.some((m) => m.incluida && !m.semOferta) || compromissos.length > 0 || sugeridasNaGrade.length > 0;
+  const modoConflitos =
+    soConflitos && analise ? (
+    <ModoConflitos
+      grupos={gruposOrd.map(({ g }) => g)}
+      atual={idxAtual}
+      saidas={gruposOrd.map(({ i }) => saidas[i])}
+      trocas={gruposOrd.map(({ i }) => trocasConflito[i] || null)}
+      aviso={avisoModo}
+      importancia={(c) => importancia[noLugarDe[c] || c] || 0}
+      nomeDe={nomeDe}
+      onVerTroca={(k) => setTrocaAberta(gruposOrd[k] ? gruposOrd[k].i : null)}
+      onOpcao={(k, idx) => {
+        const it = gruposOrd[k];
+        if (!it) return;
+        setOpcaoTroca((p) => ({ ...p, [it.g.membros.join("+")]: Math.max(0, idx) }));
+      }}
+      onDeixar={deixarParaDepois}
+      onIr={irParaConflito}
+      ehCompromisso={ehComp}
+      renderLinha={(c) => {
+        if (ehComp(c)) {
+          const m = compMaterias.find((x) => x.codigo === c);
+          return <LinhaCompromisso key={c} nome={c} texto={m.texto} onEditar={() => setFormComp({ id: m.id })} />;
+        }
+        return materiasPorCodigo[c] && linhaDe(materiasPorCodigo[c]);
+      }}
+      onSair={sairDosConflitos}
+      onUsarTurma={usarTurma}
+    />
+    ) : null;
+  // A grade semanal
+  const cartaoGrade = (estilo) => (
+    <div style={{ ...cardStyle, ...estilo, minWidth: 0 }}>
+      <BarraCompromissos
+        compromissos={compromissos}
+        nomes={nomesComp}
+        textos={textosComp}
+        compacta={isMobile}
+        onNovo={() => setFormComp({})}
+        onEditar={(id) => setFormComp({ id })}
+      />
+      <GradeSemana celulas={gradeCelulas} corDe={corDe} selecionada={selecionada} isMobile={isMobile} />
+      {compromissos.length > 0 && (
+        <p style={{ textAlign: "center", margin: "10px 0 0", fontSize: "0.75rem", color: "#4b5563" }}>
+          Listrado = seu compromisso. Nenhuma turma entra nesse horário.
+        </p>
+      )}
+      {analise && (
+        <p style={{ textAlign: "center", margin: "10px 0 0", fontSize: "0.75rem", color: "#4b5563" }}>
+          Ainda não há combinação sem conflito: os choques aparecem em laranja.
+        </p>
+      )}
+      {combinacoes.length > 0 && (
+        <div style={{ display: "flex", justifyContent: "center", alignItems: "center", gap: "8px", marginTop: "12px" }}>
+          <button style={btnNav} onClick={() => setCombIdx(Math.max(0, idxSeguro - 1))} disabled={idxSeguro === 0}>‹</button>
+          <input value={combInput}
+            onChange={(e) => setCombInput(e.target.value)}
+            onBlur={(e) => irPara(e.target.value)}
+            onKeyDown={(e) => e.key === "Enter" && irPara(e.currentTarget.value)}
+            style={{ width: "50px", textAlign: "center", padding: "4px", borderRadius: "5px", border: "1px solid #ccc" }} />
+          <span style={{ fontSize: "0.85rem", color: "#555" }}>
+            / {combinacoes.length}{combinacoes.length >= 5000 ? "+" : ""} combinações
+          </span>
+          <button style={btnNav} onClick={() => setCombIdx(Math.min(combinacoes.length - 1, idxSeguro + 1))}
+            disabled={idxSeguro >= combinacoes.length - 1}>›</button>
+        </div>
+      )}
+      <p style={{ textAlign: "center", marginTop: "10px", marginBottom: 0, fontSize: "0.72rem", color: "#6b7280", fontStyle: "italic" }}>
+        💾 Em breve: salvar e alternar entre várias versões da grade.
+      </p>
+    </div>
+  );
+  // Painel de turmas da matéria selecionada
+  const painelTurmas = (estilo) => (
+    <div style={{ ...estilo, minWidth: 0 }}>
+      {!materiaFoco || materiaFoco.semOferta ? (
+        <p style={{ ...cardStyle, padding: "15px", color: "#666", margin: 0, fontSize: "0.85rem", lineHeight: 1.5 }}>
+          {isTouch ? "Toque" : "Clique"} numa matéria da lista para ver e escolher as turmas dela.
+          {isTouch
+            ? " Toque numa turma para pré-visualizar o horário dela (tracejado) na grade; toque de novo para sair."
+            : " Os horários possíveis aparecem tracejados na grade."}
+        </p>
+      ) : (
+        <PainelTurmas
+          materia={materiaFoco}
+          cor={corDe[materiaFoco.codigo]}
+          prefs={prefs}
+          situacoes={situacoesFoco}
+          temConflito={Boolean(analise)}
+          naGrade={(g) => comb.some((c) => c.codigo === materiaFoco.codigo && c.grupo.celulas.join() === g.celulas.join())}
+          hover={hover}
+          toque={isTouch}
+          dataExtracao={dataExtracao}
+          onPreview={setHover}
+          onToggleTurma={(t) => toggleTurma(materiaFoco.codigo, t)}
+          onSoEsta={(t) => soEstaTurma(materiaFoco.codigo, t)}
+          onLimpar={() => limparTurmasDe(materiaFoco.codigo)}
+          onMarcarTodas={() => marcarTodasDe(materiaFoco.codigo)}
+        />
+      )}
+    </div>
+  );
+
   return (
     <div style={{ maxWidth: "1200px", margin: "0 auto" }}>
       <IntroAba cor="#059669">
@@ -1072,6 +1306,7 @@ export default function GradeHoraria({
         <div style={{ fontSize: "0.85rem", color: "#374151" }}>
           Créditos: <strong style={{ color: "#db2777" }}>{credTotal}</strong>
           {credSugeridos > 0 && <span style={{ color: "#9d174d" }}> + {credSugeridos} sugeridos</span>}
+          <AvisoMaximo cred={credTotal} max={maxCred} />
         </div>
       </div>
 
@@ -1137,115 +1372,47 @@ export default function GradeHoraria({
             />
           )}
 
-          {soConflitos && analise ? (
-            <ModoConflitos
-              analise={analise}
-              saidas={saidas}
-              trocas={trocasConflito}
-              nomeDe={nomeDe}
-              onVerTroca={setTrocaAberta}
-              ehCompromisso={ehComp}
-              renderLinha={(c) => {
-                if (ehComp(c)) {
-                  const m = compMaterias.find((x) => x.codigo === c);
-                  return <LinhaCompromisso key={c} nome={c} texto={m.texto} onEditar={() => setFormComp({ id: m.id })} />;
-                }
-                return materiasPorCodigo[c] && linhaDe(materiasPorCodigo[c]);
-              }}
-              onSair={() => setSoConflitos(false)}
-              onUsarTurma={usarTurma}
-            />
+          {/* No PC, no modo conflitos, o conflito fica AO LADO da grade (teste do
+              Gabriel, 11/12/2026: subir e descer entre os dois cansava). Resolvido,
+              volta ao normal: a lista em cima e a grade embaixo. */}
+          {ladoALado ? (
+            <div style={{ display: "flex", gap: "12px", alignItems: "flex-start" }} data-conflito-ao-lado>
+              <div style={{ flex: "1 1 420px", maxWidth: "560px", minWidth: 0 }}>{modoConflitos}</div>
+              <div style={{ flex: "1.6 1 520px", minWidth: 0, display: "flex", flexDirection: "column", gap: "12px" }}>
+                {cartaoGrade({})}
+                {painelTurmas({})}
+              </div>
+            </div>
           ) : (
-            /* Tabela de matérias (a ordem é do aluno: nada pula de lugar) */
-            <div style={{ ...cardStyle, marginBottom: "12px", padding: 0, overflow: "hidden" }}>
-              {materias.length === 0 && !temSugeridas ? (
-                <p style={{ padding: "15px", color: "#555", margin: 0, lineHeight: 1.6 }}>
-                  Nenhuma matéria na mesa. Confirme matérias na aba <strong>Planejar</strong> (elas entram aqui
-                  automaticamente) ou adicione pela busca acima.
-                </p>
+            <>
+              {soConflitos && analise ? (
+                modoConflitos
               ) : (
-                <>
-                  {materias.map(linhaDe)}
-                  {linhasSugeridas()}
-                </>
+                /* Tabela de matérias (a ordem é do aluno: nada pula de lugar) */
+                <div style={{ ...cardStyle, marginBottom: "12px", padding: 0, overflow: "hidden" }}>
+                  {materias.length === 0 && !temSugeridas ? (
+                    <p style={{ padding: "15px", color: "#555", margin: 0, lineHeight: 1.6 }}>
+                      Nenhuma matéria na mesa. Confirme matérias na aba <strong>Planejar</strong> (elas entram aqui
+                      automaticamente) ou adicione pela busca acima.
+                    </p>
+                  ) : (
+                    <>
+                      {materias.map(linhaDe)}
+                      {linhasSugeridas()}
+                    </>
+                  )}
+                </div>
               )}
-            </div>
-          )}
 
-          {!soConflitos && <NotaSugestao linhas={notaSugestao} onFechar={fecharNota} />}
+              {!soConflitos && <NotaSugestao linhas={notaSugestao} onFechar={fecharNota} />}
 
-          {(materias.some((m) => m.incluida && !m.semOferta) || compromissos.length > 0 || sugeridasNaGrade.length > 0) && (
-            <div style={{ display: "flex", gap: "12px", alignItems: "flex-start", flexWrap: "wrap" }}>
-              {/* Grade semanal */}
-              <div style={{ ...cardStyle, flex: "2 1 500px", minWidth: 0 }}>
-                <BarraCompromissos
-                  compromissos={compromissos}
-                  nomes={nomesComp}
-                  textos={textosComp}
-                  compacta={isMobile}
-                  onNovo={() => setFormComp({})}
-                  onEditar={(id) => setFormComp({ id })}
-                />
-                <GradeSemana celulas={gradeCelulas} corDe={corDe} selecionada={selecionada} isMobile={isMobile} />
-                {compromissos.length > 0 && (
-                  <p style={{ textAlign: "center", margin: "10px 0 0", fontSize: "0.75rem", color: "#4b5563" }}>
-                    Listrado = seu compromisso. Nenhuma turma entra nesse horário.
-                  </p>
-                )}
-                {analise && (
-                  <p style={{ textAlign: "center", margin: "10px 0 0", fontSize: "0.75rem", color: "#4b5563" }}>
-                    Ainda não há combinação sem conflito: os choques aparecem em laranja.
-                  </p>
-                )}
-                {combinacoes.length > 0 && (
-                  <div style={{ display: "flex", justifyContent: "center", alignItems: "center", gap: "8px", marginTop: "12px" }}>
-                    <button style={btnNav} onClick={() => setCombIdx(Math.max(0, idxSeguro - 1))} disabled={idxSeguro === 0}>‹</button>
-                    <input value={combInput}
-                      onChange={(e) => setCombInput(e.target.value)}
-                      onBlur={(e) => irPara(e.target.value)}
-                      onKeyDown={(e) => e.key === "Enter" && irPara(e.currentTarget.value)}
-                      style={{ width: "50px", textAlign: "center", padding: "4px", borderRadius: "5px", border: "1px solid #ccc" }} />
-                    <span style={{ fontSize: "0.85rem", color: "#555" }}>
-                      / {combinacoes.length}{combinacoes.length >= 5000 ? "+" : ""} combinações
-                    </span>
-                    <button style={btnNav} onClick={() => setCombIdx(Math.min(combinacoes.length - 1, idxSeguro + 1))}
-                      disabled={idxSeguro >= combinacoes.length - 1}>›</button>
-                  </div>
-                )}
-                <p style={{ textAlign: "center", marginTop: "10px", marginBottom: 0, fontSize: "0.72rem", color: "#6b7280", fontStyle: "italic" }}>
-                  💾 Em breve: salvar e alternar entre várias versões da grade.
-                </p>
-              </div>
-
-              {/* Painel de turmas da matéria selecionada */}
-              <div style={{ flex: "1 1 340px", minWidth: 0 }}>
-                {!materiaFoco || materiaFoco.semOferta ? (
-                  <p style={{ ...cardStyle, padding: "15px", color: "#666", margin: 0, fontSize: "0.85rem", lineHeight: 1.5 }}>
-                    {isTouch ? "Toque" : "Clique"} numa matéria da lista para ver e escolher as turmas dela.
-                    {isTouch
-                      ? " Toque numa turma para pré-visualizar o horário dela (tracejado) na grade; toque de novo para sair."
-                      : " Os horários possíveis aparecem tracejados na grade."}
-                  </p>
-                ) : (
-                  <PainelTurmas
-                    materia={materiaFoco}
-                    cor={corDe[materiaFoco.codigo]}
-                    prefs={prefs}
-                    situacoes={situacoesFoco}
-                    temConflito={Boolean(analise)}
-                    naGrade={(g) => comb.some((c) => c.codigo === materiaFoco.codigo && c.grupo.celulas.join() === g.celulas.join())}
-                    hover={hover}
-                    toque={isTouch}
-                    dataExtracao={dataExtracao}
-                    onPreview={setHover}
-                    onToggleTurma={(t) => toggleTurma(materiaFoco.codigo, t)}
-                    onSoEsta={(t) => soEstaTurma(materiaFoco.codigo, t)}
-                    onLimpar={() => limparTurmasDe(materiaFoco.codigo)}
-                    onMarcarTodas={() => marcarTodasDe(materiaFoco.codigo)}
-                  />
-                )}
-              </div>
-            </div>
+              {temGrade && (
+                <div style={{ display: "flex", gap: "12px", alignItems: "flex-start", flexWrap: "wrap" }}>
+                  {cartaoGrade({ flex: "2 1 500px" })}
+                  {painelTurmas({ flex: "1 1 340px" })}
+                </div>
+              )}
+            </>
           )}
 
           {formComp && (

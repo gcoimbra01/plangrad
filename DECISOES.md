@@ -2,6 +2,19 @@
 
 Uma ou duas linhas por decisão, com data. As mais novas ficam no topo. O detalhe técnico fica no PR ou na issue citada.
 
+## 2026-12-11 — Conflitos mais simples (teste do Gabriel com uma grade dele)
+
+- Depois de uma semana longe do site, o Gabriel testou como aluno e achou: os dois quadros laranja poluídos; "tire uma das três" errado (uma matéria batia com duas e só tirar ELA resolvia); o grupo trocando de lado ao perder uma matéria (parecia conflito novo); a célula do choque difícil de ler; a troca oferecendo uma optativa de Antropologia sem opção de recusar; e uma optativa de "Dá para cursar" que não cabia na grade.
+- **Modo conflitos: opção 1, um conflito por vez** (rascunho https://claude.ai/artifact/FEmJQ6mLEL8oPEaxs5E5Ln, seção 5). A opção 3, uma frase por conflito sem modo separado, era mais curta, mas a 1 ficou "mais estética e menos agressiva" (Gabriel).
+- **Troca: obrigatórias primeiro + "Mostrar outra opção"** (opção 3 do Gabriel, as duas juntas).
+- **Lista do que entra antes do teste com colegas** (proposta do Claude, aceita): estes conflitos; preferências de horário com as combinações; salvar versões da grade. O resto da Entrega 3 (cores, jargão, fases concluídas…) sai do teste com colegas.
+- Decidido pelo Claude (o Gabriel pode mudar): o site sempre diz qual deixar para depois (a mesma regra de quem sai da troca, opção C de 07/12) e tem o botão "Deixar X para depois"; textos novos ("Para caber, a X vai ter que ficar para o próximo semestre."); o botão da barra virou "Resolver os conflitos"; a barra conta por grupo, como o modo (uma que bate com duas é um conflito só; antes a barra dizia 3 e o modo 2); um conflito só mostra "1 conflito de horário" (sem "1 de 1"); no modo, a grade mostra tudo e apaga o que não é do conflito na tela; a optativa que não cabe na grade fica acinzentada na lista toda, sem "Pôr no plano", com o motivo.
+- **Aviso de acima do máximo: sim** (Gabriel). "Acima do máximo do seu curso (31 por semestre)" embaixo de "Selecionado" no Planejar e ao lado de "Créditos" na Grade.
+- **Depois do 2º teste (11/12):** gostou do visual. Pediu (1) "‹ Opção 1 de N ›" no lugar de "Mostrar outra opção" (feito: até 6 opções, calculadas de uma vez) e (2) no PC, o conflito AO LADO da grade, para não subir e descer (feito, "como teste"; resolvido, a lista volta para cima).
+- **12/12, depois do 3º teste:** aprovou o link ("gostei muito"). Achou mais um: matéria de fora do currículo posta pela Grade não somava em "Selecionado" nem aparecia nas optativas do Planejar (o Planejar só sabia nome e créditos das que vinham da gaveta). Corrigido direto, sem link de teste, a pedido dele: a Grade avisa o App, que guarda em `plano_extras`.
+- **Quem sai, regra nova do Gabriel (12/12):** preferir a saída que faz o aluno **se formar primeiro**; os outros critérios (peso, quantas, ordem da lista) vêm depois. Fica para o próximo link (precisa definir a medida).
+- **Erro achado no teste dele:** pôr uma optativa (EPS0123) fez o site sugerir tirar DUAS obrigatórias. A EPS0123 formava com as outras um segundo "não cabem juntas" que se cruzava com o primeiro; ela ficava "de fora" do conflito e não podia sair. Agora núcleos que se cruzam viram um grupo só ("não cabem todas juntas"), e quem sai pode ser ela.
+
 ## 2026-12-07 — "Trocar de matéria" e Relatório com conflito
 
 - **Relatório com a grade em conflito: bloqueia (ideia do Gabriel), opção B.** A aba abre; no lugar do resumo, um aviso laranja com o conflito, "Resolver na Grade" (abre a Grade já no modo "só os conflitos") e "Gerar mesmo assim". O "O que falta" continua. Substitui a regra de 06/12 (o Relatório tirava a menos importante sem perguntar). Travar a aba inteira (opção A) foi descartado: no celular a aba desativada não explica nada e esconderia o "O que falta".

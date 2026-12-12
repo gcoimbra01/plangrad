@@ -99,7 +99,7 @@ const TURMAS = {
 };
 
 const bundle = fs.readFileSync(path.join(raiz, "preview", "bundle.js"), "utf8");
-function makeDom({ mobile, eventos }) {
+function makeDom({ mobile, eventos, turmas = TURMAS, gradePrefs = null }) {
   const dom = new JSDOM('<!doctype html><html><body><div id="root"></div></body></html>', {
     url: "https://localhost/", runScripts: "outside-only", pretendToBeVisual: true,
   });
@@ -114,7 +114,8 @@ function makeDom({ mobile, eventos }) {
   });
   w.fetch = () => Promise.resolve({ ok: true, json: () => Promise.resolve({ semesters: ["20271"], disciplinas: [] }) });
   w.__plangradMatrufscTeste = [];
-  w.__plangradTurmasTeste = TURMAS;
+  w.__plangradTurmasTeste = turmas;
+  if (gradePrefs) w.localStorage.setItem("ufsc_alimentos_grade_20271_FLO", JSON.stringify(gradePrefs));
   w.localStorage.setItem("plangrad_curso", JSON.stringify({ key: "alimentos", situacao: "ok", faixa: null }));
   w.localStorage.setItem("ufsc_alimentos_done", JSON.stringify(feitas));
   w.localStorage.setItem("plangrad_debug_eventos", "1");
@@ -219,6 +220,41 @@ const linhas = (el) => [...el.querySelectorAll("[data-optativa-planejar]")];
     clique(w, botao(doc, "1. Histórico"));
     await espera(40);
     ok(!doc.querySelector("[data-cartao-optativas-planejar]"), `${lado}: trocar de aba fecha a gaveta do Planejar`);
+  }
+
+  // "Dá para cursar" confere a grade (11/12/2026): com um compromisso na
+  // segunda o dia todo, a optativa só com turma na segunda não cabe
+  for (const mobile of [true, false]) {
+    const lado = mobile ? "celular" : "PC";
+    const cels = (dia) => ["0820", "0910"].map((h) => `${dia}-${h}`);
+    const comTurmas = {
+      ...TURMAS,
+      porCodigo: {
+        EQA5226: [{ id: "A", celulas: cels(2), vagasTotal: 30, matriculados: 0, vagasLivres: 30 }],
+        EQA5323: [{ id: "A", celulas: cels(3), vagasTotal: 30, matriculados: 0, vagasLivres: 30 }],
+        EQA5561: [{ id: "A", celulas: cels(4), vagasTotal: 30, matriculados: 0, vagasLivres: 30 }],
+        EQA5220: [{ id: "A", celulas: cels(5), vagasTotal: 30, matriculados: 0, vagasLivres: 30 }],
+      },
+    };
+    const gradePrefs = { compromissos: [{ id: "c1", nome: "Estágio", dias: [2], diaTodo: true }] };
+    const w = makeDom({ mobile, eventos: [], turmas: comTurmas, gradePrefs }).window, doc = w.document;
+    await espera(60);
+    clique(w, botao(doc, "2. Planejar"));
+    await espera(50);
+    clique(w, doc.querySelector("[data-abrir-optativas]"));
+    await espera(80);
+    const cartao = doc.querySelector("[data-cartao-optativas-planejar]");
+    const dar = cartao.querySelector("[data-da-para-cursar]");
+    const ids = linhas(dar).map((el) => el.getAttribute("data-optativa-planejar"));
+    ok(!ids.includes("EQA5226") && ids.includes("EQA5323"), `${lado}: a EQA5226 (só na segunda) sai de "Dá para cursar" (${ids.join(",")})`);
+    ok(dar.querySelector("[data-nao-cabem]") && dar.querySelector("[data-nao-cabem]").textContent.includes("1 optativa tem turma, mas não cabe na sua grade"),
+      `${lado}: "1 optativa tem turma, mas não cabe na sua grade: veja na lista toda."`);
+    clique(w, cartao.querySelector("[data-lista-toda-plano]"));
+    await espera(30);
+    const toda = linhas(cartao.querySelector("[data-lista-toda-plano]").parentElement);
+    const e5226 = toda.find((el) => el.getAttribute("data-optativa-planejar") === "EQA5226");
+    ok(e5226 && e5226.hasAttribute("data-apagada") && e5226.textContent.includes("Não cabe na sua grade: conflito com o compromisso “Estágio”") && !e5226.querySelector("button"),
+      `${lado}: na lista toda, acinzentada com o motivo ("conflito com o compromisso “Estágio”")`);
   }
 
   console.log(falhas ? `\n${falhas} FALHA(S)` : "\nTODOS OS TESTES PASSARAM");

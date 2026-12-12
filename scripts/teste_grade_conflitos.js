@@ -4,7 +4,8 @@
 // turmas INVENTADOS (o exemplo do rascunho):
 // - EMC5361 só na turma A (a B e a C desmarcadas) bate com a EMC5407 (ter 10:10)
 // - EMC5110 bate com a EMC5506 (sex 08:20); a 05215C da EMC5506 caberia, mas está lotada
-// - "Mostrar só os conflitos", "Usar a turma 05215B", o × e o "✓ Conflito resolvido"
+// - "Resolver os conflitos" (um por vez desde 11/12/2026), "Usar a turma 05215B",
+//   "Deixar … para depois" e o "✓ Conflitos resolvidos"
 // - O snapshot do Relatório leva o conflito e as 6 matérias (07/12/2026)
 // - Painel de turmas: as que cabem primeiro, cinza no fim, lotada fora das combinações
 // - Antes da matrícula: "40 vagas" e "sem vagas oferecidas"; três que só não cabem juntas
@@ -102,7 +103,7 @@ const PREFS1 = { extras: [], excluidas: [], turmasDesmarcadas: ["EMC5361|05215B"
     ok(barra && barra.textContent.includes("2 conflitos de horário"), `${lado}: barra "2 conflitos de horário"`);
     if (mobile) ok(barra && barra.textContent.includes("entre 4 matérias"), `${lado}: no celular, a barra resume ("entre 4 matérias")`);
     else ok(barra && barra.textContent.includes("EMC5361 × EMC5407 (ter 10:10) e EMC5110 × EMC5506 (sex 08:20)"), `${lado}: no PC, a barra diz quem bate com quem`);
-    ok(botao(barra, "Mostrar só os conflitos"), `${lado}: botão "Mostrar só os conflitos" na barra`);
+    ok(botao(barra, "Resolver os conflitos"), `${lado}: botão "Resolver os conflitos" na barra`);
     ok(JSON.stringify(linhasNaTela(doc)) === JSON.stringify(PLANO1), `${lado}: a ordem da lista não muda`);
     ok(linha(doc, "EMC5361").getAttribute("data-conflito") === "EMC5407 (ter 10:10)" &&
       linha(doc, "EMC5361").textContent.includes("Conflito com EMC5407 (ter 10:10)"), `${lado}: EMC5361 "Conflito com EMC5407 (ter 10:10)"`);
@@ -123,45 +124,66 @@ const PREFS1 = { extras: [], excluidas: [], turmasDesmarcadas: ["EMC5361|05215B"
       `${lado}: Relatório recebe os dois conflitos (${snap && snap.conflito && snap.conflito.resumo})`);
     ok(snap && snap.materias.length === 6 && !("parcial" in snap), `${lado}: e a grade com as 6 matérias, sem "ficou de fora"`);
 
-    // --- Modo "só os conflitos" --------------------------------------------
-    clique(w, botao(barra, "Mostrar só os conflitos"));
+    // --- Modo conflitos, um por vez (opção 1, 11/12/2026) -------------------
+    clique(w, botao(barra, "Resolver os conflitos"));
     await espera(80);
-    const modo = doc.querySelector("[data-modo-conflitos]");
-    ok(modo, `${lado}: entra no modo "só os conflitos"`);
-    const grupos = [...doc.querySelectorAll("[data-grupo-conflito]")].map((g) => g.getAttribute("data-grupo-conflito"));
-    ok(JSON.stringify(grupos) === '["EMC5361+EMC5407","EMC5110+EMC5506"]', `${lado}: dois grupos, na ordem da lista (${grupos.join(" | ")})`);
-    ok(!linha(doc, "EMC5202") && !linha(doc, "EEL5113"), `${lado}: as matérias sem conflito saem da lista`);
-    ok(modo && modo.textContent.includes("4 matérias em conflito") && modo.textContent.includes("As outras 2 continuam na grade."), `${lado}: "Mostrando só as 4 matérias em conflito. As outras 2 continuam na grade."`);
-    ok(!doc.querySelector("td[data-celula='EMC5202']") && doc.querySelector("td[data-conflito]"), `${lado}: a grade mostra só as matérias em conflito`);
+    const modo = () => doc.querySelector("[data-modo-conflitos]");
+    const grupoNaTela = () => {
+      const g = doc.querySelector("[data-grupo-conflito]");
+      return g ? g.getAttribute("data-grupo-conflito") : null;
+    };
+    ok(modo(), `${lado}: entra no modo conflitos`);
+    ok(doc.querySelectorAll("[data-grupo-conflito]").length === 1 && grupoNaTela() === "EMC5361+EMC5407", `${lado}: um conflito por vez, o 1º da lista (${grupoNaTela()})`);
+    ok(modo().textContent.includes("Conflito 1 de 2"), `${lado}: "Conflito 1 de 2"`);
+    ok(modo().textContent.includes("A EMC5361 e a EMC5407 batem (ter 10:10)."), `${lado}: título em uma frase ("A EMC5361 e a EMC5407 batem (ter 10:10).")`);
+    ok(!linha(doc, "EMC5202") && !linha(doc, "EEL5113") && !linha(doc, "EMC5110"), `${lado}: a lista mostra só as matérias deste conflito`);
+    ok(doc.querySelector("td[data-celula='EMC5202'][data-apagada]"), `${lado}: na grade, quem não é do conflito fica apagado`);
+    const cel = doc.querySelector("td[data-conflito='EMC5361×EMC5407']");
+    ok(cel && !cel.hasAttribute("data-apagada") && cel.querySelectorAll("span").length === 2 && !cel.textContent.includes("×"),
+      `${lado}: a célula do choque traz as duas, do mesmo tamanho, sem o "×" (${cel && cel.textContent})`);
     ok(!doc.querySelector("[data-barra-conflitos]"), `${lado}: a barra some dentro do modo`);
-    const g1 = doc.querySelector('[data-grupo-conflito="EMC5361+EMC5407"]');
-    const g2 = doc.querySelector('[data-grupo-conflito="EMC5110+EMC5506"]');
-    ok(g1.textContent.includes("Conflito: EMC5361 e EMC5407 (ter 10:10)"), `${lado}: título do grupo 1`);
-    const saida = g1.querySelector('[data-saida-turma="EMC5361|05215B"]');
+    const saida = doc.querySelector('[data-saida-turma="EMC5361|05215B"]');
     ok(saida && saida.textContent.includes("a turma 05215B da EMC5361 (seg e qua 13:30) cabe. Você tinha desmarcado ela.") && botao(saida, "Usar a turma 05215B"),
       `${lado}: "Outra turma resolve: a turma 05215B da EMC5361 (seg e qua 13:30)"`);
-    const semSaida = g2.querySelector("[data-sem-saida]");
-    ok(semSaida && semSaida.textContent.includes("Nenhuma outra turma resolve. A 05215C da EMC5506 (qua 15:10) caberia, mas está lotada."),
-      `${lado}: grupo 2 sem saída, com a lotada que caberia`);
-    ok(g2.textContent.includes("tire uma das duas pelo ×"), `${lado}: e sugere tirar uma das duas pelo ×`);
+    ok(!doc.body.textContent.includes("tire uma das") && !doc.body.textContent.includes("continua disponível"), `${lado}: os textos antigos saíram`);
 
-    // Usar a turma B: o 1º conflito acaba, o 2º continua no modo
-    clique(w, botao(saida, "Usar a turma 05215B"));
-    await espera(80);
-    ok(!ls(w, PREFS).turmasDesmarcadas.includes("EMC5361|05215B"), `${lado}: a turma 05215B volta a valer`);
-    ok(doc.querySelector("[data-modo-conflitos]") && doc.querySelectorAll("[data-grupo-conflito]").length === 1, `${lado}: continua no modo, com o conflito que sobrou`);
-    ok(!doc.querySelector("[data-conflito-resolvido]"), `${lado}: ainda sem "Conflito resolvido"`);
+    // Próximo: o 2º conflito, com a lotada que caberia e a recomendação
+    clique(w, botao(modo(), "Próximo conflito"));
+    await espera(60);
+    ok(grupoNaTela() === "EMC5110+EMC5506" && modo().textContent.includes("Conflito 2 de 2"), `${lado}: "Próximo conflito" vai para o 2º`);
+    ok(modo().textContent.includes("Este é o último"), `${lado}: "Este é o último"`);
+    const lot = doc.querySelector("[data-lotada-caberia]");
+    ok(lot && lot.textContent.includes("A turma 05215C da EMC5506 (qua 15:10) caberia, mas está lotada."), `${lado}: a lotada que caberia`);
+    const rec = doc.querySelector("[data-recomenda]");
+    const sai2 = rec ? rec.getAttribute("data-recomenda") : "";
+    ok(rec && ["EMC5110", "EMC5506"].includes(sai2) && rec.textContent.includes(`Para caber, a ${sai2} vai ter que ficar para o próximo semestre.`),
+      `${lado}: recomenda qual deixar para depois (${sai2})`);
+    ok(rec && botao(rec, `Deixar a ${sai2} para depois`), `${lado}: botão "Deixar a ${sai2} para depois"`);
+    clique(w, botao(modo(), "‹ Anterior"));
+    await espera(60);
+    ok(grupoNaTela() === "EMC5361+EMC5407", `${lado}: "Anterior" volta ao 1º`);
 
-    // Tirar a EMC5506 pelo ×: acabou o conflito, a tela volta sozinha
-    const x = [...linha(doc, "EMC5506").querySelectorAll("button")].find((b) => b.textContent.trim() === "×");
-    clique(w, x);
+    // Usar a turma B: o 1º conflito acaba, o modo vai para o que sobrou com o aviso
+    clique(w, botao(doc.querySelector('[data-saida-turma="EMC5361|05215B"]'), "Usar a turma 05215B"));
     await espera(100);
-    ok(!ls(w, `ufsc_${CURSO}_plan`).includes("EMC5506"), `${lado}: o × tira a EMC5506 do plano`);
-    ok(!doc.querySelector("[data-modo-conflitos]") && linhasNaTela(doc).length === 5, `${lado}: sem conflito, volta sozinho para a lista toda`);
+    ok(!ls(w, PREFS).turmasDesmarcadas.includes("EMC5361|05215B"), `${lado}: a turma 05215B volta a valer`);
+    ok(modo() && grupoNaTela() === "EMC5110+EMC5506" && modo().textContent.includes("1 conflito de horário") && !modo().textContent.includes("de 1"), `${lado}: continua no modo, no conflito que sobrou ("1 conflito de horário")`);
+    const avisoM = doc.querySelector("[data-aviso-modo='resolvido']");
+    ok(avisoM && avisoM.textContent.includes("Conflito resolvido. Falta 1."), `${lado}: "✓ Conflito resolvido. Falta 1."`);
+    ok(!doc.querySelector("[data-conflito-resolvido]"), `${lado}: ainda sem o aviso final`);
+
+    // "Deixar … para depois": acabou o conflito, a tela volta sozinha
+    clique(w, botao(doc.querySelector("[data-recomenda]"), "Deixar a"));
+    await espera(100);
+    ok(!ls(w, `ufsc_${CURSO}_plan`).includes(sai2) && ls(w, `ufsc_${CURSO}_plan`).length === 5, `${lado}: "Deixar … para depois" tira só a ${sai2} do plano`);
+    ok(!modo() && linhasNaTela(doc).length === 5, `${lado}: sem conflito, volta sozinho para a lista toda`);
     const resolvido = doc.querySelector("[data-conflito-resolvido]");
-    ok(resolvido && resolvido.textContent.includes("Conflito resolvido. Voltamos para a lista toda."), `${lado}: "✓ Conflito resolvido"`);
-    ok(!doc.querySelector("[data-barra-conflitos]") && !doc.querySelector("td[data-conflito]"), `${lado}: sem barra e sem choque na grade`);
+    ok(resolvido && resolvido.textContent.includes("Conflitos resolvidos. Sua grade cabe inteira."), `${lado}: "✓ Conflitos resolvidos"`);
+    ok(!doc.querySelector("[data-barra-conflitos]") && !doc.querySelector("td[data-conflito]") && !doc.querySelector("td[data-apagada]"), `${lado}: sem barra, sem choque e nada apagado na grade`);
     ok(doc.body.textContent.includes("combinações"), `${lado}: e as combinações voltam`);
+    if (sai2 === "EMC5110") {
+      // A EMC5506 continua; o painel abaixo usa a EMC5361, sem mudança
+    }
 
     // --- Painel de turmas da EMC5361 (sem conflito) ------------------------
     clique(w, linha(doc, "EMC5361"));
@@ -218,12 +240,14 @@ const PREFS1 = { extras: [], excluidas: [], turmasDesmarcadas: ["EMC5361|05215B"
     ok(barra3 && barra3.textContent.includes("1 conflito de horário"), `${lado}: três juntas contam como 1 conflito`);
     ok(linha(doc3, "EMC5509").textContent.includes("Conflito com as outras duas (seg e ter 08:20)"), `${lado}: "Conflito com as outras duas (seg e ter 08:20)"`);
     ok(!linha(doc3, "EEL5113").hasAttribute("data-conflito"), `${lado}: a quarta matéria não entra no conflito`);
-    clique(w3, botao(barra3, "Mostrar só os conflitos"));
+    clique(w3, botao(barra3, "Resolver os conflitos"));
     await espera(80);
     const g3 = doc3.querySelector('[data-grupo-conflito="EMC5505+EMC5507+EMC5509"]');
-    ok(g3 && g3.textContent.includes("não cabem as três juntas (seg e ter 08:20)") && g3.textContent.includes("Duas a duas elas cabem, mas não todas juntas."),
+    ok(g3 && g3.textContent.includes("A EMC5505, a EMC5507 e a EMC5509 não cabem as três juntas (seg e ter 08:20).") && g3.textContent.includes("Duas a duas elas cabem, mas não as três juntas."),
       `${lado}: um grupo só com as três`);
-    ok(g3 && g3.textContent.includes("tire uma das três pelo ×"), `${lado}: "tire uma das três pelo ×"`);
+    const rec3 = g3 && g3.querySelector("[data-recomenda]");
+    ok(rec3 && rec3.textContent.includes("vai ter que ficar para o próximo semestre") && botao(rec3, "Deixar a"), `${lado}: e diz qual das três deixar para depois (${rec3 && rec3.getAttribute("data-recomenda")})`);
+    ok(doc3.querySelector("[data-modo-conflitos]").textContent.includes("1 conflito de horário") && !doc3.querySelector("[data-modo-conflitos]").textContent.includes("Próximo conflito"), `${lado}: um conflito só: "1 conflito de horário", sem Anterior/Próximo`);
     clique(w3, botao(doc3, "← Voltar para a lista toda"));
     await espera(60);
     ok(!doc3.querySelector("[data-modo-conflitos]") && doc3.querySelector("[data-barra-conflitos]") && !doc3.querySelector("[data-conflito-resolvido]"),

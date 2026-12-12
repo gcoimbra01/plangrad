@@ -16,8 +16,7 @@ import {
   pontuar,
   ranquearDisponiveis,
 } from "./sugestao";
-import { materiaDoGrupo, materiaParaMotor, montarSugestao, textoImpede, textoSobrecarga } from "./motorSugestao";
-import { compromissoComoMateria, nomesDosCompromissos } from "./compromissos";
+import { baseDaGrade, materiaParaMotor, montarSugestao, naoCabeNaGrade, textoImpede, textoNaoCabe, textoSobrecarga } from "./motorSugestao";
 import { EVENTOS, NOME_ABA, rastreio } from "./rastreio";
 import { useEventoAoParar } from "./useRastreio";
 import Cabecalho from "./Cabecalho";
@@ -282,6 +281,25 @@ function Planejador({
     [classifOpt, okLista, cumpridas, plan, livres, extrasNoPlano, limites, regraOpt]
   );
   const turmasSemestre = useTurmasDoSemestre(mode === "planejamento" && gaveta === "optativas", cursoKey);
+  // "Dá para cursar" confere a grade (11/12/2026): a optativa que não cabe com
+  // o plano e os compromissos do semestre fica acinzentada, com o motivo
+  const naoCabeOpt = useMemo(() => {
+    if (turmasSemestre.status !== "ok" || !turmasSemestre.porCodigo) return () => "";
+    let prefs = {};
+    try {
+      prefs = JSON.parse(localStorage.getItem(`ufsc_${cursoKey}_grade_${turmasSemestre.semestre}_${turmasSemestre.campus}`)) || {};
+    } catch (e) {
+      prefs = {};
+    }
+    const porCodigo = turmasSemestre.porCodigo;
+    const materiaDe = (c) => (porCodigo[c] ? materiaParaMotor(c, porCodigo[c], prefs) : null);
+    const { base, nomesComp } = baseDaGrade({ plano: plan, prefs, materiaDe });
+    const cache = {};
+    return (id) => {
+      if (!(id in cache)) cache[id] = textoNaoCabe(naoCabeNaGrade(materiaDe(id), base), (c) => nomesComp.has(c));
+      return cache[id];
+    };
+  }, [turmasSemestre, plan, cursoKey]);
   const sugeridasOpt = useMemo(() => {
     if (!sugestao) return new Set();
     const ids = new Set(classifOpt.escolhas.map((m) => m.id));
@@ -529,22 +547,9 @@ function Planejador({
       // O que já está na grade: compromissos primeiro, depois o plano (a matéria
       // trocada pela equivalente vale pelas turmas dela). Sem turma com vaga, não
       // dá para conferir e não bloqueia ninguém.
-      const comps = prefs.compromissos || [];
-      const nomes = nomesDosCompromissos(comps);
-      const compMaterias = comps.map((c) => compromissoComoMateria(c, nomes[c.id]));
-      nomesComp = new Set(compMaterias.map((m) => m.codigo));
-      const doPlano = plan
-        .map((id) => {
-          const subs = (prefs.trocas || {})[id];
-          if (Array.isArray(subs) && subs.length > 0) {
-            const ms = subs.map(materiaDe);
-            return ms.every((m) => m && m.grupos.length > 0) ? materiaDoGrupo(id, ms) : null;
-          }
-          const m = materiaDe(id);
-          return m && m.grupos.length > 0 ? m : null;
-        })
-        .filter(Boolean);
-      base = [...compMaterias, ...doPlano];
+      const daGrade = baseDaGrade({ plano: plan, prefs, materiaDe });
+      nomesComp = daGrade.nomesComp;
+      base = daGrade.base;
     } catch (e) {
       materiaDe = null;
       avisoHorarios = true; // offline etc.: segue só com a pontuação
@@ -1387,6 +1392,7 @@ function Planejador({
                     porQue: infoTrancada,
                     turmas: turmasSemestre.turmas,
                     sugeridas: sugeridasOpt,
+                    naoCabe: naoCabeOpt,
                   })}
                   turmas={turmasSemestre}
                   cumpridas={okLista}

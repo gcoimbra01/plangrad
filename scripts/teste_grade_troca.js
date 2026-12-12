@@ -12,7 +12,8 @@
 //   fica no lugar da antiga na lista, o conflito acaba e a tela volta sozinha.
 // - EMC5506 acima da EMC5407 na lista e batendo com ela: sai a EMC5506 mesmo
 //   assim, porque a EMC5407 destrava muito mais (importância antes da ordem).
-// - Ninguém cabe: sem caixa de troca, fica o "tire uma das duas pelo ×".
+// - Ninguém cabe: sem caixa de troca, fica a recomendação "Deixar … para depois".
+// - "Mostrar outra opção" (11/12/2026): sem outra que caiba, "Voltar à primeira opção".
 // - Outra turma resolve: sem caixa de troca.
 // Uso: node scripts/teste_grade_troca.js (jsdom no NODE_PATH)
 const { JSDOM } = require("jsdom");
@@ -87,8 +88,18 @@ async function abrirModo(w, doc) {
   await espera(60);
   clique(w, botao(doc, "3. Grade"));
   await espera(150);
-  clique(w, botao(doc.querySelector("[data-barra-conflitos]"), "Mostrar só os conflitos"));
+  clique(w, botao(doc.querySelector("[data-barra-conflitos]"), "Resolver os conflitos"));
   await espera(120);
+}
+// Um conflito por vez (11/12/2026): vai com "Próximo conflito" até o grupo pedido
+async function irAoGrupo(w, doc, chave) {
+  for (let k = 0; k < 5 && !doc.querySelector(`[data-grupo-conflito="${chave}"]`); k++) {
+    const b = botao(doc.querySelector("[data-modo-conflitos]"), "Próximo conflito");
+    if (!b || b.disabled) break;
+    clique(w, b);
+    await espera(60);
+  }
+  return doc.querySelector(`[data-grupo-conflito="${chave}"]`);
 }
 
 (async () => {
@@ -108,15 +119,28 @@ async function abrirModo(w, doc) {
     await abrirModo(w, doc);
     const grupo = doc.querySelector('[data-grupo-conflito="EMC5110+EMC5506"]');
     ok(grupo, `${lado}: modo "só os conflitos" com o grupo EMC5110 × EMC5506`);
-    ok(grupo && grupo.querySelector("[data-sem-saida]").textContent.includes("A 05215C da EMC5506 (qua 15:10) caberia, mas está lotada."),
-      `${lado}: "Nenhuma outra turma resolve" vem antes, com a lotada que caberia`);
+    ok(grupo && grupo.querySelector("[data-lotada-caberia]").textContent.includes("A turma 05215C da EMC5506 (qua 15:10) caberia, mas está lotada."),
+      `${lado}: a lotada que caberia`);
+    const rec = grupo && grupo.querySelector("[data-recomenda]");
+    ok(rec && rec.getAttribute("data-recomenda") === "EMC5506" && rec.textContent.includes("Para caber, a EMC5506 vai ter que ficar para o próximo semestre."),
+      `${lado}: recomenda deixar a EMC5506 para depois (a mesma que a troca tira)`);
     const caixa = grupo && grupo.querySelector("[data-troca]");
     ok(caixa && caixa.getAttribute("data-troca") === "EMC5506>EMC5509", `${lado}: a troca tira a EMC5506 (empate de importância: a mais de baixo) e põe a EMC5509 (${caixa && caixa.getAttribute("data-troca")})`);
-    ok(caixa && caixa.textContent.includes("Trocar de matéria: tirar a EMC5506 · Laboratório em Ciências Térmicas e pôr a EMC5509 · Conformação de Metais (3 cr, da sua 6ª fase), que cabe na grade."),
-      `${lado}: texto da caixa igual ao rascunho`);
-    ok(botao(caixa, "Ver a troca"), `${lado}: botão "Ver a troca"`);
-    ok(grupo && grupo.textContent.includes("Ou tire uma das duas pelo ×. Ela continua disponível no Planejar para outro semestre."),
-      `${lado}: e a outra saída, "Ou tire uma das duas pelo ×"`);
+    ok(caixa && caixa.textContent.includes("Ou troque a EMC5506 · Laboratório em Ciências Térmicas pela EMC5509 · Conformação de Metais (3 cr, da sua 6ª fase), que cabe na sua grade."),
+      `${lado}: texto da caixa ("Ou troque a … pela …") (${caixa && caixa.textContent})`);
+    ok(botao(caixa, "Ver a troca") && botao(caixa, "Mostrar outra opção"), `${lado}: botões "Ver a troca" e "Mostrar outra opção"`);
+    ok(grupo && grupo.textContent.includes("Prefere deixar outra para depois? Use o × dela."), `${lado}: e "Prefere deixar outra para depois?"`);
+
+    // "Mostrar outra opção": só a EMC5509 cabe → avisa e deixa voltar
+    clique(w, botao(caixa, "Mostrar outra opção"));
+    await espera(80);
+    const semOutra = doc.querySelector("[data-sem-outra-opcao]");
+    ok(semOutra && semOutra.textContent.includes("Não há outra matéria que caiba no lugar.") && !doc.querySelector("[data-troca]"),
+      `${lado}: sem outra que caiba: "Não há outra matéria que caiba no lugar."`);
+    ok(doc.querySelector("[data-recomenda='EMC5506']"), `${lado}: a recomendação continua`);
+    clique(w, botao(semOutra, "Voltar à primeira opção"));
+    await espera(80);
+    ok(doc.querySelector("[data-troca='EMC5506>EMC5509']"), `${lado}: "Voltar à primeira opção" traz a EMC5509 de volta`);
 
     // Abrir a janela
     const abrir = async () => {
@@ -157,7 +181,7 @@ async function abrirModo(w, doc) {
     await espera(150);
     ok(!doc.querySelector("[data-confirmar-troca]"), `${lado}: "Trocar" fecha a janela`);
     ok(mesmas(plano(w), ["EMC5361", "EMC5407", "EMC5110", "EMC5509"]), `${lado}: no plano, a EMC5509 no lugar da EMC5506 (${plano(w)})`);
-    ok(!doc.querySelector("[data-modo-conflitos]") && doc.querySelector("[data-conflito-resolvido]"), `${lado}: sem conflito, a tela volta sozinha e diz "Conflito resolvido"`);
+    ok(!doc.querySelector("[data-modo-conflitos]") && doc.querySelector("[data-conflito-resolvido]"), `${lado}: sem conflito, a tela volta sozinha e diz "Conflitos resolvidos"`);
     ok(mesmas(linhasNaTela(doc), ["EMC5361", "EMC5407", "EMC5110", "EMC5509"]), `${lado}: na lista, a nova fica no lugar da antiga (${linhasNaTela(doc)})`);
     ok(doc.querySelector("td[data-celula='EMC5509']"), `${lado}: a EMC5509 aparece na grade`);
     const ev = eventos.find((e) => e[1] === "materia_trocada");
@@ -183,7 +207,11 @@ async function abrirModo(w, doc) {
       await abrirModo(w3, d3);
       const g = d3.querySelector('[data-grupo-conflito="EMC5110+EMC5506"]');
       ok(g && !g.querySelector("[data-troca]"), `${lado}: sem matéria que caiba, não aparece a troca`);
-      ok(g && g.textContent.includes("Para resolver, tire uma das duas pelo ×."), `${lado}: fica o "Para resolver, tire uma das duas pelo ×"`);
+      ok(g && g.querySelector("[data-recomenda='EMC5506']") && botao(g, "Deixar a EMC5506 para depois"), `${lado}: fica a recomendação, "Deixar a EMC5506 para depois"`);
+      clique(w3, botao(g, "Deixar a EMC5506 para depois"));
+      await espera(100);
+      ok(!JSON.parse(w3.localStorage.getItem(`ufsc_${CURSO}_plan`)).includes("EMC5506") && d3.querySelector("[data-conflito-resolvido]"),
+        `${lado}: "Deixar … para depois" tira a EMC5506 do plano e resolve`);
     }
 
     // --- Outra turma resolve: sem troca ---------------------------------------------
@@ -195,8 +223,10 @@ async function abrirModo(w, doc) {
       const d4 = w4.document;
       await abrirModo(w4, d4);
       const g1 = d4.querySelector('[data-grupo-conflito="EMC5361+EMC5407"]');
-      const g2 = d4.querySelector('[data-grupo-conflito="EMC5110+EMC5506"]');
-      ok(g1 && g1.querySelector("[data-saida-turma]") && !g1.querySelector("[data-troca]"), `${lado}: grupo com outra turma: só "Usar a turma", sem troca`);
+      ok(g1 && d4.querySelector("[data-modo-conflitos]").textContent.includes("Conflito 1 de 2"), `${lado}: dois conflitos, um por vez`);
+      const g1Saida = g1 && Boolean(g1.querySelector("[data-saida-turma]")), g1Troca = g1 && Boolean(g1.querySelector("[data-troca]"));
+      const g2 = await irAoGrupo(w4, d4, "EMC5110+EMC5506");
+      ok(g1Saida && !g1Troca, `${lado}: grupo com outra turma: só "Usar a turma", sem troca`);
       ok(g2 && g2.querySelector("[data-troca]"), `${lado}: o outro grupo continua com a troca`);
     }
   }

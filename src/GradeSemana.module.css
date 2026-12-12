@@ -76,12 +76,28 @@
 
 /* Conflito: laranja (o vermelho ficava parecido com o rosa das sugestões) */
 .conflito {
-  background: #fed7aa;
+  background: repeating-linear-gradient(135deg, #ffedd5 0 6px, #fed7aa 6px 12px);
   color: #7c2d12;
   font-weight: bold;
   border: 2px solid #ea580c;
-  font-size: 0.62rem;
+  font-size: 0.72rem;
   line-height: 1.15;
+  padding: 0;
+}
+
+/* Uma matéria por linha, do mesmo tamanho; o traço separa as duas */
+.choque {
+  display: block;
+  padding: 3px 2px;
+}
+
+.choque + .choque {
+  border-top: 1px solid #fb923c;
+}
+
+/* Modo conflitos: o que não é do conflito na tela fica apagado */
+.apagada {
+  opacity: 0.3;
 }
 
 @media (max-width: 760px) {

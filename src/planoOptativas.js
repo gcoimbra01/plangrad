@@ -32,13 +32,16 @@ export function textoMotivo(info) {
 // porQue(id): resultado de porQueTrancada (motivo null = pode cursar)
 // turmas: Map código → nº de turmas no semestre, ou null (não carregou)
 // sugeridas: Set dos códigos sugeridos pelo botão "Sugerir matérias"
-export function situacaoDasOptativas({ escolhas, cumpridas, plano, porQue, turmas, sugeridas }) {
+// naoCabe(id) → "" (cabe ou não deu para conferir) ou o motivo ("Não cabe na sua
+// grade: conflito com a X (seg 10:10)"), desde 11/12/2026
+export function situacaoDasOptativas({ escolhas, cumpridas, plano, porQue, turmas, sugeridas, naoCabe = () => "" }) {
   const noPlanoSet = new Set(plano || []);
   const sug = sugeridas || new Set();
   const noPlano = [];
   const podem = [];
   const semTurma = [];
   const trancadas = [];
+  const naoCabem = [];
   for (const m of escolhas) {
     // Sem horas (intercâmbio, 0 créditos) não ajuda a fechar as optativas
     if (cumpridas.has(m.id) || !(m.cred > 0)) continue;
@@ -51,12 +54,16 @@ export function situacaoDasOptativas({ escolhas, cumpridas, plano, porQue, turma
     const info = porQue(m.id);
     if (info && info.motivo) trancadas.push({ ...item, motivo: textoMotivo(info) });
     else if (n === 0) semTurma.push(item);
-    else podem.push(item);
+    else {
+      const motivo = n ? naoCabe(m.id) : "";
+      if (motivo) naoCabem.push({ ...item, motivo });
+      else podem.push(item);
+    }
   }
   // Sugeridas primeiro; o resto na ordem do currículo (por nº de turmas, Libras e
   // afins, com dezenas de turmas, ficariam sempre no topo)
   podem.sort((a, b) => b.sugerida - a.sugerida);
-  return { noPlano, podem, semTurma, trancadas };
+  return { noPlano, podem, semTurma, trancadas, naoCabem };
 }
 
 // Horas de optativas contando o plano: as da lista que estão no plano e as de

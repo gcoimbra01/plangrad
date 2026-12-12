@@ -63,11 +63,155 @@
   margin-bottom: 8px;
 }
 
+/* Modo conflitos, um por vez (opção 1, 11/12/2026): um cartão branco, sem a
+   área tracejada grande (o Gabriel achou os dois quadros laranja poluídos) */
 .modo {
+  background: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  overflow: hidden;
+  margin-bottom: 12px;
+}
+
+.cabecaModo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  padding: 10px 14px;
+  background: #fff7ed;
+  border-bottom: 1px solid #fed7aa;
+}
+
+.contaModo {
+  font-size: 1rem;
+  color: #9a3412;
+}
+
+.pontos {
+  display: flex;
+  gap: 5px;
+}
+
+.ponto {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+
+.sairLink {
+  margin-left: auto;
+  min-height: 40px;
+  padding: 0 6px;
+  border: none;
+  background: transparent;
+  color: #1e3a8a;
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.avisoModo {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 12px 14px 0;
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  border-radius: 8px;
+  padding: 9px 12px;
+  color: #065f46;
+  font-size: 0.9rem;
+}
+
+.corpoModo {
+  padding: 14px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  margin-bottom: 12px;
+  gap: 12px;
+}
+
+.fraseConflito {
+  margin: 0;
+  font-size: 1.08rem;
+  line-height: 1.45;
+  color: #111827;
+}
+
+.recomenda {
+  background: #ffffff;
+  border: 1px solid #fdba74;
+  border-radius: 10px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.recomendaFrase {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.45;
+  color: #111827;
+}
+
+.recomendaPorque {
+  margin: 0;
+  font-size: 0.86rem;
+  line-height: 1.45;
+  color: #4b5563;
+}
+
+.botoesTroca {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.linkBotao {
+  min-height: 40px;
+  padding: 0 8px;
+  border: none;
+  background: transparent;
+  color: #1e3a8a;
+  font: inherit;
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.rodapeModo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-top: 1px solid #f1f1f1;
+}
+
+.navModo {
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid #1e3a8a;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #1e3a8a;
+  font: inherit;
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.navModo:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.restam {
+  font-size: 0.84rem;
+  color: #6b7280;
+  text-align: center;
 }
 
 .topoModo {
@@ -207,8 +351,21 @@
   .mostrar,
   .sair,
   .usar,
-  .verTroca {
+  .verTroca,
+  .linkBotao,
+  .navModo,
+  .sairLink {
     min-height: 44px;
+  }
+
+  .sairLink {
+    margin-left: 0;
+    flex-basis: 100%;
+    text-align: left;
+  }
+
+  .restam {
+    font-size: 0.78rem;
   }
 
   .usar,

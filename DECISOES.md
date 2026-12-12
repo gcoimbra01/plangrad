@@ -2,6 +2,15 @@
 
 Uma ou duas linhas por decisão, com data. As mais novas ficam no topo. O detalhe técnico fica no PR ou na issue citada.
 
+## 2026-12-11 — Conflitos mais simples (teste do Gabriel com uma grade dele)
+
+- Depois de uma semana longe do site, o Gabriel testou como aluno e achou: os dois quadros laranja poluídos; "tire uma das três" errado (uma matéria batia com duas e só tirar ELA resolvia); o grupo trocando de lado ao perder uma matéria (parecia conflito novo); a célula do choque difícil de ler; a troca oferecendo uma optativa de Antropologia sem opção de recusar; e uma optativa de "Dá para cursar" que não cabia na grade.
+- **Modo conflitos: opção 1, um conflito por vez** (rascunho https://claude.ai/artifact/FEmJQ6mLEL8oPEaxs5E5Ln, seção 5). A opção 3, uma frase por conflito sem modo separado, era mais curta, mas a 1 ficou "mais estética e menos agressiva" (Gabriel).
+- **Troca: obrigatórias primeiro + "Mostrar outra opção"** (opção 3 do Gabriel, as duas juntas).
+- **Lista do que entra antes do teste com colegas** (proposta do Claude, aceita): estes conflitos; preferências de horário com as combinações; salvar versões da grade. O resto da Entrega 3 (cores, jargão, fases concluídas…) sai do teste com colegas.
+- Decidido pelo Claude (o Gabriel pode mudar): o site sempre diz qual deixar para depois (a mesma regra de quem sai da troca, opção C de 07/12) e tem o botão "Deixar X para depois"; textos novos ("Para caber, a X vai ter que ficar para o próximo semestre."); o botão da barra virou "Resolver os conflitos"; a barra conta por grupo, como o modo (uma que bate com duas é um conflito só; antes a barra dizia 3 e o modo 2); um conflito só mostra "1 conflito de horário" (sem "1 de 1"); no modo, a grade mostra tudo e apaga o que não é do conflito na tela; a optativa que não cabe na grade fica acinzentada na lista toda, sem "Pôr no plano", com o motivo.
+- **Em aberto com o Gabriel:** a grade dele estava com 32 créditos, acima do máximo de 31, e nenhuma aba avisa (só o "Sugerir" fala do máximo). Perguntar se é de propósito.
+
 ## 2026-12-07 — "Trocar de matéria" e Relatório com conflito
 
 - **Relatório com a grade em conflito: bloqueia (ideia do Gabriel), opção B.** A aba abre; no lugar do resumo, um aviso laranja com o conflito, "Resolver na Grade" (abre a Grade já no modo "só os conflitos") e "Gerar mesmo assim". O "O que falta" continua. Substitui a regra de 06/12 (o Relatório tirava a menos importante sem perguntar). Travar a aba inteira (opção A) foi descartado: no celular a aba desativada não explica nada e esconderia o "O que falta".

@@ -7,7 +7,7 @@ import s from "./CartoesHistorico.module.css";
 import p from "./OptativasPlanejar.module.css";
 import { buscarOptativas } from "./optativas";
 import { catalogoDoSemestre, formatarSemestre } from "./planoOptativas";
-import { formatoMatrufscValido, inferirSemestreCampus, lerDisciplinaMatrufsc } from "./sugestao";
+import { extrairTurmas, formatoMatrufscValido, inferirSemestreCampus, lerDisciplinaMatrufsc } from "./sugestao";
 
 const MATRUFSC_BASE = "https://matrufsc.github.io/data";
 const HORAS_POR_CREDITO = 18;
@@ -15,7 +15,9 @@ const horas = (m) => (m.cred || 0) * HORAS_POR_CREDITO;
 
 // Turmas do semestre que o aluno planeja (o da Grade; sem pista, o mais novo do
 // MatrUFSC, Florianópolis). Gancho de teste: window.__plangradTurmasTeste =
-// { semestre, campus, lista: [{ id, nome, cred, turmas }] }.
+// { semestre, campus, lista: [{ id, nome, cred, turmas }], porCodigo? }.
+// porCodigo (11/12/2026) = as turmas de cada código (sugestao.js → extrairTurmas),
+// para conferir se a optativa cabe na grade.
 const cache = {};
 function carregarTurmas(cursoKey) {
   if (typeof window !== "undefined" && window.__plangradTurmasTeste) return Promise.resolve(window.__plangradTurmasTeste);
@@ -45,7 +47,7 @@ function carregarTurmas(cursoKey) {
               const ha = validas[0] ? validas[0][1] : 0;
               return { id: d.codigo, nome: d.nome, cred: Math.round(ha / HORAS_POR_CREDITO), turmas: validas.length };
             });
-          return { semestre: sem, campus, lista };
+          return { semestre: sem, campus, lista, porCodigo: extrairTurmas(j, { has: () => true }) };
         })
         .catch((e) => {
           delete cache[chave];
@@ -56,7 +58,7 @@ function carregarTurmas(cursoKey) {
 }
 
 export function useTurmasDoSemestre(ativo, cursoKey) {
-  const [estado, setEstado] = useState({ status: "parado", semestre: null, lista: [], turmas: null });
+  const [estado, setEstado] = useState({ status: "parado", semestre: null, campus: null, lista: [], turmas: null, porCodigo: null });
   useEffect(() => {
     if (!ativo || estado.status === "ok" || estado.status === "carregando") return;
     let vivo = true;
@@ -66,9 +68,9 @@ export function useTurmasDoSemestre(ativo, cursoKey) {
         if (!vivo) return;
         const turmas = new Map();
         (r.lista || []).forEach((d) => turmas.set(d.id, d.turmas || 0));
-        setEstado({ status: "ok", semestre: r.semestre, lista: r.lista || [], turmas });
+        setEstado({ status: "ok", semestre: r.semestre, campus: r.campus || "FLO", lista: r.lista || [], turmas, porCodigo: r.porCodigo || null });
       })
-      .catch(() => vivo && setEstado({ status: "erro", semestre: null, lista: [], turmas: null }));
+      .catch(() => vivo && setEstado({ status: "erro", semestre: null, campus: null, lista: [], turmas: null, porCodigo: null }));
     return () => {
       vivo = false;
     };
@@ -113,7 +115,7 @@ export function CartaoOptativasPlanejar({ db, classif, regra, contagem, comPlano
   const [busca, setBusca] = useState("");
   const [verTodas, setVerTodas] = useState(false);
   const [listaAberta, setListaAberta] = useState(false);
-  const { noPlano, podem, semTurma, trancadas } = situacao;
+  const { noPlano, podem, semTurma, trancadas, naoCabem = [] } = situacao;
   const sem = turmas.status === "ok" ? turmas.semestre : null;
   const semTxt = sem ? formatarSemestre(sem) : null;
   const aceitaLivre = regra.livre !== "proibido";
@@ -122,9 +124,9 @@ export function CartaoOptativasPlanejar({ db, classif, regra, contagem, comPlano
   const planoForaIds = useMemo(() => new Set(planoExtras.map((e) => e.id)), [planoExtras]);
   const porId = useMemo(() => {
     const m = {};
-    [...noPlano, ...podem, ...semTurma, ...trancadas].forEach((x) => (m[x.id] = x));
+    [...noPlano, ...podem, ...semTurma, ...trancadas, ...naoCabem].forEach((x) => (m[x.id] = x));
     return m;
-  }, [noPlano, podem, semTurma, trancadas]);
+  }, [noPlano, podem, semTurma, trancadas, naoCabem]);
   const idsEscolhas = useMemo(() => new Set(classif.escolhas.map((m) => m.id)), [classif]);
   const achados = useMemo(() => {
     if (!busca.trim()) return null;
@@ -160,7 +162,7 @@ export function CartaoOptativasPlanejar({ db, classif, regra, contagem, comPlano
     </button>
   );
   const dePodem = verTodas ? podem : podem.slice(0, VISIVEIS);
-  const naLista = podem.length + semTurma.length + trancadas.length;
+  const naLista = podem.length + semTurma.length + trancadas.length + naoCabem.length;
 
   return (
     <section className={s.cartao} aria-labelledby="optativas-plano-titulo" data-cartao-optativas-planejar>
@@ -297,6 +299,11 @@ export function CartaoOptativasPlanejar({ db, classif, regra, contagem, comPlano
         {dePodem.map((m) => (
           <Linha key={m.id} item={m} semestre={sem} acao={botaoPor(m, m.sugerida ? "sugerida" : "lista")} />
         ))}
+        {naoCabem.length > 0 && (
+          <span className={s.vazio} data-nao-cabem>
+            {naoCabem.length === 1 ? "1 optativa tem turma, mas não cabe na sua grade" : `${naoCabem.length} optativas têm turma, mas não cabem na sua grade`}: veja na lista toda.
+          </span>
+        )}
         {podem.length === 0 && turmas.status !== "carregando" && (
           <span className={s.vazio}>
             {naLista === 0 ? "Nenhuma optativa que falte fazer na lista do seu currículo." : "Nenhuma da lista dá para cursar agora. Veja o motivo de cada uma na lista toda."}
@@ -321,6 +328,9 @@ export function CartaoOptativasPlanejar({ db, classif, regra, contagem, comPlano
             <div className={p.listaToda}>
               {podem.map((m) => (
                 <Linha key={m.id} item={m} semestre={sem} acao={botaoPor(m, "lista")} />
+              ))}
+              {naoCabem.map((m) => (
+                <Linha key={m.id} item={m} semestre={sem} apagada motivo={m.motivo} />
               ))}
               {semTurma.map((m) => (
                 <Linha key={m.id} item={m} semestre={sem} apagada motivo={`Sem turma em ${semTxt}`} />

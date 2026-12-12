@@ -165,10 +165,17 @@ export default function GradeHoraria({
   const [combInput, setCombInput] = useState("1");
   const [dragCodigo, setDragCodigo] = useState(null);
   const [hover, setHover] = useState(null); // { codigo, grupo } da turma sob o mouse (pré-visualização)
-  const [soConflitos, setSoConflitos] = useState(false); // modo "Mostrar só os conflitos"
+  const [soConflitos, setSoConflitos] = useState(false); // modo conflitos ("Resolver os conflitos"; um por vez desde 11/12/2026)
   const [resolvido, setResolvido] = useState(false); // aviso "✓ Conflito resolvido"
   const [formComp, setFormComp] = useState(null); // null | { id? } — formulário do compromisso aberto
   const [trocaAberta, setTrocaAberta] = useState(null); // índice do grupo cuja troca está na janela
+  // Modo conflitos, um por vez (opção 1, 11/12/2026): o grupo na tela (pelos
+  // membros, porque os índices mudam quando a grade muda), o aviso depois de uma
+  // mudança e as opções de troca que o aluno pulou ("Mostrar outra opção")
+  const [conflitoAtual, setConflitoAtual] = useState(null); // membros do grupo na tela
+  const [avisoModo, setAvisoModo] = useState(null); // { tipo: "resolvido" | "parcial", resta }
+  const [pulosTroca, setPulosTroca] = useState({}); // { membros.join("+"): [ids pulados] }
+  const ordemGruposRef = useRef([]); // grupos (Set de membros) na ordem em que apareceram
 
   const isMobile = useIsMobile();
   // No touch não existe hover nem drag HTML5: a pré-visualização vira toque na
@@ -389,6 +396,64 @@ export default function GradeHoraria({
     () => (analise ? analise.grupos.map((g) => outraTurmaResolve(g, materiasPorCodigo, analise.fora, prefs, ordemTextos)) : []),
     [analise, materiasPorCodigo, prefs.turmasDesmarcadas, prefs.turmasForcadas, ordemTextos]
   );
+  // Os grupos na ordem da tela, estável (11/12/2026): um grupo que perde uma
+  // matéria continua no mesmo lugar. Antes a ordem era pela primeira matéria de
+  // cada grupo na lista, e tirar a primeira fazia o grupo trocar de lado com
+  // outro (parecia um conflito novo; teste do Gabriel).
+  const gruposOrd = useMemo(() => {
+    if (!analise) {
+      ordemGruposRef.current = []; // sem conflito: a próxima vez começa do zero
+      return [];
+    }
+    const lista = ordemGruposRef.current;
+    const lugar = (g) => {
+      const k = lista.findIndex((set) => g.membros.some((c) => set.has(c)));
+      if (k !== -1) return k;
+      lista.push(new Set(g.membros));
+      return lista.length - 1;
+    };
+    const comLugar = analise.grupos.map((g, i) => ({ g, i, lugar: lugar(g) }));
+    comLugar.forEach(({ g, lugar: k }) => g.membros.forEach((c) => lista[k].add(c)));
+    return comLugar.sort((a, b) => a.lugar - b.lugar);
+  }, [analise]);
+  const idxAtual = useMemo(() => {
+    if (!conflitoAtual || gruposOrd.length === 0) return 0;
+    const k = gruposOrd.findIndex(({ g }) => g.membros.some((c) => conflitoAtual.includes(c)));
+    return k === -1 ? 0 : k;
+  }, [gruposOrd, conflitoAtual]);
+  // Depois de uma mudança: o grupo na tela sumiu (resolvido) → o próximo, com o
+  // aviso; perdeu um choque mas continua → "Um dos choques foi resolvido"
+  const atualAntes = useRef(null); // { membros, pares, lugar }
+  useEffect(() => {
+    if (!soConflitos || gruposOrd.length === 0) {
+      atualAntes.current = null;
+      return;
+    }
+    const antes = atualAntes.current;
+    let k = conflitoAtual ? gruposOrd.findIndex(({ g }) => g.membros.some((c) => conflitoAtual.includes(c))) : 0;
+    if (k === -1) {
+      // Resolvido: vai para o que vinha depois dele na tela (ou o primeiro)
+      const depois = gruposOrd.findIndex(({ lugar }) => antes && lugar > antes.lugar);
+      k = depois === -1 ? 0 : depois;
+      setAvisoModo({ tipo: "resolvido", resta: gruposOrd.length });
+    } else if (antes && gruposOrd[k].lugar === antes.lugar) {
+      const g = gruposOrd[k].g;
+      const choques = (g.pares || []).length || 1;
+      if (g.membros.length < antes.membros || choques < antes.pares) setAvisoModo({ tipo: "parcial" });
+    }
+    const g = gruposOrd[k].g;
+    atualAntes.current = { membros: g.membros.length, pares: (g.pares || []).length || 1, lugar: gruposOrd[k].lugar };
+    if (!conflitoAtual || g.membros.join("+") !== conflitoAtual.join("+")) setConflitoAtual(g.membros);
+    // eslint-disable-next-line
+  }, [gruposOrd, soConflitos]);
+  const irParaConflito = (k) => {
+    const alvo = gruposOrd[Math.max(0, Math.min(gruposOrd.length - 1, k))];
+    if (!alvo) return;
+    setAvisoModo(null);
+    atualAntes.current = { membros: alvo.g.membros.length, pares: (alvo.g.pares || []).length || 1, lugar: alvo.lugar };
+    setConflitoAtual(alvo.g.membros);
+  };
+
   // O que cabe junto quando há conflito, na ordem da lista (a mais de baixo fica
   // de fora; os compromissos vêm antes de todas e nunca saem). Desde 07/12/2026
   // só a sugestão usa: é a base de onde ela parte com a grade em conflito.
@@ -454,9 +519,10 @@ export default function GradeHoraria({
       credAtual,
       credDe: (c) => (materiasPorCodigo[c] ? materiasPorCodigo[c].cred || 0 : 0),
       maxCred,
+      pularDe: (g) => pulosTroca[g.membros.join("+")] || [],
     });
     // eslint-disable-next-line
-  }, [soConflitos, analise, dados, materias, materiasPorCodigo, saidas, importancia, noLugarDe, codigosOrdenados, codigosComp, ranqueadas, codigosBase, plan, sugestao, maxCred, prefs.turmasDesmarcadas, prefs.turmasForcadas]);
+  }, [soConflitos, analise, dados, materias, materiasPorCodigo, saidas, importancia, noLugarDe, codigosOrdenados, codigosComp, ranqueadas, codigosBase, plan, sugestao, maxCred, prefs.turmasDesmarcadas, prefs.turmasForcadas, pulosTroca]);
   // A janela fecha sozinha se a troca deixar de existir (a grade mudou)
   const trocaNaJanela = trocaAberta !== null && trocasConflito[trocaAberta] && trocasConflito[trocaAberta].entram.length > 0 ? trocasConflito[trocaAberta] : null;
 
@@ -473,6 +539,9 @@ export default function GradeHoraria({
   useEffect(() => {
     if (soConflitos && !analise) {
       setSoConflitos(false);
+      setAvisoModo(null);
+      setConflitoAtual(null);
+      setPulosTroca({});
       setResolvido(true);
       rastreio.registrar(EVENTOS.CONFLITO_RESOLVIDO);
     }
@@ -589,10 +658,13 @@ export default function GradeHoraria({
   }, [resumoGrade]);
 
   // célula "dia-slot" -> { codigo, sala, conflito?, preview? }
-  // No modo "só os conflitos", a grade mostra só as matérias em conflito.
+  // No modo conflitos, a grade toda, com o conflito da tela em destaque (11/12/2026).
   const gradeCelulas = useMemo(() => {
     const cel = {};
-    const naTela = soConflitos && analise ? analise.atribuicao : comb;
+    // Desde 11/12/2026 o modo mostra a grade toda, com só as matérias do
+    // conflito na tela em destaque (as outras apagadas)
+    const naTela = comb;
+    const foco = soConflitos && analise && conflitoAtual ? new Set(conflitoAtual) : null;
     for (const { codigo, grupo } of naTela) {
       if (hover && codigo === hover.codigo) continue; // a turma sob o mouse substitui a da combinação
       const comp = codigosComp.has(codigo);
@@ -618,8 +690,12 @@ export default function GradeHoraria({
         }
       }
     }
+    if (foco)
+      Object.values(cel).forEach((c) => {
+        if (!foco.has(c.codigo) && !(c.conflito && foco.has(c.conflito))) c.apagada = true;
+      });
     return cel;
-  }, [comb, analise, soConflitos, hover, codigosComp, codigosSugeridos]);
+  }, [comb, analise, soConflitos, hover, codigosComp, codigosSugeridos, conflitoAtual]);
 
   const materiaFoco = materias.find((m) => m.codigo === selecionada) || null;
   const situacoesFoco = useMemo(
@@ -766,6 +842,33 @@ export default function GradeHoraria({
     rastreio.registrar(EVENTOS.OUTRA_TURMA_USADA);
   };
 
+  // "Deixar X para depois" (11/12/2026): o mesmo × da linha, para a matéria que o
+  // site recomenda tirar (ela continua liberada no Planejar)
+  // (uma atualização só: o × chamado em sequência perderia a primeira mudança)
+  const deixarParaDepois = (codigos) => {
+    const novasTrocas = { ...trocas };
+    const doPlano = codigos.map((c) => {
+      const original = noLugarDe[c];
+      if (original) delete novasTrocas[original];
+      return original || c;
+    });
+    mudarPrefs({
+      trocas: novasTrocas,
+      extras: prefs.extras.filter((c) => !codigos.includes(c)),
+      ordem: prefs.ordem.filter((c) => !codigos.includes(c)),
+    });
+    doPlano.filter((c) => plan.includes(c)).forEach((c) => onRemoverDoPlan && onRemoverDoPlan(c));
+    if (codigos.includes(selecionada)) setSelecionada(null);
+    setCombIdx(0);
+    rastreio.registrar(EVENTOS.CONFLITO_DEIXADA, { materias: codigos.length });
+  };
+  const sairDosConflitos = () => {
+    setSoConflitos(false);
+    setAvisoModo(null);
+    setConflitoAtual(null);
+    setPulosTroca({});
+  };
+
   // "Trocar": tira do plano as que saem (a equivalente leva junto a matéria do
   // plano que ela substituía) e põe as que entram no lugar delas na lista
   const aplicarTroca = (troca) => {
@@ -822,6 +925,8 @@ export default function GradeHoraria({
   };
 
   const mostrarConflitos = () => {
+    setConflitoAtual(null);
+    setAvisoModo(null);
     setSoConflitos(true);
     setResolvido(false);
     rastreio.registrar(EVENTOS.CONFLITOS_MOSTRADOS, { conflitos: analise ? analise.total : 0, origem: "grade" });
@@ -1139,11 +1244,28 @@ export default function GradeHoraria({
 
           {soConflitos && analise ? (
             <ModoConflitos
-              analise={analise}
-              saidas={saidas}
-              trocas={trocasConflito}
+              grupos={gruposOrd.map(({ g }) => g)}
+              atual={idxAtual}
+              saidas={gruposOrd.map(({ i }) => saidas[i])}
+              trocas={gruposOrd.map(({ i }) => trocasConflito[i] || null)}
+              aviso={avisoModo}
+              importancia={(c) => importancia[noLugarDe[c] || c] || 0}
               nomeDe={nomeDe}
-              onVerTroca={setTrocaAberta}
+              onVerTroca={(k) => setTrocaAberta(gruposOrd[k] ? gruposOrd[k].i : null)}
+              onOutraOpcao={(k) => {
+                const it = gruposOrd[k];
+                const t = it && trocasConflito[it.i];
+                if (!t) return;
+                const chaveG = it.g.membros.join("+");
+                setPulosTroca((p) => ({ ...p, [chaveG]: [...(p[chaveG] || []), ...t.entram.map((e) => e.id)] }));
+              }}
+              onVoltarPrimeira={(k) => {
+                const it = gruposOrd[k];
+                if (!it) return;
+                setPulosTroca((p) => ({ ...p, [it.g.membros.join("+")]: [] }));
+              }}
+              onDeixar={deixarParaDepois}
+              onIr={irParaConflito}
               ehCompromisso={ehComp}
               renderLinha={(c) => {
                 if (ehComp(c)) {
@@ -1152,7 +1274,7 @@ export default function GradeHoraria({
                 }
                 return materiasPorCodigo[c] && linhaDe(materiasPorCodigo[c]);
               }}
-              onSair={() => setSoConflitos(false)}
+              onSair={sairDosConflitos}
               onUsarTurma={usarTurma}
             />
           ) : (

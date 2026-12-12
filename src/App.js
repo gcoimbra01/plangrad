@@ -1236,6 +1236,12 @@ function Planejador({
           curriculo={dbCompleto}
           cursoKey={cursoKey}
           onRemoverDoPlan={(id) => setPlan((p) => p.filter((x) => x !== id))}
+          onExtrasFora={(lista) =>
+            setPlanoExtras((l) => {
+              const novas = lista.filter((e) => !l.some((x) => x.id === e.id));
+              return novas.length > 0 ? [...l, ...novas] : l;
+            })
+          }
           onAdicionarAoPlan={(id) =>
             setPlan((p) => (p.includes(id) ? p : [...p, id]))
           }

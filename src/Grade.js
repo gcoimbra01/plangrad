@@ -153,7 +153,7 @@ const LIMITE_GRADE_LEVE = 0.8;
 export default function GradeHoraria({
   plan, db, curriculo, cursoKey, onRemoverDoPlan, onAdicionarAoPlan, onTrocarNoPlano, onProxima,
   ranqueadas = [], espCred = 0, maxCred = 31, sugestao = null, onSugestao = () => {},
-  importancia = {}, abrirConflitos = false, onConflitosAbertos = () => {},
+  importancia = {}, abrirConflitos = false, onConflitosAbertos = () => {}, onExtrasFora = null,
 }) {
   const [semestres, setSemestres] = useState([]);
   const [semestre, setSemestre] = useState("");
@@ -353,6 +353,24 @@ export default function GradeHoraria({
       };
     });
   }, [dados, codigosOrdenados, codigosBase, noLugarDe, trocas, db, curriculo, prefs.turmasDesmarcadas, prefs.turmasForcadas, prefs.excluidas]);
+
+  // Matéria de fora do currículo posta no plano pela Grade (12/12/2026, teste do
+  // Gabriel): o Planejar só sabia nome e créditos das que vinham da gaveta das
+  // optativas, então a da Grade não somava em "Selecionado" nem aparecia em "No
+  // seu plano". Avisa o App com nome e créditos (ele guarda em plano_extras).
+  const chaveFora = useMemo(() => {
+    if (!dados) return "";
+    const doCurriculo = new Set((curriculo || db || []).map((m) => m.id));
+    return JSON.stringify(
+      materias
+        .filter((m) => plan.includes(m.codigo) && !doCurriculo.has(m.codigo) && m.cred > 0)
+        .map((m) => ({ id: m.codigo, nome: m.nome, cred: m.cred }))
+    );
+  }, [materias, plan, dados, curriculo, db]);
+  useEffect(() => {
+    if (onExtrasFora && chaveFora) onExtrasFora(JSON.parse(chaveFora));
+    // eslint-disable-next-line
+  }, [chaveFora]);
 
   // Auto-expande a PRIMEIRA matéria ao entrar na aba com matérias vindas do
   // plano e nada selecionado — assim o usuário descobre o painel de turmas. Só

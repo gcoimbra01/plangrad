@@ -254,6 +254,25 @@ const plano = (w) => JSON.parse(w.localStorage.getItem(`ufsc_${CURSO}_plan`));
     ok(avG && avG.getAttribute("data-acima-maximo") === avP.getAttribute("data-acima-maximo"), `${lado}: a Grade também`);
   }
 
+  // Matéria de fora do currículo posta pela Grade aparece no Planejar (12/12/2026)
+  for (const mobile of [true, false]) {
+    const lado = mobile ? "celular" : "PC";
+    const extra = [["ABC1234", "Matéria Inventada de Outro Curso", [turma("A", ["2.1330-2 / S9"])]]];
+    const w = makeDom(mobile, ["EMC5336", "ABC1234"], extra).window, doc = w.document;
+    await espera(60);
+    clique(w, botao(doc, "3. Grade"));
+    await espera(180);
+    clique(w, botao(doc, "2. Planejar"));
+    await espera(80);
+    const extras = JSON.parse(w.localStorage.getItem(`ufsc_${CURSO}_plano_extras`) || "[]");
+    ok(extras.some((e) => e.id === "ABC1234" && e.cred === 4 && e.nome === "Matéria Inventada de Outro Curso"), `${lado}: a Grade guarda nome e créditos da de fora (${JSON.stringify(extras)})`);
+    ok(doc.body.textContent.includes("8 créditos"), `${lado}: "Selecionado" soma a de fora (4 + 4 = 8 créditos)`);
+    clique(w, doc.querySelector("[data-abrir-optativas]"));
+    await espera(80);
+    const np = doc.querySelector("[data-no-plano]");
+    ok(np && np.textContent.includes("ABC1234") && np.textContent.includes("de outro curso"), `${lado}: e ela aparece em "No seu plano", "de outro curso"`);
+  }
+
   console.log(falhas === 0 ? "\nTODOS OS TESTES PASSARAM" : `\n${falhas} FALHAS`);
   process.exit(falhas === 0 ? 0 : 1);
 })();

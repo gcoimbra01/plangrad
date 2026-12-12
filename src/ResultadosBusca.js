@@ -21,9 +21,10 @@ function Marca({ relacao }) {
   );
 }
 
-export default function ResultadosBusca({ busca, resultados, jaNaGrade, onEscolher }) {
+export default function ResultadosBusca({ busca, resultados, jaNaGrade, onEscolher, estatica = false }) {
+  // estatica: dentro da folha "+ Matéria" do celular (12/12/2026), sem flutuar
   return (
-    <div className={styles.lista}>
+    <div className={`${styles.lista} ${estatica ? styles.estatica : ""}`}>
       {resultados.length === 0 && (
         <SemResultado>
           {jaNaGrade.length > 0

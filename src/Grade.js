@@ -38,6 +38,7 @@ import {
   situacaoDosHorarios,
   situacaoVaga,
   turmaAtiva,
+  textoCelulas,
 } from "./conflitos";
 import GradeSemana from "./GradeSemana";
 import PainelTurmas from "./PainelTurmas";
@@ -53,6 +54,7 @@ import { lerPreferencias, salvarPreferencias, ordenarCombinacoes, linhaDaCombina
 import { BotaoPreferencias, JanelaPreferencias, LinhaPreferencias } from "./PreferenciasHorario";
 import { assinatura, ehFavorita, alternarFavorita, soAsFavoritas, posicaoDe, lerFavoritas } from "./favoritas";
 import { BarraFavoritas } from "./FavoritasGrade";
+import { FolhaTurmas, FolhaBusca, AcoesGrade, RodapeConflito, EspacoRodape } from "./FolhaGrade";
 
 // Onboarding local (mesmo padrão do App.js, replicado inline para evitar import
 // circular): faixa de introdução e botão "próximo passo".
@@ -185,6 +187,11 @@ export default function GradeHoraria({
   const [combInput, setCombInput] = useState("1");
   const [dragCodigo, setDragCodigo] = useState(null);
   const [hover, setHover] = useState(null); // { codigo, grupo } da turma sob o mouse (pré-visualização)
+  // Celular (12/12/2026): a folha das turmas (código da matéria tocada) e a da busca.
+  // Separada de `selecionada` de propósito: o site também seleciona sozinho
+  // (matéria adicionada, troca, outra turma), e isso não pode abrir uma folha.
+  const [folhaDe, setFolhaDe] = useState(null);
+  const [folhaBusca, setFolhaBusca] = useState(false);
   const [soConflitos, setSoConflitos] = useState(false); // modo conflitos ("Resolver os conflitos"; um por vez desde 11/12/2026)
   const [resolvido, setResolvido] = useState(false); // aviso "✓ Conflito resolvido"
   const [formComp, setFormComp] = useState(null); // null | { id? } — formulário do compromisso aberto
@@ -794,6 +801,21 @@ export default function GradeHoraria({
   }, [comb, analise, soConflitos, hover, codigosComp, codigosSugeridos, conflitoAtual]);
 
   const materiaFoco = materias.find((m) => m.codigo === selecionada) || null;
+  // Celular: embaixo do nome, a turma que está na grade ("Turma 05215 · seg e qua 08:20")
+  const resumoDe = useMemo(() => {
+    const r = {};
+    for (const { codigo, grupo } of comb) {
+      const ts = grupo.ativas || grupo.turmas || [];
+      const quando = grupo.celulas && grupo.celulas.length > 0 ? textoCelulas(grupo.celulas) : "sem horário definido";
+      r[codigo] = ts.length === 1 ? `Turma ${ts[0].id} · ${quando}` : `${ts.length} turmas no mesmo horário · ${quando}`;
+    }
+    return r;
+  }, [comb]);
+  const materiaFolha = isMobile && folhaDe ? materias.find((m) => m.codigo === folhaDe) || null : null;
+  const situacoesFolha = useMemo(
+    () => (materiaFolha && !materiaFolha.semOferta ? situacaoDosHorarios(materiaFolha, ativas, Boolean(analise), comb) : {}),
+    [materiaFolha, ativas, analise, comb]
+  );
   const ladoALado = Boolean(soConflitos && analise && isLargo);
   const situacoesFoco = useMemo(
     () => (materiaFoco && !materiaFoco.semOferta ? situacaoDosHorarios(materiaFoco, ativas, Boolean(analise), comb) : {}),
@@ -1229,7 +1251,15 @@ export default function GradeHoraria({
         podeSubir={pos > 0}
         podeDescer={pos < codigosOrdenados.length - 1}
         noPlano={plan.includes(m.codigo) || Boolean(m.noLugarDe)}
-        onSelecionar={() => setSelecionada(focada ? null : m.codigo)}
+        enxuta={isMobile}
+        resumo={resumoDe[m.codigo] || ""}
+        onSelecionar={() => {
+          // Celular: tocar abre a folha das turmas (e a matéria fica em destaque na grade)
+          if (isMobile) {
+            setSelecionada(m.codigo);
+            setFolhaDe(m.codigo);
+          } else setSelecionada(focada ? null : m.codigo);
+        }}
         onDragOver={(e) => { e.preventDefault(); soltarEm(m.codigo); }}
         onDrop={(e) => { e.preventDefault(); setDragCodigo(null); }}
         onDragStart={() => setDragCodigo(m.codigo)}
@@ -1295,6 +1325,7 @@ export default function GradeHoraria({
       onDeixar={deixarParaDepois}
       onIr={irParaConflito}
       ehCompromisso={ehComp}
+      celular={isMobile}
       renderLinha={(c) => {
         if (ehComp(c)) {
           const m = compMaterias.find((x) => x.codigo === c);
@@ -1309,15 +1340,20 @@ export default function GradeHoraria({
   // A grade semanal
   const cartaoGrade = (estilo) => (
     <div style={{ ...cardStyle, ...estilo, minWidth: 0 }}>
-      <BarraCompromissos
-        compromissos={compromissos}
-        nomes={nomesComp}
-        textos={textosComp}
-        compacta={isMobile}
-        onNovo={() => setFormComp({})}
-        onEditar={(id) => setFormComp({ id })}
-        extra={<BotaoPreferencias ativas={quantasAtivas(prefHorario)} onAbrir={() => setJanelaPref(true)} />}
-      />
+      {/* No celular, "+ Compromisso" e "Horários" ficam embaixo da lista (AcoesGrade):
+          aqui só as etiquetas dos compromissos */}
+      {(!isMobile || compromissos.length > 0) && (
+        <BarraCompromissos
+          compromissos={compromissos}
+          nomes={nomesComp}
+          textos={textosComp}
+          compacta={isMobile}
+          semBotoes={isMobile}
+          onNovo={() => setFormComp({})}
+          onEditar={(id) => setFormComp({ id })}
+          extra={<BotaoPreferencias ativas={quantasAtivas(prefHorario)} onAbrir={() => setJanelaPref(true)} />}
+        />
+      )}
       <GradeSemana celulas={gradeCelulas} corDe={corDe} selecionada={selecionada} isMobile={isMobile} evitar={celulasDoEvitar} />
       {(prefHorario.evitar || []).length > 0 && (
         <p style={{ textAlign: "center", margin: "10px 0 0", fontSize: "0.75rem", color: "#4b5563" }}>
@@ -1403,7 +1439,7 @@ export default function GradeHoraria({
         conflito de horário e mostra os choques em laranja.
       </IntroAba>
       {/* Controles */}
-      <div style={{ ...cardStyle, marginBottom: "12px", display: "flex", gap: "15px", alignItems: "center", flexWrap: "wrap" }}>
+      <div style={{ ...cardStyle, marginBottom: "12px", display: "flex", gap: isMobile ? "8px 10px" : "15px", alignItems: "center", flexWrap: "wrap", ...(isMobile ? { padding: "10px" } : {}) }}>
         <select value={campus} onChange={(e) => { setCampus(e.target.value); setCombIdx(0); }}
           style={{ padding: "8px", borderRadius: "5px", border: "1px solid #ccc", cursor: "pointer", fontWeight: "bold" }}>
           {Object.entries(CAMPI).map(([k, v]) => (
@@ -1416,14 +1452,14 @@ export default function GradeHoraria({
             <option key={s} value={s}>{s.slice(0, 4)}.{s.slice(4)}</option>
           ))}
         </select>
-        <div style={{ flex: 1, minWidth: "220px", fontSize: "0.75rem", color: "#666" }}>
+        <div style={{ flex: 1, minWidth: "220px", fontSize: isMobile ? "0.7rem" : "0.75rem", color: "#666", ...(isMobile ? { order: 3, flexBasis: "100%" } : {}) }}>
           Dados de turmas do projeto{" "}
           <a href="https://matrufsc.github.io/" target="_blank" rel="noreferrer" style={{ color: "#1e3a8a", fontWeight: "bold" }}>
             MatrUFSC
           </a>
           {dataExtracao && <> (extraídos em {dataExtracao})</>}. Sem vínculo oficial com a UFSC — confira no CAGR.
         </div>
-        <div style={{ fontSize: "0.85rem", color: "#374151" }}>
+        <div style={{ fontSize: "0.85rem", color: "#374151", ...(isMobile ? { marginLeft: "auto" } : {}) }}>
           Créditos: <strong style={{ color: "#db2777" }}>{credTotal}</strong>
           {credSugeridos > 0 && <span style={{ color: "#9d174d" }}> + {credSugeridos} sugeridos</span>}
           <AvisoMaximo cred={credTotal} max={maxCred} />
@@ -1437,8 +1473,10 @@ export default function GradeHoraria({
 
       {!carregando && dados && (
         <>
-          {/* Busca de matérias + "Sugerir matérias" (discreto; com a grade leve, vira o cartão abaixo) */}
-          <div style={{ display: "flex", flexDirection: isMobile ? "column" : "row", gap: "8px", marginBottom: "8px" }}>
+          {/* Busca de matérias + "Sugerir matérias" (discreto; com a grade leve, vira o cartão abaixo).
+              No celular, os dois ficam na folha do "+ Matéria" (12/12/2026). */}
+          {!isMobile && (
+          <div style={{ display: "flex", flexDirection: "row", gap: "8px", marginBottom: "8px" }}>
             <div style={{ position: "relative", flex: 1, minWidth: 0 }}>
               <input
                 type="text"
@@ -1453,13 +1491,14 @@ export default function GradeHoraria({
             </div>
             {!gradeLeve && <BotaoSugerir onClick={sugerir} compacta={isMobile} />}
           </div>
+          )}
 
           {gradeLeve && (
             <CartaoGradeLeve cred={credTotal} esp={espCred} compacta={isMobile} onSugerir={sugerir} onDispensar={dispensarCartaoLeve} />
           )}
 
           {/* Limpar seleção global + aviso dos conflitos (no celular, o aviso vem antes) */}
-          {materias.length > 0 && (
+          {materias.length > 0 && !isMobile && (
             <div
               style={{
                 display: "flex", flexDirection: isMobile ? "column-reverse" : "row",
@@ -1526,11 +1565,33 @@ export default function GradeHoraria({
 
               {!soConflitos && <NotaSugestao linhas={notaSugestao} onFechar={fecharNota} />}
 
+              {/* Celular: os três botões do rascunho embaixo da lista */}
+              {isMobile && !soConflitos && (
+                <AcoesGrade
+                  onMateria={() => setFolhaBusca(true)}
+                  onCompromisso={() => setFormComp({})}
+                  onHorarios={() => setJanelaPref(true)}
+                  preferencias={quantasAtivas(prefHorario)}
+                />
+              )}
+
               {temGrade && (
                 <div style={{ display: "flex", gap: "12px", alignItems: "flex-start", flexWrap: "wrap" }}>
                   {cartaoGrade({ flex: "2 1 500px" })}
-                  {painelTurmas({ flex: "1 1 340px" })}
+                  {/* No celular as turmas abrem numa folha (FolhaTurmas) */}
+                  {!isMobile && painelTurmas({ flex: "1 1 340px" })}
                 </div>
+              )}
+
+              {isMobile && !soConflitos && materias.length > 0 && (
+                <button type="button" onClick={limparTudo} disabled={!algumaMarcada} data-limpar-tudo
+                  style={{
+                    display: "block", margin: "10px auto 0", minHeight: "44px", padding: "0 8px", border: 0, background: "transparent",
+                    color: algumaMarcada ? "#be185d" : "#9ca3af", textDecoration: algumaMarcada ? "underline" : "none",
+                    fontSize: "0.8rem", fontWeight: 600, cursor: algumaMarcada ? "pointer" : "default",
+                  }}>
+                  Desmarcar as turmas de todas as matérias
+                </button>
               )}
             </>
           )}
@@ -1582,6 +1643,60 @@ export default function GradeHoraria({
             />
           )}
 
+          {/* Celular: as folhas das turmas e da busca, e o conflito fixo no rodapé */}
+          {materiaFolha && (
+            <FolhaTurmas
+              materia={materiaFolha}
+              cor={corDe[materiaFolha.codigo] || PALETA[0]}
+              prefs={prefs}
+              situacoes={situacoesFolha}
+              temConflito={Boolean(analise)}
+              posicao={codigosOrdenados.indexOf(materiaFolha.codigo)}
+              total={codigosOrdenados.length}
+              noPlano={plan.includes(materiaFolha.codigo) || Boolean(materiaFolha.noLugarDe)}
+              dataExtracao={dataExtracao}
+              onToggleTurma={(t) => toggleTurma(materiaFolha.codigo, t)}
+              onMarcarTodas={() => marcarTodasDe(materiaFolha.codigo)}
+              onDesmarcarTodas={() => limparTurmasDe(materiaFolha.codigo)}
+              onMover={(dir) => moverMateria(materiaFolha.codigo, dir)}
+              onToggleIncluida={() => toggleIncluida(materiaFolha.codigo)}
+              onRemover={() => {
+                removerMateria(materiaFolha.codigo);
+                setFolhaDe(null);
+              }}
+              onFechar={() => {
+                setFolhaDe(null);
+                setSelecionada(null);
+              }}
+            />
+          )}
+          {isMobile && folhaBusca && (
+            <FolhaBusca
+              busca={busca}
+              onBusca={setBusca}
+              buscaAtiva={buscaAtiva}
+              resultados={resultadosBusca}
+              jaNaGrade={jaNaGrade}
+              onEscolher={(codigo) => {
+                adicionarMateria(codigo);
+                setFolhaBusca(false);
+              }}
+              onSugerir={() => {
+                setFolhaBusca(false);
+                sugerir();
+              }}
+              onFechar={() => {
+                setFolhaBusca(false);
+                setBusca("");
+              }}
+            />
+          )}
+          {isMobile && analise && !soConflitos && (
+            <>
+              <RodapeConflito analise={analise} onResolver={mostrarConflitos} ehCompromisso={ehComp} />
+            </>
+          )}
+
           {/* Próximo passo: Relatório (só quando há matérias na mesa) */}
           {materias.length > 0 && onProxima && (
             <>
@@ -1593,6 +1708,7 @@ export default function GradeHoraria({
               </BotaoProxima>
             </>
           )}
+          {isMobile && analise && !soConflitos && <EspacoRodape />}
         </>
       )}
     </div>

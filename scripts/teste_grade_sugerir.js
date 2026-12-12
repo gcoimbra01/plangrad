@@ -79,6 +79,30 @@ const clique = (w, el) => el.dispatchEvent(new w.MouseEvent("click", { bubbles: 
 const botao = (raiz, txt) => [...raiz.querySelectorAll("button")].find((b) => b.textContent.trim().startsWith(txt));
 const plano = (w) => JSON.parse(w.localStorage.getItem(`ufsc_${CURSO}_plan`) || "[]");
 const sugeridas = (doc) => [...doc.querySelectorAll("[data-linha-sugerida]")].map((l) => l.getAttribute("data-linha-sugerida"));
+// Celular (12/12/2026): o "Sugerir matérias" discreto fica na folha do "+ Matéria",
+// e o "+ Compromisso" embaixo da lista
+const abrirMais = async (w, doc, mobile) => {
+  if (mobile && !doc.querySelector("[data-folha-busca]")) {
+    clique(w, doc.querySelector("[data-mais-materia]"));
+    await espera(30);
+  }
+};
+const fecharMais = async (w, doc) => {
+  if (!doc.querySelector("[data-folha-busca]")) return;
+  doc.dispatchEvent(new w.KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+  await espera(30);
+};
+// Quantos "Sugerir matérias" há fora do cartão (no celular, abrindo o "+ Matéria")
+const discretos = async (w, doc, mobile) => {
+  await abrirMais(w, doc, mobile);
+  const n = [...doc.querySelectorAll("[data-sugerir-materias]")].filter((b) => !b.closest("[data-cartao-grade-leve]")).length;
+  await fecharMais(w, doc);
+  return n;
+};
+const sugerirDiscreto = async (w, doc, mobile) => {
+  await abrirMais(w, doc, mobile);
+  clique(w, [...doc.querySelectorAll("[data-sugerir-materias]")].find((b) => !b.closest("[data-cartao-grade-leve]")));
+};
 const mesmas = (a, b) => JSON.stringify([...a].sort()) === JSON.stringify([...b].sort());
 
 let falhas = 0;
@@ -114,7 +138,7 @@ const ok = (cond, msg) => { console.log((cond ? "PASS" : "FAIL") + " - " + msg);
     ok(barra && barra.textContent.includes("4 sugeridas (13 cr)") && barra.textContent.includes("todas cabem na sua grade"),
       `${lado}: barra "4 sugeridas (13 cr), todas cabem na sua grade"`);
     ok(doc.body.textContent.includes("+ 13 sugeridos"), `${lado}: créditos "8 + 13 sugeridos"`);
-    ok(!doc.querySelector("[data-cartao-grade-leve]") && doc.querySelectorAll("[data-sugerir-materias]").length === 1,
+    ok(!doc.querySelector("[data-cartao-grade-leve]") && (await discretos(w, doc, mobile)) === 1,
       `${lado}: com sugeridas esperando, o cartão sai e volta o botão discreto`);
     const linha5202 = doc.querySelector('[data-linha-sugerida="EMC5202"]');
     ok(linha5202 && linha5202.textContent.includes("Usinagem dos Materiais") && linha5202.textContent.includes("Obrigatória da 5ª fase") && botao(linha5202, "Manter"),
@@ -153,7 +177,7 @@ const ok = (cond, msg) => { console.log((cond ? "PASS" : "FAIL") + " - " + msg);
     ok(mesmas(sugeridas(doc), ["EEL5113", "EMC5417"]), `${lado}: ao voltar para a Grade, as sugeridas continuam`);
 
     // --- A grade muda depois: a sugerida que não cabe mais fica cinza ----------
-    clique(w, botao(doc.querySelector("[data-barra-compromissos]"), "+ Compromisso"));
+    clique(w, botao(doc.querySelector(mobile ? "[data-acoes-grade]" : "[data-barra-compromissos]"), "+ Compromisso"));
     await espera(40);
     const f = doc.querySelector("[data-form-compromisso]");
     clique(w, botao(f, "Ter"));
@@ -171,12 +195,12 @@ const ok = (cond, msg) => { console.log((cond ? "PASS" : "FAIL") + " - " + msg);
     await espera(60);
     ok(sugeridas(doc).length === 0 && !doc.querySelector("[data-barra-sugeridas]") && !doc.querySelector("[data-nota-sugestao]"),
       `${lado}: "Tirar as sugestões" limpa tudo`);
-    ok(!doc.querySelector("[data-cartao-grade-leve]") && doc.querySelector("[data-sugerir-materias]"),
+    ok(!doc.querySelector("[data-cartao-grade-leve]") && (await discretos(w, doc, mobile)) === 1,
       `${lado}: o cartão não volta (ele já viu a sugestão e escolheu menos créditos); fica o botão discreto`);
     ok(JSON.parse(w.localStorage.getItem(PREFS)).cartaoLeveVisto === true, `${lado}: guardado nas preferências do semestre`);
 
     // --- Trocar de semestre limpa -------------------------------------------------
-    clique(w, doc.querySelector("[data-sugerir-materias]"));
+    await sugerirDiscreto(w, doc, mobile);
     await espera(120);
     ok(sugeridas(doc).length > 0, `${lado}: sugeriu de novo`);
     const selSem = [...doc.querySelectorAll("select")].find((s) => [...s.options].some((o) => o.value === "20262"));
@@ -219,7 +243,7 @@ const ok = (cond, msg) => { console.log((cond ? "PASS" : "FAIL") + " - " + msg);
       `${lado}: o cartão tem ${mobile ? "só o ×" : "“Estou ciente”"}`);
     clique(w, fechar);
     await espera(60);
-    ok(!doc.querySelector("[data-cartao-grade-leve]") && doc.querySelectorAll("[data-sugerir-materias]").length === 1 && sugeridas(doc).length === 0,
+    ok(!doc.querySelector("[data-cartao-grade-leve]") && (await discretos(w, doc, mobile)) === 1 && sugeridas(doc).length === 0,
       `${lado}: dispensado, o cartão some, volta o botão discreto e nada é sugerido`);
     const prefs = JSON.parse(w.localStorage.getItem(PREFS));
     w = makeDom(mobile, ["EMC5361", "EMC5407"], prefs).window;
@@ -235,7 +259,7 @@ const ok = (cond, msg) => { console.log((cond ? "PASS" : "FAIL") + " - " + msg);
     await espera(60);
     clique(w, botao(doc, "3. Grade"));
     await espera(150);
-    ok(!doc.querySelector("[data-cartao-grade-leve]") && doc.querySelector("[data-sugerir-materias]"), `${lado}: com 21 de 24 créditos (mais de 80%), sem cartão`);
+    ok(!doc.querySelector("[data-cartao-grade-leve]") && (await discretos(w, doc, mobile)) === 1, `${lado}: com 21 de 24 créditos (mais de 80%), sem cartão`);
 
     // Grade cheia (24 de 24): o botão ainda sugere, com aviso leve
     w = makeDom(mobile, ["EMC5361", "EMC5407", "EMC5202", "EMC5110", "EEL5113", "EMC5417", "EMC5509"], null, true).window;
@@ -244,7 +268,7 @@ const ok = (cond, msg) => { console.log((cond ? "PASS" : "FAIL") + " - " + msg);
     clique(w, botao(doc, "3. Grade"));
     await espera(150);
     ok(doc.body.textContent.includes("Créditos: 24"), `${lado}: grade com 24 créditos, o normal do curso`);
-    clique(w, doc.querySelector("[data-sugerir-materias]"));
+    await sugerirDiscreto(w, doc, mobile);
     await espera(120);
     ok(mesmas(sugeridas(doc), ["EMC5507"]), `${lado}: o botão funciona e sugere a mais (${sugeridas(doc)})`);
     ok(doc.body.textContent.includes("+ 4 sugeridos"), `${lado}: até o máximo da Mecânica 2025.1 (29): a EMC5507 entra (28), a EMC5550 passaria (31)`);
@@ -264,7 +288,7 @@ const ok = (cond, msg) => { console.log((cond ? "PASS" : "FAIL") + " - " + msg);
     await espera(60);
     clique(w, botao(doc, "3. Grade"));
     await espera(150);
-    clique(w, doc.querySelector("[data-sugerir-materias]"));
+    await sugerirDiscreto(w, doc, mobile);
     await espera(120);
     nota = doc.querySelector("[data-nota-sugestao]");
     ok(sugeridas(doc).length === 0 && nota && nota.textContent.includes("Sua grade tem 31 créditos, acima do máximo do seu curso (29 por semestre). Não sugeri nada."),

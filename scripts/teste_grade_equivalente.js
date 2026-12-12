@@ -90,12 +90,17 @@ const ok = (cond, msg) => { console.log((cond ? "PASS" : "FAIL") + " - " + msg);
       for (let e = el; e && e !== l20; e = e.parentElement) if (classeApagada && e.classList.contains(classeApagada)) return true;
       return false;
     };
-    const motivo = [...l20.querySelectorAll("em")].find((e) => e.textContent.includes("sem turmas neste semestre/campus"));
-    const nome20 = motivo && motivo.previousElementSibling;
+    // Celular (12/12/2026): linha enxuta, com o motivo embaixo do nome e o × dentro da folha
+    const motivo = mobile
+      ? [...l20.querySelectorAll("span")].find((e) => e.textContent === "Sem turmas neste semestre/campus")
+      : [...l20.querySelectorAll("em")].find((e) => e.textContent.includes("sem turmas neste semestre/campus"));
+    const nome20 = mobile ? [...l20.querySelectorAll("span")].find((e) => e.previousElementSibling === codigo20) : motivo && motivo.previousElementSibling;
     ok(classeApagada && apagado(codigo20) && nome20 && apagado(nome20), `${lado}: código e nome da matéria sem turma ficam apagados`);
     ok(motivo && !apagado(motivo), `${lado}: "sem turmas neste semestre/campus" não fica apagado`);
-    const x20 = [...l20.querySelectorAll("button")].find((b) => b.textContent.trim() === "×");
-    ok(x20 && !apagado(x20), `${lado}: o × também não`);
+    if (!mobile) {
+      const x20 = [...l20.querySelectorAll("button")].find((b) => b.textContent.trim() === "×");
+      ok(x20 && !apagado(x20), `${lado}: o × também não`);
+    }
     ok(!botao(caixa(doc, "INE5820"), "Usar"), `${lado}: o botão não diz mais "Usar"`);
 
     // Trocar para a INE5421
@@ -130,11 +135,21 @@ const ok = (cond, msg) => { console.log((cond ? "PASS" : "FAIL") + " - " + msg);
     await espera(60);
     ok(linha(doc, "INE5820") && !linha(doc, "INE5421") && caixa(doc, "INE5820"), `${lado}: Desfazer volta a INE5820, com a pergunta`);
     ok(!("INE5820" in ls(w, PREFS).trocas), `${lado}: e esquece a troca`);
-    const x = [...linha(doc, "INE5412").querySelectorAll("button")].find((b) => b.textContent.trim() === "×");
-    ok(x && x.getAttribute("aria-label").includes("do planejamento"), `${lado}: o × da equivalente avisa que tira do planejamento`);
+    // Celular (12/12/2026): o × foi para dentro da folha das turmas ("Tirar da grade e do plano")
+    let x;
+    if (mobile) {
+      clique(w, linha(doc, "INE5412").querySelector("button"));
+      await espera(40);
+      x = botao(doc.querySelector('[data-folha-turmas="INE5412"]'), "Tirar da grade");
+      ok(x && x.textContent.includes("e do plano"), `${lado}: na folha, a equivalente avisa que tira do plano`);
+    } else {
+      x = [...linha(doc, "INE5412").querySelectorAll("button")].find((b) => b.textContent.trim() === "×");
+      ok(x && x.getAttribute("aria-label").includes("do planejamento"), `${lado}: o × da equivalente avisa que tira do planejamento`);
+    }
     clique(w, x);
     await espera(60);
     ok(!ls(w, `ufsc_${CURSO}_plan`).includes("INE5822") && !linha(doc, "INE5412") && !linha(doc, "INE5424"), `${lado}: × tira a INE5822 do plano e as duas da grade`);
+    if (mobile) ok(!doc.querySelector("[data-folha-turmas]"), `${lado}: e a folha fecha`);
     ok(!("INE5822" in ls(w, PREFS).trocas), `${lado}: e a troca some`);
 
     // Equivalente já na grade

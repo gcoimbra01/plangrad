@@ -150,8 +150,10 @@ const janela = (doc) => doc.querySelector("[data-janela-preferencias]");
     clique(w, botao(doc, "3. Grade"));
     await espera(150);
 
-    const bt = doc.querySelector("[data-botao-preferencias]");
-    ok(bt && bt.textContent.trim() === "Preferências de horário", `${lado}: botão "Preferências de horário" ao lado de "+ Compromisso"`);
+    const bt = doc.querySelector("[data-botao-preferencias], [data-botao-horarios]");
+    // Celular (12/12/2026): "Horários", embaixo da lista, ao lado de "+ Matéria" e "+ Compromisso"
+    if (mobile) ok(bt && bt.textContent.trim() === "Horários" && bt.closest("[data-acoes-grade]") && !doc.querySelector("[data-botao-preferencias]"), `${lado}: botão "Horários" embaixo da lista`);
+    else ok(bt && bt.textContent.trim() === "Preferências de horário", `${lado}: botão "Preferências de horário" ao lado de "+ Compromisso"`);
     ok(doc.body.textContent.includes("/ 4 combinações"), `${lado}: 4 combinações`);
     ok(!linha(doc), `${lado}: sem preferência, nenhuma linha embaixo das combinações (F)`);
 
@@ -174,7 +176,7 @@ const janela = (doc) => doc.querySelector("[data-janela-preferencias]");
     clique(w, botao(j, "Pronto"));
     await espera(40);
     ok(!janela(doc), `${lado}: "Pronto" fecha`);
-    ok(doc.querySelector("[data-botao-preferencias]").textContent.includes("· 2"), `${lado}: botão "Preferências de horário · 2"`);
+    ok(doc.querySelector("[data-botao-preferencias], [data-botao-horarios]").textContent.includes("· 2"), `${lado}: botão "Preferências de horário · 2"`);
     let l = linha(doc);
     ok(l && l.getAttribute("data-linha-preferencias") === "ok" && l.textContent === "✓ Apenas esta combinação respeita todas as suas preferências.", `${lado}: D na 1ª (${l && l.textContent})`);
     ok(!doc.querySelector("td[data-celula]") || ![...doc.querySelectorAll("tr")].some((tr) => tr.textContent.startsWith("07:30") && tr.querySelector("td[data-celula]")),
@@ -185,7 +187,7 @@ const janela = (doc) => doc.querySelector("[data-janela-preferencias]");
     ok(l && l.getAttribute("data-linha-preferencias") === "aviso" && /^Esta combinação não respeita sua preferência de (evitar aula antes das 8:20|evitar aula à noite)\.$/.test(l.textContent), `${lado}: B na 2ª (${l && l.textContent})`);
 
     // --- Horário que prefiro evitar -------------------------------------------
-    clique(w, doc.querySelector("[data-botao-preferencias]"));
+    clique(w, doc.querySelector("[data-botao-preferencias], [data-botao-horarios]"));
     await espera(30);
     clique(w, janela(doc).querySelector("[data-novo-evitar]"));
     await espera(40);
@@ -211,7 +213,7 @@ const janela = (doc) => doc.querySelector("[data-janela-preferencias]");
     doc.dispatchEvent(new w.KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
     await espera(40);
     ok(!janela(doc), `${lado}: Esc fecha`);
-    ok(doc.querySelector("[data-botao-preferencias]").textContent.includes("· 3"), `${lado}: botão com 3`);
+    ok(doc.querySelector("[data-botao-preferencias], [data-botao-horarios]").textContent.includes("· 3"), `${lado}: botão com 3`);
     l = linha(doc);
     ok(l && l.textContent.startsWith("Nenhuma combinação respeita todas as suas preferências.") && l.textContent.includes("As primeiras são as que chegam mais perto. Esta combinação não respeita sua preferência “Academia”."),
       `${lado}: C + E (${l && l.textContent})`);
@@ -219,7 +221,7 @@ const janela = (doc) => doc.querySelector("[data-janela-preferencias]");
     ok(doc.body.textContent.includes("Contorno tracejado = horário que você prefere evitar."), `${lado}: legenda do tracejado`);
 
     // Editar e remover
-    clique(w, doc.querySelector("[data-botao-preferencias]"));
+    clique(w, doc.querySelector("[data-botao-preferencias], [data-botao-horarios]"));
     await espera(30);
     clique(w, janela(doc).querySelector("[data-evitar]"));
     await espera(40);
@@ -241,7 +243,7 @@ const janela = (doc) => doc.querySelector("[data-janela-preferencias]");
     await espera(60);
     clique(w, botao(w.document, "3. Grade"));
     await espera(150);
-    ok(w.document.querySelector("[data-botao-preferencias]").textContent.includes("· 2"), "as preferências salvas aparecem sem o aluno fazer nada");
+    ok(w.document.querySelector("[data-botao-preferencias], [data-botao-horarios]").textContent.includes("· 2"), "as preferências salvas aparecem sem o aluno fazer nada");
   }
 
   console.log(`\n${total - falhas}/${total} asserções ok`);

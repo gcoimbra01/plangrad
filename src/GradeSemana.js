@@ -25,11 +25,15 @@ const SLOTS = [
 const DIAS = [2, 3, 4, 5, 6, 7];
 const DIA_NOME = { 2: "Segunda", 3: "Terça", 4: "Quarta", 5: "Quinta", 6: "Sexta", 7: "Sábado" };
 const fmtHora = (h) => `${h.slice(0, 2)}:${h.slice(2)}`;
+// Celular (12/12/2026): a semana inteira na largura da tela, sem rolar de lado.
+// Cabe só o número ("5202"); a cor diz qual é, e o código inteiro fica no title.
+const curto = (codigo, compacta) => (compacta && /^[A-Z]{3}\d{4}$/.test(codigo) ? codigo.slice(3) : codigo);
 
 export default function GradeSemana({ celulas, corDe, selecionada, isMobile, evitar = {} }) {
+  const cod = (c) => curto(c, isMobile);
   return (
-    <div className={s.rolagem}>
-      <table className={s.tabela} data-grade-semana>
+    <div className={isMobile ? s.inteira : s.rolagem}>
+      <table className={isMobile ? `${s.tabela} ${s.compacta}` : s.tabela} data-grade-semana>
         <thead>
           <tr>
             {/* Coluna de horas fixa (sticky) para não sumir na rolagem lateral */}
@@ -70,8 +74,8 @@ export default function GradeSemana({ celulas, corDe, selecionada, isMobile, evi
                       data-conflito={`${c.codigo}×${c.conflito}`}
                       data-apagada={c.apagada || undefined}
                     >
-                      <span className={s.choque}>{c.codigo}</span>
-                      <span className={s.choque}>{c.conflito}</span>
+                      <span className={s.choque}>{cod(c.codigo)}</span>
+                      <span className={s.choque}>{cod(c.conflito)}</span>
                     </td>
                   );
                 if (c.compromisso)
@@ -85,7 +89,7 @@ export default function GradeSemana({ celulas, corDe, selecionada, isMobile, evi
                   .join(" ");
                 return (
                   <td key={d} className={classe} style={{ "--cor-bg": cor.bg, "--cor-fg": cor.fg }} title={c.sugerida ? `${titulo} (sugerida)` : titulo} data-celula={c.codigo} data-preview={c.preview || undefined} data-sugerida={c.sugerida || undefined} data-apagada={c.apagada || undefined} data-sobre-evitar={evitar[k] || undefined}>
-                    {c.codigo}
+                    {cod(c.codigo)}
                   </td>
                 );
               })}

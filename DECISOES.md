@@ -2,6 +2,11 @@
 
 Uma ou duas linhas por decisão, com data. As mais novas ficam no topo. O detalhe técnico fica no PR ou na issue citada.
 
+## 2026-12-12 — Celular, etapa 1: Grade
+
+- **O que o rascunho não mostrava, escolhas do Gabriel:** (1) setas de ordem, "usar nas combinações" e × saem da linha e vão para o topo da folha das turmas (a ordem continua: desempata quem sai no conflito); (2) "+ Matéria" abre a busca numa folha, com "Sugerir matérias" dentro (o cartão da grade leve continua na página); (3) a semana mostra sempre os 14 horários; (4) na folha, só "Marcar todas"/"Desmarcar todas" ("Só esta" sai no celular).
+- Decidido pelo Claude (o Gabriel pode mudar): na folha a turma que bate diz "Conflito com X (ter 10:10)", o mesmo texto da lista (o "bate com…" foi achado poluído em 06/12), e a seção se chama "Bate com outra matéria", como no rascunho; tocar numa turma marca/desmarca (a grade fica coberta, então a pré-visualização tracejada sai no celular); o "Limpar seleção de TODAS as turmas" virou um link embaixo da grade; no modo conflitos, "Use o × dela" vira "Toque nela e em “Tirar da grade”"; na célula da semana só o número ("5202"), com o código inteiro no title.
+
 ## 2026-12-12 — Celular: revisão da navegação (rascunho https://claude.ai/artifact/3C1dAwKPxgUuEvQbhdmKZr)
 
 - **Evidência:** teste do Gabriel no celular (relato aba por aba) + teste do Claude numa tela de 390×844 com um aluno inventado de Mecânica 2025.1. Medido: no Planejar o topo fixo ocupa 42% da tela e a primeira tela não mostra nenhuma matéria liberada; o "simular" (azul) destaca matérias dentro de fases fechadas, a 1 a 2 telas de distância (ninguém vê; e o azul parece "marquei"); na Grade, tocar numa matéria abre as turmas ~1 tela abaixo sem rolar ("toquei e nada aconteceu"), a semana fica cortada (sexta e sábado escondidos) e a aba tem 3,4 telas; o Histórico salteado obriga a abrir e fechar fases o tempo todo; o "Limpar dados" só existe no fim do Relatório e só aparece com plano.

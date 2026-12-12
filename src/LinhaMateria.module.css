@@ -291,3 +291,70 @@
     min-height: 44px;
   }
 }
+
+/* Celular (12/12/2026): a linha enxuta, um botão que abre a folha das turmas */
+.enxuta {
+  padding: 0;
+  gap: 0;
+}
+
+.enxuta .troca,
+.enxuta .caixa,
+.enxuta .notaLinha {
+  margin: 0 12px 10px 34px;
+}
+
+.abrir {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 52px;
+  padding: 8px 12px;
+  border: 0;
+  background: transparent;
+  color: #111827;
+  font: inherit;
+  font-size: 0.9rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.abrir:focus-visible {
+  outline: 2px solid #1e3a8a;
+  outline-offset: -2px;
+}
+
+.textos {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.primeira {
+  line-height: 1.3;
+}
+
+.primeira .nomeTexto {
+  color: #374151;
+}
+
+.resumo {
+  font-size: 0.8rem;
+  color: #6b7280;
+}
+
+.enxuta .semTurma,
+.enxuta .nenhuma {
+  font-size: 0.8rem;
+  font-style: normal;
+}
+
+.chevron {
+  flex: none;
+  color: #9ca3af;
+  font-size: 1.3rem;
+  line-height: 1;
+}

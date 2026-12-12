@@ -122,3 +122,52 @@
   outline: 2px dashed #475569;
   outline-offset: -4px;
 }
+
+/* Celular (revisão do celular, 12/12/2026): seg a sáb na largura da tela, os 14
+   horários (escolha do Gabriel), sem rolagem lateral. Antes cada coluna tinha
+   58 px e a sexta e o sábado ficavam escondidos. */
+.inteira {
+  overflow: hidden;
+}
+
+.compacta {
+  table-layout: fixed;
+  font-size: 0.68rem;
+}
+
+.compacta .canto {
+  width: 36px;
+  padding: 2px;
+}
+
+.compacta .dia {
+  padding: 4px 0;
+}
+
+.compacta .hora {
+  padding: 2px 4px 2px 0;
+  font-size: 0.62rem;
+}
+
+.compacta .celula {
+  min-width: 0;
+  height: 24px;
+  padding: 2px 1px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.compacta .conflito {
+  font-size: 0.64rem;
+}
+
+.compacta .choque {
+  padding: 2px 1px;
+}
+
+.compacta .compromisso,
+.compacta .evitar {
+  max-width: none;
+  font-size: 0.6rem;
+}

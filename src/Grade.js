@@ -51,6 +51,8 @@ import { AvisoMaximo } from "./AvisoMaximo";
 import { BarraSugeridas, BotaoSugerir, CartaoGradeLeve, LinhaSugerida, NotaSugestao } from "./SugerirGrade";
 import { lerPreferencias, salvarPreferencias, ordenarCombinacoes, linhaDaCombinacao, resumoDaJanela, nomesDosEvitar, textoEvitar, celulasEvitar, quantasAtivas } from "./preferencias";
 import { BotaoPreferencias, JanelaPreferencias, LinhaPreferencias } from "./PreferenciasHorario";
+import { assinatura, ehFavorita, alternarFavorita, soAsFavoritas, posicaoDe, lerFavoritas } from "./favoritas";
+import { BarraFavoritas } from "./FavoritasGrade";
 
 // Onboarding local (mesmo padrão do App.js, replicado inline para evitar import
 // circular): faixa de introdução e botão "próximo passo".
@@ -128,7 +130,9 @@ const PALETA = [
 // compromissos (06/12/2026): [{ id, nome, dias, inicio, fim, diaTodo }] — valem só para este semestre
 // Quantas opções de troca o "‹ Opção 1 de N ›" mostra no máximo (11/12/2026)
 const MAX_OPCOES_TROCA = 6;
-const PREFS_VAZIAS = { extras: [], excluidas: [], turmasDesmarcadas: [], turmasForcadas: [], ordem: [], trocas: {}, compromissos: [] };
+// favoritas e combEscolhida (12/12/2026): combinações marcadas com estrela e a
+// combinação que o aluno estava vendo, pela assinatura (src/favoritas.js)
+const PREFS_VAZIAS = { extras: [], excluidas: [], turmasDesmarcadas: [], turmasForcadas: [], ordem: [], trocas: {}, compromissos: [], favoritas: [], combEscolhida: "" };
 
 // "3.1010-2 / EF1-EFI203" -> { dia: 3, slots: ["1010","1100"], sala: "EF1-EFI203" }
 function parseHorario(str) {
@@ -170,6 +174,9 @@ export default function GradeHoraria({
   const [busca, setBusca] = useState("");
   const [selecionada, setSelecionada] = useState(null);
   const [combIdx, setCombIdx] = useState(0);
+  const [soFavoritas, setSoFavoritas] = useState(false); // "Ver só as favoritas"
+  // Volta para a combinação que o aluno estava vendo (ao sair e voltar à aba ou ao site)
+  const restaurarComb = useRef(true);
   // Preferências de horário (12/12/2026): valem para sempre e para qualquer
   // curso (chave própria, fora das preferências do semestre); só reordenam
   const [prefHorario, setPrefHorario] = useState(() => lerPreferencias(typeof window !== "undefined" ? window.localStorage : null));
@@ -208,6 +215,8 @@ export default function GradeHoraria({
       setPrefs(PREFS_VAZIAS);
     }
     setCombIdx(0);
+    setSoFavoritas(false);
+    restaurarComb.current = true;
   }, [storageKey]);
 
   useEffect(() => {
@@ -574,7 +583,19 @@ export default function GradeHoraria({
   );
   const combinacoes = resultadoPref.ordenadas;
 
-  const idxSeguro = Math.min(combIdx, Math.max(0, combinacoes.length - 1));
+  // Favoritas (12/12/2026): a combinação é reconhecida pelo horário de cada
+  // matéria, sem os compromissos e as sugeridas
+  const assinaturaDe = (c) => assinatura(c, (cod) => codigosComp.has(cod) || codigosSugeridos.has(cod));
+  const favoritasDaLista = useMemo(
+    () => (analise ? [] : soAsFavoritas(combinacoes, prefs.favoritas, (c) => assinatura(c, (cod) => codigosComp.has(cod) || codigosSugeridos.has(cod)))),
+    [analise, combinacoes, prefs.favoritas, codigosComp, codigosSugeridos]
+  );
+  const modoFavoritas = soFavoritas && favoritasDaLista.length > 0;
+  const listaNav = modoFavoritas ? favoritasDaLista : combinacoes; // o "‹ 3 / 12 ›" anda nesta lista
+
+  const idxSeguro = Math.min(combIdx, Math.max(0, listaNav.length - 1));
+  // Posição na lista toda (preferências de horário e Relatório contam por ela)
+  const idxReal = modoFavoritas ? combinacoes.indexOf(listaNav[idxSeguro]) : idxSeguro;
 
   // Modo "só os conflitos": sai sozinho quando o último conflito acaba
   useEffect(() => {
@@ -621,13 +642,47 @@ export default function GradeHoraria({
 
   // A grade da tela: a combinação escolhida; com conflito, as que cabem mais
   // um horário para cada matéria em conflito (os choques ficam em laranja)
-  const comb = combinacoes[idxSeguro] || (analise ? [...analise.combFora, ...analise.atribuicao] : []);
+  const comb = listaNav[idxSeguro] || (analise ? [...analise.combFora, ...analise.atribuicao] : []);
   // O Relatório recebe a mesma grade da tela: com conflito, as duas matérias que
   // batem (desde 07/12/2026 ninguém sai sozinho; o Relatório fica bloqueado até
   // o aluno resolver ou escolher "Gerar mesmo assim")
   const combRelatorio = comb;
 
   useEffect(() => setCombInput(String(idxSeguro + 1)), [idxSeguro]);
+
+  // Lembrar a combinação (12/12/2026): antes, ao sair e voltar, a grade voltava
+  // para a 1. Guarda pela assinatura, porque a ordem muda com as vagas.
+  const assinaturaAtual = combinacoes.length > 0 && !analise ? assinaturaDe(comb) : "";
+  useEffect(() => {
+    if (!restaurarComb.current || !dados || carregando || combinacoes.length === 0 || analise) return;
+    restaurarComb.current = false;
+    const p = posicaoDe(combinacoes, prefs.combEscolhida, assinaturaDe);
+    if (p > 0) setCombIdx(p);
+    // eslint-disable-next-line
+  }, [dados, carregando, combinacoes, analise]);
+  useEffect(() => {
+    if (restaurarComb.current || !assinaturaAtual || assinaturaAtual === prefs.combEscolhida) return;
+    setPrefs((p) => ({ ...p, combEscolhida: assinaturaAtual }));
+    // eslint-disable-next-line
+  }, [assinaturaAtual]);
+  // Sem nenhuma favorita na lista (desmarcou a última, mudou a grade), volta a ver todas
+  useEffect(() => {
+    if (soFavoritas && favoritasDaLista.length === 0) setSoFavoritas(false);
+  }, [soFavoritas, favoritasDaLista.length]);
+  const atualFavorita = !!assinaturaAtual && ehFavorita(prefs.favoritas, assinaturaAtual);
+  const favoritar = () => {
+    if (!assinaturaAtual) return;
+    const lista = alternarFavorita(prefs.favoritas, assinaturaAtual);
+    setPrefs((p) => ({ ...p, favoritas: lista }));
+    rastreio.registrar(EVENTOS.COMBINACAO_FAVORITADA, { favoritou: !atualFavorita, favoritas: lerFavoritas(lista).length, combinacoes: combinacoes.length });
+  };
+  const alternarSoFavoritas = () => {
+    const destino = modoFavoritas ? combinacoes : favoritasDaLista;
+    const p = posicaoDe(destino, assinaturaAtual, assinaturaDe);
+    setSoFavoritas(!modoFavoritas);
+    setCombIdx(p >= 0 ? p : 0);
+    if (!modoFavoritas) rastreio.registrar(EVENTOS.FAVORITAS_VISTAS, { favoritas: favoritasDaLista.length, combinacoes: combinacoes.length });
+  };
 
   // Snapshot da combinação exibida, consumido pela aba Relatório (App.js):
   // evita que o Relatório refaça o fetch do MatrUFSC e a lógica de combinações.
@@ -647,7 +702,7 @@ export default function GradeHoraria({
       JSON.stringify({
         semestre,
         campus: CAMPI[campus] || campus,
-        combinacao: idxSeguro + 1,
+        combinacao: idxReal + 1,
         totalCombinacoes: combinacoes.length,
         // Grade com conflito: o que bate com o quê (o Relatório bloqueia o resumo
         // até resolver; "Gerar mesmo assim" vale enquanto o conflito for o mesmo)
@@ -673,7 +728,7 @@ export default function GradeHoraria({
         })),
       })
     );
-  }, [combRelatorio, ativasMaterias.length, dados, semestre, campus, cursoKey, idxSeguro, combinacoes.length, analise, materias, noLugarDe, compMaterias, codigosComp, codigosSugeridos]);
+  }, [combRelatorio, ativasMaterias.length, dados, semestre, campus, cursoKey, idxReal, combinacoes.length, analise, materias, noLugarDe, compMaterias, codigosComp, codigosSugeridos]);
 
   // Evento do funil (#25): grade calculada com turmas reais. Sai quando o
   // resultado para de mudar (a pessoa pode estar adicionando matérias). Conta
@@ -1073,7 +1128,7 @@ export default function GradeHoraria({
 
   const irPara = (v) => {
     const n = parseInt(v, 10);
-    if (!isNaN(n)) setCombIdx(Math.max(0, Math.min(combinacoes.length - 1, n - 1)));
+    if (!isNaN(n)) setCombIdx(Math.max(0, Math.min(listaNav.length - 1, n - 1)));
   };
 
   const algumaMarcada = materias.some((m) => !m.semOferta && m.grupos.length > 0);
@@ -1280,7 +1335,7 @@ export default function GradeHoraria({
         </p>
       )}
       {combinacoes.length > 0 && (
-        <div style={{ display: "flex", justifyContent: "center", alignItems: "center", gap: "8px", marginTop: "12px" }}>
+        <div data-navegador style={{ display: "flex", justifyContent: "center", alignItems: "center", gap: "8px", marginTop: "12px" }}>
           <button style={btnNav} onClick={() => setCombIdx(Math.max(0, idxSeguro - 1))} disabled={idxSeguro === 0}>‹</button>
           <input value={combInput}
             onChange={(e) => setCombInput(e.target.value)}
@@ -1288,16 +1343,24 @@ export default function GradeHoraria({
             onKeyDown={(e) => e.key === "Enter" && irPara(e.currentTarget.value)}
             style={{ width: "50px", textAlign: "center", padding: "4px", borderRadius: "5px", border: "1px solid #ccc" }} />
           <span style={{ fontSize: "0.85rem", color: "#555" }}>
-            / {combinacoes.length}{combinacoes.length >= 5000 ? "+" : ""} combinações
+            {modoFavoritas
+              ? <>/ {listaNav.length} {listaNav.length === 1 ? "favorita" : "favoritas"}</>
+              : <>/ {combinacoes.length}{combinacoes.length >= 5000 ? "+" : ""} combinações</>}
           </span>
-          <button style={btnNav} onClick={() => setCombIdx(Math.min(combinacoes.length - 1, idxSeguro + 1))}
-            disabled={idxSeguro >= combinacoes.length - 1}>›</button>
+          <button style={btnNav} onClick={() => setCombIdx(Math.min(listaNav.length - 1, idxSeguro + 1))}
+            disabled={idxSeguro >= listaNav.length - 1}>›</button>
         </div>
       )}
-      {combinacoes.length > 0 && !analise && <LinhaPreferencias linha={linhaDaCombinacao(resultadoPref, idxSeguro)} />}
-      <p style={{ textAlign: "center", marginTop: "10px", marginBottom: 0, fontSize: "0.72rem", color: "#6b7280", fontStyle: "italic" }}>
-        💾 Em breve: salvar e alternar entre várias versões da grade.
-      </p>
+      {combinacoes.length > 0 && !analise && (
+        <BarraFavoritas
+          favorita={atualFavorita}
+          onFavoritar={favoritar}
+          quantas={favoritasDaLista.length}
+          soFavoritas={modoFavoritas}
+          onAlternar={alternarSoFavoritas}
+        />
+      )}
+      {combinacoes.length > 0 && !analise && <LinhaPreferencias linha={linhaDaCombinacao(resultadoPref, idxReal)} />}
     </div>
   );
   // Painel de turmas da matéria selecionada

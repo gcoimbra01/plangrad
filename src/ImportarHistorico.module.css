@@ -355,3 +355,11 @@
   padding: 12px;
   border-radius: 8px;
 }
+
+/* "Histórico Síntese" vira link para a página do CAGR onde ele é baixado */
+.linkHistorico {
+  color: #1e3a8a;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}

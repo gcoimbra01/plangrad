@@ -16,6 +16,9 @@ import { mailtoCurriculo, itemDaChave, EMAIL_CONTATO, LINK_CAGR } from "./cursos
 import { EVENTOS, rastreio } from "./rastreio";
 import { useIsTouch } from "./useMedia";
 
+// Onde o aluno baixa o Histórico Síntese (link pedido pelo Gabriel em 12/12/2026)
+export const LINK_HISTORICO_CAGR = "https://cagr.sistemas.ufsc.br/modules/aluno/historicoEscolar/";
+
 const ehPdf = (arquivo) => /pdf/i.test(arquivo.type || "") || /\.pdf$/i.test(arquivo.name || "");
 
 export function useImportacao({ cursoAtual = null, feitasDe = () => [], onAplicar }) {
@@ -135,9 +138,13 @@ export function ZonaImportar({ variante = "historico", lado = false, onArquivo }
           <span className={s.opcional}>Opcional</span> Já fez algum semestre?
         </span>
         <span>
+          Importe o PDF do{" "}
+          <a className={s.linkHistorico} href={LINK_HISTORICO_CAGR} target="_blank" rel="noreferrer" data-link-historico>
+            Histórico Síntese
+          </a>{" "}
           {variante === "inicio"
-            ? "Importe o PDF do Histórico Síntese do CAGR: o site descobre o seu curso e marca o que você já passou."
-            : "Importe o PDF do Histórico Síntese do CAGR e o site marca tudo de uma vez."}
+            ? "do CAGR: o site descobre o seu curso e marca o que você já passou."
+            : "do CAGR e o site marca tudo de uma vez."}
         </span>
         <span className={s.zonaAcoes}>
           <EscolherPdf onArquivo={onArquivo} className={s.zonaBotao}>

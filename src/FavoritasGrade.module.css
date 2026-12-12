@@ -1,0 +1,49 @@
+/* Favoritas: só texto (12/12/2026, o botão âmbar ficou forte demais para o
+   Gabriel). "Favoritar combinação" em azul e negrito, para chamar mais atenção
+   que o "Ver só as favoritas" */
+.barra {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 4px 18px;
+  margin-top: 8px;
+}
+
+.estrela,
+.estrelaMarcada,
+.alternar {
+  min-height: 36px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.estrela,
+.estrelaMarcada {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #1d4ed8;
+  font-weight: 700;
+}
+
+.estrela:hover,
+.estrelaMarcada:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.icone {
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.alternar {
+  color: #1e3a8a;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

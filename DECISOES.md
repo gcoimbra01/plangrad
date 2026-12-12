@@ -8,6 +8,7 @@ Uma ou duas linhas por decisão, com data. As mais novas ficam no topo. O detalh
 - **Decidiu pela opção E:** sem versões. No lugar, (1) a Grade lembra a combinação que o aluno estava vendo (antes voltava para a 1 ao sair e voltar) e (2) "☆ Favoritar combinação" + "Ver só as favoritas (N)" embaixo do "‹ 3 / 12 ›". Motivo: o PlanGrad já tira as lotadas das combinações e ordena pelas preferências, então versões só com turmas entregariam pouco além do navegador; versões com outras matérias mexeriam no plano (fonte única das três abas) a um mês do relançamento.
 - Feito direto no link de teste, a pedido dele ("texto pequeno, mas que chame atenção"). Âmbar, para não parecer o laranja do conflito.
 - Combinação reconhecida pela assinatura (horário de cada matéria, sem compromissos e sugeridas), não pela posição: a ordem muda com as vagas e as preferências. Favoritas ficam por semestre e campus; a lista de matérias mudou, as antigas deixam de aparecer (guardadas, até 30).
+- Testou o link: tudo funcionou. Pediu a estrela só em texto (o botão âmbar ficou forte demais), em azul e negrito, mais forte que "Ver só as favoritas". Junto, pediu "Histórico Síntese" da área de importar como link para a página do histórico no CAGR.
 - Depois do teste com colegas: perguntar se sentiram falta de guardar outra grade e se usaram a estrela. Se pedirem plano B com outra matéria, reabrir as versões com matérias (opção A). Compartilhar a grade continua para depois.
 
 ## 2026-12-12 — Preferências de horário (seção 6 do rascunho)

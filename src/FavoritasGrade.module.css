@@ -1,63 +1,49 @@
-/* Favoritas: âmbar, para chamar atenção sem parecer o laranja do conflito
-   (este é mais amarelo e vem em botão, não em faixa) */
+/* Favoritas: só texto (12/12/2026, o botão âmbar ficou forte demais para o
+   Gabriel). "Favoritar combinação" em azul e negrito, para chamar mais atenção
+   que o "Ver só as favoritas" */
 .barra {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   align-items: center;
-  gap: 8px 14px;
-  margin-top: 10px;
+  gap: 4px 18px;
+  margin-top: 8px;
+}
+
+.estrela,
+.estrelaMarcada,
+.alternar {
+  min-height: 36px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
 }
 
 .estrela,
 .estrelaMarcada {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  min-height: 36px;
-  padding: 0 14px;
-  border-radius: 99px;
-  font: inherit;
-  font-size: 0.85rem;
-  font-weight: 600;
-  cursor: pointer;
+  gap: 5px;
+  color: #1d4ed8;
+  font-weight: 700;
 }
 
-.estrela {
-  border: 1px solid #d97706;
-  background: #fffbeb;
-  color: #92400e;
-}
-
-.estrela:hover {
-  background: #fef3c7;
-}
-
-.estrelaMarcada {
-  border: 1px solid #f59e0b;
-  background: #fde68a;
-  color: #78350f;
+.estrela:hover,
+.estrelaMarcada:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .icone {
-  font-size: 1.05rem;
+  font-size: 1rem;
   line-height: 1;
-  color: #b45309;
-}
-
-.estrelaMarcada .icone {
-  color: #92400e;
 }
 
 .alternar {
-  min-height: 36px;
-  padding: 0 4px;
-  border: 0;
-  background: none;
   color: #1e3a8a;
-  font: inherit;
-  font-size: 0.85rem;
   text-decoration: underline;
   text-underline-offset: 3px;
-  cursor: pointer;
 }

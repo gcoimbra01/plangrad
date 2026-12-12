@@ -78,6 +78,11 @@ const ok = (cond, msg) => { console.log((cond ? "PASS" : "FAIL") + " - " + msg);
       const zona = doc.querySelector('section[aria-label="Importar o histórico do CAGR (opcional)"]');
       ok(zona && zona.textContent.includes("Opcional") && zona.textContent.includes("Já fez algum semestre?") && botao(doc, "Escolher o PDF"),
         `1ª visita (${lado}): área pontilhada marcada "Opcional" na página inicial`);
+      {
+        const lk = zona && zona.querySelector("a[data-link-historico]");
+        ok(lk && lk.textContent.trim() === "Histórico Síntese" && lk.getAttribute("href") === "https://cagr.sistemas.ufsc.br/modules/aluno/historicoEscolar/" && lk.getAttribute("target") === "_blank",
+          `1ª visita (${lado}): "Histórico Síntese" leva à página do histórico no CAGR (nova aba)`);
+      }
       ok(zona && zona.textContent.includes("o site descobre o seu curso"), `1ª visita (${lado}): na página inicial, diz que descobre o curso`);
       ok(!doc.querySelector("[aria-labelledby=importar-titulo]"), `1ª visita (${lado}): nenhum painel antes de escolher o PDF`);
       // "Lendo…" enquanto o PDF não terminou
@@ -127,6 +132,7 @@ const ok = (cond, msg) => { console.log((cond ? "PASS" : "FAIL") + " - " + msg);
       await espera(40);
       const zonaH = () => doc.querySelector('section[aria-label="Importar o histórico do CAGR (opcional)"]');
       ok(zonaH() && zonaH().textContent.includes("Opcional") && botao(doc, "Escolher o PDF"), `Histórico (${lado}): área pontilhada "Opcional"`);
+      ok(zonaH() && zonaH().querySelector("a[data-link-historico]") && zonaH().textContent.includes("Importe o PDF do Histórico Síntese do CAGR e o site marca tudo de uma vez."), `Histórico (${lado}): o link no texto, que continua o mesmo`);
       const topo = doc.querySelector("[data-topo-historico]");
       ok(mobile ? !topo : !!topo && topo.contains(zonaH()) && topo.textContent.includes("Marque tudo que você já passou"),
         `Histórico (${lado}): ${mobile ? "instrução e importação uma embaixo da outra" : "instrução e importação lado a lado"}`);

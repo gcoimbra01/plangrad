@@ -124,6 +124,10 @@ async function irAoGrupo(w, doc, chave) {
     const rec = grupo && grupo.querySelector("[data-recomenda]");
     ok(rec && rec.getAttribute("data-recomenda") === "EMC5506" && rec.textContent.includes("Para caber, a EMC5506 vai ter que ficar para o próximo semestre."),
       `${lado}: recomenda deixar a EMC5506 para depois (a mesma que a troca tira)`);
+    // Quem sai pela formatura (12/12): o porquê fala da formatura, sem número solto
+    const porque = rec && rec.querySelectorAll("p")[1] ? rec.querySelectorAll("p")[1].textContent : "";
+    ok(porque === "Para a sua formatura, tirar qualquer uma das duas dá no mesmo. As duas pesam igual: sugerimos a que está mais abaixo na sua lista.",
+      `${lado}: o porquê fala da formatura, sem número ("${porque}")`);
     const caixa = grupo && grupo.querySelector("[data-troca]");
     ok(caixa && caixa.getAttribute("data-troca") === "EMC5506>EMC5509", `${lado}: a troca tira a EMC5506 (empate de importância: a mais de baixo) e põe a EMC5509 (${caixa && caixa.getAttribute("data-troca")})`);
     ok(caixa && caixa.textContent.includes("Ou troque a EMC5506 · Laboratório em Ciências Térmicas pela EMC5509 · Conformação de Metais (3 cr, da sua 6ª fase), que cabe na sua grade."),

@@ -45,6 +45,7 @@ import { faltaDeHoras, horasDeCurso, porQueTrancada, textoRodapeHoras } from "./
 import { CartaoOptativasPlanejar, useTurmasDoSemestre } from "./OptativasPlanejar";
 import { AvisoMaximo } from "./AvisoMaximo";
 import { contagemComPlano, situacaoDasOptativas } from "./planoOptativas";
+import { semestresAteFormar } from "./formatura";
 
 const FASES = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
 
@@ -503,6 +504,36 @@ function Planejador({
     });
     return out;
   }, [plan, grafo, feitasPlanejar, analise, cumpridas]);
+  // Quem sai pela formatura (regra do Gabriel, 12/12/2026, opção 3): quantos
+  // semestres faltam se essas matérias saírem do plano (o resto do plano conta
+  // como feito). A Grade compara as saídas e fica com a que forma antes.
+  const semestresSem = useMemo(() => {
+    const cache = {};
+    return (saem) => {
+      const chave = [...saem].sort().join("+");
+      if (!(chave in cache)) {
+        const resto = plan.filter((c) => !saem.includes(c));
+        const opt = contagemComPlano({
+          classif: classifOpt,
+          cumpridas: new Set(okLista.filter((id) => !cumpridas.consumidas.has(id))),
+          plano: resto,
+          livres,
+          planoExtras: extrasNoPlano,
+          carga: (limites && limites.cargaOptativas) || 0,
+          regra: regraOpt,
+        });
+        cache[chave] = semestresAteFormar({
+          contagem: analise.contagem,
+          ok: cumpridas.ok,
+          codigoOk: cumpridas.codigoOk,
+          plano: resto,
+          espCred: ESP_CRED,
+          optFaltaHoras: Math.max(opt.falta, opt.faltaRol || 0),
+        }).semestres;
+      }
+      return cache[chave];
+    };
+  }, [plan, classifOpt, okLista, cumpridas, livres, extrasNoPlano, limites, regraOpt, analise, ESP_CRED]);
 
   // Botão do Planejar: busca as turmas do semestre da Grade e roda o motor com
   // o que a Grade sabe (turmas desmarcadas, lotadas, compromissos, trocas pela
@@ -1249,6 +1280,7 @@ function Planejador({
             setPlan((p) => [...p.filter((x) => !saem.includes(x)), ...entram.filter((x) => !p.includes(x))])
           }
           importancia={importanciaPlano}
+          semestresSem={semestresSem}
           abrirConflitos={abrirConflitos}
           onConflitosAbertos={() => setAbrirConflitos(false)}
           onProxima={() => irParaAba("relatorio")}

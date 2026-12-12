@@ -2,6 +2,18 @@
 
 Uma ou duas linhas por decisão, com data. As mais novas ficam no topo. O detalhe técnico fica no PR ou na issue citada.
 
+## 2026-12-12 — Celular: revisão da navegação (rascunho https://claude.ai/artifact/3C1dAwKPxgUuEvQbhdmKZr)
+
+- **Evidência:** teste do Gabriel no celular (relato aba por aba) + teste do Claude numa tela de 390×844 com um aluno inventado de Mecânica 2025.1. Medido: no Planejar o topo fixo ocupa 42% da tela e a primeira tela não mostra nenhuma matéria liberada; o "simular" (azul) destaca matérias dentro de fases fechadas, a 1 a 2 telas de distância (ninguém vê; e o azul parece "marquei"); na Grade, tocar numa matéria abre as turmas ~1 tela abaixo sem rolar ("toquei e nada aconteceu"), a semana fica cortada (sexta e sábado escondidos) e a aba tem 3,4 telas; o Histórico salteado obriga a abrir e fechar fases o tempo todo; o "Limpar dados" só existe no fim do Relatório e só aparece com plano.
+- **Aprovado pelo Gabriel ("tudo que você mandou sem me mostrar opções está perfeito"), só no celular (o PC fica como está):**
+  1. **Grade:** lista e semana juntas, semana inteira (seg a sáb) na largura da tela; tocar numa matéria abre as turmas numa folha que sobe de baixo ("Cabe na sua grade" / "Bate com outra matéria", com o choque escrito na turma / "Lotada") e "Pronto"; aviso de conflito com "Resolver" fixo no rodapé.
+  2. **Planejar:** topo numa linha ("9 créditos · mín 13 · máx 29" + barrinha + "Sugerir"); fileira de botões de fase para pular (sem sanfona); rodapé fixo "Seu plano: N matérias" (abre a lista) + "Grade →"; tocar numa matéria abre a folha com "Ela destrava" (fase de cada uma e "se ficar para depois, essas atrasam junto"), "Precisa antes" e "Pôr no plano". **O azul (dois toques) sai.**
+  3. **Histórico: opção B, uma fase por vez** (botões de fase com "7/8" no topo, deslizar para trocar, "Marcar a fase inteira"). A C (pergunta "até que fase você fez quase tudo?" + ajustes pela busca) ficou como alternativa: o Gabriel achou a B mais simples e vai com ela para o teste.
+  4. **Em todas as abas:** instrução numa linha com "Como funciona?" (o texto longo some depois da primeira vez) e o botão de seguir fixo no rodapé.
+  5. **Início:** "Recomeçar do zero" no cartão "Continuar", com confirmação que lista o que será apagado ("Não dá para desfazer").
+- Relatório no celular: o Gabriel não gosta, mas é estético; fica para o fim, depois dos outros cursos.
+- Em paralelo ao teste com colegas, que vai ser **pelo computador** (decisão do Gabriel), para a mudança no celular não atrapalhar.
+
 ## 2026-12-12 — Versões da grade viraram combinações favoritas
 
 - Começou por "salvar versões da grade" (rascunho https://claude.ai/artifact/DMgCgNrmAoMhtHy7J3gYBx). Escolheu primeiro só versões (sem compartilhar), depois versões só com turmas (como lembrava do MatrUFSC). Achou que ainda era muita coisa e pediu uma opinião sincera.

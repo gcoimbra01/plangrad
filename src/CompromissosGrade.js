@@ -25,7 +25,8 @@ const Lapis = () => (
   </svg>
 );
 
-export function BarraCompromissos({ compromissos, nomes, textos, compacta, onNovo, onEditar }) {
+// extra: o botão "Preferências de horário" (12/12/2026), ao lado de "+ Compromisso"
+export function BarraCompromissos({ compromissos, nomes, textos, compacta, onNovo, onEditar, extra = null }) {
   return (
     <div className={`${s.barra} ${compacta ? s.barraCompacta : ""}`} data-barra-compromissos>
       {compromissos.map((c) => (
@@ -40,6 +41,7 @@ export function BarraCompromissos({ compromissos, nomes, textos, compacta, onNov
       <button type="button" className={s.novo} onClick={(e) => onNovo(e.currentTarget)}>
         + Compromisso
       </button>
+      {extra}
     </div>
   );
 }
@@ -59,7 +61,15 @@ export function LinhaCompromisso({ nome, texto, onEditar }) {
 
 const VAZIO = { nome: "", dias: [], inicio: "1330", fim: "1800", diaTodo: false };
 
-export function FormCompromisso({ inicial, nomeAtual, compacta, onSalvar, onRemover, onFechar }) {
+// variante "evitar" (12/12/2026): o mesmo formulário para o "Horário que
+// prefiro evitar" das preferências de horário (não é regra: só reordena)
+const TEXTOS = {
+  compromisso: { novo: "Novo compromisso", padrao: "Compromisso", exemplo: "Ex.: estágio, trabalho, academia" },
+  evitar: { novo: "Horário que prefiro evitar", padrao: "Horário a evitar", exemplo: "Ex.: academia, almoço em casa, carona" },
+};
+
+export function FormCompromisso({ inicial, nomeAtual, compacta, onSalvar, onRemover, onFechar, variante = "compromisso" }) {
+  const t = TEXTOS[variante] || TEXTOS.compromisso;
   const editando = Boolean(inicial);
   const [c, setC] = useState(() => ({ ...VAZIO, ...(inicial || {}) }));
   const [erro, setErro] = useState(null);
@@ -99,11 +109,11 @@ export function FormCompromisso({ inicial, nomeAtual, compacta, onSalvar, onRemo
     }
     onSalvar({ ...c, nome: c.nome.trim() });
   };
-  const titulo = editando ? nomeAtual || "Compromisso" : "Novo compromisso";
+  const titulo = editando ? nomeAtual || t.padrao : t.novo;
 
   return createPortal(
     <div className={`${s.fundo} ${compacta ? s.fundoCompacto : ""}`} onMouseDown={(e) => e.target === e.currentTarget && onFechar()}>
-      <div ref={caixa} className={`${s.janela} ${compacta ? s.folha : ""}`} role="dialog" aria-modal="true" aria-labelledby="titulo-compromisso" data-form-compromisso>
+      <div ref={caixa} className={`${s.janela} ${compacta ? s.folha : ""}`} role="dialog" aria-modal="true" aria-labelledby="titulo-compromisso" data-form-compromisso={variante === "compromisso" ? true : undefined} data-form-evitar={variante === "evitar" ? true : undefined}>
         <h2 id="titulo-compromisso" className={s.titulo}>
           {titulo}
         </h2>
@@ -111,7 +121,7 @@ export function FormCompromisso({ inicial, nomeAtual, compacta, onSalvar, onRemo
           <span className={s.rotulo}>
             Nome <span className={s.opcional}>(opcional)</span>
           </span>
-          <input ref={nomeRef} type="text" className={s.texto} value={c.nome} maxLength={30} placeholder="Ex.: estágio, trabalho, academia" onChange={(e) => mudar("nome")(e.target.value)} />
+          <input ref={nomeRef} type="text" className={s.texto} value={c.nome} maxLength={30} placeholder={t.exemplo} onChange={(e) => mudar("nome")(e.target.value)} />
         </label>
         <div className={s.campo} role="group" aria-labelledby="rotulo-dias">
           <span id="rotulo-dias" className={s.rotulo}>
@@ -154,7 +164,9 @@ export function FormCompromisso({ inicial, nomeAtual, compacta, onSalvar, onRemo
           </label>
         </div>
         <p className={s.dica}>
-          Nesse horário nenhuma turma entra nas combinações. Turma que bater aparece como “Conflito com {c.nome.trim() || "Compromisso"}”.
+          {variante === "evitar"
+            ? "Não tira nenhuma turma: as combinações sem aula nesse horário vêm primeiro. Na grade, ele fica com contorno tracejado."
+            : `Nesse horário nenhuma turma entra nas combinações. Turma que bater aparece como “Conflito com ${c.nome.trim() || "Compromisso"}”.`}
         </p>
         {erro && (
           <p className={s.erro} role="alert">

@@ -105,3 +105,20 @@
     min-width: 58px;
   }
 }
+
+/* Horário que o aluno prefere evitar (preferências de horário, 12/12/2026):
+   contorno tracejado cinza, sem fundo (não é compromisso: uma turma pode cair nele) */
+.evitar {
+  border: 2px dashed #94a3b8;
+  color: #475569;
+  font-weight: 600;
+  font-size: 0.68rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 90px;
+}
+
+.evitarSobre {
+  outline: 2px dashed #475569;
+  outline-offset: -4px;
+}

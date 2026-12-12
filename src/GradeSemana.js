@@ -12,6 +12,9 @@
 // Conflito (11/12/2026): as duas matérias do mesmo tamanho, uma em cima da
 // outra, separadas por um traço. Antes a segunda vinha com "× " na frente, em
 // letra miúda, e parecia legenda da primeira (teste do Gabriel).
+// evitar (12/12/2026): { "dia-slot": nome } dos horários que o aluno prefere
+// evitar (preferências de horário). Vazio: contorno tracejado cinza com o
+// nome; com aula: a aula ganha um contorno tracejado por dentro.
 import s from "./GradeSemana.module.css";
 
 const SLOTS = [
@@ -23,7 +26,7 @@ const DIAS = [2, 3, 4, 5, 6, 7];
 const DIA_NOME = { 2: "Segunda", 3: "Terça", 4: "Quarta", 5: "Quinta", 6: "Sexta", 7: "Sábado" };
 const fmtHora = (h) => `${h.slice(0, 2)}:${h.slice(2)}`;
 
-export default function GradeSemana({ celulas, corDe, selecionada, isMobile }) {
+export default function GradeSemana({ celulas, corDe, selecionada, isMobile, evitar = {} }) {
   return (
     <div className={s.rolagem}>
       <table className={s.tabela} data-grade-semana>
@@ -47,7 +50,14 @@ export default function GradeSemana({ celulas, corDe, selecionada, isMobile }) {
               {DIAS.map((d) => {
                 const k = `${d}-${sl}`;
                 const c = celulas[k];
-                if (!c) return <td key={d} className={s.celula} />;
+                if (!c)
+                  return evitar[k] ? (
+                    <td key={d} className={`${s.celula} ${s.evitar}`} title={`${evitar[k]} (horário que você prefere evitar)`} data-evitar={evitar[k]}>
+                      {evitar[k]}
+                    </td>
+                  ) : (
+                    <td key={d} className={s.celula} />
+                  );
                 const cor = corDe[c.codigo] || { bg: "#f3f4f6", fg: "#374151" };
                 const titulo = `${c.codigo}${c.conflito ? ` × ${c.conflito}` : ""}${c.sala ? " — " + c.sala : ""}`;
                 const apagada = c.apagada ? s.apagada : "";
@@ -70,11 +80,11 @@ export default function GradeSemana({ celulas, corDe, selecionada, isMobile }) {
                       {c.codigo}
                     </td>
                   );
-                const classe = [s.celula, s.ocupada, (c.preview || c.sugerida) && s.preview, !c.preview && !c.sugerida && selecionada === c.codigo && s.focada, apagada]
+                const classe = [s.celula, s.ocupada, (c.preview || c.sugerida) && s.preview, !c.preview && !c.sugerida && selecionada === c.codigo && s.focada, evitar[k] && s.evitarSobre, apagada]
                   .filter(Boolean)
                   .join(" ");
                 return (
-                  <td key={d} className={classe} style={{ "--cor-bg": cor.bg, "--cor-fg": cor.fg }} title={c.sugerida ? `${titulo} (sugerida)` : titulo} data-celula={c.codigo} data-preview={c.preview || undefined} data-sugerida={c.sugerida || undefined} data-apagada={c.apagada || undefined}>
+                  <td key={d} className={classe} style={{ "--cor-bg": cor.bg, "--cor-fg": cor.fg }} title={c.sugerida ? `${titulo} (sugerida)` : titulo} data-celula={c.codigo} data-preview={c.preview || undefined} data-sugerida={c.sugerida || undefined} data-apagada={c.apagada || undefined} data-sobre-evitar={evitar[k] || undefined}>
                     {c.codigo}
                   </td>
                 );

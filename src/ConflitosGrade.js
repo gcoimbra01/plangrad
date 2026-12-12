@@ -191,7 +191,7 @@ function Saida({ grupo, saida, troca, importancia, nomeDe, onVerTroca, onOpcao, 
     );
   }
   const saem = troca.saem.map((x) => x.codigo);
-  const rec = textoRecomendacao({ grupo, saem, importancia, ehCompromisso });
+  const rec = textoRecomendacao({ grupo, saem, importancia, ehCompromisso, decisao: troca.decisao || null });
   const quem = juntarE(saem.map((c) => `a ${c}`));
   return (
     <>

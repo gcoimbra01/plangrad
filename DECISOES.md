@@ -13,6 +13,10 @@ Uma ou duas linhas por decisão, com data. As mais novas ficam no topo. O detalh
 - **Depois do 2º teste (11/12):** gostou do visual. Pediu (1) "‹ Opção 1 de N ›" no lugar de "Mostrar outra opção" (feito: até 6 opções, calculadas de uma vez) e (2) no PC, o conflito AO LADO da grade, para não subir e descer (feito, "como teste"; resolvido, a lista volta para cima).
 - **12/12, depois do 3º teste:** aprovou o link ("gostei muito"). Achou mais um: matéria de fora do currículo posta pela Grade não somava em "Selecionado" nem aparecia nas optativas do Planejar (o Planejar só sabia nome e créditos das que vinham da gaveta). Corrigido direto, sem link de teste, a pedido dele: a Grade avisa o App, que guarda em `plano_extras`.
 - **Quem sai, regra nova do Gabriel (12/12):** preferir a saída que faz o aluno **se formar primeiro**; os outros critérios (peso, quantas, ordem da lista) vêm depois. **Medida escolhida: opção 3** (de três que o Claude propôs): para cada saída possível, semestres que faltam = o maior entre (a) créditos que faltam ÷ ritmo normal do curso (Esp) e (b) a maior cadeia de pré-requisitos que ainda falta; sai a de menos semestres; empate → peso de hoje → menos matérias → mais de baixo na lista. Na tela, algo como "Tirando a X, você continua se formando em uns 4 semestres." Descartadas: só a cadeia (ignora créditos) e só simular pelos créditos (empata quase sempre).
+- **Texto de quem sai pela formatura: opção B** (Gabriel): só a diferença entre as saídas, nunca o número solto ("Tirando a X, sua formatura não atrasa. Tirar a Y atrasaria 1 semestre."). O número solto não bateria com a faixa "Falta", que conta também o semestre de agora. Decidido pelo Claude (o Gabriel pode mudar): quando todas as saídas atrasam igual, a tela diz "dá no mesmo" em vez de "atrasa 1 semestre" (quase sempre é só o arredondamento dos créditos, e o aluno compensa até o máximo do curso).
+- **Quem escolhe quem sai é só a Grade, no modo conflitos** (Gabriel): o Relatório não escolhe ninguém desde 07/12 (bloqueia ou "Gerar mesmo assim"); o Planejar só sente a consequência (a matéria sai do plano).
+- **Fica de fora da conta, para depois** (Gabriel): matéria oferecida só em um semestre do ano (daria para deduzir dos semestres anteriores do MatrUFSC) e o pré-requisito de horas (estágio, TCC).
+- **Preferências de horário valem para sempre** (Gabriel, "vamos testar"): ficam fora das preferências de cada semestre, ao contrário dos compromissos.
 - **Erro achado no teste dele:** pôr uma optativa (EPS0123) fez o site sugerir tirar DUAS obrigatórias. A EPS0123 formava com as outras um segundo "não cabem juntas" que se cruzava com o primeiro; ela ficava "de fora" do conflito e não podia sair. Agora núcleos que se cruzam viram um grupo só ("não cabem todas juntas"), e quem sai pode ser ela.
 
 ## 2026-12-07 — "Trocar de matéria" e Relatório com conflito
@@ -242,6 +246,8 @@ Rascunho: https://claude.ai/artifact/7t6tonRLCjnxQTHsC7sJdS.
 - **12/07:** preview de pré-requisitos no hover (desktop); desktop confirma em 1 clique.
 
 ## Em aberto
+
+- Quem sai pela formatura: considerar a matéria oferecida só em um semestre do ano (pelos semestres anteriores do MatrUFSC) e o pré-requisito de horas (estágio, TCC). Anotado em 12/12.
 
 - Matérias de fora do currículo contam na previsão de formatura? Hoje não.
 - Pesos da pontuação da sugestão: ajustar com históricos reais.

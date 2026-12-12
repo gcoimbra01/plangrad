@@ -147,6 +147,8 @@ const LIMITE_GRADE_LEVE = 0.8;
 // menos (App.js, o mesmo ranking do Planejar); espCred: o normal do curso.
 // sugestao/onSugestao: as sugeridas esperando "Manter" (estado do App.js).
 // importancia: { código do plano: pontos } (App.js; decide quem sai na troca);
+// semestresSem(saem): semestres até formar sem essas matérias (App.js; quem
+// sai pela formatura, 12/12/2026);
 // onTrocarNoPlano(saem, entram): o "Trocar de matéria" num passo só.
 // abrirConflitos: o Relatório pediu "Resolver na Grade" (abre no modo "só os
 // conflitos"); onConflitosAbertos: avisa o App que já abriu.
@@ -154,6 +156,7 @@ export default function GradeHoraria({
   plan, db, curriculo, cursoKey, onRemoverDoPlan, onAdicionarAoPlan, onTrocarNoPlano, onProxima,
   ranqueadas = [], espCred = 0, maxCred = 31, sugestao = null, onSugestao = () => {},
   importancia = {}, abrirConflitos = false, onConflitosAbertos = () => {}, onExtrasFora = null,
+  semestresSem = null,
 }) {
   const [semestres, setSemestres] = useState([]);
   const [semestre, setSemestre] = useState("");
@@ -543,9 +546,11 @@ export default function GradeHoraria({
       maxCred,
       maxOpcoes: MAX_OPCOES_TROCA,
       opcaoDe: (g) => opcaoTroca[g.membros.join("+")] || 0,
+      // Quem sai pela formatura (12/12): a equivalente conta pela vaga que ocupa
+      semestres: semestresSem ? (saem) => semestresSem(saem.map((c) => noLugarDe[c] || c)) : null,
     });
     // eslint-disable-next-line
-  }, [soConflitos, analise, dados, materias, materiasPorCodigo, saidas, importancia, noLugarDe, codigosOrdenados, codigosComp, ranqueadas, codigosBase, plan, sugestao, maxCred, prefs.turmasDesmarcadas, prefs.turmasForcadas, opcaoTroca]);
+  }, [soConflitos, analise, dados, materias, materiasPorCodigo, saidas, importancia, noLugarDe, codigosOrdenados, codigosComp, ranqueadas, codigosBase, plan, sugestao, maxCred, prefs.turmasDesmarcadas, prefs.turmasForcadas, opcaoTroca, semestresSem]);
   // A janela fecha sozinha se a troca deixar de existir (a grade mudou)
   const trocaNaJanela = trocaAberta !== null && trocasConflito[trocaAberta] && trocasConflito[trocaAberta].entram.length > 0 ? trocasConflito[trocaAberta] : null;
 

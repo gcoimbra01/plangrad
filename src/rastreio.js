@@ -33,6 +33,8 @@ export const EVENTOS = {
   OUTRA_TURMA_USADA: "outra_turma_usada", // Grade: usou a turma sugerida para resolver um conflito
   CONFLITO_RESOLVIDO: "conflito_resolvido", // Grade: o modo "só os conflitos" terminou sem nenhum conflito
   COMPROMISSO_CRIADO: "compromisso_criado", // Grade: criou um compromisso fixo (quantos tem agora)
+  COMBINACAO_FAVORITADA: "combinacao_favoritada", // Grade: tocou na estrela (favoritou ou tirou; quantas favoritas, quantas combinações)
+  FAVORITAS_VISTAS: "favoritas_vistas", // Grade: tocou em "Ver só as favoritas" (quantas favoritas, quantas combinações)
   PREFERENCIAS_HORARIO: "preferencias_horario", // Grade: fechou a janela das preferências de horário (quantas marcadas, quantos horários a evitar, quantas combinações respeitam)
   CONFLITO_DEIXADA: "conflito_deixada", // Grade (11/12/2026): tocou em "Deixar X para depois" no modo conflitos (quantas saíram)
   MATERIA_TROCADA: "materia_trocada", // Grade: confirmou o "Trocar de matéria" de um conflito (quantas saem/entram, créditos)

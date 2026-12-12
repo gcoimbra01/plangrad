@@ -1,0 +1,63 @@
+/* Favoritas: âmbar, para chamar atenção sem parecer o laranja do conflito
+   (este é mais amarelo e vem em botão, não em faixa) */
+.barra {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 8px 14px;
+  margin-top: 10px;
+}
+
+.estrela,
+.estrelaMarcada {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 99px;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.estrela {
+  border: 1px solid #d97706;
+  background: #fffbeb;
+  color: #92400e;
+}
+
+.estrela:hover {
+  background: #fef3c7;
+}
+
+.estrelaMarcada {
+  border: 1px solid #f59e0b;
+  background: #fde68a;
+  color: #78350f;
+}
+
+.icone {
+  font-size: 1.05rem;
+  line-height: 1;
+  color: #b45309;
+}
+
+.estrelaMarcada .icone {
+  color: #92400e;
+}
+
+.alternar {
+  min-height: 36px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: #1e3a8a;
+  font: inherit;
+  font-size: 0.85rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}

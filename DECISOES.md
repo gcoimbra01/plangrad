@@ -2,6 +2,14 @@
 
 Uma ou duas linhas por decisão, com data. As mais novas ficam no topo. O detalhe técnico fica no PR ou na issue citada.
 
+## 2026-12-12 — Versões da grade viraram combinações favoritas
+
+- Começou por "salvar versões da grade" (rascunho https://claude.ai/artifact/DMgCgNrmAoMhtHy7J3gYBx). Escolheu primeiro só versões (sem compartilhar), depois versões só com turmas (como lembrava do MatrUFSC). Achou que ainda era muita coisa e pediu uma opinião sincera.
+- **Decidiu pela opção E:** sem versões. No lugar, (1) a Grade lembra a combinação que o aluno estava vendo (antes voltava para a 1 ao sair e voltar) e (2) "☆ Favoritar combinação" + "Ver só as favoritas (N)" embaixo do "‹ 3 / 12 ›". Motivo: o PlanGrad já tira as lotadas das combinações e ordena pelas preferências, então versões só com turmas entregariam pouco além do navegador; versões com outras matérias mexeriam no plano (fonte única das três abas) a um mês do relançamento.
+- Feito direto no link de teste, a pedido dele ("texto pequeno, mas que chame atenção"). Âmbar, para não parecer o laranja do conflito.
+- Combinação reconhecida pela assinatura (horário de cada matéria, sem compromissos e sugeridas), não pela posição: a ordem muda com as vagas e as preferências. Favoritas ficam por semestre e campus; a lista de matérias mudou, as antigas deixam de aparecer (guardadas, até 30).
+- Depois do teste com colegas: perguntar se sentiram falta de guardar outra grade e se usaram a estrela. Se pedirem plano B com outra matéria, reabrir as versões com matérias (opção A). Compartilhar a grade continua para depois.
+
 ## 2026-12-12 — Preferências de horário (seção 6 do rascunho)
 
 - **Textos da linha embaixo de "‹ 1 / 48 combinações ›"** (Gabriel): respeita tudo → "Esta combinação respeita todas as suas preferências."; não respeita → "Esta combinação não respeita sua preferência de evitar aula à noite." (ou "…sua preferência “Academia”" para um horário que ele criou); nenhuma respeita → "Nenhuma combinação respeita todas as suas preferências." + "As primeiras são as que chegam mais perto."; só uma → "Apenas esta combinação respeita todas as suas preferências."; sem preferência → nada. Ele escreveu "Essa" na B; ficou "Esta" em todas, para combinar com a A e a D.
@@ -258,4 +266,4 @@ Rascunho: https://claude.ai/artifact/7t6tonRLCjnxQTHsC7sJdS.
 
 - Matérias de fora do currículo contam na previsão de formatura? Hoje não.
 - Pesos da pontuação da sugestão: ajustar com históricos reais.
-- Salvar versões da grade e comparar com amigos: palavra-chave com servidor (modelo do MatrUFSC) ou link compartilhável sem servidor.
+- Compartilhar a grade com amigos: link com o plano dentro (sem servidor) + imagem para o WhatsApp, aprovado em 02/12; ficou para depois do teste com colegas. Versões com outras matérias: só se o teste pedir (12/12).

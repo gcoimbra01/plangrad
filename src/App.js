@@ -43,6 +43,7 @@ import { EtiquetaEquivalente, EtiquetaNaoPrecisa, GrupoEstagio } from "./MarcasE
 import { ExplicaTrancada, SeloHoras } from "./ExplicaTrancada";
 import { faltaDeHoras, horasDeCurso, porQueTrancada, textoRodapeHoras } from "./porQueTrancada";
 import { CartaoOptativasPlanejar, useTurmasDoSemestre } from "./OptativasPlanejar";
+import { AvisoMaximo } from "./AvisoMaximo";
 import { contagemComPlano, situacaoDasOptativas } from "./planoOptativas";
 
 const FASES = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
@@ -1072,6 +1073,7 @@ function Planejador({
               >
                 {stats.credPlan} créditos
               </div>
+              <AvisoMaximo cred={stats.credPlan} max={MAX_CRED} />
             </div>
             <div
               style={{ borderLeft: "1px solid #ddd", paddingLeft: "15px" }}

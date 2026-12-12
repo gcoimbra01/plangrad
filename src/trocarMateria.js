@@ -125,7 +125,8 @@ export function montarTrocas({
   credAtual = 0,
   credDe = () => 0,
   maxCred = 31,
-  pularDe = () => [],
+  maxOpcoes = 1,
+  opcaoDe = () => 0,
 }) {
   if (!analise) return [];
   // Obrigatórias primeiro (11/12/2026): trocar uma obrigatória por uma optativa
@@ -180,22 +181,31 @@ export function montarTrocas({
     const saem = d.saem.map((c) => ({ codigo: c, cred: credDe(c) || 0 }));
     const credSaem = saem.reduce((s, x) => s + x.cred, 0);
     const credSemElas = credAtual - credSaem;
-    // "Mostrar outra opção": as que o aluno já pulou neste grupo não voltam
-    const pulos = pularDe(g) || [];
-    const r = montarSugestao({
-      ranqueadas: ordenadas,
-      credAtual: credSemElas,
-      espCred: Math.max(credAtual, credSemElas + 1), // repõe os créditos que saem
-      base,
-      materiaDe,
-      alternativasDe,
-      jaNaGrade: new Set([...jaNaGrade, ...d.saem, ...propostas, ...pulos]),
-      maxCred,
-      extraAcima: 0,
-    });
-    // Uma por uma: nunca entram mais matérias do que saem (o semestre fica
-    // perto dos créditos de antes, e a janela diz quanto muda)
-    const escolhidas = r.sugeridas.slice(0, d.saem.length);
+    // As opções de troca ("‹ Opção 1 de 4 ›", 11/12/2026): cada uma sem as
+    // matérias das anteriores, até maxOpcoes. Uma por uma: nunca entram mais
+    // matérias do que saem (o semestre fica perto dos créditos de antes, e a
+    // janela diz quanto muda).
+    const opcoes = [];
+    const vistas = [];
+    for (let k = 0; k < maxOpcoes; k++) {
+      const r = montarSugestao({
+        ranqueadas: ordenadas,
+        credAtual: credSemElas,
+        espCred: Math.max(credAtual, credSemElas + 1), // repõe os créditos que saem
+        base,
+        materiaDe,
+        alternativasDe,
+        jaNaGrade: new Set([...jaNaGrade, ...d.saem, ...propostas, ...vistas]),
+        maxCred,
+        extraAcima: 0,
+      });
+      const op = r.sugeridas.slice(0, d.saem.length);
+      if (op.length === 0) break;
+      opcoes.push(op);
+      op.forEach((x) => vistas.push(x.id));
+    }
+    const opcao = Math.max(0, Math.min(Number(opcaoDe(g)) || 0, opcoes.length - 1));
+    const escolhidas = opcoes[opcao] || [];
     let acc = base;
     const entram = escolhidas.map((s) => {
       const turmas = s.pela ? [] : turmasQueCabem(s.materia, acc);
@@ -208,7 +218,8 @@ export function montarTrocas({
       entram,
       credAntes: credAtual,
       credDepois: credSemElas + entram.reduce((x, e) => x + e.cred, 0),
-      pulos: pulos.length, // > 0 e entram vazio = o aluno passou por todas as opções
+      opcao, // a opção na tela (0 = a primeira)
+      opcoes: opcoes.length, // quantas opções há (até maxOpcoes)
     });
   });
   return trocas;
@@ -275,10 +286,10 @@ export function textoRecomendacao({ grupo, saem, importancia = () => 0, ehCompro
   if (comps.length > 0) {
     porque = ""; // a tela já diz, embaixo, que o compromisso pode ser editado
   } else if (grupo.tipo === "juntas") {
-    const n = NUMERAIS[materias.length] || materias.length;
-    const menor = saem.length === 1 && ficam.every((c) => peso(saem[0]) < peso(c));
-    porque = `Duas a duas elas cabem, mas não as ${n} juntas. ${
-      menor ? `Das ${n}, é a que menos atrasa o seu curso.` : "É a saída que menos atrasa o seu curso."
+    const tres = materias.length === 3;
+    const menor = tres && saem.length === 1 && ficam.every((c) => peso(saem[0]) < peso(c));
+    porque = `Duas a duas elas cabem, mas não ${tres ? "as três" : "todas"} juntas. ${
+      menor ? "Das três, é a que menos atrasa o seu curso." : "É a saída que menos atrasa o seu curso."
     }`;
   } else if (saem.length === 1) {
     const pares = grupo.pares || [];

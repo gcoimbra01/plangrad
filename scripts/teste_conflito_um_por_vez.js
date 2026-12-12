@@ -73,20 +73,37 @@ ok(L.fraseDoConflito(gc, ehComp) === "A EMC5505 bate com o compromisso “Estág
 const livre = (codigo) => mat(codigo, cel(5, "1330"));
 const materias = { OPT1: livre("OPT1"), OBR1: livre("OBR1"), OBR2: livre("OBR2") };
 const todas = { EMC5505: PONTA1, EMC5417: HUB, EMC5507: PONTA2 };
-const params = (pular) => ({
+const params = (opcao, maxOpcoes = 6) => ({
   analise: an, todas, saidas: [null], importancia: () => 1, ordem,
   ranqueadas: [{ id: "OPT1", cred: 4, fase: 0, score: 9 }, { id: "OBR1", cred: 4, fase: 6, score: 5 }, { id: "OBR2", cred: 4, fase: 7, score: 4 }],
-  materiaDe: (c) => materias[c] || null, credAtual: 12, credDe: () => 4, maxCred: 31, pularDe: () => pular,
+  materiaDe: (c) => materias[c] || null, credAtual: 12, credDe: () => 4, maxCred: 31, maxOpcoes, opcaoDe: () => opcao,
 });
-let tr = L.montarTrocas(params([]))[0];
-ok(tr && tr.saem.map((x) => x.codigo).join() === "EMC5417" && tr.entram.map((e) => e.id).join() === "OBR1",
+let tr = L.montarTrocas(params(0, 1))[0];
+ok(tr && tr.saem.map((x) => x.codigo).join() === "EMC5417" && tr.entram.map((e) => e.id).join() === "OBR1" && tr.opcoes === 1,
   `troca: sai o centro e entra a obrigatória antes da optativa de pontuação maior (${tr && tr.entram.map((e) => e.id)})`);
-tr = L.montarTrocas(params(["OBR1"]))[0];
-ok(tr.entram.map((e) => e.id).join() === "OBR2" && tr.pulos === 1, "Mostrar outra opção: pula a recusada e traz a próxima obrigatória");
-tr = L.montarTrocas(params(["OBR1", "OBR2"]))[0];
-ok(tr.entram.map((e) => e.id).join() === "OPT1", "depois das obrigatórias, a optativa");
-tr = L.montarTrocas(params(["OBR1", "OBR2", "OPT1"]))[0];
-ok(tr.entram.length === 0 && tr.pulos === 3 && tr.saem.length === 1, "sem outra opção: entram vazio, mas a recomendação (saem) continua");
+tr = L.montarTrocas(params(0))[0];
+ok(tr.opcoes === 3 && tr.opcao === 0 && tr.entram[0].id === "OBR1", `"Opção 1 de 3": as obrigatórias primeiro (${tr.opcoes} opções)`);
+tr = L.montarTrocas(params(1))[0];
+ok(tr.opcao === 1 && tr.entram[0].id === "OBR2", "Opção 2: a outra obrigatória");
+tr = L.montarTrocas(params(2))[0];
+ok(tr.opcao === 2 && tr.entram[0].id === "OPT1", "Opção 3: a optativa");
+tr = L.montarTrocas(params(9))[0];
+ok(tr.opcao === 2, "índice além do fim fica na última");
+
+// Núcleos que se cruzam (o caso do Gabriel com a EPS0123): A, B e C só têm os
+// horários X ou Y (não cabem as três); D só tem X. Tirar uma de A, B, C não
+// basta, porque D forma outro núcleo com as que ficam.
+const X = cel(3, "1330"), Y = cel(5, "1510");
+const XY = (c) => mat(c, X, Y);
+const D = mat("DDD0000", X);
+const anX = L.analisarConflitos([XY("AAA0000"), XY("BBB0000"), XY("CCC0000"), D], ["AAA0000", "BBB0000", "CCC0000", "DDD0000"]);
+const gX = anX && anX.grupos[0];
+ok(anX && anX.grupos.length === 1 && gX.membros.join() === "AAA0000,BBB0000,CCC0000,DDD0000" && anX.fora.length === 0,
+  `a matéria que forma outro núcleo entra no mesmo grupo (${gX && gX.membros})`);
+const imp = (c) => (c === "DDD0000" ? 0 : 2);
+const qs = L.quemSai({ membros: gX.membros, todas: { AAA0000: XY("AAA0000"), BBB0000: XY("BBB0000"), CCC0000: XY("CCC0000"), DDD0000: D }, fora: anX.fora, importancia: imp, ordem: gX.membros });
+ok(qs && qs.saem.includes("DDD0000") && qs.saem.length === 2, `quem sai inclui a menos importante (a "optativa" D): ${qs && qs.saem}`);
+ok(L.fraseDoConflito(gX) === `A AAA0000, a BBB0000, a CCC0000 e a DDD0000 não cabem todas juntas (${gX.onde}).`, `frase com quatro: ${L.fraseDoConflito(gX)}`);
 
 // Optativas do Planejar: conferem a grade
 const turmasPorCodigo = {
@@ -127,7 +144,7 @@ const DISC = [
 // Na lista, uma PONTA vem antes do grupo das três (o caso em que o grupo pulava de lado)
 const PLANO = ["EMC5505", "EMC5336", "EMC5417", "EMC5507", "EMC5509", "EMC5003"];
 
-function makeDom(mobile) {
+function makeDom(mobile, plano = PLANO, extra = []) {
   const dom = new JSDOM('<!doctype html><html><body><div id="root"></div></body></html>', { url: "https://localhost/", runScripts: "outside-only", pretendToBeVisual: true });
   const w = dom.window;
   w.TextEncoder = TextEncoder;
@@ -135,10 +152,10 @@ function makeDom(mobile) {
   w.scrollTo = () => {};
   w.HTMLElement.prototype.scrollIntoView = () => {};
   w.matchMedia = (q) => ({ matches: q.includes("max-width") ? mobile : q.includes("coarse") ? mobile : false, media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} });
-  w.fetch = (url) => Promise.resolve({ ok: true, json: () => Promise.resolve(String(url).includes("index.json") ? { semesters: ["20271"] } : { campus: "FLO", cursos: [], data_extracao: "11/12/26 - 10:00", disciplinas: DISC }) });
+  w.fetch = (url) => Promise.resolve({ ok: true, json: () => Promise.resolve(String(url).includes("index.json") ? { semesters: ["20271"] } : { campus: "FLO", cursos: [], data_extracao: "11/12/26 - 10:00", disciplinas: [...DISC, ...extra] }) });
   w.localStorage.setItem("plangrad_curso", JSON.stringify({ key: CURSO, situacao: "ok", faixa: null }));
   w.localStorage.setItem(`ufsc_${CURSO}_done`, JSON.stringify(["EMC5807"]));
-  w.localStorage.setItem(`ufsc_${CURSO}_plan`, JSON.stringify(PLANO));
+  w.localStorage.setItem(`ufsc_${CURSO}_plan`, JSON.stringify(plano));
   w.localStorage.setItem("plangrad_debug_eventos", "1");
   w.eval(bundle);
   return dom;
@@ -164,6 +181,9 @@ const plano = (w) => JSON.parse(w.localStorage.getItem(`ufsc_${CURSO}_plan`));
     const modo = () => doc.querySelector("[data-modo-conflitos]");
     const grupo = () => doc.querySelector("[data-grupo-conflito]");
     ok(modo() && modo().textContent.includes("Conflito 1 de 2"), `${lado}: "Conflito 1 de 2"`);
+    const aoLado = doc.querySelector("[data-conflito-ao-lado]");
+    if (mobile) ok(!aoLado, "celular: o conflito fica em cima da grade (sem lado a lado)");
+    else ok(aoLado && aoLado.querySelector("[data-modo-conflitos]") && aoLado.querySelector("[data-grade-semana]"), "PC: o conflito fica AO LADO da grade");
     ok(grupo() && grupo().getAttribute("data-grupo-conflito") === "EMC5505+EMC5417+EMC5507", `${lado}: primeiro o grupo da EMC5417 (${grupo() && grupo().getAttribute("data-grupo-conflito")})`);
     ok(modo().textContent.includes("A EMC5417 bate com a EMC5505 (seg 10:10) e com a EMC5507 (qua 10:10)."), `${lado}: "A EMC5417 bate com a EMC5505 (seg 10:10) e com a EMC5507 (qua 10:10)."`);
     const rec = doc.querySelector("[data-recomenda]");
@@ -210,8 +230,30 @@ const plano = (w) => JSON.parse(w.localStorage.getItem(`ufsc_${CURSO}_plan`));
     clique(w, botao(doc.querySelector("[data-recomenda]"), "Deixar a"));
     await espera(120);
     ok(!modo() && doc.querySelector("[data-conflito-resolvido]"), `${lado}: sem conflito, volta para a lista com "Conflitos resolvidos"`);
+    ok(!doc.querySelector("[data-conflito-ao-lado]") && doc.querySelector("[data-linha-materia]"), `${lado}: e a lista volta para cima da grade`);
     ok(!doc.querySelector("td[data-apagada]"), `${lado}: nada apagado na grade`);
   }
+  // Acima do máximo do curso (Mecânica 2025.1: 29 por semestre)
+  for (const mobile of [true, false]) {
+    const lado = mobile ? "celular" : "PC";
+    const extra = [
+      ["EMC5361", "Dinâmica de Corpos Rígidos", [turma("A", ["2.1330-2 / S7"])]],
+      ["EMC5407", "Mecânica dos Fluidos I", [turma("A", ["4.1330-2 / S8"])]],
+      ["EMC5110", "Laboratório em Propriedades Mecânicas", [turma("A", ["6.1330-2 / S9"])]],
+    ];
+    const dom = makeDom(mobile, [...PLANO, "EMC5361", "EMC5407", "EMC5110"], extra); // 22 + 11 = 33 créditos
+    const w = dom.window, doc = w.document;
+    await espera(60);
+    clique(w, botao(doc, "2. Planejar"));
+    await espera(60);
+    const avP = doc.querySelector("[data-acima-maximo]");
+    ok(avP && avP.textContent === "Acima do máximo do seu curso (29 por semestre)", `${lado}: Planejar avisa acima do máximo (${avP && avP.getAttribute("data-acima-maximo")})`);
+    clique(w, botao(doc, "3. Grade"));
+    await espera(180);
+    const avG = doc.querySelector("[data-acima-maximo]");
+    ok(avG && avG.getAttribute("data-acima-maximo") === avP.getAttribute("data-acima-maximo"), `${lado}: a Grade também`);
+  }
+
   console.log(falhas === 0 ? "\nTODOS OS TESTES PASSARAM" : `\n${falhas} FALHAS`);
   process.exit(falhas === 0 ? 0 : 1);
 })();

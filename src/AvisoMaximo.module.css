@@ -1,0 +1,9 @@
+/* Créditos acima do máximo do currículo: laranja escuro, discreto mas legível */
+.aviso {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #b45309;
+  line-height: 1.3;
+}

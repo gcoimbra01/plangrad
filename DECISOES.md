@@ -9,7 +9,9 @@ Uma ou duas linhas por decisão, com data. As mais novas ficam no topo. O detalh
 - **Troca: obrigatórias primeiro + "Mostrar outra opção"** (opção 3 do Gabriel, as duas juntas).
 - **Lista do que entra antes do teste com colegas** (proposta do Claude, aceita): estes conflitos; preferências de horário com as combinações; salvar versões da grade. O resto da Entrega 3 (cores, jargão, fases concluídas…) sai do teste com colegas.
 - Decidido pelo Claude (o Gabriel pode mudar): o site sempre diz qual deixar para depois (a mesma regra de quem sai da troca, opção C de 07/12) e tem o botão "Deixar X para depois"; textos novos ("Para caber, a X vai ter que ficar para o próximo semestre."); o botão da barra virou "Resolver os conflitos"; a barra conta por grupo, como o modo (uma que bate com duas é um conflito só; antes a barra dizia 3 e o modo 2); um conflito só mostra "1 conflito de horário" (sem "1 de 1"); no modo, a grade mostra tudo e apaga o que não é do conflito na tela; a optativa que não cabe na grade fica acinzentada na lista toda, sem "Pôr no plano", com o motivo.
-- **Em aberto com o Gabriel:** a grade dele estava com 32 créditos, acima do máximo de 31, e nenhuma aba avisa (só o "Sugerir" fala do máximo). Perguntar se é de propósito.
+- **Aviso de acima do máximo: sim** (Gabriel). "Acima do máximo do seu curso (31 por semestre)" embaixo de "Selecionado" no Planejar e ao lado de "Créditos" na Grade.
+- **Depois do 2º teste (11/12):** gostou do visual. Pediu (1) "‹ Opção 1 de N ›" no lugar de "Mostrar outra opção" (feito: até 6 opções, calculadas de uma vez) e (2) no PC, o conflito AO LADO da grade, para não subir e descer (feito, "como teste"; resolvido, a lista volta para cima).
+- **Erro achado no teste dele:** pôr uma optativa (EPS0123) fez o site sugerir tirar DUAS obrigatórias. A EPS0123 formava com as outras um segundo "não cabem juntas" que se cruzava com o primeiro; ela ficava "de fora" do conflito e não podia sair. Agora núcleos que se cruzam viram um grupo só ("não cabem todas juntas"), e quem sai pode ser ela.
 
 ## 2026-12-07 — "Trocar de matéria" e Relatório com conflito
 

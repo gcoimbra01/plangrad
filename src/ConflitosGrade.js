@@ -39,7 +39,6 @@ const ALERTA = (
   </svg>
 );
 
-const NUMERAL = { 2: "duas", 3: "três", 4: "quatro", 5: "cinco" };
 const plural = (n, um, varios) => (n === 1 ? um : varios);
 const nenhum = () => false;
 
@@ -103,8 +102,7 @@ export function fraseDoConflito(g, ehCompromisso = nenhum) {
   const n = (c) => nomeDo(c, ehCompromisso);
   const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
   if (g.tipo === "juntas") {
-    const qtd = NUMERAL[g.membros.length] || g.membros.length;
-    return `${cap(juntarE(g.membros.map(n)))} não cabem ${g.membros.length === 3 ? "as três" : `as ${qtd}`} juntas${g.onde ? ` (${g.onde})` : ""}.`;
+    return `${cap(juntarE(g.membros.map(n)))} não cabem ${g.membros.length === 3 ? "as três" : "todas"} juntas${g.onde ? ` (${g.onde})` : ""}.`;
   }
   const pares = g.pares || [];
   if (pares.length === 1) {
@@ -122,9 +120,14 @@ export function fraseDoConflito(g, ehCompromisso = nenhum) {
   return `${pares.map((p) => `${n(p.a)} bate com ${n(p.b)} (${p.onde})`).map((t, i) => (i === 0 ? cap(t) : t)).join("; ")}.`;
 }
 
-// "Ou troque a X pela W · … (3 cr, da sua 5ª fase), que cabe na sua grade. [Ver a troca] [Mostrar outra opção]"
-function CaixaTroca({ troca, nomeDe, onVerTroca, onOutraOpcao }) {
+// "Ou troque a X pela W · … (3 cr, da sua 5ª fase), que cabe na sua grade. [Ver a troca]"
+// e, com mais de uma matéria que cabe, "‹ Opção 1 de 4 ›" (ideia do Gabriel,
+// 11/12/2026: no lugar do "Mostrar outra opção", que não dizia quantas havia
+// nem deixava voltar)
+function CaixaTroca({ troca, nomeDe, onVerTroca, onOpcao }) {
   const t = textoCaixaTroca(troca, nomeDe);
+  const n = troca.opcoes || 1;
+  const i = troca.opcao || 0;
   return (
     <div className={s.saida} data-troca={`${troca.saem.map((x) => x.codigo).join("+")}>${troca.entram.map((e) => e.id).join("+")}`}>
       {SETAS}
@@ -133,18 +136,28 @@ function CaixaTroca({ troca, nomeDe, onVerTroca, onOutraOpcao }) {
         {troca.entram.length === 1 ? "que cabe na sua grade" : "que cabem na sua grade"}.
       </span>
       <span className={s.botoesTroca}>
+        {n > 1 && (
+          <span className={s.opcoes} data-opcoes-troca={`${i + 1}/${n}`}>
+            <button type="button" className={s.setaOpcao} onClick={() => onOpcao(i - 1)} disabled={i === 0} aria-label="Opção anterior">
+              ‹
+            </button>
+            <span className={s.textoOpcao}>
+              Opção {i + 1} de {n}
+            </span>
+            <button type="button" className={s.setaOpcao} onClick={() => onOpcao(i + 1)} disabled={i >= n - 1} aria-label="Próxima opção">
+              ›
+            </button>
+          </span>
+        )}
         <button type="button" className={s.verTroca} onClick={onVerTroca}>
           Ver a troca
-        </button>
-        <button type="button" className={s.linkBotao} onClick={onOutraOpcao} data-outra-opcao>
-          Mostrar outra opção
         </button>
       </span>
     </div>
   );
 }
 
-function Saida({ grupo, saida, troca, importancia, nomeDe, onVerTroca, onOutraOpcao, onVoltarPrimeira, onDeixar, onUsarTurma, ehCompromisso }) {
+function Saida({ grupo, saida, troca, importancia, nomeDe, onVerTroca, onOpcao, onDeixar, onUsarTurma, ehCompromisso }) {
   const materias = grupo.membros.filter((c) => !ehCompromisso(c));
   const comps = grupo.membros.filter((c) => ehCompromisso(c));
   if (saida && saida.solucao) {
@@ -192,15 +205,7 @@ function Saida({ grupo, saida, troca, importancia, nomeDe, onVerTroca, onOutraOp
           </button>
         </span>
       </div>
-      {troca.entram.length > 0 && <CaixaTroca troca={troca} nomeDe={nomeDe} onVerTroca={onVerTroca} onOutraOpcao={onOutraOpcao} />}
-      {troca.entram.length === 0 && troca.pulos > 0 && (
-        <div className={s.saida} data-sem-outra-opcao>
-          <span className={s.saidaTexto}>Não há outra matéria que caiba no lugar.</span>
-          <button type="button" className={s.linkBotao} onClick={onVoltarPrimeira}>
-            Voltar à primeira opção
-          </button>
-        </div>
-      )}
+      {troca.entram.length > 0 && <CaixaTroca troca={troca} nomeDe={nomeDe} onVerTroca={onVerTroca} onOpcao={onOpcao} />}
       {materias.length > 1 && <p className={s.nota}>Prefere deixar outra para depois? Use o × dela.</p>}
       {comps.length > 0 && <p className={s.nota}>Se o compromisso “{comps[0]}” puder mudar, toque em Editar na linha dele.</p>}
     </>
@@ -216,7 +221,7 @@ const PONTO = (cor, i) => <span key={i} className={s.ponto} style={{ background:
 //   "resolvido" | "parcial", resta } depois de uma mudança.
 export function ModoConflitos({
   grupos, atual = 0, saidas = [], trocas = [], aviso = null, importancia = () => 0, nomeDe = (c) => c, renderLinha,
-  onSair, onUsarTurma, onVerTroca = () => {}, onOutraOpcao = () => {}, onVoltarPrimeira = () => {}, onDeixar = () => {},
+  onSair, onUsarTurma, onVerTroca = () => {}, onOpcao = () => {}, onDeixar = () => {},
   onIr = () => {}, ehCompromisso = nenhum,
 }) {
   const total = grupos.length;
@@ -269,8 +274,7 @@ export function ModoConflitos({
           importancia={importancia}
           nomeDe={nomeDe}
           onVerTroca={() => onVerTroca(i)}
-          onOutraOpcao={() => onOutraOpcao(i)}
-          onVoltarPrimeira={() => onVoltarPrimeira(i)}
+          onOpcao={(k) => onOpcao(i, k)}
           onDeixar={onDeixar}
           onUsarTurma={onUsarTurma}
           ehCompromisso={ehCompromisso}

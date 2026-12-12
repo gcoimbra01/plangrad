@@ -169,6 +169,37 @@
   gap: 6px;
 }
 
+/* "‹ Opção 1 de 4 ›" da troca */
+.opcoes {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.setaOpcao {
+  min-width: 36px;
+  min-height: 40px;
+  border: none;
+  background: transparent;
+  color: #1e3a8a;
+  font: inherit;
+  font-size: 1.2rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.setaOpcao:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.textoOpcao {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: #1e3a8a;
+  white-space: nowrap;
+}
+
 .linkBotao {
   min-height: 40px;
   padding: 0 8px;
@@ -353,6 +384,7 @@
   .usar,
   .verTroca,
   .linkBotao,
+  .setaOpcao,
   .navModo,
   .sairLink {
     min-height: 44px;

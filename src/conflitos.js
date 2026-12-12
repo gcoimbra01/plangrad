@@ -232,15 +232,38 @@ export function analisarConflitos(ativas, ordem = []) {
   // necessária para o conflito)
   const emPar = new Set(Object.keys(pai));
   let resto = ativas.filter((m) => !emPar.has(m.codigo)).sort((a, b) => pos(a.codigo) - pos(b.codigo));
-  for (let volta = 0; volta < 5 && !cabemJuntas(resto); volta++) {
-    let nucleo = [...resto];
-    for (const m of [...resto].reverse()) {
+  const nucleoDe = (lista) => {
+    let nucleo = [...lista];
+    for (const m of [...lista].reverse()) {
       const sem = nucleo.filter((x) => x !== m);
       if (!cabemJuntas(sem)) nucleo = sem;
     }
+    return nucleo;
+  };
+  for (let volta = 0; volta < 5 && !cabemJuntas(resto); volta++) {
+    const nucleo = nucleoDe(resto);
     if (nucleo.length < 2) break;
-    grupos.push({ tipo: "juntas", membros: nucleo.map((m) => m.codigo).sort(porPos), pares: [] });
-    resto = resto.filter((m) => !nucleo.includes(m));
+    // Núcleos que se cruzam (11/12/2026, teste do Gabriel): tirando uma do
+    // núcleo, o resto pode continuar sem caber por causa de OUTRA matéria
+    // (EPS2361, EPS2363 e EEL5113 não cabiam juntas; com a EPS0123, tirar a
+    // EEL5113 já não bastava). Antes essa matéria ficava "de fora" do conflito,
+    // e quem sai tinha de tirar duas obrigatórias. Agora entram no mesmo grupo.
+    const grupo = [...nucleo];
+    for (let k = 0; k < 6; k++) {
+      let cresceu = false;
+      for (const x of [...grupo]) {
+        const sem = resto.filter((m) => m !== x);
+        if (cabemJuntas(sem)) continue;
+        for (const m of nucleoDe(sem))
+          if (!grupo.includes(m)) {
+            grupo.push(m);
+            cresceu = true;
+          }
+      }
+      if (!cresceu) break;
+    }
+    grupos.push({ tipo: "juntas", membros: grupo.map((m) => m.codigo).sort(porPos), pares: [] });
+    resto = resto.filter((m) => !grupo.includes(m));
   }
 
   grupos.sort((g1, g2) => pos(g1.membros[0]) - pos(g2.membros[0]));

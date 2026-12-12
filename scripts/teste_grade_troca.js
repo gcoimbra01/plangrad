@@ -13,7 +13,7 @@
 // - EMC5506 acima da EMC5407 na lista e batendo com ela: sai a EMC5506 mesmo
 //   assim, porque a EMC5407 destrava muito mais (importância antes da ordem).
 // - Ninguém cabe: sem caixa de troca, fica a recomendação "Deixar … para depois".
-// - "Mostrar outra opção" (11/12/2026): sem outra que caiba, "Voltar à primeira opção".
+// - "‹ Opção 1 de N ›" (11/12/2026): só aparece com mais de uma opção.
 // - Outra turma resolve: sem caixa de troca.
 // Uso: node scripts/teste_grade_troca.js (jsdom no NODE_PATH)
 const { JSDOM } = require("jsdom");
@@ -128,19 +128,8 @@ async function irAoGrupo(w, doc, chave) {
     ok(caixa && caixa.getAttribute("data-troca") === "EMC5506>EMC5509", `${lado}: a troca tira a EMC5506 (empate de importância: a mais de baixo) e põe a EMC5509 (${caixa && caixa.getAttribute("data-troca")})`);
     ok(caixa && caixa.textContent.includes("Ou troque a EMC5506 · Laboratório em Ciências Térmicas pela EMC5509 · Conformação de Metais (3 cr, da sua 6ª fase), que cabe na sua grade."),
       `${lado}: texto da caixa ("Ou troque a … pela …") (${caixa && caixa.textContent})`);
-    ok(botao(caixa, "Ver a troca") && botao(caixa, "Mostrar outra opção"), `${lado}: botões "Ver a troca" e "Mostrar outra opção"`);
+    ok(botao(caixa, "Ver a troca") && !caixa.querySelector("[data-opcoes-troca]"), `${lado}: "Ver a troca", sem "Opção 1 de N" (só a EMC5509 cabe)`);
     ok(grupo && grupo.textContent.includes("Prefere deixar outra para depois? Use o × dela."), `${lado}: e "Prefere deixar outra para depois?"`);
-
-    // "Mostrar outra opção": só a EMC5509 cabe → avisa e deixa voltar
-    clique(w, botao(caixa, "Mostrar outra opção"));
-    await espera(80);
-    const semOutra = doc.querySelector("[data-sem-outra-opcao]");
-    ok(semOutra && semOutra.textContent.includes("Não há outra matéria que caiba no lugar.") && !doc.querySelector("[data-troca]"),
-      `${lado}: sem outra que caiba: "Não há outra matéria que caiba no lugar."`);
-    ok(doc.querySelector("[data-recomenda='EMC5506']"), `${lado}: a recomendação continua`);
-    clique(w, botao(semOutra, "Voltar à primeira opção"));
-    await espera(80);
-    ok(doc.querySelector("[data-troca='EMC5506>EMC5509']"), `${lado}: "Voltar à primeira opção" traz a EMC5509 de volta`);
 
     // Abrir a janela
     const abrir = async () => {

@@ -1,0 +1,153 @@
+/* Preferências de horário (12/12/2026). A janela e os botões vêm de
+   CompromissosGrade.module.css; aqui só o que é delas. */
+.botao {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid #1e3a8a;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #1e3a8a;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.botao:hover,
+.botaoLigado {
+  background: #eff6ff;
+}
+
+.janela {
+  gap: 6px;
+}
+
+.intro {
+  margin: 0 0 4px;
+  font-size: 0.82rem;
+  color: #4b5563;
+}
+
+.opcoes {
+  display: flex;
+  flex-direction: column;
+}
+
+.opcao {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  min-height: 44px;
+  padding: 6px 0;
+  border-top: 1px solid #f3f4f6;
+  cursor: pointer;
+}
+
+.opcao input {
+  width: 18px;
+  height: 18px;
+  margin: 2px 0 0;
+  flex: none;
+}
+
+.textos {
+  display: flex;
+  flex-direction: column;
+}
+
+.tituloOpcao {
+  font-weight: 600;
+  color: #111827;
+}
+
+.nota {
+  font-size: 0.78rem;
+  color: #4b5563;
+}
+
+.evitar {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 8px;
+  border-top: 1px solid #f3f4f6;
+}
+
+/* Horário que prefere evitar: contorno tracejado, como na grade */
+.etiquetaEvitar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 2px dashed #94a3b8;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #374151;
+  font: inherit;
+  font-size: 0.85rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.quando {
+  color: #4b5563;
+}
+
+.espaco {
+  flex: 1;
+}
+
+.novoEvitar {
+  align-self: flex-start;
+  min-height: 44px;
+  padding: 0 4px;
+  border: none;
+  background: transparent;
+  color: #1e3a8a;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.resumo {
+  margin: 6px 0 0;
+  padding: 10px 12px;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  border-radius: 8px;
+  color: #1f2937;
+  font-size: 0.85rem;
+}
+
+/* A linha embaixo de "‹ 1 / 48 combinações ›" */
+.linha {
+  margin-top: 8px;
+  text-align: center;
+}
+
+.linhaOk,
+.linhaAviso,
+.linhaNota {
+  margin: 0;
+  font-size: 0.82rem;
+}
+
+.linhaOk {
+  color: #166534;
+  font-weight: 600;
+}
+
+.linhaAviso {
+  color: #92400e;
+  font-weight: 600;
+}
+
+.linhaNota {
+  margin-top: 4px;
+  color: #4b5563;
+}

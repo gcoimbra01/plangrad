@@ -49,6 +49,8 @@ import { montarTrocas } from "./trocarMateria";
 import { ConfirmarTroca } from "./ConfirmarTroca";
 import { AvisoMaximo } from "./AvisoMaximo";
 import { BarraSugeridas, BotaoSugerir, CartaoGradeLeve, LinhaSugerida, NotaSugestao } from "./SugerirGrade";
+import { lerPreferencias, salvarPreferencias, ordenarCombinacoes, linhaDaCombinacao, resumoDaJanela, nomesDosEvitar, textoEvitar, celulasEvitar, quantasAtivas } from "./preferencias";
+import { BotaoPreferencias, JanelaPreferencias, LinhaPreferencias } from "./PreferenciasHorario";
 
 // Onboarding local (mesmo padrão do App.js, replicado inline para evitar import
 // circular): faixa de introdução e botão "próximo passo".
@@ -168,6 +170,11 @@ export default function GradeHoraria({
   const [busca, setBusca] = useState("");
   const [selecionada, setSelecionada] = useState(null);
   const [combIdx, setCombIdx] = useState(0);
+  // Preferências de horário (12/12/2026): valem para sempre e para qualquer
+  // curso (chave própria, fora das preferências do semestre); só reordenam
+  const [prefHorario, setPrefHorario] = useState(() => lerPreferencias(typeof window !== "undefined" ? window.localStorage : null));
+  const [janelaPref, setJanelaPref] = useState(false);
+  const [formEvitar, setFormEvitar] = useState(null); // null | {} (novo) | { id }
   const [combInput, setCombInput] = useState("1");
   const [dragCodigo, setDragCodigo] = useState(null);
   const [hover, setHover] = useState(null); // { codigo, grupo } da turma sob o mouse (pré-visualização)
@@ -555,11 +562,17 @@ export default function GradeHoraria({
   const trocaNaJanela = trocaAberta !== null && trocasConflito[trocaAberta] && trocasConflito[trocaAberta].entram.length > 0 ? trocasConflito[trocaAberta] : null;
 
   // As combinações da tela: com as sugeridas tracejadas, quando a grade não tem conflito
-  const combinacoes = useMemo(() => {
+  const combinacoesBrutas = useMemo(() => {
     if (sugeridasNaGrade.length === 0 || combinacoesBase.length === 0) return combinacoesBase;
     const com = gerarCombinacoes([...ativas, ...sugeridasNaGrade]);
     return com.length > 0 ? com : combinacoesBase;
   }, [combinacoesBase, sugeridasNaGrade, ativas]);
+  // Preferências de horário: as que o aluno prefere vêm primeiro (nenhuma sai)
+  const resultadoPref = useMemo(
+    () => ordenarCombinacoes(combinacoesBrutas, prefHorario, (c) => codigosComp.has(c)),
+    [combinacoesBrutas, prefHorario, codigosComp]
+  );
+  const combinacoes = resultadoPref.ordenadas;
 
   const idxSeguro = Math.min(combIdx, Math.max(0, combinacoes.length - 1));
 
@@ -953,6 +966,38 @@ export default function GradeHoraria({
     setCombIdx(0);
   };
 
+  // Preferências de horário (12/12/2026)
+  const nomesEvitar = useMemo(() => nomesDosEvitar(prefHorario.evitar), [prefHorario.evitar]);
+  const textosEvitar = useMemo(() => Object.fromEntries((prefHorario.evitar || []).map((c) => [c.id, textoEvitar(c)])), [prefHorario.evitar]);
+  const celulasDoEvitar = useMemo(() => celulasEvitar(prefHorario.evitar), [prefHorario.evitar]);
+  const mudarPrefHorario = (mudanca) => {
+    setPrefHorario((atual) => {
+      const novo = { ...atual, ...mudanca };
+      salvarPreferencias(typeof window !== "undefined" ? window.localStorage : null, novo);
+      return novo;
+    });
+    setCombIdx(0);
+  };
+  const fecharPreferencias = () => {
+    setJanelaPref(false);
+    rastreio.registrar(EVENTOS.PREFERENCIAS_HORARIO, {
+      marcadas: quantasAtivas({ ...prefHorario, evitar: [] }),
+      evitar: (prefHorario.evitar || []).length,
+      respeitam: resultadoPref.respeitam,
+      combinacoes: combinacoes.length,
+    });
+  };
+  const salvarEvitar = (dados) => {
+    const lista = prefHorario.evitar || [];
+    if (formEvitar && formEvitar.id) mudarPrefHorario({ evitar: lista.map((c) => (c.id === formEvitar.id ? { ...c, ...dados } : c)) });
+    else mudarPrefHorario({ evitar: [...lista, { ...dados, id: novoId(lista) }] });
+    setFormEvitar(null);
+  };
+  const removerEvitar = () => {
+    mudarPrefHorario({ evitar: (prefHorario.evitar || []).filter((c) => c.id !== formEvitar.id) });
+    setFormEvitar(null);
+  };
+
   const mostrarConflitos = () => {
     setConflitoAtual(null);
     setAvisoModo(null);
@@ -1216,8 +1261,14 @@ export default function GradeHoraria({
         compacta={isMobile}
         onNovo={() => setFormComp({})}
         onEditar={(id) => setFormComp({ id })}
+        extra={<BotaoPreferencias ativas={quantasAtivas(prefHorario)} onAbrir={() => setJanelaPref(true)} />}
       />
-      <GradeSemana celulas={gradeCelulas} corDe={corDe} selecionada={selecionada} isMobile={isMobile} />
+      <GradeSemana celulas={gradeCelulas} corDe={corDe} selecionada={selecionada} isMobile={isMobile} evitar={celulasDoEvitar} />
+      {(prefHorario.evitar || []).length > 0 && (
+        <p style={{ textAlign: "center", margin: "10px 0 0", fontSize: "0.75rem", color: "#4b5563" }}>
+          Contorno tracejado = horário que você prefere evitar. Ao contrário do compromisso, uma turma pode cair nele.
+        </p>
+      )}
       {compromissos.length > 0 && (
         <p style={{ textAlign: "center", margin: "10px 0 0", fontSize: "0.75rem", color: "#4b5563" }}>
           Listrado = seu compromisso. Nenhuma turma entra nesse horário.
@@ -1243,6 +1294,7 @@ export default function GradeHoraria({
             disabled={idxSeguro >= combinacoes.length - 1}>›</button>
         </div>
       )}
+      {combinacoes.length > 0 && !analise && <LinhaPreferencias linha={linhaDaCombinacao(resultadoPref, idxSeguro)} />}
       <p style={{ textAlign: "center", marginTop: "10px", marginBottom: 0, fontSize: "0.72rem", color: "#6b7280", fontStyle: "italic" }}>
         💾 Em breve: salvar e alternar entre várias versões da grade.
       </p>
@@ -1428,6 +1480,32 @@ export default function GradeHoraria({
               onSalvar={salvarCompromisso}
               onRemover={removerCompromisso}
               onFechar={() => setFormComp(null)}
+            />
+          )}
+
+          {janelaPref && !formEvitar && (
+            <JanelaPreferencias
+              prefs={prefHorario}
+              nomesEvitar={nomesEvitar}
+              textosEvitar={textosEvitar}
+              resumo={resumoDaJanela(resultadoPref, analise ? 0 : combinacoes.length, combinacoes.length >= 5000)}
+              compacta={isMobile}
+              onMudar={(chave, valor) => mudarPrefHorario({ [chave]: valor })}
+              onNovoEvitar={() => setFormEvitar({})}
+              onEditarEvitar={(id) => setFormEvitar({ id })}
+              onFechar={fecharPreferencias}
+            />
+          )}
+
+          {formEvitar && (
+            <FormCompromisso
+              variante="evitar"
+              inicial={formEvitar.id ? (prefHorario.evitar || []).find((c) => c.id === formEvitar.id) : null}
+              nomeAtual={formEvitar.id ? nomesEvitar[formEvitar.id] : ""}
+              compacta={isMobile}
+              onSalvar={salvarEvitar}
+              onRemover={removerEvitar}
+              onFechar={() => setFormEvitar(null)}
             />
           )}
 

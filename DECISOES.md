@@ -7,6 +7,7 @@ Uma ou duas linhas por decisão, com data. As mais novas ficam no topo. O detalh
 - A rematrícula de 2027.1 abriu antes do esperado: o Gabriel desistiu do relançamento oficial neste semestre (sem todos os cursos e sem imprensa) e seguiu com a revisão do celular.
 - **O que o rascunho não mostrava, escolhas do Gabriel:** (1) fases todas feitas ficam escondidas no botão "1ª–4ª ✓" (tocar mostra); (2) a fileira de fases fica só no começo da lista, não fixa (o topo fixo continua fino); (3) a legenda de cores sai no celular (os cartões dizem "✓ no plano" e "trancada"; as cores vão para o "Como funciona?" da etapa 4); (4) tocar numa trancada continua abrindo a explicação de sempre (`ExplicaTrancada`); a folha nova é para as liberadas e as do plano.
 - Decidido pelo Claude (o Gabriel pode mudar): "Ela destrava" lista só as que ainda não foram feitas e diz quantas mais dependem delas; "Precisa antes" mostra o caminho de pré-requisitos já cumprido (ou o primeiro) e as horas de curso, se houver; na folha de uma do plano, "Fechar" e "Tirar do plano" (sem confirmação: é o contrário de "Pôr no plano", e um toque desfaz); o rodapé "Seu plano" abre a lista com "Tirar" e "Montar a grade →"; o botão grande "Montar a Grade de Horários →" do fim some no celular (o rodapé faz isso).
+- Testado e aprovado pelo Gabriel no celular sem ajustes; no ar em 13/12.
 
 ## 2026-12-12 — Celular, etapa 1: Grade
 

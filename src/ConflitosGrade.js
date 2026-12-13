@@ -43,7 +43,8 @@ const plural = (n, um, varios) => (n === 1 ? um : varios);
 const nenhum = () => false;
 
 // "4 matérias", "1 matéria e o Estágio", "2 matérias e os seus compromissos"
-function quem(membros, ehCompromisso) {
+// (também no rodapé do celular, FolhaGrade.js)
+export function quem(membros, ehCompromisso) {
   const mats = membros.filter((c) => !ehCompromisso(c)).length;
   const comps = membros.filter((c) => ehCompromisso(c));
   const partes = [`${mats} ${plural(mats, "matéria", "matérias")}`];
@@ -157,7 +158,9 @@ function CaixaTroca({ troca, nomeDe, onVerTroca, onOpcao }) {
   );
 }
 
-function Saida({ grupo, saida, troca, importancia, nomeDe, onVerTroca, onOpcao, onDeixar, onUsarTurma, ehCompromisso }) {
+// celular (12/12/2026): o × saiu da linha e foi para a folha das turmas ("Tirar da grade")
+function Saida({ grupo, saida, troca, importancia, nomeDe, onVerTroca, onOpcao, onDeixar, onUsarTurma, ehCompromisso, celular = false }) {
+  const comoTirar = celular ? "toque nela e em “Tirar da grade”" : "use o × dela";
   const materias = grupo.membros.filter((c) => !ehCompromisso(c));
   const comps = grupo.membros.filter((c) => ehCompromisso(c));
   if (saida && saida.solucao) {
@@ -185,7 +188,9 @@ function Saida({ grupo, saida, troca, importancia, nomeDe, onVerTroca, onOpcao, 
       <>
         {avisoLotada}
         <p className={s.recomendaFrase} data-sem-saida>
-          {comps.length > 0 ? `Para caber, mude o compromisso “${comps[0]}”.` : "Para caber, uma delas vai ter que ficar para o próximo semestre: use o × na que você prefere deixar."}
+          {comps.length > 0 ? `Para caber, mude o compromisso “${comps[0]}”.` : celular
+            ? "Para caber, uma delas vai ter que ficar para o próximo semestre: toque na que você prefere deixar e em “Tirar da grade”."
+            : "Para caber, uma delas vai ter que ficar para o próximo semestre: use o × na que você prefere deixar."}
         </p>
       </>
     );
@@ -206,7 +211,7 @@ function Saida({ grupo, saida, troca, importancia, nomeDe, onVerTroca, onOpcao, 
         </span>
       </div>
       {troca.entram.length > 0 && <CaixaTroca troca={troca} nomeDe={nomeDe} onVerTroca={onVerTroca} onOpcao={onOpcao} />}
-      {materias.length > 1 && <p className={s.nota}>Prefere deixar outra para depois? Use o × dela.</p>}
+      {materias.length > 1 && <p className={s.nota}>Prefere deixar outra para depois? {comoTirar.charAt(0).toUpperCase() + comoTirar.slice(1)}.</p>}
       {comps.length > 0 && <p className={s.nota}>Se o compromisso “{comps[0]}” puder mudar, toque em Editar na linha dele.</p>}
     </>
   );
@@ -222,7 +227,7 @@ const PONTO = (cor, i) => <span key={i} className={s.ponto} style={{ background:
 export function ModoConflitos({
   grupos, atual = 0, saidas = [], trocas = [], aviso = null, importancia = () => 0, nomeDe = (c) => c, renderLinha,
   onSair, onUsarTurma, onVerTroca = () => {}, onOpcao = () => {}, onDeixar = () => {},
-  onIr = () => {}, ehCompromisso = nenhum,
+  onIr = () => {}, ehCompromisso = nenhum, celular = false,
 }) {
   const total = grupos.length;
   const i = Math.min(atual, total - 1);
@@ -278,6 +283,7 @@ export function ModoConflitos({
           onDeixar={onDeixar}
           onUsarTurma={onUsarTurma}
           ehCompromisso={ehCompromisso}
+          celular={celular}
         />
       </div>
       {total > 1 && (

@@ -56,3 +56,11 @@
   font-size: 0.75rem;
   font-weight: 600;
 }
+
+/* Dentro da folha "+ Matéria" do celular: a lista faz parte da folha */
+.estatica {
+  position: static;
+  max-height: none;
+  border-radius: 8px;
+  box-shadow: none;
+}

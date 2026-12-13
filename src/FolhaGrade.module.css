@@ -1,0 +1,491 @@
+/* A Grade no celular: folhas que sobem de baixo, botões embaixo da lista e o
+   conflito fixo no rodapé (revisão do celular, 12/12/2026) */
+
+.fundo {
+  position: fixed;
+  inset: 0;
+  background: rgba(17, 24, 39, 0.45);
+  z-index: 3000;
+}
+
+.folha {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 3001;
+  max-height: 88vh;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  background: #ffffff;
+  border-radius: 16px 16px 0 0;
+  box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.18);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; /* portal: fora do #root */
+  color: #111827;
+  outline: none;
+}
+
+.alca {
+  display: block;
+  width: 40px;
+  height: 4px;
+  margin: 8px auto 0;
+  border-radius: 2px;
+  background: #d1d5db;
+  flex: none;
+}
+
+.corpo {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 8px 16px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.rodape {
+  flex: none;
+  padding: 10px 16px 16px;
+  border-top: 1px solid #f3f4f6;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.topo {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.cabeca {
+  flex: 1;
+  min-width: 0;
+}
+
+.codigo {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8rem;
+  color: #6b7280;
+  font-weight: 600;
+}
+
+.quadrado {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  border: 2px solid;
+  flex: none;
+}
+
+.nome {
+  margin: 2px 0 0;
+  font-size: 1.1rem;
+  line-height: 1.25;
+  color: #111827;
+}
+
+.fechar {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 22px;
+  background: #f3f4f6;
+  color: #374151;
+  font-size: 1.3rem;
+  cursor: pointer;
+}
+
+/* Subir/descer, usar nas combinações, tirar da grade */
+.controles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: #f9fafb;
+  font-size: 0.85rem;
+  color: #374151;
+}
+
+.ordem {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.seta {
+  width: 40px;
+  height: 40px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #374151;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.seta:disabled {
+  color: #d1d5db;
+  cursor: default;
+}
+
+.textoOrdem {
+  color: #4b5563;
+}
+
+.incluir {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+}
+
+.incluir input {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+}
+
+.tirar {
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #b91c1c;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Confirmação do "Tirar da grade" (teste do Gabriel, 12/12) */
+.confirmar {
+  flex-basis: 100%;
+  padding: 10px 12px;
+  border: 1px solid #fecaca;
+  border-radius: 10px;
+  background: #fef2f2;
+}
+
+.confirmarTexto {
+  margin: 0 0 8px;
+  font-size: 0.85rem;
+  color: #7f1d1d;
+  line-height: 1.4;
+}
+
+.confirmarBotoes {
+  display: flex;
+  gap: 8px;
+}
+
+.cancelar,
+.simTirar {
+  flex: 1;
+  min-height: 44px;
+  border-radius: 8px;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.cancelar {
+  border: 1px solid #d1d5db;
+  background: #ffffff;
+  color: #374151;
+}
+
+.simTirar {
+  border: 0;
+  background: #b91c1c;
+  color: #ffffff;
+}
+
+.cancelar:focus-visible,
+.simTirar:focus-visible {
+  outline: 2px solid #1e3a8a;
+  outline-offset: 2px;
+}
+
+.dica {
+  margin: 0;
+  font-size: 0.85rem;
+  color: #4b5563;
+  line-height: 1.4;
+}
+
+.aviso {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #fef2f2;
+  color: #991b1b;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.nota {
+  margin: 4px 0 0;
+  font-size: 0.75rem;
+  color: #6b7280;
+  line-height: 1.4;
+}
+
+/* Seções e turmas */
+.secao {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tituloSecao {
+  margin: 4px 0 0;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.verde {
+  color: #047857;
+}
+
+.laranja {
+  color: #c2410c;
+}
+
+.cinza {
+  color: #6b7280;
+}
+
+.turma {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  background: #ffffff;
+  cursor: pointer;
+}
+
+.turma input {
+  width: 22px;
+  height: 22px;
+  margin: 1px 0 0;
+  flex: none;
+  accent-color: #047857;
+}
+
+.marcada {
+  border: 2px solid #059669;
+  background: #ecfdf5;
+}
+
+.bate input {
+  accent-color: #c2410c;
+}
+
+.bate.marcada {
+  border-color: #f97316;
+  background: #fff7ed;
+}
+
+.semVaga {
+  color: #6b7280;
+}
+
+.semVaga.marcada {
+  border-color: #9ca3af;
+  background: #f9fafb;
+}
+
+.turmaTexto {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.turmaTitulo {
+  font-size: 0.9rem;
+}
+
+.turmaDetalhes {
+  font-size: 0.8rem;
+  color: #4b5563;
+}
+
+.motivoConflito {
+  margin-top: 4px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #9a3412;
+}
+
+.motivoVaga {
+  margin-top: 4px;
+  font-size: 0.8rem;
+  color: #6b7280;
+}
+
+.motivoCabe {
+  margin-top: 4px;
+  font-size: 0.8rem;
+  color: #047857;
+}
+
+/* Rodapé da folha */
+.todas {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+}
+
+.link {
+  min-height: 36px;
+  padding: 0 4px;
+  border: 0;
+  background: transparent;
+  color: #1e3a8a;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.link:disabled {
+  color: #9ca3af;
+  text-decoration: none;
+  cursor: default;
+}
+
+.pronto {
+  min-height: 48px;
+  border: 0;
+  border-radius: 12px;
+  background: #1e3a8a;
+  color: #ffffff;
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.pronto:focus-visible,
+.link:focus-visible,
+.seta:focus-visible,
+.tirar:focus-visible,
+.fechar:focus-visible,
+.acao:focus-visible,
+.resolver:focus-visible {
+  outline: 2px solid #1e3a8a;
+  outline-offset: 2px;
+}
+
+/* Busca */
+.busca {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 48px;
+  padding: 0 12px;
+  border: 1px solid #9ca3af;
+  border-radius: 10px;
+  font: inherit;
+  font-size: 1rem; /* 16 px: o iPhone não dá zoom ao tocar */
+}
+
+.sugerir {
+  min-height: 48px;
+  border: 1px solid #db2777;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #be185d;
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* Os três botões embaixo da lista */
+.acoes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.acao {
+  min-height: 44px;
+  padding: 0 4px;
+  white-space: nowrap; /* "+ Compromisso" quebrava em duas linhas a 390 px */
+  border: 1px dashed #9ca3af;
+  border-radius: 10px;
+  background: transparent;
+  color: #374151;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Conflito fixo no rodapé */
+.rodapeConflito {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 150;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px 14px;
+  background: #ffffff;
+  border-top: 2px solid #ea580c;
+  box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.08);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+}
+
+.rodapeTexto {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  font-size: 0.85rem;
+  color: #9a3412;
+}
+
+.rodapeDetalhe {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.resolver {
+  flex: none;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 10px;
+  background: #c2410c;
+  color: #ffffff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* Espaço para o rodapé fixo não cobrir o fim da página */
+.espacoRodape {
+  height: 76px;
+}

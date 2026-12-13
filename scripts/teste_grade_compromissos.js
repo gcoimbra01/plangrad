@@ -53,6 +53,10 @@ const digitar = (w, el, valor) => {
 };
 const prefs = (w) => JSON.parse(w.localStorage.getItem(PREFS) || "{}");
 const form = (doc) => doc.querySelector("[data-form-compromisso]");
+// Celular (12/12/2026): "+ Compromisso" fica embaixo da lista, o conflito fixo no
+// rodapé ("Resolver") e as turmas numa folha
+const ondeNovo = (doc, mobile) => doc.querySelector(mobile ? "[data-acoes-grade]" : "[data-barra-compromissos]");
+const barraDe = (doc) => doc.querySelector("[data-barra-conflitos], [data-rodape-conflito]");
 
 let falhas = 0;
 const ok = (cond, msg) => { console.log((cond ? "PASS" : "FAIL") + " - " + msg); if (!cond) falhas++; };
@@ -66,9 +70,10 @@ const ok = (cond, msg) => { console.log((cond ? "PASS" : "FAIL") + " - " + msg);
     await espera(150);
 
     // --- Sem compromisso: só o botão ---------------------------------------
-    const barra = doc.querySelector("[data-barra-compromissos]");
-    ok(barra && botao(barra, "+ Compromisso"), `${lado}: botão "+ Compromisso" acima da grade`);
-    ok(!doc.querySelector("[data-barra-conflitos]"), `${lado}: sem compromisso, sem conflito`);
+    const barra = ondeNovo(doc, mobile);
+    ok(barra && botao(barra, "+ Compromisso"), `${lado}: botão "+ Compromisso" ${mobile ? "embaixo da lista" : "acima da grade"}`);
+    if (mobile) ok(!doc.querySelector("[data-barra-compromissos]"), `${lado}: sem compromisso, nada em cima da grade`);
+    ok(!barraDe(doc), `${lado}: sem compromisso, sem conflito`);
 
     // --- Criar -------------------------------------------------------------
     clique(w, botao(barra, "+ Compromisso"));
@@ -103,22 +108,27 @@ const ok = (cond, msg) => { console.log((cond ? "PASS" : "FAIL") + " - " + msg);
     ok(doc.querySelectorAll("td[data-compromisso='Estágio']").length >= 10, `${lado}: a grade mostra o estágio listrado`);
     ok(doc.querySelector("td[data-conflito='EPS5229×Estágio']"), `${lado}: o choque aparece como "EPS5229 × Estágio"`);
     ok(doc.body.textContent.includes("Listrado = seu compromisso."), `${lado}: legenda do listrado`);
-    const bc = doc.querySelector("[data-barra-conflitos]");
+    const bc = barraDe(doc);
     ok(bc && bc.textContent.includes("1 conflito de horário"), `${lado}: barra de conflito`);
-    if (mobile) ok(bc && bc.textContent.includes("entre 1 matéria e o Estágio"), `${lado}: "entre 1 matéria e o Estágio"`);
+    if (mobile) ok(bc && bc.hasAttribute("data-rodape-conflito") && bc.textContent.includes("EPS5229 × Estágio (seg 13:30)"), `${lado}: no rodapé, "EPS5229 × Estágio (seg 13:30)"`);
     else ok(bc && bc.textContent.includes("EPS5229 × Estágio (seg 13:30)"), `${lado}: "EPS5229 × Estágio (seg 13:30)"`);
     const linhaEps = doc.querySelector('[data-linha-materia="EPS5229"]');
     ok(linhaEps && linhaEps.textContent.includes("Conflito com Estágio (seg 13:30)"), `${lado}: a EPS5229 diz "Conflito com Estágio (seg 13:30)"`);
     if (!doc.querySelector('[data-painel-turmas="EMC5361"]')) {
-      clique(w, doc.querySelector('[data-linha-materia="EMC5361"]'));
+      const l = doc.querySelector('[data-linha-materia="EMC5361"]');
+      clique(w, mobile ? l.querySelector("button") : l);
       await espera(50);
     }
-    const tb = doc.querySelector('[data-painel-turmas="EMC5361"] tr[data-turma="B"]');
+    const tb = doc.querySelector('[data-painel-turmas="EMC5361"] tr[data-turma="B"], [data-folha-turmas="EMC5361"] label[data-turma="B"]');
     ok(tb && tb.getAttribute("data-secao") === "naoCabe" && tb.textContent.includes("Conflito com Estágio (seg e qua 13:30)"),
       `${lado}: turma B da EMC5361 cinza, "Conflito com Estágio (seg e qua 13:30)"`);
 
     // --- Modo "só os conflitos" ----------------------------------------------
-    clique(w, botao(bc, "Resolver os conflitos"));
+    if (mobile) {
+      clique(w, botao(doc.querySelector("[data-folha-turmas]"), "Pronto"));
+      await espera(30);
+    }
+    clique(w, botao(bc, mobile ? "Resolver" : "Resolver os conflitos"));
     await espera(60);
     const g = doc.querySelector('[data-grupo-conflito="EPS5229+Estágio"]');
     ok(g && g.querySelector('[data-linha-materia="EPS5229"]') && g.querySelector('[data-linha-compromisso="Estágio"]'), `${lado}: o grupo tem a matéria e o compromisso`);
@@ -138,10 +148,10 @@ const ok = (cond, msg) => { console.log((cond ? "PASS" : "FAIL") + " - " + msg);
     await espera(100);
     ok(JSON.stringify(prefs(w).compromissos[0].dias) === "[4,6]", `${lado}: só quarta e sexta agora`);
     ok(!doc.querySelector("[data-modo-conflitos]") && doc.querySelector("[data-conflito-resolvido]"), `${lado}: sem conflito, volta sozinho com "Conflito resolvido"`);
-    ok(!doc.querySelector("[data-barra-conflitos]"), `${lado}: e sem barra de conflito`);
+    ok(!barraDe(doc), `${lado}: e sem barra de conflito`);
 
     // Esc e "Cancelar" fecham sem mudar nada
-    clique(w, botao(doc.querySelector("[data-barra-compromissos]"), "+ Compromisso"));
+    clique(w, botao(ondeNovo(doc, mobile), "+ Compromisso"));
     await espera(30);
     doc.dispatchEvent(new w.KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
     await espera(30);

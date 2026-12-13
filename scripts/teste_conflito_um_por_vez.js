@@ -173,10 +173,13 @@ const plano = (w) => JSON.parse(w.localStorage.getItem(`ufsc_${CURSO}_plan`));
     await espera(60);
     clique(w, botao(doc, "3. Grade"));
     await espera(180);
-    const barra = doc.querySelector("[data-barra-conflitos]");
-    ok(barra && barra.textContent.includes("2 conflitos de horário entre 6 matérias.") && botao(barra, "Resolver os conflitos"),
+    // Celular (12/12/2026): o aviso fica fixo no rodapé, com "Resolver"
+    const barra = doc.querySelector(mobile ? "[data-rodape-conflito]" : "[data-barra-conflitos]");
+    const resolver = mobile ? "Resolver" : "Resolver os conflitos";
+    ok(barra && barra.textContent.includes(mobile ? "2 conflitos de horário" : "2 conflitos de horário entre 6 matérias.") &&
+      (!mobile || barra.textContent.includes("entre 6 matérias")) && botao(barra, resolver),
       `${lado}: a barra conta 2 conflitos, como o modo (uma que bate com duas é um conflito só)`);
-    clique(w, botao(barra, "Resolver os conflitos"));
+    clique(w, botao(barra, resolver));
     await espera(100);
     const modo = () => doc.querySelector("[data-modo-conflitos]");
     const grupo = () => doc.querySelector("[data-grupo-conflito]");
@@ -197,8 +200,20 @@ const plano = (w) => JSON.parse(w.localStorage.getItem(`ufsc_${CURSO}_plan`));
       `${lado}: o outro conflito fica apagado na grade`);
 
     // Tirar uma PONTA pelo ×: o grupo continua no mesmo lugar, com o aviso
-    const x = [...doc.querySelector('[data-linha-materia="EMC5505"]').querySelectorAll("button")].find((b) => b.textContent.trim() === "×");
+    // No celular o × fica na folha das turmas ("Tirar da grade e do plano"), e o modo diz isso
+    if (mobile) {
+      ok(modo().textContent.includes("Prefere deixar outra para depois? Toque nela e em “Tirar da grade”."), `${lado}: o modo ensina a tirar pela folha`);
+      clique(w, doc.querySelector('[data-linha-materia="EMC5505"]').querySelector("button"));
+      await espera(40);
+    } else ok(modo().textContent.includes("Prefere deixar outra para depois? Use o × dela."), `${lado}: o modo ensina a tirar pelo ×`);
+    const x = mobile
+      ? botao(doc.querySelector('[data-folha-turmas="EMC5505"]'), "Tirar da grade")
+      : [...doc.querySelector('[data-linha-materia="EMC5505"]').querySelectorAll("button")].find((b) => b.textContent.trim() === "×");
     clique(w, x);
+    if (mobile) {
+      await espera(30);
+      clique(w, botao(doc.querySelector("[data-confirmar-tirar]"), "Sim, tirar"));
+    }
     await espera(120);
     ok(!plano(w).includes("EMC5505"), `${lado}: o × tira a EMC5505`);
     ok(modo() && modo().textContent.includes("Conflito 1 de 2") && grupo().getAttribute("data-grupo-conflito") === "EMC5417+EMC5507",

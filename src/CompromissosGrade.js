@@ -26,7 +26,8 @@ const Lapis = () => (
 );
 
 // extra: o botão "Preferências de horário" (12/12/2026), ao lado de "+ Compromisso"
-export function BarraCompromissos({ compromissos, nomes, textos, compacta, onNovo, onEditar, extra = null }) {
+// semBotoes: no celular (12/12/2026) os botões ficam embaixo da lista; aqui só as etiquetas
+export function BarraCompromissos({ compromissos, nomes, textos, compacta, onNovo, onEditar, extra = null, semBotoes = false }) {
   return (
     <div className={`${s.barra} ${compacta ? s.barraCompacta : ""}`} data-barra-compromissos>
       {compromissos.map((c) => (
@@ -38,10 +39,12 @@ export function BarraCompromissos({ compromissos, nomes, textos, compacta, onNov
         </button>
       ))}
       {!compacta && <span className={s.espaco} />}
-      <button type="button" className={s.novo} onClick={(e) => onNovo(e.currentTarget)}>
-        + Compromisso
-      </button>
-      {extra}
+      {!semBotoes && (
+        <button type="button" className={s.novo} onClick={(e) => onNovo(e.currentTarget)}>
+          + Compromisso
+        </button>
+      )}
+      {!semBotoes && extra}
     </div>
   );
 }

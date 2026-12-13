@@ -94,6 +94,68 @@ function CaixaEquivalente({ alternativas, onUsar }) {
   );
 }
 
+// Celular (revisão do celular, 12/12/2026, rascunho
+// https://claude.ai/artifact/3C1dAwKPxgUuEvQbhdmKZr): a linha enxuta é um botão
+// que abre a folha das turmas. Embaixo do nome, a turma da grade ou o motivo
+// (conflito, sem turma, fora das combinações). Setas, a caixinha de usar nas
+// combinações e o × foram para dentro da folha (escolha do Gabriel).
+// vista: o aluno já abriu as turmas dela (pedido do Gabriel, 12/12): fundo cinza
+// bem claro, com o texto na cor normal para não parecer desativada; o laranja
+// do conflito vale mais.
+function LinhaEnxuta({ m, cor, focada, conflito, resumo, vista, onSelecionar, onUsar, onDesfazer }) {
+  const parar = (e) => e.stopPropagation();
+  const apagada = !(m.incluida && !m.semOferta);
+  let segunda = <span className={s.resumo}>{resumo}</span>;
+  if (m.semOferta) segunda = <span className={s.semTurma}>Sem turmas neste semestre/campus</span>;
+  else if (conflito) segunda = <span className={s.conflito}>Conflito com {conflito}</span>;
+  else if (!m.incluida) segunda = <span className={s.nenhuma}>Fora das combinações</span>;
+  else if (m.gruposTodos.length > 0 && m.grupos.length === 0)
+    segunda = <span className={s.nenhuma}>{SEM_TURMA_ATIVA[m.motivoSemTurma] || SEM_TURMA_ATIVA.nenhumaMarcada}</span>;
+  const classes = [s.linha, s.enxuta, vista && !conflito && !focada && s.vista, focada && s.focada, conflito && s.emConflito].filter(Boolean).join(" ");
+  return (
+    <div className={classes} style={{ "--cor-bg": cor.bg, "--cor-fg": cor.fg }} data-linha-materia={m.codigo} data-conflito={conflito || undefined} data-vista={vista || undefined}>
+      <button type="button" className={s.abrir} onClick={onSelecionar} aria-label={`Ver as turmas da ${m.codigo} · ${m.nome}`} data-apagada={apagada || undefined}>
+        <span className={apagada ? `${s.quadrado} ${s.apagada}` : s.quadrado} aria-hidden="true" />
+        <span className={s.textos}>
+          <span className={s.primeira}>
+            <strong className={apagada ? s.apagada : undefined}>{m.codigo}</strong>{" "}
+            <span className={apagada ? `${s.nomeTexto} ${s.apagada}` : s.nomeTexto}>{m.nome}</span>
+          </span>
+          {segunda}
+        </span>
+        <span className={s.chevron} aria-hidden="true">
+          ›
+        </span>
+      </button>
+      <Extras m={m} parar={parar} onUsar={onUsar} onDesfazer={onDesfazer} />
+    </div>
+  );
+}
+
+// A troca pela equivalente ("↔ no lugar da INE5820 · Desfazer") e a pergunta
+// da matéria sem turma: iguais no PC e no celular
+function Extras({ m, parar, onUsar, onDesfazer }) {
+  return (
+    <>
+      {m.noLugarDe && (
+        <div className={s.troca} onClick={parar} data-no-lugar-de={m.noLugarDe}>
+          <span className={s.etiqueta}>
+            ↔ {m.junto.length > 0 ? `com a ${m.junto.join(" e a ")}, ` : ""}no lugar da {m.noLugarDe}
+          </span>
+          <button type="button" className={s.desfazer} onClick={onDesfazer}>
+            Desfazer
+          </button>
+        </div>
+      )}
+
+      {m.semOferta && m.alternativas && m.alternativas.length > 0 && <CaixaEquivalente alternativas={m.alternativas} onUsar={onUsar} />}
+      {m.semOferta && (!m.alternativas || m.alternativas.length === 0) && m.notaEquivalente && (
+        <span className={s.notaLinha}>{m.notaEquivalente}</span>
+      )}
+    </>
+  );
+}
+
 export default function LinhaMateria({
   m,
   cor,
@@ -114,8 +176,12 @@ export default function LinhaMateria({
   onRemover,
   onUsar,
   onDesfazer,
+  enxuta = false,
+  resumo = "",
+  vista = false,
 }) {
   const parar = (e) => e.stopPropagation();
+  if (enxuta) return <LinhaEnxuta m={m} cor={cor} focada={focada} conflito={conflito} resumo={resumo} vista={vista} onSelecionar={onSelecionar} onUsar={onUsar} onDesfazer={onDesfazer} />;
   // Fora da conta (sem turma ou desmarcada): só a matéria fica apagada (caixa,
   // cor, código, nome, créditos). O motivo ("sem turmas…"), as setas e o ×
   // continuam com a cor normal: o apagado diz que não dá para marcar, o texto
@@ -182,21 +248,7 @@ export default function LinhaMateria({
         </button>
       </div>
 
-      {m.noLugarDe && (
-        <div className={s.troca} onClick={parar} data-no-lugar-de={m.noLugarDe}>
-          <span className={s.etiqueta}>
-            ↔ {m.junto.length > 0 ? `com a ${m.junto.join(" e a ")}, ` : ""}no lugar da {m.noLugarDe}
-          </span>
-          <button type="button" className={s.desfazer} onClick={onDesfazer}>
-            Desfazer
-          </button>
-        </div>
-      )}
-
-      {m.semOferta && m.alternativas && m.alternativas.length > 0 && <CaixaEquivalente alternativas={m.alternativas} onUsar={onUsar} />}
-      {m.semOferta && (!m.alternativas || m.alternativas.length === 0) && m.notaEquivalente && (
-        <span className={s.notaLinha}>{m.notaEquivalente}</span>
-      )}
+      <Extras m={m} parar={parar} onUsar={onUsar} onDesfazer={onDesfazer} />
     </div>
   );
 }

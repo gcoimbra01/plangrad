@@ -53,8 +53,14 @@ const temVerde = (doc) =>
       s.includes("22c55e") || s.includes("34, 197, 94");
   });
 // Digita no campo de busca cujo placeholder contém `parte`
+// (Celular, 12/12/2026: a busca da Grade fica na folha do "+ Matéria", aberta se preciso)
 async function digitar(w, doc, parte, texto) {
-  const inp = [...doc.querySelectorAll("input[type=text]")].find((i) => i.placeholder.includes(parte));
+  const achar = () => [...doc.querySelectorAll("input[type=text]")].find((i) => i.placeholder.includes(parte) || (i.getAttribute("aria-label") || "").includes(parte));
+  if (!achar() && doc.querySelector("[data-mais-materia]")) {
+    clique(w, doc.querySelector("[data-mais-materia]"));
+    await espera(40);
+  }
+  const inp = achar();
   const setter = Object.getOwnPropertyDescriptor(w.HTMLInputElement.prototype, "value").set;
   setter.call(inp, texto);
   inp.dispatchEvent(new w.Event("input", { bubbles: true }));
@@ -112,17 +118,22 @@ const ok = (cond, msg) => { console.log((cond ? "PASS" : "FAIL") + " - " + msg);
     const temTabela = !!doc.querySelector("table");
     console.log("DEBUG tem tabela:", temTabela, "| body contem 'Nenhuma matéria':", doc.body.textContent.includes("Nenhuma matéria"));
     ok(doc.body.textContent.includes("Seg") && !doc.body.textContent.includes("Segunda"), "mobile: dias abreviados");
-    ok(!!doc.querySelector("button[title='Mover para cima']"), "mobile: botões ↑↓ presentes");
-    const linhas = [...doc.querySelectorAll("tr")].filter((tr) => tr.textContent.includes("Prof"));
+    // Desde 12/12/2026 (revisão do celular): a linha é enxuta e tocar nela abre as
+    // turmas numa folha, com ↑↓ dentro; tocar numa turma marca/desmarca (sem pré-visualização)
+    ok(!doc.querySelector("button[title='Mover para cima']") && !doc.querySelector("[data-painel-turmas]"), "mobile: sem ↑↓ na linha e sem painel de turmas embaixo da grade");
+    clique(w, doc.querySelector('[data-linha-materia="EPS5222"] button'));
+    await espera(50);
+    const folha = doc.querySelector('[data-folha-turmas="EPS5222"]');
+    ok(folha && folha.querySelector("button[aria-label='Mover para cima na lista']"), "mobile: a folha tem os botões ↑↓");
+    const linhas = folha ? [...folha.querySelectorAll("label[data-turma]")].filter((l) => l.textContent.includes("Prof")) : [];
     ok(linhas.length >= 2, "mobile: linhas de turma (achou " + linhas.length + ")");
     if (linhas.length >= 2) {
-      clique(w, linhas[1]); await espera(50);
-      // Desde 06/12/2026 a grade está em CSS Modules (GradeSemana.js): a célula tracejada tem data-preview
-      ok(!!doc.querySelector("td[data-preview]"), "mobile: toque = preview tracejada");
-      clique(w, linhas[1]); await espera(50);
-      ok(!doc.querySelector("td[data-preview]"), "mobile: 2º toque desliga preview");
-      const cima = doc.querySelectorAll("button[title='Mover para cima']");
-      if (!doc.body.textContent.includes("sticky")) {}
+      const caixa = () => doc.querySelector(`[data-folha-turmas] label[data-turma="${linhas[1].getAttribute("data-turma")}"] input`);
+      const antes = caixa().checked;
+      clique(w, caixa()); await espera(50);
+      ok(caixa().checked !== antes && !doc.querySelector("td[data-preview]"), "mobile: tocar na turma marca/desmarca, sem pré-visualização");
+      clique(w, caixa()); await espera(50);
+      ok(caixa().checked === antes, "mobile: 2º toque volta");
       // O jsdom ignora o CSS: confere a coluna de horas na tela e o sticky no CSS Module
       const cssGrade = require("fs").readFileSync(require("path").join(__dirname, "..", "src", "GradeSemana.module.css"), "utf8");
       ok(doc.querySelectorAll("td[data-hora]").length > 0 && /\.hora\s*\{[^}]*position:\s*sticky/.test(cssGrade), "grade: coluna de horas sticky");
@@ -234,7 +245,8 @@ const ok = (cond, msg) => { console.log((cond ? "PASS" : "FAIL") + " - " + msg);
     await espera(150);
     await addMateria(w, doc, "eps 5222");
     ok(marcaEquivalente && marcaEquivalente.includes("Vale pela EPS2330"), `busca (${lado}): EPS5222 marcada 'Vale pela EPS2330' (equivalência do currículo)`);
-    ok([...doc.querySelectorAll("tr")].some((tr) => tr.textContent.includes("Prof")), `busca (${lado}): Grade adiciona pela busca 'eps 5222'`);
+    ok(mobile ? !!doc.querySelector('[data-linha-materia="EPS5222"]') && !doc.querySelector("[data-folha-busca]")
+      : [...doc.querySelectorAll("tr")].some((tr) => tr.textContent.includes("Prof")), `busca (${lado}): Grade adiciona pela busca 'eps 5222'${mobile ? " (e a folha fecha)" : ""}`);
     await digitar(w, doc, "Buscar matéria", "PESQUISA operacional");
     ok(texto2().includes("Já está na sua grade: EPS5222"), `busca (${lado}): matéria que já está na grade avisa em vez de sumir`);
     await digitar(w, doc, "Buscar matéria", "zzqq");

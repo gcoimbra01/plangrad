@@ -88,7 +88,8 @@ async function abrirModo(w, doc) {
   await espera(60);
   clique(w, botao(doc, "3. Grade"));
   await espera(150);
-  clique(w, botao(doc.querySelector("[data-barra-conflitos]"), "Resolver os conflitos"));
+  // Celular (12/12/2026): o aviso fica fixo no rodapé, com "Resolver"
+  clique(w, botao(doc.querySelector("[data-barra-conflitos], [data-rodape-conflito]"), "Resolver"));
   await espera(120);
 }
 // Um conflito por vez (11/12/2026): vai com "Próximo conflito" até o grupo pedido
@@ -133,7 +134,7 @@ async function irAoGrupo(w, doc, chave) {
     ok(caixa && caixa.textContent.includes("Ou troque a EMC5506 · Laboratório em Ciências Térmicas pela EMC5509 · Conformação de Metais (3 cr, da sua 6ª fase), que cabe na sua grade."),
       `${lado}: texto da caixa ("Ou troque a … pela …") (${caixa && caixa.textContent})`);
     ok(botao(caixa, "Ver a troca") && !caixa.querySelector("[data-opcoes-troca]"), `${lado}: "Ver a troca", sem "Opção 1 de N" (só a EMC5509 cabe)`);
-    ok(grupo && grupo.textContent.includes("Prefere deixar outra para depois? Use o × dela."), `${lado}: e "Prefere deixar outra para depois?"`);
+    ok(grupo && grupo.textContent.includes(mobile ? "Prefere deixar outra para depois? Toque nela e em “Tirar da grade”." : "Prefere deixar outra para depois? Use o × dela."), `${lado}: e "Prefere deixar outra para depois?" (no celular, pela folha)`);
 
     // Abrir a janela
     const abrir = async () => {

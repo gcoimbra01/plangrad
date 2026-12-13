@@ -154,8 +154,19 @@ const ok = (cond, msg) => { console.log((cond ? "PASS" : "FAIL") + " - " + msg);
 
     // --- Resolvido na Grade --------------------------------------------------------
     await aba(w, "3. Grade");
-    const rem = doc.querySelector('button[aria-label^="Remover EMC5506"]');
+    // Celular (12/12/2026): o × fica na folha das turmas ("Tirar da grade")
+    if (mobile) {
+      clique(w, doc.querySelector('[data-linha-materia="EMC5506"] button'));
+      await espera(40);
+    }
+    const rem = mobile
+      ? [...doc.querySelectorAll('[data-folha-turmas="EMC5506"] button')].find((b) => b.textContent.startsWith("Tirar da grade"))
+      : doc.querySelector('button[aria-label^="Remover EMC5506"]');
     clique(w, rem);
+    if (mobile) {
+      await espera(30);
+      clique(w, [...doc.querySelectorAll("[data-confirmar-tirar] button")].find((b) => b.textContent === "Sim, tirar"));
+    }
     await espera(150);
     await aba(w, "4. Relatório");
     ok(!doc.querySelector("[data-relatorio-bloqueado]") && !doc.querySelector("[data-aviso-conflito-relatorio]") && botao(doc, "📄 Baixar PDF"),

@@ -116,7 +116,7 @@ const ok = (cond, msg) => { console.log((cond ? "PASS" : "FAIL") + " - " + msg);
       ok([...feitas(w, "prod_plena")].sort().join() === "EGR5213,EPS5120,EPS5222,EPS7029,FSC5101,MTM3110,MTM3121",
         `1ª visita (${lado}): as 6 matérias ficaram marcadas`);
       ok(!texto(doc).includes("marcadas a partir do seu histórico"), `1ª visita (${lado}): sem aviso verde de pronto (as matérias já aparecem cinza)`);
-      if (mobile) ok(texto(doc).includes("5/7 feitas"), `1ª visita (${lado}): 1ª fase com 5 de 7 feitas`);
+      if (mobile) ok(texto(doc).includes("5 de 7 marcadas"), `1ª visita (${lado}): 1ª fase com 5 de 7 feitas`);
     }
 
     // ===== Histórico do mesmo curso: só acrescenta =====

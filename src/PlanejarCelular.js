@@ -49,8 +49,8 @@ export function TopoPlanejar({ cred, min, esp, max, sugerindo, temSugestao, onSu
   );
 }
 
-// "1ª–4ª ✓", "3ª ✓" ou "4 fases feitas ✓"
-function rotuloFeitas(fases) {
+// "1ª–4ª ✓", "3ª ✓" ou "4 fases feitas ✓" (também no Histórico do celular)
+export function rotuloFeitas(fases) {
   if (fases.length === 1) return `${fases[0]}ª ✓`;
   const seguidas = fases.every((f, i) => i === 0 || f === fases[i - 1] + 1);
   return seguidas ? `${fases[0]}ª–${fases[fases.length - 1]}ª ✓` : `${fases.length} fases feitas ✓`;

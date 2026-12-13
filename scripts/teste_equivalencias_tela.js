@@ -52,10 +52,19 @@ const digitar = (w, el, valor) => {
 const salvas = (w, curso) => JSON.parse(w.localStorage.getItem(`ufsc_${curso}_done`) || "[]");
 const cartao = (doc, id) => doc.querySelector(`[data-materia="${id}"]`);
 const faixa = (doc) => (doc.querySelector("[data-faixa-falta]") || { textContent: "" }).textContent;
+// Celular, Histórico (13/12): uma fase por vez, escolhida na fileira de fases
+// (as fases já todas marcadas ficam no botão "1ª–4ª ✓"). No Planejar do
+// celular todas as fases aparecem, então não há o que abrir.
 const abrirFase = async (w, doc, mobile, f) => {
-  if (!mobile) return;
-  const b = [...doc.querySelectorAll("button")].find((x) => x.textContent.trim().startsWith(`${f}ª Fase`));
-  if (b && !b.textContent.includes("▲")) clique(w, b);
+  if (!mobile || !doc.querySelector("[data-historico-celular]")) return;
+  let chip = doc.querySelector(`[data-chip-fase-hist="${f}"]`);
+  const feitas = doc.querySelector("[data-chip-feitas-hist]");
+  if (!chip && feitas && feitas.getAttribute("aria-pressed") !== "true") {
+    clique(w, feitas);
+    await espera(20);
+    chip = doc.querySelector(`[data-chip-fase-hist="${f}"]`);
+  }
+  if (chip && chip.getAttribute("aria-current") !== "true") clique(w, chip);
   await espera(30);
 };
 const obrigatorias = (k) => CURSOS[k].disciplinas.filter((m) => m.tipo === "obrigatoria" && m.fase > 0).length;

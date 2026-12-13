@@ -1,0 +1,129 @@
+/* Histórico no celular: uma fase por vez (13/12/2026) */
+.raiz {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  scroll-margin-top: 160px;
+}
+
+.fileira {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+  scrollbar-width: none;
+}
+
+.fileira::-webkit-scrollbar {
+  display: none;
+}
+
+.chip {
+  flex: none;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 22px;
+  background: #ffffff;
+  color: #374151;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.conta {
+  font-weight: 400;
+  color: #6b7280;
+}
+
+.chipAtivo {
+  background: #374151;
+  border-color: #374151;
+  color: #ffffff;
+}
+
+.chipAtivo .conta {
+  color: #e5e7eb;
+}
+
+.chipCompleta {
+  color: #6b7280;
+  font-weight: 500;
+}
+
+.chipFeitas {
+  color: #6b7280;
+  font-weight: 500;
+  border-style: dashed;
+}
+
+.chipAberto {
+  background: #f3f4f6;
+  border-style: solid;
+}
+
+.fase {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 12px 10px;
+  touch-action: pan-y pinch-zoom; /* rolagem e zoom do navegador; o deslizar lateral é nosso */
+}
+
+.titulo {
+  margin: 0 0 10px;
+  font-size: 0.95rem;
+  color: #374151;
+}
+
+.resumo {
+  font-weight: 400;
+  color: #6b7280;
+}
+
+.resumoOk {
+  color: #047857;
+}
+
+.marcar {
+  margin-bottom: 10px;
+}
+
+.grade {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.navegar {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.navBotao {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #374151;
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.navProxima {
+  background: #374151;
+  border-color: #374151;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.chip:focus-visible,
+.navBotao:focus-visible {
+  outline: 2px solid #1e3a8a;
+  outline-offset: 2px;
+}

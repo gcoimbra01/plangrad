@@ -2,6 +2,16 @@
 
 Uma ou duas linhas por decisão, com data. As mais novas ficam no topo. O detalhe técnico fica no PR ou na issue citada.
 
+## 2026-12-13 — Celular, etapa 3: Histórico, uma fase por vez
+
+- **O que o rascunho não mostrava, escolhas do Gabriel:** (1) abre na primeira fase que ainda tem matéria para marcar; (2) as fases já todas marcadas ficam escondidas no botão "1ª–4ª ✓", como no Planejar; (3) deslizar troca de fase só com gesto bem horizontal e longe da borda da tela (deslizar da borda é o "voltar" do navegador; rolar torto trocaria sem querer), e no fim da fase há "‹ 3ª fase" / "5ª fase ›" (proposta do Claude, aceita).
+- Decidido pelo Claude (o Gabriel pode mudar): a fase não pula sozinha ao ser completada (fica na tela com "todas marcadas ✓" e o "5ª fase ›" em destaque); os botões de fase dizem "3ª 2/7" (completa: "3ª ✓"); ao sair e voltar à aba, abre de novo na primeira com algo a marcar; tudo marcado mostra a última fase.
+
+## 2026-12-13 — Celular, etapa 4: escolhas feitas antes de programar
+
+- "Recomeçar do zero" apaga só o curso atual (histórico, plano, grade, compromissos, favoritas); as preferências de horário ficam, porque valem para qualquer curso (opção A do Gabriel).
+- O botão de seguir fixo entra na barra fixa que a aba já tem (no Planejar, o "Grade →" do "Seu plano"; na Grade, junto do aviso de conflito), para não empilhar duas barras (opção A do Gabriel).
+
 ## 2026-12-13 — Celular, etapa 2: Planejar
 
 - A rematrícula de 2027.1 abriu antes do esperado: o Gabriel desistiu do relançamento oficial neste semestre (sem todos os cursos e sem imprensa) e seguiu com a revisão do celular.

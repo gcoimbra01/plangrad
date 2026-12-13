@@ -47,6 +47,7 @@ import { AvisoMaximo } from "./AvisoMaximo";
 import { contagemComPlano, situacaoDasOptativas } from "./planoOptativas";
 import { semestresAteFormar } from "./formatura";
 import { TopoPlanejar, FasesCelular, FolhaMateria, RodapePlano, FolhaPlano } from "./PlanejarCelular";
+import HistoricoCelular from "./HistoricoCelular";
 
 const FASES = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
 
@@ -194,18 +195,6 @@ function Planejador({
   }, [db, mode]);
 
   const isMobile = useIsMobile();
-  // Accordion mobile: começa com a 1ª fase pendente aberta. Calculado só no
-  // mount (não é memo) para a seção aberta não trocar sozinha enquanto o
-  // usuário marca matérias.
-  const [fasesAbertas, setFasesAbertas] = useState(() => {
-    for (const f of FASES) {
-      const mats = db.filter((m) => m.fase === f);
-      if (mats.length > 0 && mats.some((m) => !feitasPlanejar.has(m.id)))
-        return new Set([f]);
-    }
-    return new Set([1]);
-  });
-
   // Mín e Máx de créditos por semestre: de cada currículo, lidos da capa do PDF
   // ("Número de aulas semanais: Mínimo: 14 Máximo: 31"). Até 06/12/2026 eram 14
   // e 31 fixos para todos; o máximo real vai de 26 (SIN) a 33 (Arquitetura).
@@ -874,15 +863,7 @@ function Planejador({
   const planejarBloqueado =
     mode === "planejamento" && done.length === 0 && !semHistOverride;
 
-  const abertas = fasesAbertas;
-  const toggleFase = (f) => {
-    const novo = new Set(abertas);
-    if (novo.has(f)) novo.delete(f);
-    else novo.add(f);
-    setFasesAbertas(novo);
-  };
-
-  // Card de matéria — usado nas colunas (desktop), no accordion (mobile) e
+  // Card de matéria — usado nas colunas (desktop), nas fases do celular e
   // nas optativas. Antes era JSX duplicado em dois lugares.
   const cardMateria = (item) => {
     const stBase = map[item.id];
@@ -1574,76 +1555,17 @@ function Planejador({
             renderCartoes={cartoesDaFase}
           />
         ) : isMobile ? (
-          /* MOBILE: accordion vertical — uma seção expansível por fase */
-          <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
-            {FASES.map((f) => {
-              const matsDaFase = db.filter((m) => m.fase === f);
-              if (matsDaFase.length === 0) return null;
-              const feitas = matsDaFase.filter((m) =>
-                feitasPlanejar.has(m.id)
-              ).length;
-              const aberta = abertas.has(f);
-              return (
-                <div
-                  key={f}
-                  style={{
-                    background: "white",
-                    borderRadius: "8px",
-                    border: "1px solid #ddd",
-                    overflow: "hidden",
-                  }}
-                >
-                  <button
-                    onClick={() => toggleFase(f)}
-                    style={{
-                      width: "100%",
-                      display: "flex",
-                      justifyContent: "space-between",
-                      alignItems: "center",
-                      padding: "12px",
-                      border: "none",
-                      background: aberta ? "#f3f4f6" : "white",
-                      cursor: "pointer",
-                      fontSize: "0.9rem",
-                      fontWeight: "bold",
-                      color: "#374151",
-                    }}
-                  >
-                    <span>{f}ª Fase</span>
-                    <span
-                      style={{
-                        fontSize: "0.75rem",
-                        color: feitas === matsDaFase.length ? "#059669" : "#666",
-                        fontWeight: "normal",
-                      }}
-                    >
-                      {feitas}/{matsDaFase.length} feitas {aberta ? "▲" : "▼"}
-                    </span>
-                  </button>
-                  {aberta && (
-                    <div
-                      style={{
-                        display: "grid",
-                        gridTemplateColumns:
-                          "repeat(auto-fill, minmax(150px, 1fr))",
-                        gap: "8px",
-                        padding: "10px",
-                        borderTop: "1px solid #eee",
-                      }}
-                    >
-                      {mode === "historico" && (
-                        <div style={{ gridColumn: "1 / -1" }}>
-                          <MarcarFase fase={f} ids={idsParaMarcarFase(matsDaFase)} feitas={okLista} onMarcar={marcarFase} />
-                        </div>
-                      )}
-                      {cartoesDaFase(matsDaFase)}
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-
-          </div>
+          /* Celular, Histórico (13/12): uma fase por vez, com a fileira de fases */
+          <HistoricoCelular
+            fases={FASES.map((f) => {
+              const mats = db.filter((m) => m.fase === f);
+              return { fase: f, mats, total: mats.length, feitas: mats.filter((m) => feitasPlanejar.has(m.id)).length };
+            }).filter((f) => f.mats.length > 0)}
+            renderCartoes={cartoesDaFase}
+            renderMarcar={(f) => (
+              <MarcarFase fase={f.fase} ids={idsParaMarcarFase(f.mats)} feitas={okLista} onMarcar={marcarFase} />
+            )}
+          />
         ) : (
           /* DESKTOP: colunas por fase com scroll horizontal. Wrapper relative
              para ancorar o fade minimalista da borda direita (indicador de que

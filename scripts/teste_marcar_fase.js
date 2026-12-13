@@ -56,13 +56,13 @@ const ok = (cond, msg) => { console.log((cond ? "PASS" : "FAIL") + " - " + msg);
     const marcar = botoes(doc, "✓ Marcar a fase inteira");
     ok(marcar.length >= 1, `${lado}: botão "Marcar a fase inteira" no Histórico (${marcar.length})`);
     if (!mobile) ok(marcar.length >= 9, `${lado}: um botão por fase, nas colunas`);
-    if (mobile) ok(doc.body.textContent.includes("1/7 feitas"), `${lado}: 1ª fase começa com 1 de 7`);
+    if (mobile) ok(doc.body.textContent.includes("1 de 7 marcadas"), `${lado}: 1ª fase começa com 1 de 7`);
 
     clique(w, marcar[0]);
     await espera(40);
     ok(fase1.every((id) => feitas(w).includes(id)) && feitas(w).includes(umaDaFase2) && feitas(w).length === fase1.length + 1,
       `${lado}: marcou as ${fase1.length} da 1ª fase, sem mexer na da 2ª`);
-    if (mobile) ok(doc.body.textContent.includes("7/7 feitas"), `${lado}: 1ª fase com 7 de 7`);
+    if (mobile) ok(doc.body.textContent.includes("todas marcadas ✓"), `${lado}: 1ª fase com 7 de 7`);
     const desmarcar = botoes(doc, "Desmarcar a fase");
     ok(desmarcar.length === 1, `${lado}: com a fase toda marcada, o botão vira "Desmarcar a fase"`);
 

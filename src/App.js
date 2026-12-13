@@ -46,6 +46,7 @@ import { CartaoOptativasPlanejar, useTurmasDoSemestre } from "./OptativasPlaneja
 import { AvisoMaximo } from "./AvisoMaximo";
 import { contagemComPlano, situacaoDasOptativas } from "./planoOptativas";
 import { semestresAteFormar } from "./formatura";
+import { TopoPlanejar, FasesCelular, FolhaMateria, RodapePlano, FolhaPlano } from "./PlanejarCelular";
 
 const FASES = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
 
@@ -652,6 +653,9 @@ function Planejador({
 
   // Matéria trancada no Planejar: tocar (celular) ou clicar (PC) explica o porquê
   const [explica, setExplica] = useState(null); // { id, ancora } | null
+  // Celular (13/12, revisão do celular): folha da matéria tocada e lista do plano
+  const [folhaMat, setFolhaMat] = useState(null);
+  const [folhaPlano, setFolhaPlano] = useState(false);
   useEffect(() => setExplica(null), [mode, done]);
   const porIdCompleto = useMemo(() => {
     const m = {};
@@ -691,14 +695,10 @@ function Planejador({
       }
       setDone(alternarFeita(analise, cumpridas, done, id));
     } else if (isMobile) {
-      // MOBILE: fluxo em 2 toques (azul -> rosa), inalterado
-      if (stAtual === "planejado") setPlan(plan.filter((p) => p !== id));
-      else if (stAtual === "selecionado") {
-        setSel(sel.filter((s) => s !== id));
-        setPlan([...plan, id]);
-      } else if (["disponivel", "amarelo", "laranja"].includes(stAtual)) {
-        setSel([...sel, id]);
-      }
+      // Celular (13/12, revisão do celular): tocar abre a folha da matéria
+      // ("Ela destrava", "Precisa antes", "Pôr no plano"). O azul de dois
+      // toques saiu: destacava matérias em fases fechadas e parecia "marquei".
+      if (["planejado", "disponivel", "amarelo", "laranja", "selecionado"].includes(stAtual)) setFolhaMat(id);
     } else {
       // DESKTOP: 1 clique confirma direto. Ver o que trava agora é só o hover,
       // então não existe mais a etapa azul intermediária aqui.
@@ -801,6 +801,51 @@ function Planejador({
     setSel([]);
     setLivres([]);
   };
+
+  // Folha da matéria no celular: o que ela destrava e o que precisa antes
+  const dadosFolhaMateria = (id) => {
+    const { tree, byId } = grafo;
+    const m = porIdCompleto[id] || byId[id];
+    const codigoOk = cumpridas.codigoOk;
+    const nomeDe = (c) => (porIdCompleto[c] || byId[c] || {}).nome || "";
+    const marca = (c) => (codigoOk(c) ? `${c} (feita)` : plan.includes(c) ? `${c} (no plano)` : c);
+    const diretos = (tree[id] || []).filter((c) => byId[c] && !feitasPlanejar.has(c));
+    const destrava = diretos.map((c) => {
+      const d = byId[c];
+      const grupo = d.req.find((g) => g.includes(id)) || [];
+      return { id: c, nome: d.nome, fase: d.fase, tambem: grupo.filter((x) => x !== id).map(marca) };
+    });
+    // Quantas mais dependem delas, sem contar as diretas e as feitas
+    const vistos = new Set([id, ...diretos]);
+    const fila = [...diretos];
+    let maisDepois = 0;
+    while (fila.length) {
+      for (const c of tree[fila.shift()] || []) {
+        if (vistos.has(c) || !byId[c] || feitasPlanejar.has(c)) continue;
+        vistos.add(c);
+        maisDepois += 1;
+        fila.push(c);
+      }
+    }
+    const grupos = (m && m.req) || [];
+    const grupo = grupos.find((g) => g.every(codigoOk)) || grupos[0] || [];
+    const precisa = grupo.map((c) => ({ id: c, nome: nomeDe(c), ok: codigoOk(c) }));
+    const horas = m && m.reqHoras > 0 ? { pede: m.reqHoras, tem: stats.horasFeitas } : null;
+    const sug = sugestao && sugestao.info[id] && sugestao.info[id].tipo === "sugerida" ? sugestao.info[id].motivo : null;
+    return { materia: m, destrava, maisDepois, precisa, horas, sugerida: sug };
+  };
+  const resumoSugestao = (sugestao &&
+    (sugestao.noMaximo
+      ? `Seu plano já está no máximo de créditos do seu curso (${MAX_CRED} por semestre).`
+      : sugestao.qtd === 0
+      ? "Nenhuma sugestão possível — veja os avisos nos cards."
+      : `${sugestao.qtd} sugerida${sugestao.qtd > 1 ? "s" : ""} (${sugestao.cred} cr), com contorno rosa — ${isMobile ? "toque" : "clique"} para confirmar.`) +
+      (sugestao.acimaDoNormal && sugestao.qtd > 0 ? ` ${textoSobrecarga(stats.credPlan, ESP_CRED)}` : "") +
+      (sugestao.avisoHorarios ? " Checagem de horários indisponível agora — sugerido só pelo currículo." : "")) || null;
+  // Celular: o que está no plano (rodapé "Seu plano" e a lista)
+  const itensPlano = plan
+    .filter((id) => !feitasPlanejar.has(id))
+    .map((id) => porIdCompleto[id] || extrasNoPlano.find((e) => e.id === id) || { id, nome: "", cred: 0 });
 
   const getColor = (st) => {
     const cores = {
@@ -925,6 +970,9 @@ function Planejador({
           data-pela-equivalente={pelaEquivalente || undefined}
         >
           {item.id}
+          {/* Celular: sem legenda de cores, o cartão diz o estado (13/12) */}
+          {isMobile && mode === "planejamento" && stBase === "planejado" && <span style={{ color: "#9d174d" }}> · ✓ no plano</span>}
+          {isMobile && mode === "planejamento" && apagada && <span style={{ fontWeight: "normal" }}> · trancada</span>}
         </div>
         <div style={{ lineHeight: "1.2", marginBottom: "6px", color: pelaEquivalente && st !== "selecionado" ? "#6b7280" : undefined }}>
           {item.nome}
@@ -1076,7 +1124,27 @@ function Planejador({
             onAbrir={() => rastreio.registrar(EVENTOS.FALTA_ABERTA, { aba: NOME_ABA[mode] || mode })}
           />
         )}
-        {mode === "planejamento" && (
+        {/* Celular (13/12): o topo do Planejar numa linha (antes ocupava 42% da tela) */}
+        {mode === "planejamento" && isMobile && (
+          <TopoPlanejar
+            cred={stats.credPlan}
+            min={MIN_CRED}
+            esp={ESP_CRED}
+            max={MAX_CRED}
+            sugerindo={sugerindo}
+            temSugestao={Boolean(sugestao)}
+            onSugerir={planejarBloqueado ? null : sugerirMaterias}
+            aviso={
+              (stats.credPlan > MAX_CRED || resumoSugestao) && (
+                <>
+                  <AvisoMaximo cred={stats.credPlan} max={MAX_CRED} />
+                  {resumoSugestao}
+                </>
+              )
+            }
+          />
+        )}
+        {mode === "planejamento" && !isMobile && (
           <div
             style={{
               marginTop: "15px",
@@ -1154,18 +1222,7 @@ function Planejador({
                       lineHeight: "1.4",
                     }}
                   >
-                    {sugestao.noMaximo
-                      ? `Seu plano já está no máximo de créditos do seu curso (${MAX_CRED} por semestre).`
-                      : sugestao.qtd === 0
-                      ? "Nenhuma sugestão possível — veja os avisos nos cards."
-                      : `${sugestao.qtd} sugerida${
-                          sugestao.qtd > 1 ? "s" : ""
-                        } (${sugestao.cred} cr), com contorno rosa — clique para confirmar.`}
-                    {sugestao.acimaDoNormal &&
-                      sugestao.qtd > 0 &&
-                      ` ${textoSobrecarga(stats.credPlan, ESP_CRED)}`}
-                    {sugestao.avisoHorarios &&
-                      " Checagem de horários indisponível agora — sugerido só pelo currículo."}
+                    {resumoSugestao}
                   </div>
                 )}
               </div>
@@ -1354,6 +1411,37 @@ function Planejador({
               onFechar={() => setExplica(null)}
             />
           )}
+          {/* Celular: folha da matéria tocada e a lista do plano */}
+          {mode === "planejamento" && isMobile && folhaMat && porIdCompleto[folhaMat] && (() => {
+            const d = dadosFolhaMateria(folhaMat);
+            return (
+              <FolhaMateria
+                {...d}
+                noPlano={plan.includes(folhaMat)}
+                onPor={() => {
+                  if (!plan.includes(folhaMat)) setPlan([...plan, folhaMat]);
+                  setFolhaMat(null);
+                }}
+                onTirar={() => {
+                  tirarDoPlano(folhaMat);
+                  setFolhaMat(null);
+                }}
+                onFechar={() => setFolhaMat(null)}
+              />
+            );
+          })()}
+          {mode === "planejamento" && isMobile && folhaPlano && (
+            <FolhaPlano
+              itens={itensPlano}
+              cred={stats.credPlan}
+              onTirar={tirarDoPlano}
+              onGrade={() => {
+                setFolhaPlano(false);
+                irParaAba("grade");
+              }}
+              onFechar={() => setFolhaPlano(false)}
+            />
+          )}
           {/* Topo do Planejar: instrução e o quadro "Optativas" (opção A, 06/12).
               No PC lado a lado; no celular um embaixo do outro. */}
           {mode === "planejamento" && !planejarBloqueado && (() => {
@@ -1363,10 +1451,9 @@ function Planejador({
                 {isMobile ? (
                   <>
                     <strong>Monte o próximo semestre.</strong> As matérias em verde
-                    já estão liberadas. Toque uma vez para simular (azul) e de novo
-                    para confirmar (rosa) — as confirmadas entram na sua lista e
-                    seguem para a Grade. Toque numa apagada para ver o que falta
-                    para ela.{temOpt && " As optativas ficam no quadro Optativas, logo abaixo."}
+                    já estão liberadas. Toque numa para ver o que ela destrava e
+                    pôr no plano (ela fica rosa e segue para a Grade). Toque numa
+                    apagada para ver o que falta para ela.{temOpt && " As optativas ficam no quadro Optativas, logo abaixo."}
                   </>
                 ) : (
                   <>
@@ -1471,6 +1558,21 @@ function Planejador({
           <p style={{ textAlign: "center", color: "#666", padding: "30px" }}>
             Nenhuma matéria para mostrar aqui.
           </p>
+        ) : isMobile && mode === "planejamento" ? (
+          /* Celular, Planejar (13/12): fileira de fases + seções, sem sanfona */
+          <FasesCelular
+            fases={FASES.map((f) => {
+              const mats = db.filter((m) => m.fase === f);
+              return {
+                fase: f,
+                mats,
+                feitas: mats.filter((m) => feitasPlanejar.has(m.id)).length,
+                noPlano: mats.filter((m) => map[m.id] === "planejado").length,
+                liberadas: mats.filter((m) => map[m.id] === "disponivel").length,
+              };
+            }).filter((f) => f.mats.length > 0)}
+            renderCartoes={cartoesDaFase}
+          />
         ) : isMobile ? (
           /* MOBILE: accordion vertical — uma seção expansível por fase */
           <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
@@ -1626,7 +1728,11 @@ function Planejador({
           </BotaoProxima>
         </>
       )}
-      {mode === "planejamento" && !planejarBloqueado && (
+      {/* Celular: no lugar da legenda, "Seu plano: N matérias" + "Grade →" (fixo) */}
+      {mode === "planejamento" && !planejarBloqueado && isMobile && (
+        <RodapePlano itens={itensPlano} cred={stats.credPlan} onAbrir={() => setFolhaPlano(true)} onGrade={() => irParaAba("grade")} />
+      )}
+      {mode === "planejamento" && !planejarBloqueado && !isMobile && (
         <>
           <p
             style={{
@@ -1645,7 +1751,7 @@ function Planejador({
       )}
 
       {(mode === "historico" ||
-        (mode === "planejamento" && !planejarBloqueado)) && (
+        (mode === "planejamento" && !planejarBloqueado && !isMobile)) && (
         <div
           style={{
             position: "fixed",

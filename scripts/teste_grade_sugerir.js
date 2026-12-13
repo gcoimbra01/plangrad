@@ -212,14 +212,9 @@ const ok = (cond, msg) => { console.log((cond ? "PASS" : "FAIL") + " - " + msg);
     // --- O Planejar usa o mesmo motor ---------------------------------------------
     clique(w, botao(doc, "2. Planejar"));
     await espera(80);
-    clique(w, botao(doc, "✨ Sugerir matérias"));
+    // Celular (13/12): o botão do topo fino é "✨ Sugerir" e as fases ficam todas à vista
+    clique(w, botao(doc, mobile ? "✨ Sugerir" : "✨ Sugerir matérias"));
     await espera(200);
-    if (mobile) {
-      // No celular as fases são um acordeão: abre a 6ª
-      const f6 = [...doc.querySelectorAll("button")].find((b) => b.textContent.trim().startsWith("6ª Fase"));
-      if (f6) clique(w, f6);
-      await espera(60);
-    }
     const card = (id) => doc.querySelector(`[data-materia="${id}"]`);
     ok(card("EMC5506") && card("EMC5506").textContent.includes("incompatível com EMC5407"), `${lado}: no Planejar, a EMC5506 também diz "incompatível com EMC5407"`);
     ok(card("EMC5336") && card("EMC5336").textContent.includes("sem turma com vaga neste semestre"), `${lado}: e a lotada diz "sem turma com vaga neste semestre"`);
@@ -296,7 +291,8 @@ const ok = (cond, msg) => { console.log((cond ? "PASS" : "FAIL") + " - " + msg);
     // O Planejar mostra o Mín e o Máx do currículo, não 14 e 31 fixos
     clique(w, botao(doc, "2. Planejar"));
     await espera(80);
-    ok(doc.body.textContent.includes("Mín: 13") && doc.body.textContent.includes("Máx: 29"), `${lado}: o Planejar mostra "Mín: 13" e "Máx: 29" (Mecânica 2025.1)`);
+    ok(mobile ? doc.body.textContent.includes("mín 13 · máx 29") : doc.body.textContent.includes("Mín: 13") && doc.body.textContent.includes("Máx: 29"),
+      `${lado}: o Planejar mostra o mínimo 13 e o máximo 29 (Mecânica 2025.1)`);
   }
 
   console.log(falhas === 0 ? "\nTODOS OS TESTES PASSARAM" : `\n${falhas} FALHAS`);

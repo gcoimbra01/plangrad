@@ -27,7 +27,7 @@ const plural = (n, um, varios) => (n === 1 ? um : varios);
 
 // A casca: fundo escuro, folha que sobe, Esc e tocar fora fecham, o foco vai
 // para a folha e volta para quem abriu (mesmo padrão do ExplicaTrancada)
-function Folha({ idTitulo, onFechar, rodape, children, ...dados }) {
+export function Folha({ idTitulo, onFechar, rodape, children, ...dados }) {
   const caixa = useRef(null);
   const fechar = useRef(onFechar);
   fechar.current = onFechar;

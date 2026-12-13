@@ -55,6 +55,7 @@ import { BotaoPreferencias, JanelaPreferencias, LinhaPreferencias } from "./Pref
 import { assinatura, ehFavorita, alternarFavorita, soAsFavoritas, posicaoDe, lerFavoritas } from "./favoritas";
 import { BarraFavoritas } from "./FavoritasGrade";
 import { FolhaTurmas, FolhaBusca, AcoesGrade, RodapeConflito, EspacoRodape } from "./FolhaGrade";
+import { Instrucao, RodapeSeguir } from "./AbasCelular";
 
 // Onboarding local (mesmo padrão do App.js, replicado inline para evitar import
 // circular): faixa de introdução e botão "próximo passo".
@@ -1437,12 +1438,22 @@ export default function GradeHoraria({
 
   return (
     <div style={{ maxWidth: "1200px", margin: "0 auto" }}>
-      <IntroAba cor="#059669">
-        <strong>Encaixe seus horários.</strong> Confira o campus e o semestre
-        acima. As matérias que você confirmou no Planejar já estão aqui — clique
-        em cada uma para escolher as turmas. O sistema testa as combinações sem
-        conflito de horário e mostra os choques em laranja.
-      </IntroAba>
+      {isMobile ? (
+        // Celular (13/12, etapa 4): uma linha + "Como funciona?"
+        <Instrucao aba="grade" cor="#059669" resumo="Toque numa matéria para escolher as turmas.">
+          <strong>Encaixe seus horários.</strong> Confira o campus e o semestre
+          logo abaixo. As matérias que você pôs no plano já estão aqui: toque em
+          cada uma para escolher as turmas. O sistema testa as combinações sem
+          conflito de horário e mostra os choques em laranja.
+        </Instrucao>
+      ) : (
+        <IntroAba cor="#059669">
+          <strong>Encaixe seus horários.</strong> Confira o campus e o semestre
+          acima. As matérias que você confirmou no Planejar já estão aqui — clique
+          em cada uma para escolher as turmas. O sistema testa as combinações sem
+          conflito de horário e mostra os choques em laranja.
+        </IntroAba>
+      )}
       {/* Controles */}
       <div style={{ ...cardStyle, marginBottom: "12px", display: "flex", gap: isMobile ? "8px 10px" : "15px", alignItems: "center", flexWrap: "wrap", ...(isMobile ? { padding: "10px" } : {}) }}>
         <select value={campus} onChange={(e) => { setCampus(e.target.value); setCombIdx(0); }}
@@ -1696,14 +1707,27 @@ export default function GradeHoraria({
               }}
             />
           )}
+          {/* Celular (13/12, etapa 4): uma barra fixa só. Com conflito, o aviso
+              com "Resolver" (o Relatório fica bloqueado); sem conflito,
+              "Relatório →" (escolha do Gabriel). */}
           {isMobile && analise && !soConflitos && (
             <>
               <RodapeConflito analise={analise} onResolver={mostrarConflitos} ehCompromisso={ehComp} />
             </>
           )}
+          {isMobile && !analise && !soConflitos && materias.length > 0 && onProxima && (
+            <RodapeSeguir
+              data-rodape-grade
+              titulo={`${materias.length} ${materias.length === 1 ? "matéria" : "matérias"} na grade`}
+              detalhe={combinacoes.length > 0 ? "Sem conflito de horário" : null}
+              rotulo="Relatório →"
+              cor="#1e3a8a"
+              onSeguir={onProxima}
+            />
+          )}
 
-          {/* Próximo passo: Relatório (só quando há matérias na mesa) */}
-          {materias.length > 0 && onProxima && (
+          {/* Próximo passo: Relatório (só quando há matérias na mesa; no celular, na barra fixa) */}
+          {materias.length > 0 && onProxima && !isMobile && (
             <>
               <p style={{ textAlign: "center", color: "#374151", marginTop: "20px", marginBottom: "4px" }}>
                 Grade fechada? Gere o resumo para a matrícula.
@@ -1713,7 +1737,7 @@ export default function GradeHoraria({
               </BotaoProxima>
             </>
           )}
-          {isMobile && analise && !soConflitos && <EspacoRodape />}
+          {isMobile && !soConflitos && (analise || (materias.length > 0 && onProxima)) && <EspacoRodape />}
         </>
       )}
     </div>

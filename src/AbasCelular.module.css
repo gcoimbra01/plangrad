@@ -1,0 +1,151 @@
+/* Peças comuns às abas no celular (revisão do celular, etapa 4, 13/12/2026) */
+
+/* Instrução recolhida numa linha, com "Como funciona?" */
+.instrucao {
+  max-width: 1000px;
+  margin: 0 auto 12px auto;
+  padding: 8px 12px;
+  background: #ffffff;
+  border-left: 4px solid var(--cor-aba, #374151);
+  border-radius: 6px;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: #374151;
+}
+
+.linha {
+  margin: 0;
+}
+
+.texto {
+  margin-bottom: 4px;
+}
+
+.link {
+  min-height: 32px;
+  padding: 0 2px;
+  border: 0;
+  background: transparent;
+  color: #1e3a8a;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+/* Cores do Planejar dentro do "Como funciona?" */
+.cores {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.cores li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.amostra {
+  flex: none;
+  width: 18px;
+  height: 14px;
+  border-radius: 4px;
+  box-sizing: border-box;
+}
+
+.verde {
+  background: #dcfce7;
+  border: 2px solid #22c55e;
+}
+
+.rosa {
+  background: #f9a8d4;
+  border: 1px solid #cccccc;
+}
+
+.branca {
+  background: #ffffff;
+  border: 1px solid #9ca3af;
+}
+
+.cinza {
+  background: #e5e7eb;
+  border: 1px solid #cccccc;
+}
+
+/* Barra fixa embaixo com o botão de seguir */
+.rodape {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 150;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 16px 12px;
+  background: #ffffff;
+  border-top: 1px solid #e5e7eb;
+  box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.06);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+}
+
+.resumo {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  font-size: 0.85rem;
+  color: #111827;
+}
+
+.detalhe {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.78rem;
+  color: #6b7280;
+}
+
+.detalheBotao {
+  min-height: 28px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #1e3a8a;
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.seguir {
+  flex: none;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--cor-botao, #1e3a8a);
+  color: #ffffff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.link:focus-visible,
+.detalheBotao:focus-visible,
+.seguir:focus-visible {
+  outline: 2px solid #1e3a8a;
+  outline-offset: 2px;
+}
+
+.espaco {
+  height: 84px;
+}

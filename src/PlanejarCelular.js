@@ -40,8 +40,8 @@ export function TopoPlanejar({ cred, min, esp, max, sugerindo, temSugestao, onSu
         </div>
       </div>
       {onSugerir && (
-        <button type="button" className={s.sugerir} onClick={onSugerir} disabled={sugerindo}>
-          {sugerindo ? "Buscando…" : temSugestao ? "Limpar sugestões" : "✨ Sugerir"}
+        <button type="button" className={s.sugerir} onClick={onSugerir} disabled={sugerindo} aria-label={temSugestao ? "Limpar sugestões" : undefined}>
+          {sugerindo ? "Buscando…" : temSugestao ? "Limpar" : "✨ Sugerir"}
         </button>
       )}
       {aviso && <div className={s.aviso}>{aviso}</div>}

@@ -193,6 +193,11 @@ const folha = (doc) => doc.querySelector("[data-folha-turmas]");
     clique(w, botao(folha(doc), "Pronto"));
     await espera(40);
     ok(!folha(doc), "“Pronto” fecha");
+    // Já conferida: a linha fica cinza bem claro (pedido do Gabriel, 12/12); em conflito, o laranja vale mais
+    ok(linha(doc, "EMC5361").hasAttribute("data-vista"), "a matéria aberta fica marcada como conferida");
+    const cssLinha = fs.readFileSync(path.join(__dirname, "..", "src", "LinhaMateria.module.css"), "utf8");
+    ok(/\.vista\s*\{\s*background:\s*#f3f4f6;?\s*\}/.test(cssLinha), "conferida = fundo cinza bem claro (no CSS)");
+    ok(!linha(doc, "EMC5202").hasAttribute("data-vista"), "a que ainda não foi aberta não");
     clique(w, linha(doc, "EMC5202").querySelector("button"));
     await espera(40);
     esc(w);
@@ -208,8 +213,18 @@ const folha = (doc) => doc.querySelector("[data-folha-turmas]");
     clique(w, linha(doc, "EMC5110").querySelector("button"));
     await espera(40);
     clique(w, botao(folha(doc), "Tirar da grade e do plano"));
+    await espera(40);
+    const conf = folha(doc).querySelector("[data-confirmar-tirar]");
+    ok(conf && conf.textContent.includes("Tirar a EMC5110 da grade e do plano?") && ls(w, `ufsc_${CURSO}_plan`).includes("EMC5110"),
+      "o 1º toque só pergunta (teste do Gabriel: era fácil demais tirar sem querer)");
+    clique(w, botao(conf, "Cancelar"));
+    await espera(40);
+    ok(!folha(doc).querySelector("[data-confirmar-tirar]") && botao(folha(doc), "Tirar da grade e do plano") && ls(w, `ufsc_${CURSO}_plan`).includes("EMC5110"), "“Cancelar” não tira nada");
+    clique(w, botao(folha(doc), "Tirar da grade e do plano"));
+    await espera(40);
+    clique(w, botao(folha(doc), "Sim, tirar"));
     await espera(80);
-    ok(!ls(w, `ufsc_${CURSO}_plan`).includes("EMC5110") && !linha(doc, "EMC5110") && !folha(doc), "“Tirar da grade e do plano” tira e fecha a folha");
+    ok(!ls(w, `ufsc_${CURSO}_plan`).includes("EMC5110") && !linha(doc, "EMC5110") && !folha(doc), "“Sim, tirar” tira da grade e do plano e fecha a folha");
     ok(!doc.querySelector("[data-rodape-conflito]"), "sem a EMC5110, nenhum conflito: o rodapé some");
 
     // --- "+ Matéria" ------------------------------------------------------------

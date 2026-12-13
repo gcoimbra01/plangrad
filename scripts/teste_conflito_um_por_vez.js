@@ -210,6 +210,10 @@ const plano = (w) => JSON.parse(w.localStorage.getItem(`ufsc_${CURSO}_plan`));
       ? botao(doc.querySelector('[data-folha-turmas="EMC5505"]'), "Tirar da grade")
       : [...doc.querySelector('[data-linha-materia="EMC5505"]').querySelectorAll("button")].find((b) => b.textContent.trim() === "×");
     clique(w, x);
+    if (mobile) {
+      await espera(30);
+      clique(w, botao(doc.querySelector("[data-confirmar-tirar]"), "Sim, tirar"));
+    }
     await espera(120);
     ok(!plano(w).includes("EMC5505"), `${lado}: o × tira a EMC5505`);
     ok(modo() && modo().textContent.includes("Conflito 1 de 2") && grupo().getAttribute("data-grupo-conflito") === "EMC5417+EMC5507",

@@ -358,3 +358,8 @@
   font-size: 1.3rem;
   line-height: 1;
 }
+
+/* Já conferida no celular (pedido do Gabriel, 12/12): cinza bem claro */
+.vista {
+  background: #f3f4f6;
+}

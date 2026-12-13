@@ -142,6 +142,9 @@ const ok = (cond, msg) => { console.log((cond ? "PASS" : "FAIL") + " - " + msg);
       await espera(40);
       x = botao(doc.querySelector('[data-folha-turmas="INE5412"]'), "Tirar da grade");
       ok(x && x.textContent.includes("e do plano"), `${lado}: na folha, a equivalente avisa que tira do plano`);
+      clique(w, x);
+      await espera(30);
+      x = botao(doc.querySelector("[data-confirmar-tirar]"), "Sim, tirar");
     } else {
       x = [...linha(doc, "INE5412").querySelectorAll("button")].find((b) => b.textContent.trim() === "×");
       ok(x && x.getAttribute("aria-label").includes("do planejamento"), `${lado}: o × da equivalente avisa que tira do planejamento`);

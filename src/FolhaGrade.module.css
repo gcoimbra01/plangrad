@@ -167,6 +167,55 @@
   cursor: pointer;
 }
 
+/* Confirmação do "Tirar da grade" (teste do Gabriel, 12/12) */
+.confirmar {
+  flex-basis: 100%;
+  padding: 10px 12px;
+  border: 1px solid #fecaca;
+  border-radius: 10px;
+  background: #fef2f2;
+}
+
+.confirmarTexto {
+  margin: 0 0 8px;
+  font-size: 0.85rem;
+  color: #7f1d1d;
+  line-height: 1.4;
+}
+
+.confirmarBotoes {
+  display: flex;
+  gap: 8px;
+}
+
+.cancelar,
+.simTirar {
+  flex: 1;
+  min-height: 44px;
+  border-radius: 8px;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.cancelar {
+  border: 1px solid #d1d5db;
+  background: #ffffff;
+  color: #374151;
+}
+
+.simTirar {
+  border: 0;
+  background: #b91c1c;
+  color: #ffffff;
+}
+
+.cancelar:focus-visible,
+.simTirar:focus-visible {
+  outline: 2px solid #1e3a8a;
+  outline-offset: 2px;
+}
+
 .dica {
   margin: 0;
   font-size: 0.85rem;

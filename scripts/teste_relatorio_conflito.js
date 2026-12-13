@@ -163,6 +163,10 @@ const ok = (cond, msg) => { console.log((cond ? "PASS" : "FAIL") + " - " + msg);
       ? [...doc.querySelectorAll('[data-folha-turmas="EMC5506"] button')].find((b) => b.textContent.startsWith("Tirar da grade"))
       : doc.querySelector('button[aria-label^="Remover EMC5506"]');
     clique(w, rem);
+    if (mobile) {
+      await espera(30);
+      clique(w, [...doc.querySelectorAll("[data-confirmar-tirar] button")].find((b) => b.textContent === "Sim, tirar"));
+    }
     await espera(150);
     await aba(w, "4. Relatório");
     ok(!doc.querySelector("[data-relatorio-bloqueado]") && !doc.querySelector("[data-aviso-conflito-relatorio]") && botao(doc, "📄 Baixar PDF"),

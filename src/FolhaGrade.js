@@ -16,7 +16,7 @@
 // - FolhaBusca: "+ Matéria" abre a busca numa folha, com "Sugerir matérias".
 // - AcoesGrade: "+ Matéria", "+ Compromisso" e "Horários", embaixo da lista.
 // - RodapeConflito: o aviso de conflito com "Resolver", fixo no rodapé.
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import s from "./FolhaGrade.module.css";
 import { situacaoVaga, textoVagas, turmaAtiva, assinatura, textoCelulas } from "./conflitos";
@@ -92,6 +92,10 @@ export function FolhaTurmas({
 }) {
   const codigo = materia.codigo;
   const idTitulo = `folha-turmas-${codigo}`;
+  // Teste do Gabriel (12/12): "Tirar da grade e do plano" era fácil demais de
+  // tocar sem querer e sem aviso. Agora pede confirmação na própria folha.
+  const [confirmando, setConfirmando] = useState(false);
+  const textoTirar = noPlano ? "Tirar da grade e do plano" : "Tirar da grade";
   const incluida = materia.incluida && !materia.semOferta;
   const linhas = (materia.gruposTodos || []).flatMap((g) =>
     g.turmas.map((t) => {
@@ -198,9 +202,27 @@ export function FolhaTurmas({
             Usar nas combinações
           </label>
         )}
-        <button type="button" className={s.tirar} onClick={onRemover}>
-          {noPlano ? "Tirar da grade e do plano" : "Tirar da grade"}
-        </button>
+        {!confirmando && (
+          <button type="button" className={s.tirar} onClick={() => setConfirmando(true)}>
+            {textoTirar}
+          </button>
+        )}
+        {confirmando && (
+          <div className={s.confirmar} role="alert" data-confirmar-tirar>
+            <p className={s.confirmarTexto}>
+              <strong>{textoTirar.replace("Tirar", "Tirar a " + codigo)}?</strong> Para pôr de volta, use “+ Matéria”
+              {noPlano ? " ou o Planejar" : ""}.
+            </p>
+            <div className={s.confirmarBotoes}>
+              <button type="button" className={s.cancelar} onClick={() => setConfirmando(false)}>
+                Cancelar
+              </button>
+              <button type="button" className={s.simTirar} onClick={onRemover}>
+                Sim, tirar
+              </button>
+            </div>
+          </div>
+        )}
       </div>
 
       {materia.semOferta ? (

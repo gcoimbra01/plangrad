@@ -192,6 +192,9 @@ export default function GradeHoraria({
   // (matéria adicionada, troca, outra turma), e isso não pode abrir uma folha.
   const [folhaDe, setFolhaDe] = useState(null);
   const [folhaBusca, setFolhaBusca] = useState(false);
+  // Celular: matérias cujas turmas o aluno já abriu (a linha fica cinza bem claro).
+  // Só nesta visita à aba: é um lembrete de "já olhei", não um dado do aluno.
+  const [vistas, setVistas] = useState(() => new Set());
   const [soConflitos, setSoConflitos] = useState(false); // modo conflitos ("Resolver os conflitos"; um por vez desde 11/12/2026)
   const [resolvido, setResolvido] = useState(false); // aviso "✓ Conflito resolvido"
   const [formComp, setFormComp] = useState(null); // null | { id? } — formulário do compromisso aberto
@@ -1253,11 +1256,13 @@ export default function GradeHoraria({
         noPlano={plan.includes(m.codigo) || Boolean(m.noLugarDe)}
         enxuta={isMobile}
         resumo={resumoDe[m.codigo] || ""}
+        vista={vistas.has(m.codigo)}
         onSelecionar={() => {
           // Celular: tocar abre a folha das turmas (e a matéria fica em destaque na grade)
           if (isMobile) {
             setSelecionada(m.codigo);
             setFolhaDe(m.codigo);
+            setVistas((v) => (v.has(m.codigo) ? v : new Set(v).add(m.codigo)));
           } else setSelecionada(focada ? null : m.codigo);
         }}
         onDragOver={(e) => { e.preventDefault(); soltarEm(m.codigo); }}

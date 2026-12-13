@@ -99,7 +99,10 @@ function CaixaEquivalente({ alternativas, onUsar }) {
 // que abre a folha das turmas. Embaixo do nome, a turma da grade ou o motivo
 // (conflito, sem turma, fora das combinações). Setas, a caixinha de usar nas
 // combinações e o × foram para dentro da folha (escolha do Gabriel).
-function LinhaEnxuta({ m, cor, focada, conflito, resumo, onSelecionar, onUsar, onDesfazer }) {
+// vista: o aluno já abriu as turmas dela (pedido do Gabriel, 12/12): fundo cinza
+// bem claro, com o texto na cor normal para não parecer desativada; o laranja
+// do conflito vale mais.
+function LinhaEnxuta({ m, cor, focada, conflito, resumo, vista, onSelecionar, onUsar, onDesfazer }) {
   const parar = (e) => e.stopPropagation();
   const apagada = !(m.incluida && !m.semOferta);
   let segunda = <span className={s.resumo}>{resumo}</span>;
@@ -108,9 +111,9 @@ function LinhaEnxuta({ m, cor, focada, conflito, resumo, onSelecionar, onUsar, o
   else if (!m.incluida) segunda = <span className={s.nenhuma}>Fora das combinações</span>;
   else if (m.gruposTodos.length > 0 && m.grupos.length === 0)
     segunda = <span className={s.nenhuma}>{SEM_TURMA_ATIVA[m.motivoSemTurma] || SEM_TURMA_ATIVA.nenhumaMarcada}</span>;
-  const classes = [s.linha, s.enxuta, focada && s.focada, conflito && s.emConflito].filter(Boolean).join(" ");
+  const classes = [s.linha, s.enxuta, vista && !conflito && !focada && s.vista, focada && s.focada, conflito && s.emConflito].filter(Boolean).join(" ");
   return (
-    <div className={classes} style={{ "--cor-bg": cor.bg, "--cor-fg": cor.fg }} data-linha-materia={m.codigo} data-conflito={conflito || undefined}>
+    <div className={classes} style={{ "--cor-bg": cor.bg, "--cor-fg": cor.fg }} data-linha-materia={m.codigo} data-conflito={conflito || undefined} data-vista={vista || undefined}>
       <button type="button" className={s.abrir} onClick={onSelecionar} aria-label={`Ver as turmas da ${m.codigo} · ${m.nome}`} data-apagada={apagada || undefined}>
         <span className={apagada ? `${s.quadrado} ${s.apagada}` : s.quadrado} aria-hidden="true" />
         <span className={s.textos}>
@@ -175,9 +178,10 @@ export default function LinhaMateria({
   onDesfazer,
   enxuta = false,
   resumo = "",
+  vista = false,
 }) {
   const parar = (e) => e.stopPropagation();
-  if (enxuta) return <LinhaEnxuta m={m} cor={cor} focada={focada} conflito={conflito} resumo={resumo} onSelecionar={onSelecionar} onUsar={onUsar} onDesfazer={onDesfazer} />;
+  if (enxuta) return <LinhaEnxuta m={m} cor={cor} focada={focada} conflito={conflito} resumo={resumo} vista={vista} onSelecionar={onSelecionar} onUsar={onUsar} onDesfazer={onDesfazer} />;
   // Fora da conta (sem turma ou desmarcada): só a matéria fica apagada (caixa,
   // cor, código, nome, créditos). O motivo ("sem turmas…"), as setas e o ×
   // continuam com a cor normal: o apagado diz que não dá para marcar, o texto

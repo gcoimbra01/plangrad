@@ -4,6 +4,8 @@ Uma ou duas linhas por decisão, com data. As mais novas ficam no topo. O detalh
 
 ## 2026-12-12 — Celular, etapa 1: Grade
 
+- **Depois do teste do Gabriel no celular:** "Tirar da grade (e do plano)" pede confirmação na própria folha ("Tirar a X da grade e do plano? … [Cancelar] [Sim, tirar]"), porque era fácil demais tocar sem querer; e a matéria cujas turmas o aluno já abriu fica com fundo cinza bem claro (texto na cor normal, para não parecer desativada; o laranja do conflito vale mais), só durante a visita à aba. A rematrícula de 2027.1 abriu antes do esperado, então o Gabriel autorizou o merge direto, sem novo link de teste.
+
 - **O que o rascunho não mostrava, escolhas do Gabriel:** (1) setas de ordem, "usar nas combinações" e × saem da linha e vão para o topo da folha das turmas (a ordem continua: desempata quem sai no conflito); (2) "+ Matéria" abre a busca numa folha, com "Sugerir matérias" dentro (o cartão da grade leve continua na página); (3) a semana mostra sempre os 14 horários; (4) na folha, só "Marcar todas"/"Desmarcar todas" ("Só esta" sai no celular).
 - Decidido pelo Claude (o Gabriel pode mudar): na folha a turma que bate diz "Conflito com X (ter 10:10)", o mesmo texto da lista (o "bate com…" foi achado poluído em 06/12), e a seção se chama "Bate com outra matéria", como no rascunho; tocar numa turma marca/desmarca (a grade fica coberta, então a pré-visualização tracejada sai no celular); o "Limpar seleção de TODAS as turmas" virou um link embaixo da grade; no modo conflitos, "Use o × dela" vira "Toque nela e em “Tirar da grade”"; na célula da semana só o número ("5202"), com o código inteiro no title.
 

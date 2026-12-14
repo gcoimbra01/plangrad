@@ -87,6 +87,10 @@ Levantamento de 04/12/2026, lido nos PDFs do CAGR que estão em `public/curricul
 - **Antes de 2011.2:** 108h-a, no mínimo 54h-a do rol.
 - **Estágio:** 720h-a (EQA5615).
 
+### Automação 1991.1 (`automacao_antigo`) · no site: 504h (desde 14/12)
+- **Optativas: 504h-a = 432h-a profissionalizantes + 72h-a livres** (rol de livres, que inclui a DAS5100 Atividades Complementares, ou qualquer matéria). As fases sugerem 216h (8ª) + 288h (9ª). Uma observação antiga dispensa 108h de optativas sem dizer de quem: não aplicada.
+- PDF de 04/02/2022, sem a coluna "Pré CH" (as horas vêm no pré-requisito). **TCC:** 450h-a (DAS5511, pede DAS5501 e 3000h). **Estágio:** 288h-a (DAS5501, pede 1500h).
+
 ### Automação 2024.1 (`automacao`) · no site: 432h
 - **Optativas: 468h-a = 432h-a profissionalizantes + 36h-a livres** (rol de optativas livres, atividades complementares ou outra matéria). **No site desde 06/12:** a DAS5200 (36h) conta nas livres.
 - **Extensão:** 450h-a = 234h nas disciplinas + 216h em Ações de Extensão (no mínimo 108h em Projetos; DAS5300).

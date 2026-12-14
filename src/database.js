@@ -30738,6 +30738,1982 @@ export const CURSOS = {
       }
     ]
   },
+  "automacao_antigo": {
+    "id": "automacao_antigo",
+    "nome": "Engenharia de Controle e Automação (currículo 1991.1)",
+    "centro": "CTC",
+    "codigoCurso": "220",
+    "curriculo": "19911",
+    "limites": {
+      "cargaOptativas": 504,
+      "horasEstagio": 324,
+      "horasTCC": 126,
+      "aulasMin": 14,
+      "aulasMax": 31,
+      "fonteCargaOptativas": "texto"
+    },
+    "regras": {
+      "optativas": {
+        "livre": "permitido",
+        "livreMax": 72,
+        "rolMin": 432
+      }
+    },
+    "disciplinas": [
+      {
+        "id": "DAS5334",
+        "nome": "Introdução à Informática para Automação",
+        "cred": 4,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [
+          [
+            "INE5208"
+          ]
+        ],
+        "tipo": "obrigatoria",
+        "fase": 1,
+        "rol": null
+      },
+      {
+        "id": "DAS5411",
+        "nome": "Introdução à Engenharia de Controle e Automação",
+        "cred": 4,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "obrigatoria",
+        "fase": 1,
+        "rol": null
+      },
+      {
+        "id": "ECZ5102",
+        "nome": "Conservação de Recursos Naturais",
+        "cred": 2,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "obrigatoria",
+        "fase": 1,
+        "rol": null
+      },
+      {
+        "id": "EGR5606",
+        "nome": "Desenho Técnico para Automação",
+        "cred": 4,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [
+          [
+            "EGR5604"
+          ]
+        ],
+        "tipo": "obrigatoria",
+        "fase": 1,
+        "rol": null
+      },
+      {
+        "id": "FSC5101",
+        "nome": "Física I",
+        "cred": 4,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [
+          [
+            "FSC1101"
+          ]
+        ],
+        "tipo": "obrigatoria",
+        "fase": 1,
+        "rol": null
+      },
+      {
+        "id": "MTM3100",
+        "nome": "Pré-Cálculo",
+        "cred": 4,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "obrigatoria",
+        "fase": 1,
+        "rol": null
+      },
+      {
+        "id": "MTM3101",
+        "nome": "Cálculo 1",
+        "cred": 4,
+        "req": [
+          [
+            "MTM3100"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [
+          [
+            "MTM5161"
+          ],
+          [
+            "MTM5801"
+          ]
+        ],
+        "tipo": "obrigatoria",
+        "fase": 1,
+        "rol": null
+      },
+      {
+        "id": "MTM3110",
+        "nome": "Cálculo 1",
+        "cred": 4,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [
+          [
+            "MTM3101"
+          ],
+          [
+            "MTM5161"
+          ]
+        ],
+        "tipo": "obrigatoria",
+        "fase": 1,
+        "rol": null
+      },
+      {
+        "id": "MTM3111",
+        "nome": "Geometria Analítica",
+        "cred": 4,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [
+          [
+            "MTM5512"
+          ],
+          [
+            "MTM5811"
+          ]
+        ],
+        "tipo": "obrigatoria",
+        "fase": 1,
+        "rol": null
+      },
+      {
+        "id": "DAS5102",
+        "nome": "Fundamentos da Estrutura da Informação",
+        "cred": 4,
+        "req": [
+          [
+            "DAS5334"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [
+          [
+            "INE5212"
+          ]
+        ],
+        "tipo": "obrigatoria",
+        "fase": 2,
+        "rol": null
+      },
+      {
+        "id": "EEL5105",
+        "nome": "Circuitos e Técnicas Digitais",
+        "cred": 5,
+        "req": [],
+        "reqHoras": 300,
+        "equivalentes": [
+          [
+            "EEL7020"
+          ]
+        ],
+        "tipo": "obrigatoria",
+        "fase": 2,
+        "rol": null
+      },
+      {
+        "id": "FSC5002",
+        "nome": "Física II",
+        "cred": 4,
+        "req": [
+          [
+            "FSC5101",
+            "MTM3110"
+          ],
+          [
+            "FSC5101",
+            "MTM3101"
+          ],
+          [
+            "FSC5101",
+            "MTM5161"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [
+          [
+            "FSC5132"
+          ]
+        ],
+        "tipo": "obrigatoria",
+        "fase": 2,
+        "rol": null
+      },
+      {
+        "id": "FSC5122",
+        "nome": "Física Experimental I",
+        "cred": 3,
+        "req": [
+          [
+            "FSC5101"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [
+          [
+            "FSC1122"
+          ]
+        ],
+        "tipo": "obrigatoria",
+        "fase": 2,
+        "rol": null
+      },
+      {
+        "id": "MTM3102",
+        "nome": "Cálculo 2",
+        "cred": 4,
+        "req": [
+          [
+            "MTM3101"
+          ],
+          [
+            "MTM5161"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [
+          [
+            "MTM5162"
+          ],
+          [
+            "MTM5802"
+          ],
+          [
+            "MTM7152"
+          ]
+        ],
+        "tipo": "obrigatoria",
+        "fase": 2,
+        "rol": null
+      },
+      {
+        "id": "MTM3112",
+        "nome": "Álgebra Linear",
+        "cred": 4,
+        "req": [
+          [
+            "MTM3111"
+          ],
+          [
+            "MTM5512"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [
+          [
+            "MTM5245"
+          ],
+          [
+            "MTM5812"
+          ]
+        ],
+        "tipo": "obrigatoria",
+        "fase": 2,
+        "rol": null
+      },
+      {
+        "id": "MTM3120",
+        "nome": "Cálculo 2",
+        "cred": 4,
+        "req": [
+          [
+            "MTM3101"
+          ],
+          [
+            "MTM3110"
+          ],
+          [
+            "MTM5161"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [
+          [
+            "MTM3102",
+            "MTM3111"
+          ],
+          [
+            "MTM3111",
+            "MTM5162"
+          ],
+          [
+            "MTM3102",
+            "MTM5512"
+          ],
+          [
+            "MTM5162",
+            "MTM5512"
+          ]
+        ],
+        "tipo": "obrigatoria",
+        "fase": 2,
+        "rol": null
+      },
+      {
+        "id": "MTM3121",
+        "nome": "Álgebra Linear",
+        "cred": 4,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [
+          [
+            "MTM3112"
+          ],
+          [
+            "MTM5245"
+          ]
+        ],
+        "tipo": "obrigatoria",
+        "fase": 2,
+        "rol": null
+      },
+      {
+        "id": "DAS5103",
+        "nome": "Cálculo Numérico para Controle e Automação",
+        "cred": 4,
+        "req": [
+          [
+            "DAS5102",
+            "MTM3110",
+            "MTM3121"
+          ],
+          [
+            "DAS5102",
+            "MTM3110",
+            "MTM3112"
+          ],
+          [
+            "DAS5102",
+            "MTM3110",
+            "MTM5245"
+          ],
+          [
+            "DAS5102",
+            "MTM3101",
+            "MTM3121"
+          ],
+          [
+            "DAS5102",
+            "MTM3101",
+            "MTM3112"
+          ],
+          [
+            "DAS5102",
+            "MTM3101",
+            "MTM5245"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [
+          [
+            "INE5207"
+          ]
+        ],
+        "tipo": "obrigatoria",
+        "fase": 3,
+        "rol": null
+      },
+      {
+        "id": "DAS5210",
+        "nome": "Introdução ao Controle de Processos",
+        "cred": 3,
+        "req": [
+          [
+            "DAS5411",
+            "FSC5101",
+            "MTM3110"
+          ],
+          [
+            "DAS5411",
+            "FSC5101",
+            "MTM3101"
+          ],
+          [
+            "DAS5411",
+            "FSC5101",
+            "MTM5161"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [
+          [
+            "DAS5110"
+          ],
+          [
+            "DAS5112"
+          ]
+        ],
+        "tipo": "obrigatoria",
+        "fase": 3,
+        "rol": null
+      },
+      {
+        "id": "DAS5307",
+        "nome": "Sistemas de Automação Discreta",
+        "cred": 4,
+        "req": [
+          [
+            "DAS5411",
+            "EEL5105"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [
+          [
+            "DAS5305"
+          ]
+        ],
+        "tipo": "obrigatoria",
+        "fase": 3,
+        "rol": null
+      },
+      {
+        "id": "DAS5332",
+        "nome": "Arquitetura e Programação de Sistemas Microcontrolados",
+        "cred": 4,
+        "req": [
+          [
+            "EEL5105"
+          ],
+          [
+            "EEL7020"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [
+          [
+            "EEL7030"
+          ]
+        ],
+        "tipo": "obrigatoria",
+        "fase": 3,
+        "rol": null
+      },
+      {
+        "id": "ECV5215",
+        "nome": "Mecânica dos Sólidos I",
+        "cred": 5,
+        "req": [
+          [
+            "FSC5002",
+            "MTM3120"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "obrigatoria",
+        "fase": 3,
+        "rol": null
+      },
+      {
+        "id": "FSC5113",
+        "nome": "Física III",
+        "cred": 4,
+        "req": [
+          [
+            "FSC5002"
+          ],
+          [
+            "FSC5132"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [
+          [
+            "FSC5133"
+          ]
+        ],
+        "tipo": "obrigatoria",
+        "fase": 3,
+        "rol": null
+      },
+      {
+        "id": "MTM3103",
+        "nome": "Cálculo 3",
+        "cred": 4,
+        "req": [
+          [
+            "MTM3102"
+          ],
+          [
+            "MTM3120"
+          ],
+          [
+            "MTM5162"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [
+          [
+            "MTM5163"
+          ]
+        ],
+        "tipo": "obrigatoria",
+        "fase": 3,
+        "rol": null
+      },
+      {
+        "id": "MTM3131",
+        "nome": "Equações Diferenciais Ordinárias",
+        "cred": 4,
+        "req": [
+          [
+            "MTM3120",
+            "MTM3121"
+          ],
+          [
+            "MTM3112",
+            "MTM3120"
+          ],
+          [
+            "MTM3120",
+            "MTM5245"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [
+          [
+            "MTM3102"
+          ],
+          [
+            "MTM5163"
+          ]
+        ],
+        "tipo": "obrigatoria",
+        "fase": 3,
+        "rol": null
+      },
+      {
+        "id": "DAS5114",
+        "nome": "Sinais e Sistemas Lineares",
+        "cred": 6,
+        "req": [
+          [
+            "DAS5210",
+            "MTM3121"
+          ],
+          [
+            "MTM3131"
+          ],
+          [
+            "DAS5210",
+            "MTM3102",
+            "MTM3121"
+          ],
+          [
+            "DAS5210",
+            "MTM3102",
+            "MTM3112"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [
+          [
+            "DAS5113"
+          ]
+        ],
+        "tipo": "obrigatoria",
+        "fase": 4,
+        "rol": null
+      },
+      {
+        "id": "DAS5308",
+        "nome": "Programação de Sistemas Automatizados",
+        "cred": 4,
+        "req": [
+          [
+            "DAS5102",
+            "DAS5332"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [
+          [
+            "DAS5305"
+          ]
+        ],
+        "tipo": "obrigatoria",
+        "fase": 4,
+        "rol": null
+      },
+      {
+        "id": "EEL7540",
+        "nome": "Circuitos Elétricos para Automação",
+        "cred": 4,
+        "req": [
+          [
+            "FSC5113",
+            "MTM3131"
+          ],
+          [
+            "FSC5113",
+            "MTM3102"
+          ],
+          [
+            "FSC5113",
+            "MTM5163"
+          ],
+          [
+            "FSC5133",
+            "MTM3131"
+          ],
+          [
+            "FSC5133",
+            "MTM3102"
+          ],
+          [
+            "MTM5133",
+            "MTM5163"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [
+          [
+            "EEL5104"
+          ],
+          [
+            "EEL5106"
+          ]
+        ],
+        "tipo": "obrigatoria",
+        "fase": 4,
+        "rol": null
+      },
+      {
+        "id": "EMC5425",
+        "nome": "Fenomenos de Transportes",
+        "cred": 4,
+        "req": [
+          [
+            "FSC5002",
+            "MTM3103"
+          ],
+          [
+            "FSC5002",
+            "MTM5163"
+          ],
+          [
+            "FSC5132",
+            "MTM3103"
+          ],
+          [
+            "FSC5132",
+            "MTM5163"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "obrigatoria",
+        "fase": 4,
+        "rol": null
+      },
+      {
+        "id": "INE5108",
+        "nome": "Estatística e Probabilidade para Ciências Exatas",
+        "cred": 3,
+        "req": [
+          [
+            "MTM3101"
+          ],
+          [
+            "MTM3110"
+          ],
+          [
+            "MTM5161"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [
+          [
+            "CEC1221"
+          ],
+          [
+            "CEC5108"
+          ]
+        ],
+        "tipo": "obrigatoria",
+        "fase": 4,
+        "rol": null
+      },
+      {
+        "id": "DAS5109",
+        "nome": "Modelagem e Simulação de Processos",
+        "cred": 4,
+        "req": [
+          [
+            "DAS5114",
+            "EEL7540"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [
+          [
+            "DAS5101",
+            "EQA5115"
+          ]
+        ],
+        "tipo": "obrigatoria",
+        "fase": 5,
+        "rol": null
+      },
+      {
+        "id": "DAS5203",
+        "nome": "Modelagem e Controle de Sistemas a Eventos Discretos",
+        "cred": 5,
+        "req": [
+          [
+            "DAS5307"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [
+          [
+            "DAS5202"
+          ]
+        ],
+        "tipo": "obrigatoria",
+        "fase": 5,
+        "rol": null
+      },
+      {
+        "id": "DAS5312",
+        "nome": "Metodologia para Desenvolvimento de Sistemas",
+        "cred": 3,
+        "req": [
+          [
+            "DAS5305"
+          ],
+          [
+            "DAS5308"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [
+          [
+            "DAS5311"
+          ]
+        ],
+        "tipo": "obrigatoria",
+        "fase": 5,
+        "rol": null
+      },
+      {
+        "id": "EEL5193",
+        "nome": "Máquinas e Acionamentos Elétricos para Automação",
+        "cred": 3,
+        "req": [
+          [
+            "EEL5104"
+          ],
+          [
+            "EEL5106"
+          ],
+          [
+            "EEL7540"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [
+          [
+            "EEL5191"
+          ],
+          [
+            "EEL5192"
+          ]
+        ],
+        "tipo": "obrigatoria",
+        "fase": 5,
+        "rol": null
+      },
+      {
+        "id": "EEL7550",
+        "nome": "Eletrônica Aplicada",
+        "cred": 4,
+        "req": [
+          [
+            "EEL7540"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [
+          [
+            "EEL5106"
+          ],
+          [
+            "EEL5346"
+          ]
+        ],
+        "tipo": "obrigatoria",
+        "fase": 5,
+        "rol": null
+      },
+      {
+        "id": "EMC5235",
+        "nome": "Metrologia Industrial",
+        "cred": 4,
+        "req": [
+          [
+            "EEL5104"
+          ],
+          [
+            "EEL5106"
+          ],
+          [
+            "EEL7540"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [
+          [
+            "EMC5236"
+          ]
+        ],
+        "tipo": "obrigatoria",
+        "fase": 5,
+        "rol": null
+      },
+      {
+        "id": "CNM7820",
+        "nome": "Aspectos Econômicos e Sociais da Automação",
+        "cred": 2,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [
+          [
+            "CNM5111"
+          ]
+        ],
+        "tipo": "obrigatoria",
+        "fase": 6,
+        "rol": null
+      },
+      {
+        "id": "DAS5120",
+        "nome": "Sistemas de Controle",
+        "cred": 6,
+        "req": [
+          [
+            "DAS5109"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [
+          [
+            "DAS5121"
+          ]
+        ],
+        "tipo": "obrigatoria",
+        "fase": 6,
+        "rol": null
+      },
+      {
+        "id": "DAS5151",
+        "nome": "Instrumentação em Controle",
+        "cred": 4,
+        "req": [
+          [
+            "EEL5106",
+            "DAS5109",
+            "EMC5235"
+          ],
+          [
+            "EEL5106",
+            "DAS5109",
+            "EMC5236"
+          ],
+          [
+            "EEL5346",
+            "DAS5109",
+            "EMC5235"
+          ],
+          [
+            "EEL5346",
+            "DAS5109",
+            "EMC5236"
+          ],
+          [
+            "EEL7550",
+            "DAS5109",
+            "EMC5235"
+          ],
+          [
+            "EEL7550",
+            "DAS5109",
+            "EMC5236"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [
+          [
+            "EEL5181"
+          ]
+        ],
+        "tipo": "obrigatoria",
+        "fase": 6,
+        "rol": null
+      },
+      {
+        "id": "DAS5314",
+        "nome": "Redes de Computadores para Automação",
+        "cred": 4,
+        "req": [
+          [
+            "DAS5305"
+          ],
+          [
+            "DAS5308"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [
+          [
+            "DAS5331"
+          ]
+        ],
+        "tipo": "obrigatoria",
+        "fase": 6,
+        "rol": null
+      },
+      {
+        "id": "EEL5354",
+        "nome": "Eletrotécnica para Automação",
+        "cred": 4,
+        "req": [
+          [
+            "EEL5191",
+            "EEL5104"
+          ],
+          [
+            "EEL5191",
+            "EEL5106"
+          ],
+          [
+            "EEL5191",
+            "EEL7540"
+          ],
+          [
+            "EEL5192",
+            "EEL5104"
+          ],
+          [
+            "EEL5192",
+            "EEL5106"
+          ],
+          [
+            "EEL5192",
+            "EEL7540"
+          ],
+          [
+            "EEL5193",
+            "EEL5104"
+          ],
+          [
+            "EEL5193",
+            "EEL5106"
+          ],
+          [
+            "EEL5193",
+            "EEL7540"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [
+          [
+            "EEL5355"
+          ]
+        ],
+        "tipo": "obrigatoria",
+        "fase": 6,
+        "rol": null
+      },
+      {
+        "id": "EMC5467",
+        "nome": "Acionamentos Hidráulicos e Pneumáticos para Automação",
+        "cred": 3,
+        "req": [
+          [
+            "DAS5307",
+            "EMC5425"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "obrigatoria",
+        "fase": 6,
+        "rol": null
+      },
+      {
+        "id": "DAS5104",
+        "nome": "Projeto Integrador",
+        "cred": 6,
+        "req": [
+          [
+            "DAS5151",
+            "DAS5312",
+            "DAS5314",
+            "DAS5120",
+            "DAS5202"
+          ],
+          [
+            "DAS5151",
+            "DAS5312",
+            "DAS5314",
+            "DAS5120",
+            "DAS5203"
+          ],
+          [
+            "DAS5151",
+            "DAS5312",
+            "DAS5314",
+            "DAS5121",
+            "DAS5202"
+          ],
+          [
+            "DAS5151",
+            "DAS5312",
+            "DAS5314",
+            "DAS5121",
+            "DAS5203"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "obrigatoria",
+        "fase": 7,
+        "rol": null
+      },
+      {
+        "id": "DAS5142",
+        "nome": "Sistemas Dinâmicos",
+        "cred": 4,
+        "req": [
+          [
+            "DAS5120"
+          ],
+          [
+            "DAS5121"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [
+          [
+            "DAS5141"
+          ]
+        ],
+        "tipo": "obrigatoria",
+        "fase": 7,
+        "rol": null
+      },
+      {
+        "id": "DAS5310",
+        "nome": "Avaliação de Desempenho de Sistemas de Automação Discretas",
+        "cred": 2,
+        "req": [
+          [
+            "DAS5203",
+            "INE5108"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [
+          [
+            "DAS5313"
+          ]
+        ],
+        "tipo": "obrigatoria",
+        "fase": 7,
+        "rol": null
+      },
+      {
+        "id": "DAS5401",
+        "nome": "Aspectos de Segurança em Sistemas de Controle e Automação",
+        "cred": 2,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [
+          [
+            "EEL5550"
+          ]
+        ],
+        "tipo": "obrigatoria",
+        "fase": 7,
+        "rol": null
+      },
+      {
+        "id": "EMC5251",
+        "nome": "Introdução à Robótica Industrial",
+        "cred": 4,
+        "req": [
+          [
+            "DAS5113"
+          ],
+          [
+            "DAS5114"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "obrigatoria",
+        "fase": 7,
+        "rol": null
+      },
+      {
+        "id": "EMC5258",
+        "nome": "Introdução à Automação da Manufatura",
+        "cred": 6,
+        "req": [
+          [
+            "DAS5307"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [
+          [
+            "EMC5255"
+          ]
+        ],
+        "tipo": "obrigatoria",
+        "fase": 7,
+        "rol": null
+      },
+      {
+        "id": "DAS5501",
+        "nome": "Estágio em Controle e Automação",
+        "cred": 16,
+        "req": [],
+        "reqHoras": 1500,
+        "equivalentes": [
+          [
+            "EEL5950"
+          ]
+        ],
+        "tipo": "obrigatoria",
+        "fase": 8,
+        "rol": null
+      },
+      {
+        "id": "EPS5211",
+        "nome": "Programação Econômica e Financeira",
+        "cred": 3,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "obrigatoria",
+        "fase": 8,
+        "rol": null
+      },
+      {
+        "id": "DAS5511",
+        "nome": "Projeto de Fim de Curso",
+        "cred": 25,
+        "req": [
+          [
+            "DAS5501"
+          ]
+        ],
+        "reqHoras": 3000,
+        "equivalentes": [
+          [
+            "EEL5901"
+          ]
+        ],
+        "tipo": "obrigatoria",
+        "fase": 10,
+        "rol": null
+      },
+      {
+        "id": "DAS5131",
+        "nome": "Controle Multivariável",
+        "cred": 4,
+        "req": [
+          [
+            "DAS5120"
+          ],
+          [
+            "DAS5121"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Optativas Profissionalizantes"
+      },
+      {
+        "id": "DAS5306",
+        "nome": "Programação Concorrente e Sistemas de Tempo Real",
+        "cred": 4,
+        "req": [
+          [
+            "DAS5302"
+          ],
+          [
+            "DAS5305"
+          ],
+          [
+            "DAS5308"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [
+          [
+            "DAS5303"
+          ]
+        ],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Optativas Profissionalizantes"
+      },
+      {
+        "id": "DAS5315",
+        "nome": "Sistemas Distribuídos para Automação",
+        "cred": 3,
+        "req": [
+          [
+            "DAS5314"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [
+          [
+            "DAS5331"
+          ]
+        ],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Optativas Profissionalizantes"
+      },
+      {
+        "id": "DAS5316",
+        "nome": "Integração de Sistemas Corporativos",
+        "cred": 4,
+        "req": [
+          [
+            "DAS5312",
+            "DAS5314"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [
+          [
+            "DAS5941"
+          ]
+        ],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Optativas Profissionalizantes"
+      },
+      {
+        "id": "DAS5341",
+        "nome": "Inteligência Artificial Aplicada a Controle e Automação",
+        "cred": 4,
+        "req": [],
+        "reqHoras": 2000,
+        "equivalentes": [
+          [
+            "INE5430"
+          ]
+        ],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Optativas Profissionalizantes"
+      },
+      {
+        "id": "DAS5350",
+        "nome": "Avaliação de Desempenho de Sistemas de Automação Discreta II",
+        "cred": 4,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Optativas Profissionalizantes"
+      },
+      {
+        "id": "DAS5520",
+        "nome": "Processamento de Sinais",
+        "cred": 4,
+        "req": [
+          [
+            "DAS5114"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Optativas Profissionalizantes"
+      },
+      {
+        "id": "DAS5901",
+        "nome": "Tópicos especiais em Controle: Introdução à Identificação e ao Controle Adaptativo",
+        "cred": 3,
+        "req": [
+          [
+            "DAS5120"
+          ],
+          [
+            "DAS5121"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [
+          [
+            "EEL5810"
+          ]
+        ],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Optativas Profissionalizantes"
+      },
+      {
+        "id": "DAS5921",
+        "nome": "Tópicos Especiais em Informática Industrial",
+        "cred": 3,
+        "req": [
+          [
+            "DAS5114",
+            "DAS5314"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [
+          [
+            "EEL5811"
+          ]
+        ],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Optativas Profissionalizantes"
+      },
+      {
+        "id": "DAS5944",
+        "nome": "Tópicos Especiais em Controle: Instrumentação Aplicada à Industria de Petróleo e Gás",
+        "cred": 3,
+        "req": [
+          [
+            "DAS5114",
+            "EEL7550"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Optativas Profissionalizantes"
+      },
+      {
+        "id": "DAS5945",
+        "nome": "Tópicos Especiais em Controle: Técnicas de Controle Aplicadas à Indústria de Petróleo e Gás",
+        "cred": 3,
+        "req": [
+          [
+            "DAS5120"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Optativas Profissionalizantes"
+      },
+      {
+        "id": "DAS5946",
+        "nome": "Tópicos Especiais em Controle e Automação: Introdução à Engenharia do Petróleo e Gás",
+        "cred": 3,
+        "req": [
+          [
+            "DAS5114"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Optativas Profissionalizantes"
+      },
+      {
+        "id": "DAS5947",
+        "nome": "Tópicos Especiais em Controle e Automação: Introdução ao Controle para Indústria do Petróleo e Gás",
+        "cred": 3,
+        "req": [
+          [
+            "DAS5114"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Optativas Profissionalizantes"
+      },
+      {
+        "id": "DAS5948",
+        "nome": "Tópicos Especiais em Controle e Automação: Seminário para à Industria do Petroléo e Gás",
+        "cred": 3,
+        "req": [
+          [
+            "DAS5114"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Optativas Profissionalizantes"
+      },
+      {
+        "id": "DAS5951",
+        "nome": "Tópicos Avançados em Controle e Automação I",
+        "cred": 3,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Optativas Profissionalizantes"
+      },
+      {
+        "id": "DAS5952",
+        "nome": "Tópicos Avançados em Controle e Automação II",
+        "cred": 3,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Optativas Profissionalizantes"
+      },
+      {
+        "id": "DAS5953",
+        "nome": "Tópicos Avançados em Controle e Automação III",
+        "cred": 3,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Optativas Profissionalizantes"
+      },
+      {
+        "id": "DAS5954",
+        "nome": "Tópicos Avançados em Controle e Automação IV",
+        "cred": 3,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Optativas Profissionalizantes"
+      },
+      {
+        "id": "DAS5955",
+        "nome": "Tópicos Avançados em Controle e Automação V",
+        "cred": 3,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Optativas Profissionalizantes"
+      },
+      {
+        "id": "DAS5956",
+        "nome": "Tópicos Avançados em Controle e Automação VI",
+        "cred": 3,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Optativas Profissionalizantes"
+      },
+      {
+        "id": "DAS5957",
+        "nome": "Tópicos Avançados em Controle e Automação VII",
+        "cred": 3,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Optativas Profissionalizantes"
+      },
+      {
+        "id": "DAS5958",
+        "nome": "Tópicos Avançados em Controle e Automação VIII",
+        "cred": 3,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Optativas Profissionalizantes"
+      },
+      {
+        "id": "DAS5959",
+        "nome": "Tópicos Avançados em Controle e Automação IX",
+        "cred": 3,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Optativas Profissionalizantes"
+      },
+      {
+        "id": "DAS5960",
+        "nome": "Tópicos Avançados em Controle e Automação X",
+        "cred": 3,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Optativas Profissionalizantes"
+      },
+      {
+        "id": "DAS5961",
+        "nome": "Tópicos Avançados em Controle e Automação XI",
+        "cred": 4,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Optativas Profissionalizantes"
+      },
+      {
+        "id": "DAS5962",
+        "nome": "Tópicos Avançados em Controle e Automação XII",
+        "cred": 4,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Optativas Profissionalizantes"
+      },
+      {
+        "id": "EEL7125",
+        "nome": "Instrumentação Biomédica",
+        "cred": 4,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Optativas Profissionalizantes"
+      },
+      {
+        "id": "EEL7307",
+        "nome": "Introdução a Informática Médica",
+        "cred": 4,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Optativas Profissionalizantes"
+      },
+      {
+        "id": "EEL7324",
+        "nome": "Engenharia Clínica para Uso Médico",
+        "cred": 4,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Optativas Profissionalizantes"
+      },
+      {
+        "id": "EEL7885",
+        "nome": "Fundamentos de Engenharia Biomédica",
+        "cred": 4,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Optativas Profissionalizantes"
+      },
+      {
+        "id": "EMC5123",
+        "nome": "Mecanismos",
+        "cred": 3,
+        "req": [
+          [
+            "MTM3120",
+            "MTM3121"
+          ],
+          [
+            "MTM3112",
+            "MTM3120"
+          ],
+          [
+            "MTM3102",
+            "MTM3111",
+            "MTM3121"
+          ],
+          [
+            "MTM3102",
+            "MTM3112"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Optativas Profissionalizantes"
+      },
+      {
+        "id": "EMC5219",
+        "nome": "Tecnologia de Comando Numérico",
+        "cred": 4,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Optativas Profissionalizantes"
+      },
+      {
+        "id": "EMC5227",
+        "nome": "Automação de Processos de Soldagem",
+        "cred": 3,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Optativas Profissionalizantes"
+      },
+      {
+        "id": "EMC5246",
+        "nome": "Administração de Operações de Manufatura",
+        "cred": 3,
+        "req": [
+          [
+            "EMC5245"
+          ],
+          [
+            "EMC5258"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [
+          [
+            "EMC5257",
+            "EPS5220"
+          ]
+        ],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Optativas Profissionalizantes"
+      },
+      {
+        "id": "EMC5260",
+        "nome": "Tópicos Especiais em Automação Industrial",
+        "cred": 3,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Optativas Profissionalizantes"
+      },
+      {
+        "id": "EMC5301",
+        "nome": "Introdução ao Projeto Manufatura- computador",
+        "cred": 4,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [
+          [
+            "EPS5313"
+          ]
+        ],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Optativas Profissionalizantes"
+      },
+      {
+        "id": "EMC5415",
+        "nome": "Trocadores de Calor",
+        "cred": 3,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Optativas Profissionalizantes"
+      },
+      {
+        "id": "EMC5444",
+        "nome": "Projeto de Sistemas Térmicos",
+        "cred": 3,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Optativas Profissionalizantes"
+      },
+      {
+        "id": "INE5225",
+        "nome": "Fundamentos de Sistemas de Banco de Dados",
+        "cred": 3,
+        "req": [
+          [
+            "DAS5102"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [
+          [
+            "INE5213"
+          ]
+        ],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Optativas Profissionalizantes"
+      },
+      {
+        "id": "INE5413",
+        "nome": "Grafos",
+        "cred": 4,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Optativas Profissionalizantes"
+      },
+      {
+        "id": "INE5443",
+        "nome": "Reconhecimento de Padrões",
+        "cred": 4,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Optativas Profissionalizantes"
+      },
+      {
+        "id": "INE5448",
+        "nome": "Tópicos Especiais em Aplicações Tecnológicas I",
+        "cred": 4,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Optativas Profissionalizantes"
+      },
+      {
+        "id": "INE5455",
+        "nome": "Testes de Software",
+        "cred": 4,
+        "req": [
+          [
+            "DAS5312"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Optativas Profissionalizantes"
+      },
+      {
+        "id": "INE5600",
+        "nome": "Bancos de Dados III",
+        "cred": 2,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Optativas Profissionalizantes"
+      },
+      {
+        "id": "INE5616",
+        "nome": "Bancos de Dados II",
+        "cred": 4,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [
+          [
+            "INE5432"
+          ]
+        ],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Optativas Profissionalizantes"
+      },
+      {
+        "id": "INE5633",
+        "nome": "Sistemas Inteligentes",
+        "cred": 4,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Optativas Profissionalizantes"
+      },
+      {
+        "id": "INE5643",
+        "nome": "Data Warehouse",
+        "cred": 4,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Optativas Profissionalizantes"
+      },
+      {
+        "id": "INE5644",
+        "nome": "Data Mining",
+        "cred": 4,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Optativas Profissionalizantes"
+      },
+      {
+        "id": "INE5649",
+        "nome": "Técnicas Estatísticas de Predição",
+        "cred": 4,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Optativas Profissionalizantes"
+      },
+      {
+        "id": "INE5681",
+        "nome": "Modelagem e Automação de Processos de Negócios",
+        "cred": 4,
+        "req": [
+          [
+            "DAS5312"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Optativas Profissionalizantes"
+      },
+      {
+        "id": "ANT7003",
+        "nome": "Relações Inter-étnicas",
+        "cred": 4,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Optativas Livres"
+      },
+      {
+        "id": "DAS5100",
+        "nome": "Atividades Complementares",
+        "cred": 4,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Optativas Livres"
+      },
+      {
+        "id": "DAS5931",
+        "nome": "Programa de Intercâmbio I",
+        "cred": 0,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Optativas Livres"
+      },
+      {
+        "id": "DAS5932",
+        "nome": "Programa de Intercâmbio II",
+        "cred": 0,
+        "req": [
+          [
+            "DAS5931"
+          ]
+        ],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Optativas Livres"
+      },
+      {
+        "id": "EGC5037",
+        "nome": "Felicidade e Bem-Estar no Ambiente Acadêmico",
+        "cred": 4,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Optativas Livres"
+      },
+      {
+        "id": "EGR5037",
+        "nome": "História e Evolução do Design",
+        "cred": 3,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Optativas Livres"
+      },
+      {
+        "id": "LSB7904",
+        "nome": "Língua Brasileira de Sinais I (PCC 18horas- aula)",
+        "cred": 4,
+        "req": [],
+        "reqHoras": 0,
+        "equivalentes": [],
+        "tipo": "optativa",
+        "fase": 0,
+        "rol": "Optativas Livres"
+      }
+    ]
+  },
   "eletronica": {
     "id": "eletronica",
     "nome": "Engenharia Eletrônica",

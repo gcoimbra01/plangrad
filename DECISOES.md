@@ -2,6 +2,13 @@
 
 Uma ou duas linhas por decisão, com data. As mais novas ficam no topo. O detalhe técnico fica no PR ou na issue citada.
 
+## 2026-12-14 — Automação 1991.1 no site (quem entrou até 2023.2)
+
+- O Gabriel conseguiu o PDF do currículo 1991.1 de Automação (impresso pelo CAGR em 04/02/2022). Entra como `automacao_antigo`; a página inicial passa a perguntar "Até 2023.2" / "Em 2024.1 ou depois" (antes: "Antes de 2024.1", sem currículo).
+- Optativas: **504h** (432h das profissionalizantes + 72h livres; as fases sugerem 216h + 288h). Uma observação antiga do PDF dispensa 108h de optativas sem dizer de quem; fica 504h, que três trechos confirmam e que fecha com a carga total da capa (as 144h a mais vêm da Matemática nova). Até 72h de outros cursos.
+- PDF no formato antigo, sem a coluna "Pré CH": as horas de pré-requisito vêm na coluna do pré-requisito ("300 horas", ou cortadas: "(DAS5501 3000"). O leitor passou a ler esse número solto como horas (nenhum dos outros 20 currículos mudou).
+- Matérias que o PDF lista em duas fases (DAS5103, DAS5307, ECV5215, ECZ5102, EMC5425, EEL5193, EEL5354, DAS5401) ficam na primeira, como já era a regra do leitor.
+
 ## 2026-12-14 — Celular: as letras do código voltam à célula da semana
 
 - **Problema (teste do Gabriel):** só o número ("5202") na célula não diz de que departamento é a matéria; as três letras ajudam muito a reconhecer. Medido em 360 px: o código inteiro não cabe nem com letra menor ("EMC5…"); voltar ao modelo antigo traria de volta a rolagem lateral (sexta e sábado escondidos).

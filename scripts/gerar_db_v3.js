@@ -415,11 +415,22 @@ function parseCurriculum(pdfData, cursoKey, nomeCurso, centro) {
   // Converte expressões acumuladas em DNF e reqHoras
   const disciplinas = ordem.map((id) => {
     const d = disciplinasObj[id];
-    const req = exprToDNF(d._prereqStr);
-    const equivalentes = exprToDNF(d._equivStr);
     let reqHoras = 0;
     const hs = d._preCHStr.match(/(\d+)\s*hs/i);
     if (hs) reqHoras = parseInt(hs[1], 10);
+    // PDF no formato antigo (sem a coluna "Pré CH", ex.: Automação 1991.1 de
+    // 2022): as horas vêm na própria coluna do pré-requisito, "300 horas", às
+    // vezes cortadas pelo CAGR ("(DAS5501 3000"). Número solto de 3 ou 4
+    // dígitos = horas de curso (código de matéria tem letras antes, sem \b).
+    if (!hs) {
+      const solto = d._prereqStr.match(/\b(\d{3,4})\b(\s*horas)?/i);
+      if (solto) {
+        reqHoras = parseInt(solto[1], 10);
+        d._prereqStr = d._prereqStr.replace(solto[0], " ");
+      }
+    }
+    const req = exprToDNF(d._prereqStr);
+    const equivalentes = exprToDNF(d._equivStr);
 
     if (!d.cred) warnings.push(`${id} "${d.nome}": créditos = 0`);
     if (d._prereqStr.trim() && req.length === 0) warnings.push(`${id}: expressão de pré-req não parseada: "${d._prereqStr.trim()}"`);
@@ -481,6 +492,8 @@ const CURSOS_CONFIG = [
   { file: "CURRICULO_ENGENHARIA_DE_ALIMENTOS_19911.pdf.PDF", key: "alimentos", nome: "Engenharia de Alimentos", centro: "CTC" },
   { file: "CURRICULO_ENGENHARIA_QUÍMICA_19911.pdf.PDF", key: "quimica", nome: "Engenharia Química", centro: "CTC" },
   { file: "CURRICULO_ENGENHARIA_DE_CONTROLE_E_AUTOMAÇÃO_20241.pdf.PDF", key: "automacao", nome: "Engenharia de Controle e Automação", centro: "CTC" },
+  // Automação de quem entrou até 2023.2 (PDF do CAGR de 04/02/2022, sem a coluna "Pré CH")
+  { file: "CURRICULO_ENGENHARIA_DE_CONTROLE_E_AUTOMAÇÃO_19911.pdf.PDF", key: "automacao_antigo", nome: "Engenharia de Controle e Automação (currículo 1991.1)", centro: "CTC" },
   { file: "CURRICULO_ENGENHARIA_ELETRÔNICA_20092.pdf.PDF", key: "eletronica", nome: "Engenharia Eletrônica", centro: "CTC" },
   { file: "CURRICULO_ENGENHARIA_DE_MATERIAIS_[SEMESTRAL]_20181.pdf.PDF", key: "materiais", nome: "Engenharia de Materiais", centro: "CTC" },
   { file: "CURRICULO_SISTEMAS_DE_INFORMAÇÃO_(NOTURNO)_20111.pdf.PDF", key: "sin", nome: "Sistemas de Informação (noturno)", centro: "CTC" },

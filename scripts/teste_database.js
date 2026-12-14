@@ -39,6 +39,7 @@ const OPTATIVAS_EM_FASE = {
 // fase fica vazia no database. Fiel ao currículo (as vagas entram no #30).
 const FASES_SO_COM_VAGAS_DE_OPTATIVA = {
   automacao: { 9: "Fase 09: só 'Optativas Profissionalizantes' (288 H/A) e 'Optativas Livres' (36 H/A)" },
+  automacao_antigo: { 9: "Fase 09: só 'Optativa IV', 'V', 'VI' e 'Optativa Geral', sem código" },
 };
 
 for (const [key, curso] of Object.entries(CURSOS)) {
@@ -159,8 +160,8 @@ for (const [key, curso] of Object.entries(CURSOS)) {
   }
   const lista = (f) => (fonte[f] || []).sort().join(",");
   ok(
-    lista("texto") === "automacao,materiais,prod_civil,prod_eletrica,prod_mecanica",
-    `carga de optativas tirada do texto do PDF só nos 5 conhecidos (achei: ${lista("texto")})`
+    lista("texto") === "automacao,automacao_antigo,materiais,prod_civil,prod_eletrica,prod_mecanica",
+    `carga de optativas tirada do texto do PDF só nos 6 conhecidos (achei: ${lista("texto")})`
   );
   ok(
     lista("padrao") === "cco_2027,civil_2027,sin_2027",
@@ -175,6 +176,17 @@ for (const [key, curso] of Object.entries(CURSOS)) {
   ok(carga("prod_mecanica") === 126, "prod_mecanica: 126h (texto vence a capa, que diz 270)");
   ok(carga("cco") === 432, "cco: continua 432h da capa (a regra do texto depende do ano de entrada; fica para a tabela de regras)");
   ok(carga("automacao") === 468, "automacao: 468h (432 profissionalizantes + 36 livres, pelas regras do PDF; a capa diz 432)");
+  ok(carga("automacao_antigo") === 504, "automacao_antigo: 504h (432 profissionalizantes + 72 livres; a capa não diz)");
+  {
+    const r = CURSOS.automacao_antigo.regras.optativas;
+    ok(r.livre === "permitido" && r.livreMax === 72 && r.rolMin === 432, "automacao_antigo: até 72h de outros cursos, 432h da lista");
+    // PDF antigo, sem a coluna "Pré CH": as horas vêm no pré-requisito ("300 horas", ou cortado: "(DAS5501 3000")
+    const d = (id) => CURSOS.automacao_antigo.disciplinas.find((x) => x.id === id);
+    ok(d("EEL5105").reqHoras === 300 && d("EEL5105").req.length === 0, "automacao_antigo: EEL5105 pede 300h de curso");
+    ok(d("DAS5511").reqHoras === 3000 && JSON.stringify(d("DAS5511").req) === '[["DAS5501"]]', "automacao_antigo: TCC pede DAS5501 e 3000h");
+    ok(d("DAS5501").reqHoras === 1500 && d("DAS5341").reqHoras === 2000, "automacao_antigo: estágio 1500h, DAS5341 2000h");
+    ok(d("DAS5103").fase === 3 && d("ECZ5102").fase === 1, "automacao_antigo: matéria listada em duas fases fica na primeira");
+  }
 
   // Prova de que o texto está certo nas três Produções de 2007.1: obrigatórias + optativas
   // dão exatamente a "Carga Horária Obrigatória: UFSC: 4338 H/A" da capa dos três PDFs.

@@ -48,7 +48,9 @@ ok(faixas("civil").map((f) => f.tipo).join() === "falta,ok,ok", "Civil: antes de
 ok(rotulos("mec") === "Até 2024.2 | Em 2025.1 ou depois", `Mecânica: ${rotulos("mec")}`);
 ok(faixas("mec")[0].key === "mec_antigo" && faixas("mec")[1].key === "mec_novo", "Mecânica: antigo e novo");
 ok(rotulos("sin") === "Até 2026.2 | Em 2027.1 ou depois", `SIN: ${rotulos("sin")}`);
-ok(rotulos("automacao") === "Antes de 2024.1 | Em 2024.1 ou depois", `Automação: ${rotulos("automacao")}`);
+ok(rotulos("automacao") === "Até 2023.2 | Em 2024.1 ou depois", `Automação: ${rotulos("automacao")}`);
+ok(faixas("automacao")[0].key === "automacao_antigo" && faixas("automacao")[0].tipo === "ok" && faixas("automacao")[1].key === "automacao", "Automação: 1991.1 até 2023.2, 2024.1 depois (14/12)");
+ok(C.escolhaDoHistorico("220", "19911", CURSOS).key === "automacao_antigo" && C.escolhaDoHistorico("220", "19911", CURSOS).situacao === "ok", "histórico de Automação 1991.1: currículo certo");
 
 const prod = faixas("prod");
 ok(prod.length === 2 && prod[0].tipo === "outros_cursos" && prod[0].cursos.join() === "prod_civil,prod_eletrica,prod_mecanica",

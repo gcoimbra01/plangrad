@@ -171,6 +171,26 @@ module.exports = {
       nota: "Pelo menos 162h da lista do curso; até 54h de outros cursos (Portaria 171/2011).",
     },
   },
+  automacao_antigo: {
+    cargaOptativas: {
+      valor: 504,
+      trecho: "O aluno deverá cumprir 432 horas-aula em disciplinas deste rol",
+      nota:
+        "A capa não diz. O PDF pede 432h no rol das profissionalizantes + 72h nas livres (\"72 horas-aula em " +
+        "disciplinaas deste rol ou qualquer de livre escolha\"), e as fases sugerem 216h (8ª) + 288h (9ª) = 504h. " +
+        "Uma observação antiga do PDF dispensa 108h de optativas, sem dizer de quem: em dúvida, vale o número " +
+        "que três trechos confirmam (504).",
+    },
+    optativas: {
+      livre: "permitido",
+      livreMax: 72,
+      rolMin: 432,
+      trecho: "72 horas-aula em disciplinaas deste rol ou qualquer de livre escolha",
+      nota:
+        "432h das profissionalizantes + 72h livres (da lista de livres ou qualquer matéria da UFSC). " +
+        "A DAS5100 (Atividades Complementares, 72h) está na lista de livres, então já conta como optativa.",
+    },
+  },
   automacao: {
     cargaOptativas: {
       valor: 468,

@@ -7,6 +7,7 @@ Uma ou duas linhas por decisão, com data. As mais novas ficam no topo. O detalh
 - **Problema (teste do Gabriel):** só o número ("5202") na célula não diz de que departamento é a matéria; as três letras ajudam muito a reconhecer. Medido em 360 px: o código inteiro não cabe nem com letra menor ("EMC5…"); voltar ao modelo antigo traria de volta a rolagem lateral (sexta e sábado escondidos).
 - **Regra do Gabriel** (a partir da opção C do Claude): num bloco de aulas seguidas da mesma matéria no mesmo dia, 1 aula = letras e número em duas linhas na mesma célula (a opção D só aí; cabe na mesma altura); 2 = letras, número; 3 = letras, número, vazio; 4 = vazio, letras, número, vazio (no 1º link, 3 = letras/vazio/número e 4 = pares; o Gabriel testou e não gostou). Decidido pelo Claude: 5 ou mais = o código uma vez só, no meio do bloco (no ímpar, uma linha acima); código fora do padrão aparece inteiro; conflito continua só com os números; "seguidas" = linhas vizinhas da tabela (11:00 e 13:30 também). Só no celular.
 - Atalho para testar: `?exemplo=aulas` nos links de teste (nunca no site oficial) monta um aluno inventado com os quatro casos.
+- Aprovada pelo Gabriel no celular; no ar em 14/12.
 - Etapa 4 aprovada pelo Gabriel e no ar em 14/12. Animação das folhas e alcinha que não arrasta: anotadas para depois.
 
 ## 2026-12-13 — Celular, etapa 4: instrução recolhida, botão de seguir e "Recomeçar do zero"

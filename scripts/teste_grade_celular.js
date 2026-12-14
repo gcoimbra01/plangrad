@@ -121,8 +121,11 @@ const folha = (doc) => doc.querySelector("[data-folha-turmas]");
     const ths = [...doc.querySelectorAll("[data-grade-semana] thead th")].map((th) => th.textContent).filter(Boolean);
     ok(JSON.stringify(ths) === '["Seg","Ter","Qua","Qui","Sex","Sáb"]', `semana de segunda a sábado (${ths})`);
     ok(doc.querySelectorAll("[data-grade-semana] td[data-hora]").length === 14, "os 14 horários (escolha do Gabriel)");
-    const c5202 = doc.querySelector("td[data-celula='EMC5202']");
-    ok(c5202 && c5202.textContent === "5202" && c5202.getAttribute("title").startsWith("EMC5202"), "na célula só o número (5202); o código inteiro no title");
+    // Desde 14/12 (regra do Gabriel): letras na 1ª aula do bloco, número na 2ª
+    // (o resto em scripts/teste_celula_codigo.js)
+    const c5202 = [...doc.querySelectorAll("td[data-celula='EMC5202']")].map((td) => td.textContent);
+    ok(c5202.length > 0 && c5202.filter((x) => x === "EMC").length === c5202.length / 2 && c5202.filter((x) => x === "5202").length === c5202.length / 2 && doc.querySelector("td[data-celula='EMC5202']").getAttribute("title").startsWith("EMC5202"),
+      `na célula, "EMC" na 1ª aula e "5202" na 2ª; o código inteiro no title (${c5202})`);
     const choque = doc.querySelector("td[data-conflito='EMC5361×EMC5407']");
     ok(choque && [...choque.querySelectorAll("span")].map((s) => s.textContent).join() === "5361,5407", "o choque com os dois números, um em cima do outro");
 

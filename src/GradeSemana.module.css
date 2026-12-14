@@ -171,3 +171,25 @@
   max-width: none;
   font-size: 0.6rem;
 }
+
+/* Celular (14/12): letras na 1ª aula do bloco, número na 2ª; aula sozinha em
+   duas linhas, cabendo na mesma altura (src/celulaCodigo.js) */
+.letras {
+  font-weight: 600;
+}
+
+.compacta .duasLinhas {
+  padding: 1px;
+  white-space: normal;
+  line-height: 1;
+  font-size: 0.58rem;
+}
+
+.letrasLinha,
+.numeroLinha {
+  display: block;
+}
+
+.letrasLinha {
+  font-weight: 600;
+}

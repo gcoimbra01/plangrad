@@ -15,6 +15,7 @@
 // evitar (12/12/2026): { "dia-slot": nome } dos horários que o aluno prefere
 // evitar (preferências de horário). Vazio: contorno tracejado cinza com o
 // nome; com aula: a aula ganha um contorno tracejado por dentro.
+import { PADRAO_CODIGO, rotulosDaColuna, letrasDe, numeroDe } from "./celulaCodigo";
 import s from "./GradeSemana.module.css";
 
 const SLOTS = [
@@ -27,10 +28,38 @@ const DIA_NOME = { 2: "Segunda", 3: "Terça", 4: "Quarta", 5: "Quinta", 6: "Sext
 const fmtHora = (h) => `${h.slice(0, 2)}:${h.slice(2)}`;
 // Celular (12/12/2026): a semana inteira na largura da tela, sem rolar de lado.
 // Cabe só o número ("5202"); a cor diz qual é, e o código inteiro fica no title.
-const curto = (codigo, compacta) => (compacta && /^[A-Z]{3}\d{4}$/.test(codigo) ? codigo.slice(3) : codigo);
+const curto = (codigo, compacta) => (compacta && PADRAO_CODIGO.test(codigo) ? numeroDe(codigo) : codigo);
+
+// Celular (14/12): letras e número repartidos pelo bloco de aulas
+// (src/celulaCodigo.js). No conflito a célula continua só com os números.
+function ConteudoCelula({ codigo, rotulo }) {
+  if (rotulo === "duas")
+    return (
+      <>
+        <span className={s.letrasLinha}>{letrasDe(codigo)}</span>
+        <span className={s.numeroLinha}>{numeroDe(codigo)}</span>
+      </>
+    );
+  if (rotulo === "letras") return <span className={s.letras}>{letrasDe(codigo)}</span>;
+  if (rotulo === "numero") return numeroDe(codigo);
+  if (rotulo === "vazio") return null;
+  return codigo;
+}
 
 export default function GradeSemana({ celulas, corDe, selecionada, isMobile, evitar = {} }) {
   const cod = (c) => curto(c, isMobile);
+  // Rótulo de cada célula de matéria no celular, por coluna (dia)
+  const rotulo = {};
+  if (isMobile)
+    DIAS.forEach((d) => {
+      const codigos = SLOTS.map((sl) => {
+        const c = celulas[`${d}-${sl}`];
+        return c && !c.conflito && !c.compromisso ? c.codigo : null;
+      });
+      rotulosDaColuna(codigos).forEach((r, i) => {
+        if (r) rotulo[`${d}-${SLOTS[i]}`] = r;
+      });
+    });
   return (
     <div className={isMobile ? s.inteira : s.rolagem}>
       <table className={isMobile ? `${s.tabela} ${s.compacta}` : s.tabela} data-grade-semana>
@@ -84,12 +113,13 @@ export default function GradeSemana({ celulas, corDe, selecionada, isMobile, evi
                       {c.codigo}
                     </td>
                   );
-                const classe = [s.celula, s.ocupada, (c.preview || c.sugerida) && s.preview, !c.preview && !c.sugerida && selecionada === c.codigo && s.focada, evitar[k] && s.evitarSobre, apagada]
+                const rot = rotulo[k];
+                const classe = [s.celula, s.ocupada, rot === "duas" && s.duasLinhas, (c.preview || c.sugerida) && s.preview, !c.preview && !c.sugerida && selecionada === c.codigo && s.focada, evitar[k] && s.evitarSobre, apagada]
                   .filter(Boolean)
                   .join(" ");
                 return (
-                  <td key={d} className={classe} style={{ "--cor-bg": cor.bg, "--cor-fg": cor.fg }} title={c.sugerida ? `${titulo} (sugerida)` : titulo} data-celula={c.codigo} data-preview={c.preview || undefined} data-sugerida={c.sugerida || undefined} data-apagada={c.apagada || undefined} data-sobre-evitar={evitar[k] || undefined}>
-                    {cod(c.codigo)}
+                  <td key={d} className={classe} style={{ "--cor-bg": cor.bg, "--cor-fg": cor.fg }} title={c.sugerida ? `${titulo} (sugerida)` : titulo} data-celula={c.codigo} data-preview={c.preview || undefined} data-sugerida={c.sugerida || undefined} data-apagada={c.apagada || undefined} data-sobre-evitar={evitar[k] || undefined} data-rotulo={rot}>
+                    {isMobile ? <ConteudoCelula codigo={c.codigo} rotulo={rot} /> : cod(c.codigo)}
                   </td>
                 );
               })}

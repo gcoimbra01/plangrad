@@ -8,6 +8,7 @@ Uma ou duas linhas por decisão, com data. As mais novas ficam no topo. O detalh
 - Optativas: **504h** (432h das profissionalizantes + 72h livres; as fases sugerem 216h + 288h). Uma observação antiga do PDF dispensa 108h de optativas sem dizer de quem; fica 504h, que três trechos confirmam e que fecha com a carga total da capa (as 144h a mais vêm da Matemática nova). Até 72h de outros cursos.
 - PDF no formato antigo, sem a coluna "Pré CH": as horas de pré-requisito vêm na coluna do pré-requisito ("300 horas", ou cortadas: "(DAS5501 3000"). O leitor passou a ler esse número solto como horas (nenhum dos outros 20 currículos mudou).
 - Matérias que o PDF lista em duas fases (DAS5103, DAS5307, ECV5215, ECZ5102, EMC5425, EEL5193, EEL5354, DAS5401) ficam na primeira, como já era a regra do leitor.
+- **Escolhas do Gabriel:** 504h sem aviso no quadro de optativas (opção A); quem tinha escolhido "Antes de 2024.1" fica como está, sem aviso nem troca automática (opção A: a única pessoa no PostHog era o próprio Gabriel). No ar em 14/12.
 
 ## 2026-12-14 — Celular: as letras do código voltam à célula da semana
 

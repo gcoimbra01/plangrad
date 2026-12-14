@@ -18,13 +18,13 @@ const igual = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 // ---------- Lógica ----------
 ok(igual(rotulosDoBloco(1), ["duas"]), "1 aula: letras e número em duas linhas");
 ok(igual(rotulosDoBloco(2), ["letras", "numero"]), "2 aulas: letras, número");
-ok(igual(rotulosDoBloco(3), ["letras", "vazio", "numero"]), "3 aulas: letras, vazio, número");
-ok(igual(rotulosDoBloco(4), ["letras", "numero", "letras", "numero"]), "4 aulas: letras, número, letras, número");
-ok(igual(rotulosDoBloco(5), ["letras", "numero", "letras", "vazio", "numero"]), "5 aulas: um par e o fim como o de 3");
-ok(igual(rotulosDoBloco(6), ["letras", "numero", "letras", "numero", "letras", "numero"]), "6 aulas: três pares");
+ok(igual(rotulosDoBloco(3), ["letras", "numero", "vazio"]), "3 aulas: letras, número, vazio");
+ok(igual(rotulosDoBloco(4), ["vazio", "letras", "numero", "vazio"]), "4 aulas: vazio, letras, número, vazio");
+ok(igual(rotulosDoBloco(5), ["vazio", "letras", "numero", "vazio", "vazio"]), "5 aulas: o código no meio, uma linha acima");
+ok(igual(rotulosDoBloco(6), ["vazio", "vazio", "letras", "numero", "vazio", "vazio"]), "6 aulas: o código no meio");
 ok(igual(rotulosDaColuna([null, "EMC5202", "EMC5202", null, "EEL5113", "EMC5419", "EMC5419", "EMC5419"]),
-  [null, "letras", "numero", null, "duas", "letras", "vazio", "numero"]), "coluna: blocos separados por vazio e por outra matéria");
-ok(igual(rotulosDaColuna(["EMC5202", "EMC5202", "EMC5202", "EMC5202"]), ["letras", "numero", "letras", "numero"]), "coluna: quatro seguidas");
+  [null, "letras", "numero", null, "duas", "letras", "numero", "vazio"]), "coluna: blocos separados por vazio e por outra matéria");
+ok(igual(rotulosDaColuna(["EMC5202", "EMC5202", "EMC5202", "EMC5202"]), ["vazio", "letras", "numero", "vazio"]), "coluna: quatro seguidas");
 ok(igual(rotulosDaColuna(["XYZ12", "XYZ12", null]), ["inteiro", "inteiro", null]), "código fora do padrão aparece inteiro");
 ok(igual(rotulosDaColuna([]), []), "coluna vazia");
 
@@ -78,9 +78,9 @@ const celula = (doc, dia, hora) => {
     ok(c(5, "11:00").getAttribute("data-rotulo") === "duas" && c(5, "11:00").textContent === "EMC5000", "celular: 1 aula (qui 11:00) com EMC e 5000 em duas linhas");
     ok(c(5, "11:00").querySelectorAll("span").length === 2, "celular: as duas linhas são dois pedaços");
     ok(c(4, "13:30").textContent === "EMC" && c(4, "14:20").textContent === "5202", "celular: 2 aulas (qua 13:30) EMC, 5202");
-    ok(c(4, "07:30").textContent === "EMC" && c(4, "08:20").textContent === "" && c(4, "09:10").textContent === "5419", "celular: 3 aulas (qua 07:30) EMC, vazio, 5419");
-    ok(c(4, "08:20").getAttribute("data-celula") === "EMC5419" && c(4, "08:20").getAttribute("title").startsWith("EMC5419"), "celular: a do meio continua colorida e com o código no title");
-    ok(["14:20", "15:10", "16:20", "17:10"].map((h) => c(3, h).textContent).join() === "EMC,5210,EMC,5210", "celular: 4 aulas (ter 14:20) EMC, 5210, EMC, 5210");
+    ok(c(4, "07:30").textContent === "EMC" && c(4, "08:20").textContent === "5419" && c(4, "09:10").textContent === "", "celular: 3 aulas (qua 07:30) EMC, 5419, vazio");
+    ok(c(4, "09:10").getAttribute("data-celula") === "EMC5419" && c(4, "09:10").getAttribute("title").startsWith("EMC5419"), "celular: a vazia continua colorida e com o código no title");
+    ok(["14:20", "15:10", "16:20", "17:10"].map((h) => c(3, h).textContent).join() === ",EMC,5210,", "celular: 4 aulas (ter 14:20) vazio, EMC, 5210, vazio");
     ok(c(2, "08:20").textContent === "EMC" && c(2, "09:10").textContent === "5110" && c(3, "10:10").getAttribute("data-rotulo") === "duas",
       "celular: a mesma matéria com 2 aulas num dia e 1 no outro");
   }

@@ -6,9 +6,12 @@
 // bloco de aulas seguidas da mesma matéria no mesmo dia:
 //   1 aula  → "EMC" e "5202" em duas linhas na mesma célula ("duas");
 //   2 aulas → "EMC", "5202";
-//   3 aulas → "EMC", vazio, "5202";
-//   4 aulas → "EMC", "5202", "EMC", "5202";
-//   5 ou mais → pares, e o fim como o de 3 quando sobra uma.
+//   3 aulas → "EMC", "5202", vazio;
+//   4 aulas → vazio, "EMC", "5202", vazio;
+//   5 ou mais → o mesmo: o código uma vez só, no meio do bloco (no ímpar,
+//   uma linha acima do meio), e o resto vazio.
+// (Até 14/12, 01h: 3 = letras/vazio/número e 4 = pares; o Gabriel testou no
+// celular e não gostou.)
 // "Seguidas" = linhas vizinhas da tabela (11:00 e 13:30 ficam lado a lado na
 // tela, então contam como um bloco: é o que o olho vê). Código fora do padrão
 // de 3 letras + 4 números aparece inteiro.
@@ -19,13 +22,10 @@ export const PADRAO_CODIGO = /^[A-Z]{3}\d{4}$/;
 export function rotulosDoBloco(n) {
   if (n <= 0) return [];
   if (n === 1) return ["duas"];
-  const r = [];
-  let resta = n;
-  while (resta > 3 || resta === 2) {
-    r.push("letras", "numero");
-    resta -= 2;
-  }
-  if (resta === 3) r.push("letras", "vazio", "numero");
+  const r = Array(n).fill("vazio");
+  const inicio = Math.floor((n - 2) / 2);
+  r[inicio] = "letras";
+  r[inicio + 1] = "numero";
   return r;
 }
 

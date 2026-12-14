@@ -5,6 +5,15 @@ import { PostHogProvider } from "@posthog/react";
 
 import App from "./App";
 import { rastreio } from "./rastreio";
+import { aplicarExemplo } from "./exemploTeste";
+
+// Links de teste: ?exemplo=aulas monta um aluno inventado (src/exemploTeste.js).
+// Nunca roda no site oficial.
+try {
+  aplicarExemplo(window.location, localStorage, window.history);
+} catch (e) {
+  // localStorage bloqueado: segue sem o exemplo
+}
 
 // PostHog (analytics de produto). A chave é injetada por variável de ambiente:
 //   - local:  arquivo .env (REACT_APP_PUBLIC_POSTHOG_KEY / _HOST)

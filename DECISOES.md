@@ -2,12 +2,19 @@
 
 Uma ou duas linhas por decisão, com data. As mais novas ficam no topo. O detalhe técnico fica no PR ou na issue citada.
 
+## 2026-12-14 — Celular: as letras do código voltam à célula da semana
+
+- **Problema (teste do Gabriel):** só o número ("5202") na célula não diz de que departamento é a matéria; as três letras ajudam muito a reconhecer. Medido em 360 px: o código inteiro não cabe nem com letra menor ("EMC5…"); voltar ao modelo antigo traria de volta a rolagem lateral (sexta e sábado escondidos).
+- **Regra do Gabriel** (a partir da opção C do Claude): num bloco de aulas seguidas da mesma matéria no mesmo dia, 1 aula = letras e número em duas linhas na mesma célula (a opção D só aí; cabe na mesma altura); 2 = letras, número; 3 = letras, número, vazio; 4 = vazio, letras, número, vazio (no 1º link, 3 = letras/vazio/número e 4 = pares; o Gabriel testou e não gostou). Decidido pelo Claude: 5 ou mais = o código uma vez só, no meio do bloco (no ímpar, uma linha acima); código fora do padrão aparece inteiro; conflito continua só com os números; "seguidas" = linhas vizinhas da tabela (11:00 e 13:30 também). Só no celular.
+- Atalho para testar: `?exemplo=aulas` nos links de teste (nunca no site oficial) monta um aluno inventado com os quatro casos.
+- Etapa 4 aprovada pelo Gabriel e no ar em 14/12. Animação das folhas e alcinha que não arrasta: anotadas para depois.
+
 ## 2026-12-13 — Celular, etapa 4: instrução recolhida, botão de seguir e "Recomeçar do zero"
 
 - **Escolhas do Gabriel:** a instrução vem aberta só na 1ª visita de cada aba; depois, uma linha + "Como funciona?". Na Grade com conflito, a barra mostra só "Resolver" (o Relatório fica bloqueado); sem conflito, "Relatório →".
 - Decidido pelo Claude (o Gabriel pode mudar): a 1ª visita vale para qualquer curso, e "Recomeçar do zero" não a zera; o botão que recolhe diz "Recolher" (o "Entendi" já é o da folha da trancada); a barra do Histórico segue o rascunho ("N matérias marcadas" + "Optativas: Xh de Yh ›", que abre a gaveta, + "Planejar →"); o Relatório também ganhou a linha recolhida; "Recomeçar do zero" só no celular (o PC fica como está e continua com o "Limpar dados" do Relatório).
 - **Erro antigo corrigido junto:** o "Limpar dados" do Relatório deixava para trás as optativas de outros cursos postas no plano (`plano_extras`) e os avisos já vistos do curso. Agora usa a mesma limpeza do "Recomeçar do zero" (`src/recomecar.js`).
-- No link de teste em 13/12, esperando o teste do Gabriel no celular.
+- Testada e aprovada pelo Gabriel no celular; no ar em 14/12.
 
 ## 2026-12-13 — Celular, etapa 3: Histórico, uma fase por vez
 

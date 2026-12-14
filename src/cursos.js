@@ -29,7 +29,7 @@ export const CATALOGO = [
   { id: "cco", nome: "Ciências da Computação", versoes: ["cco", "cco_2027"] },
   { id: "civil", nome: "Engenharia Civil", versoes: ["civil", "civil_2027"] },
   { id: "alimentos", nome: "Engenharia de Alimentos", versoes: ["alimentos"] },
-  { id: "automacao", nome: "Engenharia de Controle e Automação", versoes: ["automacao"] },
+  { id: "automacao", nome: "Engenharia de Controle e Automação", versoes: ["automacao_antigo", "automacao"] },
   { id: "materiais", nome: "Engenharia de Materiais", versoes: ["materiais"] },
   {
     id: "prod",

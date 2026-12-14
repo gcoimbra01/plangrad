@@ -4,7 +4,7 @@
 
 ## O que é
 
-App React (Create React App) que lê os currículos oficiais do CAGR (PDF), deixa o aluno marcar o histórico, planejar o semestre, montar a grade com as turmas do MatrUFSC e gerar um relatório em PDF. **16 cursos do CTC, 20 currículos** (alguns cursos têm a versão dos alunos atuais e a de quem entra em 2027.1). Projeto solo do Gabriel, com dois objetivos: produto útil e aprender programação.
+App React (Create React App) que lê os currículos oficiais do CAGR (PDF), deixa o aluno marcar o histórico, planejar o semestre, montar a grade com as turmas do MatrUFSC e gerar um relatório em PDF. **16 cursos do CTC, 21 currículos** (alguns cursos têm a versão dos alunos atuais e a de quem entra em 2027.1). Projeto solo do Gabriel, com dois objetivos: produto útil e aprender programação.
 
 - **No ar:** https://www.plangrad.com.br (desde 03/12/2026). A Vercel publica sozinha a cada push na `main` do repositório público `gcoimbra01/plangrad`.
   - **Domínio:** `plangrad.com.br`, registrado no Registro.br no nome do Gabriel (vence em 03/12/2027). DNS do próprio Registro.br, em **modo avançado**: `A plangrad.com.br → 216.198.79.1` e `CNAME www → b35c5087c31b1e35.vercel-dns-017.com` (valores dados pela Vercel). Mudança na zona leva alguns minutos para sair.
@@ -162,7 +162,7 @@ App React (Create React App) que lê os currículos oficiais do CAGR (PDF), deix
 | `src/ExplicaTrancada.js` + `.module.css` | `SeloHoras` ("Faltam Nh de curso" + barrinha, no cartão do Planejar) e `ExplicaTrancada` (folha que sobe no celular / janelinha ao lado do cartão no PC, via portal no `<body>`; Esc, ×, "Entendi" e clicar fora fecham; no PC, rolar também) |
 | `src/MarcarFase.js` + `.module.css` | Botão "Marcar a fase inteira" / "Desmarcar a fase" de cada fase da aba Histórico (no celular, embaixo do título da fase da tela) |
 | `src/rastreio.js` | Eventos do PostHog, lógica pura sem import (o `index.js` conecta o PostHog). `src/useRastreio.js`: hook dos eventos de "parou de mexer" |
-| `src/database.js` | **Gerado, nunca editar à mão** (~840 KB, 20 currículos; cada um com `codigoCurso` e `curriculo` lidos da capa). Regenerar com `npm run db` |
+| `src/database.js` | **Gerado, nunca editar à mão** (~880 KB, 21 currículos; cada um com `codigoCurso` e `curriculo` lidos da capa). Regenerar com `npm run db` |
 | `scripts/gerar_db_v3.js` | Parser dos PDFs do CAGR (pdf2json com coordenadas x,y; calibra as colunas pelo cabeçalho). `CURSOS_CONFIG` lista os cursos |
 | `scripts/regras_curriculos.js` | Regras de integralização que estão em texto livre no PDF, cada número com o trecho de onde saiu. O `gerar_db_v3` só aplica se achar o trecho no PDF (senão avisa e cai na capa / em "não informado"). Hoje: carga de optativas (Materiais, três Produções de 2007.1, Automação), o que conta como optativa (`curso.regras.optativas`: livre permitido/proibido, `livreMax`, `rolMin`, `confirmar` + `aviso`, e desde 06/12 `atividades`, com trecho próprio) e o estágio de caminhos (`curso.regras.estagio`: `rotulo`, `caminhos: [{ids, nome}]`, Elétrica e Eletrônica) |
 | `scripts/merge_db.js` | JSON → `database.js` (gera os CENTROS) |
@@ -224,7 +224,7 @@ Scripts obsoletos: `gerar_db.js`, `gerar_db_v2.js`, `leitor_pdf.js`, `debug_pdf.
 - **Página inicial e currículo (02/12):**
   - Sem curso padrão. Escolher o curso é a primeira coisa da tela; as abas 1 a 4 ficam travadas até lá. A escolha fica em `plangrad_curso`; quem já usava o site e tem dados em **um** curso só cai nele direto.
   - O currículo vem de "Quando você entrou no curso?", com só as faixas que mudam algo (regra: vale o currículo mais novo que começou até a entrada). Curso com um currículo antigo e único não pergunta nada.
-  - Currículo que começou depois de `LIMITE_ENTRADA` (2018.1) gera a faixa "Antes de X". O site não tem esse currículo: aviso, "Usar o X mesmo" e e-mail pronto para o Gabriel. Hoje: Arquitetura (antes de 2026.1), Automação (antes de 2024.1), Civil (antes de 2020.1).
+  - Currículo que começou depois de `LIMITE_ENTRADA` (2018.1) gera a faixa "Antes de X". O site não tem esse currículo: aviso, "Usar o X mesmo" e e-mail pronto para o Gabriel. Hoje: Arquitetura (antes de 2026.1) e Civil (antes de 2020.1). Automação 1991.1 entrou em 14/12 (`automacao_antigo`, "Até 2023.2").
   - Produção (plena) antes de 2023.1: era três cursos; a tela oferece Produção Civil, Elétrica e Mecânica.
   - Elétrica e Química 2027.1 aparecem como faixa "incompleto no CAGR", usando o currículo atual por enquanto.
   - Onde o aluno confere: CAGR (cagr.sistemas.ufsc.br/modules/aluno) → **Currículo do Curso**.
@@ -303,7 +303,7 @@ Scripts obsoletos: `gerar_db.js`, `gerar_db_v2.js`, `leitor_pdf.js`, `debug_pdf.
   - O título da seção de optativas varia por curso ("Rol de…", "Disciplinas Optativas", "Atividades…"). Nos currículos de 2027.1 (SIN, Civil 20271) é só **"Outras"**, na posição de "Fase NN" (#26).
   - **O CAGR muda o conteúdo sem mudar o número da versão** (em 02/12, 8 cursos tinham mudado desde julho). Antes de cada matrícula: baixar tudo pela página de links e rodar `comparar_curriculos.js`.
   - O link sem `&curriculo=` traz a versão que o CAGR mostra por padrão, nem sempre a mais nova (SIN trouxe 2011.1).
-  - **Versões no site (02/12):** a dos alunos atuais e, onde existe completa, a de quem entra em 2027.1: `cco_2027`, `civil_2027`, `sin_2027` (a página inicial escolhe pela faixa de entrada). Mecânica tem `mec_antigo` (2006.1) e `mec_novo` (2025.1). Elétrica 2027.1 e Química 2027.1 ainda incompletos no CAGR (PDFs guardados, fora do site).
+  - **Versões no site (02/12):** a dos alunos atuais e, onde existe completa, a de quem entra em 2027.1: `cco_2027`, `civil_2027`, `sin_2027` (a página inicial escolhe pela faixa de entrada). Mecânica tem `mec_antigo` (2006.1) e `mec_novo` (2025.1); Automação, `automacao_antigo` (1991.1, até 2023.2) e `automacao` (2024.1). Elétrica 2027.1 e Química 2027.1 ainda incompletos no CAGR (PDFs guardados, fora do site).
   - **Mín e Máx por semestre** (`limites.aulasMin`/`aulasMax`): "Número de aulas semanais: Mínimo: N Máximo: M" da capa; os 20 currículos trazem.
   - **Carga de optativas** (`limites.cargaOptativas`, com `limites.fonteCargaOptativas`): texto do PDF via `regras_curriculos.js` > "Optativas Profissionais: N H/A" da capa > **288** (palpite). Desde 04/12: Materiais 474, Produção Civil 108, Produção Elétrica 198 e Produção Mecânica 126 vêm do texto (na Mecânica a capa diz 270; o texto bate com as vagas de optativa nas fases e com o total da capa, por isso vence). Os três currículos de 2027.1 não informam a carga em lugar nenhum e ficam no palpite. Computação 2007.1 segue com a capa (432): o texto tem uma regra por ano de entrada, para a tabela de regras.
   - Fase que no PDF só tem vagas de optativa, sem código (Automação, fase 9), fica vazia e o app a esconde.
@@ -369,7 +369,7 @@ A **Entrega 3** (milestone "Entrega 3 · Clareza e Grade") está andando pela Gr
 
 ### Pendências e o que monitorar
 
-- **Aguardando o Gabriel:** ano do currículo de Automação de quem entrou antes de 2024.1 (perguntando a colegas), para baixar o PDF com `&curriculo=`.
+- **Automação 1991.1 (14/12):** o PDF que o Gabriel conseguiu é de 04/02/2022. Baixar o atual no CAGR (`curriculoCurso?curso=220&curriculo=19911`) e rodar `comparar_curriculos.js`.
 - **Janeiro, antes do relançamento:** baixar de novo os PDFs do CAGR e rodar `comparar_curriculos.js` (o Gabriel marcou na agenda). Elétrica e Química 2027.1 seguem incompletos no CAGR; o site usa 2005.1 e 1991.1.
 - **Importação:** o layout de duas colunas e de várias páginas só foi testado com PDF inventado (o histórico real analisado tinha uma coluna). Se alguém reclamar de leitura errada, pedir o PDF ao Gabriel, só para entender, sem guardar.
 

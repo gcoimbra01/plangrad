@@ -10,6 +10,7 @@ import { jsPDF } from "jspdf";
 import autoTable from "jspdf-autotable";
 import { FaltaPorFase, ResumoFalta } from "./OQueFalta";
 import { useIsMobile } from "./useMedia";
+import { Instrucao } from "./AbasCelular";
 import { EVENTOS, rastreio } from "./rastreio";
 import { AvisoConflitoGrade, BloqueioConflito, tituloConflitos } from "./ConflitoRelatorio";
 
@@ -539,12 +540,22 @@ export default function Relatorio({ cursoKey, cursoNome, db, plan, stats, espCre
       {/* Bloqueado pelo conflito: o aviso laranja vem logo abaixo do título (no
           celular, a instrução empurrava o aviso para o fim da tela) */}
       {!bloqueado && (
+        isMobile ? (
+          // Celular (13/12, etapa 4): uma linha + "Como funciona?"
+          <Instrucao aba="relatorio" cor="#1e3a8a" resumo="Seu resumo para a matrícula: baixe em PDF ou .txt.">
+            <strong>Seu plano, pronto para a matrícula.</strong> Aqui está o resumo
+            do que você selecionou, com turmas e horários. Baixe em PDF ou .txt para
+            consultar na hora de se matricular. Quando quiser recomeçar do zero, use
+            "Recomeçar do zero" no Início ou "Limpar dados" no fim desta página.
+          </Instrucao>
+        ) : (
         <IntroAba cor="#1e3a8a">
           <strong>Seu plano, pronto para a matrícula.</strong> Aqui está o resumo
           do que você selecionou, com turmas e horários. Baixe em PDF ou .txt para
           consultar na hora de se matricular. Quando quiser recomeçar do zero, use
           "Limpar dados" no fim da página.
         </IntroAba>
+        )
       )}
 
       {vazio ? (

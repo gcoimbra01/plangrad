@@ -40,6 +40,7 @@ export const EVENTOS = {
   MATERIA_TROCADA: "materia_trocada", // Grade: confirmou o "Trocar de matéria" de um conflito (quantas saem/entram, créditos)
   RELATORIO_BLOQUEADO: "relatorio_bloqueado", // Relatório: abriu com a grade em conflito (quantos conflitos)
   RELATORIO_MESMO_ASSIM: "relatorio_mesmo_assim", // Relatório: tocou em "Gerar mesmo assim" com a grade em conflito
+  DADOS_APAGADOS: "dados_apagados", // apagou o curso: "Recomeçar do zero" no Início (origem: inicio) ou "Limpar dados" no Relatório (origem: relatorio)
 };
 
 // Nomes das abas como aparecem no site (o `mode` interno do App.js é outro)

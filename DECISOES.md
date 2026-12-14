@@ -2,6 +2,13 @@
 
 Uma ou duas linhas por decisão, com data. As mais novas ficam no topo. O detalhe técnico fica no PR ou na issue citada.
 
+## 2026-12-13 — Celular, etapa 4: instrução recolhida, botão de seguir e "Recomeçar do zero"
+
+- **Escolhas do Gabriel:** a instrução vem aberta só na 1ª visita de cada aba; depois, uma linha + "Como funciona?". Na Grade com conflito, a barra mostra só "Resolver" (o Relatório fica bloqueado); sem conflito, "Relatório →".
+- Decidido pelo Claude (o Gabriel pode mudar): a 1ª visita vale para qualquer curso, e "Recomeçar do zero" não a zera; o botão que recolhe diz "Recolher" (o "Entendi" já é o da folha da trancada); a barra do Histórico segue o rascunho ("N matérias marcadas" + "Optativas: Xh de Yh ›", que abre a gaveta, + "Planejar →"); o Relatório também ganhou a linha recolhida; "Recomeçar do zero" só no celular (o PC fica como está e continua com o "Limpar dados" do Relatório).
+- **Erro antigo corrigido junto:** o "Limpar dados" do Relatório deixava para trás as optativas de outros cursos postas no plano (`plano_extras`) e os avisos já vistos do curso. Agora usa a mesma limpeza do "Recomeçar do zero" (`src/recomecar.js`).
+- No link de teste em 13/12, esperando o teste do Gabriel no celular.
+
 ## 2026-12-13 — Celular, etapa 3: Histórico, uma fase por vez
 
 - **O que o rascunho não mostrava, escolhas do Gabriel:** (1) abre na primeira fase que ainda tem matéria para marcar; (2) as fases já todas marcadas ficam escondidas no botão "1ª–4ª ✓", como no Planejar; (3) deslizar troca de fase só com gesto bem horizontal e longe da borda da tela (deslizar da borda é o "voltar" do navegador; rolar torto trocaria sem querer), e no fim da fase há "‹ 3ª fase" / "5ª fase ›" (proposta do Claude, aceita).

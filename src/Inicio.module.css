@@ -349,3 +349,93 @@
     gap: 8px 32px;
   }
 }
+
+/* "Recomeçar do zero" (revisão do celular, etapa 4, 13/12/2026) */
+.lado {
+  display: flex;
+  gap: 8px;
+}
+
+.lado > button {
+  flex: 1;
+  padding: 0 6px;
+  font-size: 0.9rem;
+}
+
+.recomecar {
+  min-height: 44px;
+  border: 1.5px solid #fecaca;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #b91c1c;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.folhaTitulo {
+  margin: 0 0 10px;
+  font-size: 1.15rem;
+  color: #111827;
+}
+
+.folhaTexto,
+.folhaNota,
+.folhaAviso {
+  margin: 0 0 10px;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: #374151;
+}
+
+.folhaLista {
+  margin: 0 0 10px;
+  padding-left: 20px;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  color: #374151;
+}
+
+.folhaNota {
+  color: #6b7280;
+}
+
+.folhaAviso {
+  font-weight: 700;
+  color: #b91c1c;
+}
+
+.botoesFolha {
+  display: flex;
+  gap: 10px;
+}
+
+.cancelar,
+.apagar {
+  flex: 1;
+  min-height: 48px;
+  border-radius: 12px;
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.cancelar {
+  border: 1px solid #d1d5db;
+  background: #ffffff;
+  color: #374151;
+}
+
+.apagar {
+  border: 0;
+  background: #b91c1c;
+  color: #ffffff;
+}
+
+.recomecar:focus-visible,
+.cancelar:focus-visible,
+.apagar:focus-visible {
+  outline: 2px solid #1e3a8a;
+  outline-offset: 2px;
+}

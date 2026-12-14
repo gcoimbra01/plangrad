@@ -17,6 +17,9 @@ import {
 import { EVENTOS, rastreio } from "./rastreio";
 import Cabecalho from "./Cabecalho";
 import { useImportacao, ZonaImportar, PainelImportacao } from "./ImportarHistorico";
+import { Folha } from "./FolhaGrade";
+import { useIsMobile } from "./useMedia";
+import { linhasDoResumo } from "./recomecar";
 import s from "./Inicio.module.css";
 
 const PASSOS = [
@@ -181,7 +184,44 @@ function Escolher({ cursoKey, onConfirmar, onCancelar, importar }) {
   );
 }
 
-function Continuar({ cursoKey, escolha, feitas, noPlano, onContinuar, onTrocar }) {
+// "Recomeçar do zero" (revisão do celular, etapa 4, 13/12/2026): confirmação
+// numa folha que sobe de baixo, listando o que vai ser apagado. Só o curso
+// atual; as preferências de horário ficam (opção A do Gabriel).
+function FolhaRecomecar({ nomeCurso, resumo, onApagar, onFechar }) {
+  const linhas = linhasDoResumo(resumo);
+  const rodape = (
+    <div className={s.botoesFolha}>
+      <button type="button" className={s.cancelar} onClick={onFechar}>
+        Cancelar
+      </button>
+      <button type="button" className={s.apagar} onClick={onApagar}>
+        Apagar tudo
+      </button>
+    </div>
+  );
+  return (
+    <Folha idTitulo="folha-recomecar-titulo" onFechar={onFechar} rodape={rodape} data-folha-recomecar>
+      <h2 id="folha-recomecar-titulo" className={s.folhaTitulo}>
+        Apagar tudo e recomeçar?
+      </h2>
+      <p className={s.folhaTexto}>
+        Isso apaga o que está salvo neste navegador para <strong>{nomeCurso}</strong>
+        {linhas.length > 0 ? ":" : "."}
+      </p>
+      {linhas.length > 0 && (
+        <ul className={s.folhaLista}>
+          {linhas.map((l) => (
+            <li key={l}>{l}</li>
+          ))}
+        </ul>
+      )}
+      <p className={s.folhaNota}>Suas preferências de horário continuam valendo.</p>
+      <p className={s.folhaAviso}>Não dá para desfazer.</p>
+    </Folha>
+  );
+}
+
+function Continuar({ cursoKey, escolha, feitas, noPlano, onContinuar, onTrocar, onRecomecar }) {
   const item = itemDaChave(cursoKey);
   const curso = CURSOS[cursoKey] || {};
   const situacao = escolha && escolha.situacao;
@@ -226,9 +266,20 @@ function Continuar({ cursoKey, escolha, feitas, noPlano, onContinuar, onTrocar }
       <button type="button" className={s.principal} onClick={onContinuar}>
         Continuar →
       </button>
-      <button type="button" className={s.secundario} onClick={onTrocar}>
-        Trocar de curso
-      </button>
+      {onRecomecar ? (
+        <div className={s.lado}>
+          <button type="button" className={s.secundario} onClick={onTrocar}>
+            Trocar de curso
+          </button>
+          <button type="button" className={s.recomecar} onClick={onRecomecar} aria-haspopup="dialog">
+            Recomeçar do zero
+          </button>
+        </div>
+      ) : (
+        <button type="button" className={s.secundario} onClick={onTrocar}>
+          Trocar de curso
+        </button>
+      )}
     </>
   );
 }
@@ -244,8 +295,13 @@ export default function Inicio({
   onContinuar,
   onImportar,
   feitasDe,
+  lerResumo,
+  onRecomecar,
 }) {
   const [trocando, setTrocando] = useState(false);
+  // Celular: "Recomeçar do zero" no cartão "Continuar" (o PC fica como está)
+  const isMobile = useIsMobile();
+  const [recomecar, setRecomecar] = useState(null); // resumo do que será apagado | null
   const escolhendo = !cursoKey || trocando;
   // Atalho opcional: importar o histórico do CAGR escolhe o curso sozinho
   const importacao = useImportacao({
@@ -288,9 +344,21 @@ export default function Inicio({
             noPlano={noPlano}
             onContinuar={onContinuar}
             onTrocar={() => setTrocando(true)}
+            onRecomecar={isMobile && onRecomecar && lerResumo ? () => setRecomecar(lerResumo()) : null}
           />
         )}
       </section>
+      {recomecar && (
+        <FolhaRecomecar
+          nomeCurso={itemDaChave(cursoKey) ? itemDaChave(cursoKey).nome : (CURSOS[cursoKey] || {}).nome}
+          resumo={recomecar}
+          onApagar={() => {
+            setRecomecar(null);
+            onRecomecar();
+          }}
+          onFechar={() => setRecomecar(null)}
+        />
+      )}
 
       <section className={s.passos}>
         <h3 className={s.passosTitulo}>Como funciona</h3>

@@ -47,6 +47,8 @@ import { AvisoMaximo } from "./AvisoMaximo";
 import { contagemComPlano, situacaoDasOptativas } from "./planoOptativas";
 import { semestresAteFormar } from "./formatura";
 import { TopoPlanejar, FasesCelular, FolhaMateria, RodapePlano, FolhaPlano } from "./PlanejarCelular";
+import { Instrucao, CoresPlanejar, RodapeSeguir } from "./AbasCelular";
+import { apagarCurso, resumoDoCurso } from "./recomecar";
 import HistoricoCelular from "./HistoricoCelular";
 
 const FASES = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
@@ -115,6 +117,7 @@ function Planejador({
   onConfirmarCurso,
   onImportar,
   feitasDe,
+  onRecomecar,
 }) {
   // Importar o histórico pelo PDF do CAGR (atalho opcional na aba Histórico)
   const importacao = useImportacao({ cursoAtual: cursoKey, feitasDe, onAplicar: onImportar });
@@ -778,17 +781,17 @@ function Planejador({
 
   // Limpeza total do curso (chamada pela aba Relatório, que faz a confirmação):
   // além do histórico/plano, remove as preferências e o snapshot da Grade
+  // Mesma limpeza do "Recomeçar do zero" do Início (src/recomecar.js, 13/12):
+  // antes ficavam para trás as optativas de outros cursos postas no plano.
   const limparDados = () => {
-    localStorage.removeItem(`ufsc_${cursoKey}_done`);
-    localStorage.removeItem(`ufsc_${cursoKey}_plan`);
-    localStorage.removeItem(`ufsc_${cursoKey}_livres`);
-    Object.keys(localStorage)
-      .filter((k) => k.startsWith(`ufsc_${cursoKey}_grade`))
-      .forEach((k) => localStorage.removeItem(k));
+    apagarCurso(localStorage, cursoKey);
+    rastreio.registrar(EVENTOS.DADOS_APAGADOS, { origem: "relatorio" });
     setDone([]);
     setPlan([]);
     setSel([]);
     setLivres([]);
+    setPlanoExtras([]);
+    setSugestaoGrade(null);
   };
 
   // Folha da matéria no celular: o que ela destrava e o que precisa antes
@@ -1295,6 +1298,8 @@ function Planejador({
           onContinuar={() => irParaAba(done.length === 0 ? "historico" : "planejamento")}
           onImportar={onImportar}
           feitasDe={feitasDe}
+          lerResumo={() => resumoDoCurso(localStorage, cursoKey)}
+          onRecomecar={onRecomecar}
         />
       )}
 
@@ -1337,12 +1342,22 @@ function Planejador({
               importação some enquanto a conferência está aberta. */}
           {mode === "historico" && (() => {
             const comZona = importacao.fase === "parado";
-            const instrucao = (
-              <IntroAba cor="#374151" estilo={isMobile ? undefined : { margin: 0, maxWidth: "none" }}>
+            const texto = (
+              <>
                 <strong>Marque tudo que você já passou</strong>, inclusive as
                 optativas ({isMobile ? "no quadro Optativas, logo abaixo" : "no quadro Optativas, aqui ao lado"}).
                 Toque nas matérias em que você foi aprovado: elas ficam cinza. É esse
                 histórico que destrava as matérias que você pode cursar a seguir.
+              </>
+            );
+            // Celular (13/12, etapa 4): uma linha + "Como funciona?"
+            const instrucao = isMobile ? (
+              <Instrucao aba="historico" cor="#374151" resumo="Toque nas matérias que você já passou: elas ficam cinza.">
+                {texto}
+              </Instrucao>
+            ) : (
+              <IntroAba cor="#374151" estilo={{ margin: 0, maxWidth: "none" }}>
+                {texto}
               </IntroAba>
             );
             const quadro = <QuadroOptativas contagem={contagemOpt} onAbrir={() => abrirGaveta("optativas", "cartao")} />;
@@ -1428,15 +1443,17 @@ function Planejador({
           {mode === "planejamento" && !planejarBloqueado && (() => {
             const temOpt = classifOpt.escolhas.length > 0;
             const instrucao = (
-              <IntroAba cor="#db2777" estilo={isMobile ? undefined : { margin: 0, maxWidth: "none" }}>
-                {isMobile ? (
-                  <>
-                    <strong>Monte o próximo semestre.</strong> As matérias em verde
-                    já estão liberadas. Toque numa para ver o que ela destrava e
-                    pôr no plano (ela fica rosa e segue para a Grade). Toque numa
-                    apagada para ver o que falta para ela.{temOpt && " As optativas ficam no quadro Optativas, logo abaixo."}
-                  </>
-                ) : (
+              isMobile ? (
+                <Instrucao aba="planejar" cor="#db2777" resumo="Toque numa matéria para ver o que ela destrava e pôr no plano.">
+                  <strong>Monte o próximo semestre.</strong> As matérias em verde
+                  já estão liberadas. Toque numa para ver o que ela destrava e
+                  pôr no plano (ela fica rosa e segue para a Grade). Toque numa
+                  apagada para ver o que falta para ela.{temOpt && " As optativas ficam no quadro Optativas, logo abaixo."}
+                  <CoresPlanejar />
+                </Instrucao>
+              ) : (
+              <IntroAba cor="#db2777" estilo={{ margin: 0, maxWidth: "none" }}>
+                {(
                   <>
                     <strong>Monte o próximo semestre.</strong> As matérias em verde
                     já estão liberadas para você. Passe o mouse numa matéria para
@@ -1447,8 +1464,9 @@ function Planejador({
                   </>
                 )}
               </IntroAba>
+              )
             );
-            if (!temOpt) return <IntroAba cor="#db2777">{instrucao.props.children}</IntroAba>;
+            if (!temOpt) return isMobile ? instrucao : <IntroAba cor="#db2777">{instrucao.props.children}</IntroAba>;
             const nSug = sugeridasOpt.size;
             const quadro = (
               <QuadroOptativas
@@ -1633,7 +1651,20 @@ function Planejador({
         ))
       )}
 
-      {mode === "historico" && (
+      {/* Celular (13/12, etapa 4): no lugar da legenda, "N matérias marcadas" + "Planejar →" (fixo) */}
+      {mode === "historico" && isMobile && (
+        <RodapeSeguir
+          data-rodape-historico
+          titulo={`${done.length + livres.length} ${done.length + livres.length === 1 ? "matéria marcada" : "matérias marcadas"}`}
+          detalhe={contagemOpt.alvo > 0 ? `Optativas: ${contagemOpt.total}h de ${contagemOpt.alvo}h` : null}
+          onDetalhe={() => abrirGaveta("optativas", "rodape")}
+          rotuloDetalhe={`Optativas: ${contagemOpt.total} de ${contagemOpt.alvo} horas. Marcar as que já fiz`}
+          rotulo="Planejar →"
+          cor="#db2777"
+          onSeguir={() => irParaAba("planejamento")}
+        />
+      )}
+      {mode === "historico" && !isMobile && (
         <>
           <p
             style={{
@@ -1672,7 +1703,7 @@ function Planejador({
         </>
       )}
 
-      {(mode === "historico" ||
+      {((mode === "historico" && !isMobile) ||
         (mode === "planejamento" && !planejarBloqueado && !isMobile)) && (
         <div
           style={{
@@ -1931,6 +1962,14 @@ export default function App() {
       return [];
     }
   };
+  // "Recomeçar do zero" (Início no celular, 13/12): apaga o curso atual e
+  // recria o Planejador no Início, como a importação faz
+  const recomecar = () => {
+    apagarCurso(armazenamento(), cursoKey);
+    rastreio.registrar(EVENTOS.DADOS_APAGADOS, { origem: "inicio" });
+    setAbaInicial("detalhes");
+    setVersao((v) => v + 1);
+  };
   const aplicarImportacao = ({ escolha: nova, marcar }) => {
     try {
       armazenamento().setItem(`ufsc_${nova.key}_done`, JSON.stringify(juntarFeitas(feitasDe(nova.key), marcar)));
@@ -1960,6 +1999,7 @@ export default function App() {
       onConfirmarCurso={confirmarCurso}
       onImportar={aplicarImportacao}
       feitasDe={feitasDe}
+      onRecomecar={recomecar}
     />
   );
 }

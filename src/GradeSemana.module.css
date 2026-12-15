@@ -238,6 +238,15 @@
   cursor: pointer;
 }
 
+/* O nome encurta com "…" (centralizado sem isso, cortava dos dois lados) */
+.pedacoTexto {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .pedacoComp {
   background: repeating-linear-gradient(135deg, #e5e7eb 0 6px, #f9fafb 6px 12px);
   color: #374151;

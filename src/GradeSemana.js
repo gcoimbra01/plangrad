@@ -67,7 +67,7 @@ function Pedaco({ p, isMobile, onEditar }) {
       data-pedaco-nome={p.nome}
       onClick={onEditar ? () => onEditar(p.tipo, p.id) : undefined}
     >
-      {texto}
+      <span className={s.pedacoTexto}>{texto}</span>
     </button>
   );
 }

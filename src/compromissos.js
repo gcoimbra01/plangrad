@@ -11,7 +11,9 @@
 // nas preferências da Grade daquele semestre) e aparece na grade do Relatório.
 //
 // Formato guardado: { id, nome, dias: [2, 4, 6], inicio: "1330", fim: "1800", diaTodo }
-// inicio = começo de uma aula; fim = fim de uma aula (a grade só tem aulas).
+// Desde 15/12/2026 (feedback dos amigos do Gabriel: "Reunião de Área 12:00–13:00"
+// não cabia), inicio e fim são horários livres, de 5 em 5 minutos, escolhidos no
+// SeletorHora. Os compromissos antigos (horários de aula) continuam valendo.
 
 // Horários de aula da UFSC: começo -> fim
 export const AULAS = [
@@ -25,10 +27,28 @@ const DIA_CURTO = { 2: "seg", 3: "ter", 4: "qua", 5: "qui", 6: "sex", 7: "sáb" 
 export const fmtHora = (h) => `${h.slice(0, 2)}:${h.slice(2)}`;
 const juntarE = (l) => (l.length <= 1 ? l.join("") : `${l.slice(0, -1).join(", ")} e ${l[l.length - 1]}`);
 
-// As aulas que o compromisso ocupa (começo da aula >= início e fim da aula <= fim)
+// As aulas que o compromisso ocupa: qualquer aula que ele encoste, mesmo por
+// poucos minutos (decisão do Gabriel, 15/12: o aluno não sai no meio da aula).
+// "HHMM" com zero na frente compara como texto.
 export function aulasDoCompromisso(c) {
   if (c.diaTodo) return [...INICIOS];
-  return AULAS.filter(([i, f]) => i >= c.inicio && f <= c.fim).map(([i]) => i);
+  return AULAS.filter(([i, f]) => i < c.fim && f > c.inicio).map(([i]) => i);
+}
+
+// "HHMM" <-> minutos do dia
+export const paraMinutos = (h) => Number(h.slice(0, 2)) * 60 + Number(h.slice(2));
+export const deMinutos = (m) => `${String(Math.floor(m / 60)).padStart(2, "0")}${String(m % 60).padStart(2, "0")}`;
+
+// A linha embaixo do horário no formulário: quais aulas da UFSC ele pega.
+// variante "evitar": "Pega …" (não bloqueia nada, só reordena)
+export function textoAulasPegas(c, variante = "compromisso") {
+  if (c.diaTodo || !(c.fim > c.inicio)) return "";
+  const aulas = AULAS.filter(([i, f]) => i < c.fim && f > c.inicio);
+  if (aulas.length === 0)
+    return variante === "evitar" ? "Não pega nenhuma aula da UFSC: só aparece na grade." : "Não bate com nenhuma aula da UFSC: só aparece na grade.";
+  const verbo = variante === "evitar" ? "Pega" : "Bloqueia";
+  const n = aulas.length === 1 ? "1 aula" : `${aulas.length} aulas`;
+  return `${verbo} ${n} da UFSC (das ${fmtHora(aulas[0][0])} às ${fmtHora(aulas[aulas.length - 1][1])}).`;
 }
 
 // "seg, qua e sex, 13:30–18:00" ou "sáb, o dia todo"
@@ -40,7 +60,7 @@ export function textoCompromisso(c) {
 // null quando está tudo certo; senão, o que o aluno precisa corrigir
 export function validarCompromisso(c) {
   if (!c.dias || c.dias.length === 0) return "Escolha pelo menos um dia.";
-  if (!c.diaTodo && aulasDoCompromisso(c).length === 0) return "O fim precisa ser depois do início.";
+  if (!c.diaTodo && !(c.fim > c.inicio)) return "O fim precisa ser depois do início.";
   return null;
 }
 

@@ -61,6 +61,20 @@ ok(p.direto === 3 && p.porEquivalencia.length === 2, "3 direto, 2 por equivalên
 const eqPar = p.porEquivalencia.find((e) => e.id === "EPS2302");
 ok(eqPar && eqPar.por.join() === "EPS5120,EPS7029", "par de matérias que juntas valem por uma (EPS5120 e EPS7029 → EPS2302)");
 ok(p.foraDoCurriculo.map((m) => m.codigo).join() === "CAD8008,ZZZ9999", "fora do currículo: a optativa de outro curso e o (R) que não vira nada");
+// 15/12/2026: aprovada fora do currículo entra como optativa de outro curso (Produção 2023.1 aceita)
+ok(JSON.stringify(p.livres) === JSON.stringify([{ id: "CAD8008", nome: "Gestão Ambiental", cred: 4 }]) && p.livresNovas.length === 1, `CAD8008 (72h) entra como optativa de outro curso, 4 créditos (${JSON.stringify(p.livres)})`);
+ok(p.foraDoCurriculo.find((m) => m.codigo === "CAD8008").livre === true && p.foraDoCurriculo.find((m) => m.codigo === "ZZZ9999").livre === false, "o (R) que não vira nada continua só de fora");
+const pJa = I.prepararImportacao(prod, CURSOS, { cursoAtual: "prod_plena", livresDe: () => [{ id: "CAD8008", nome: "Gestão Ambiental", cred: 4 }] });
+ok(pJa.livres.length === 1 && pJa.livresNovas.length === 0, "a que já estava guardada não entra de novo");
+ok(I.juntarLivres([{ id: "A", cred: 2 }], [{ id: "A", cred: 2 }, { id: "B", cred: 4 }]).map((m) => m.id).join() === "A,B", "juntarLivres soma sem repetir");
+const mecProibido = Object.keys(CURSOS).find((k) => ((CURSOS[k].regras || {}).optativas || {}).livre === "proibido");
+ok(mecProibido, `existe currículo que proíbe optativa de outro curso (${mecProibido})`);
+// Horas: a diferença igual às de "Confira" ((V) 72h + (R) 36h = 108h) tem explicação; outra não
+const somar = (itens, de, para) => itens.map((i) => (i.texto === de ? { ...i, texto: para } : i));
+const pExpl = I.prepararImportacao(somar(prod, "396", "504"), CURSOS, {});
+ok(pExpl.bate === false && pExpl.horasExplicadas === true, "CAGR com 108h a mais = as de Confira: diferença explicada, sem aviso");
+const pSem = I.prepararImportacao(somar(prod, "396", "450"), CURSOS, {});
+ok(pSem.bate === false && pSem.horasExplicadas === false, "CAGR com 54h a mais: sem explicação, com aviso");
 ok(p.reprovadas === 1 && p.pendentes === 1, "reprovou Física I e passou depois: só Física II conta como reprovada; (I) é pendente");
 ok(p.conferir.length === 1 && p.conferir[0].codigo === "MTM3121" && p.conferir[0].marca === "(V)" && p.conferir[0].significado === "atividade complementar", "(V) do currículo vai para 'Confira'");
 ok(p.jaMarcadas === 1, "conta o que já estava marcado (MTM3110)");

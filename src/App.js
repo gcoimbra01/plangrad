@@ -23,7 +23,7 @@ import Cabecalho from "./Cabecalho";
 import Inicio, { PaginaSemCurso } from "./Inicio";
 import { formatarCurriculo, itemDaChave, lerEscolhaSalva, salvarEscolha } from "./cursos";
 import { useImportacao, ZonaImportar, PainelImportacao } from "./ImportarHistorico";
-import { juntarFeitas } from "./importacao";
+import { juntarFeitas, juntarLivres } from "./importacao";
 import MarcarFase from "./MarcarFase";
 import { CartaoOptativas, GavetaOptativas, OutrosRequisitos, QuadroOptativas } from "./CartoesHistorico";
 import { cargaTipica, classificarOptativas, contarOptativas, lerLivres, regraOptativas } from "./optativas";
@@ -1970,9 +1970,12 @@ export default function App() {
     setAbaInicial("detalhes");
     setVersao((v) => v + 1);
   };
-  const aplicarImportacao = ({ escolha: nova, marcar }) => {
+  const aplicarImportacao = ({ escolha: nova, marcar, livres = [] }) => {
     try {
       armazenamento().setItem(`ufsc_${nova.key}_done`, JSON.stringify(juntarFeitas(feitasDe(nova.key), marcar)));
+      // Aprovadas fora do currículo entram como optativas de outros cursos (15/12/2026)
+      if (livres.length > 0)
+        armazenamento().setItem(`ufsc_${nova.key}_livres`, JSON.stringify(juntarLivres(lerLivres(nova.key, armazenamento()), livres)));
     } catch (e) {
       // localStorage cheio ou bloqueado: nada a fazer, o Planejador recriado mostra o que ficou salvo
     }

@@ -193,3 +193,88 @@
 .letrasLinha {
   font-weight: 600;
 }
+
+/* Horário livre (15/12/2026): linhas de intervalo e compromissos/horários a
+   evitar na proporção do tempo dentro da célula (src/faixasGrade.js) */
+.comPedacos {
+  position: relative;
+  padding: 0;
+}
+
+.intervalo {
+  background: #f8fafc;
+}
+
+.linhaIntervalo .celula {
+  height: 26px;
+}
+
+.linhaCurta .celula {
+  height: 12px;
+}
+
+.horaIntervalo {
+  color: #9ca3af;
+  font-size: 0.64rem;
+}
+
+.pedaco {
+  position: absolute;
+  left: 0;
+  right: 0;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0 2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font: inherit;
+  font-size: 0.68rem;
+  font-weight: bold;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.pedacoComp {
+  background: repeating-linear-gradient(135deg, #e5e7eb 0 6px, #f9fafb 6px 12px);
+  color: #374151;
+  border: 1px solid #9ca3af;
+}
+
+.pedacoEvitar {
+  background: transparent;
+  color: #475569;
+  border: 2px dashed #94a3b8;
+  font-weight: 600;
+}
+
+.pedaco:hover {
+  filter: brightness(0.96);
+  border-color: #1e3a8a;
+}
+
+.pedaco:focus-visible {
+  outline: 2px solid #1e3a8a;
+  outline-offset: -2px;
+  z-index: 1;
+}
+
+.pedacoCompacto {
+  font-size: 0.56rem;
+  padding: 0 1px;
+}
+
+.compacta .comPedacos {
+  padding: 0;
+}
+
+.compacta .linhaIntervalo .celula {
+  height: 22px;
+}
+
+.compacta .linhaCurta .celula {
+  height: 10px;
+}

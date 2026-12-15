@@ -9,9 +9,17 @@
 //   some em silêncio.
 // - (V), (R) e (S) ninguém sabe ao certo se contam: vão para "Confira",
 //   desmarcadas. Marcar errado destravaria matérias que o aluno não pode cursar.
+// - (15/12/2026, feedback dos amigos) Aprovada fora do currículo entra como
+//   optativa de outro curso (ufsc_<curso>_livres), com a regra da gaveta: não
+//   entra onde o currículo proíbe; conta até o limite (livreMax), que a conta
+//   das optativas já aplica. O aviso de horas só aparece quando a diferença não
+//   tem explicação (as de "Confira" podem ser a diferença).
 import { lerHistorico, resumirHistorico, marcarNoCurriculo } from "./historico";
 import { escolhaDoHistorico, formatarCurriculo } from "./cursos";
 import { analisarCurriculo } from "./equivalencias";
+import { regraOptativas } from "./optativas";
+
+const HORAS_POR_CREDITO = 18;
 
 // O que cada marca do CAGR quer dizer, em palavras do aluno
 export const SIGNIFICADO_MARCA = {
@@ -23,8 +31,9 @@ export const SIGNIFICADO_MARCA = {
 // itens: o que o pdf.js leu do arquivo ({ pagina, x, y, texto }).
 // opcoes.cursoAtual: chave do curso aberto no site (null na página inicial).
 // opcoes.feitasDe(chave): matérias já marcadas naquele curso.
+// opcoes.livresDe(chave): optativas de outros cursos já guardadas nele.
 export function prepararImportacao(itens, cursos, opcoes = {}) {
-  const { cursoAtual = null, feitasDe = () => [] } = opcoes;
+  const { cursoAtual = null, feitasDe = () => [], livresDe = () => [] } = opcoes;
   if (!Array.isArray(itens) || itens.length === 0) return { erro: "sem_texto" };
   const lido = lerHistorico(itens);
   if (!lido.ehHistorico) return { erro: "nao_e_historico" };
@@ -64,6 +73,24 @@ export function prepararImportacao(itens, cursos, opcoes = {}) {
   });
 
   const porCodigo = Object.fromEntries(resumo.aprovadas.map((m) => [m.codigo, m]));
+  // Fora do currículo: entra como optativa de outro curso, se o currículo deixa
+  const regra = regraOptativas(curso);
+  const aceitaLivre = regra.livre !== "proibido";
+  const livres = aceitaLivre
+    ? base.foraDoCurriculo
+        .map((c) => porCodigo[c])
+        .filter((m) => m && m.horas > 0)
+        .map((m) => ({ id: m.codigo, nome: m.nome || m.codigo, cred: Math.round(m.horas / HORAS_POR_CREDITO) }))
+        .filter((m) => m.cred > 0)
+    : [];
+  const idsLivres = new Set(livres.map((m) => m.id));
+  const jaLivres = new Set((livresDe(escolha.key) || []).map((m) => m.id));
+  const livresNovas = livres.filter((m) => !jaLivres.has(m.id));
+  // Horas: as de "Confira" ((V), (R), (S)) o site não soma, mas o CAGR pode somar
+  const horasConferir = resumo.conferir.reduce((t, m) => t + (m.horas || 0), 0);
+  const doc = lido.horasAprovadasDocumento;
+  const diferenca = resumo.bateComDocumento === false ? doc - resumo.horasAprovadas : 0;
+  const explicada = resumo.bateComDocumento === false && diferenca > 0 && diferenca === horasConferir;
   const jaFeitas = feitasDe(escolha.key) || [];
   const porEquivalencia = base.porEquivalencia.map((e) => ({ id: e.id, nome: e.nome, por: e.por }));
   return {
@@ -81,15 +108,20 @@ export function prepararImportacao(itens, cursos, opcoes = {}) {
     porEquivalencia,
     jaMarcadas: base.marcar.filter((id) => jaFeitas.includes(id) || (base.porEquivalencia.find((e) => e.id === id) || { por: [] }).por.some((c) => jaFeitas.includes(c))).length,
     foraDoCurriculo: [
-      ...base.foraDoCurriculo.map((c) => ({ codigo: c, nome: (porCodigo[c] || {}).nome || "" })),
-      ...conferirFora.map((m) => ({ codigo: m.codigo, nome: m.nome })),
+      ...base.foraDoCurriculo.map((c) => ({ codigo: c, nome: (porCodigo[c] || {}).nome || "", livre: idsLivres.has(c) })),
+      ...conferirFora.map((m) => ({ codigo: m.codigo, nome: m.nome, livre: false })),
     ],
+    livres,
+    livresNovas,
+    regraLivre: { livre: regra.livre, livreMax: regra.livreMax != null ? regra.livreMax : null, confirmar: regra.confirmar || regra.livre === "nao_informado" },
     reprovadas: resumo.reprovadas.length,
     pendentes: resumo.pendentes.length,
     conferir,
     horasAprovadas: resumo.horasAprovadas,
     horasDocumento: lido.horasAprovadasDocumento,
     bate: resumo.bateComDocumento,
+    // Diferença de horas que o site sabe explicar (as de "Confira"): sem aviso
+    horasExplicadas: explicada,
   };
 }
 
@@ -101,6 +133,14 @@ export function idsParaMarcar(prep, conferirEscolhidas = []) {
     .filter((m) => conferirEscolhidas.includes(m.codigo))
     .flatMap((m) => m.ids);
   return [...new Set([...(prep.guardar || prep.marcar), ...extras])];
+}
+
+// Soma as optativas de outros cursos às que já estavam guardadas, sem repetir
+export function juntarLivres(antes, novas) {
+  const lista = Array.isArray(antes) ? [...antes] : [];
+  const ids = new Set(lista.map((m) => m.id));
+  for (const m of novas || []) if (!ids.has(m.id)) lista.push(m);
+  return lista;
 }
 
 // Soma ao que já estava marcado, sem desmarcar nada nem repetir.

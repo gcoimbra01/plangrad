@@ -41,6 +41,7 @@ import {
   textoCelulas,
 } from "./conflitos";
 import GradeSemana from "./GradeSemana";
+import { faixaDe } from "./faixasGrade";
 import PainelTurmas from "./PainelTurmas";
 import { BarraConflitos, ModoConflitos, AvisoResolvido } from "./ConflitosGrade";
 import { nomesDosCompromissos, compromissoComoMateria, textoCompromisso, novoId } from "./compromissos";
@@ -1051,6 +1052,16 @@ export default function GradeHoraria({
   const nomesEvitar = useMemo(() => nomesDosEvitar(prefHorario.evitar), [prefHorario.evitar]);
   const textosEvitar = useMemo(() => Object.fromEntries((prefHorario.evitar || []).map((c) => [c.id, textoEvitar(c)])), [prefHorario.evitar]);
   const celulasDoEvitar = useMemo(() => celulasEvitar(prefHorario.evitar), [prefHorario.evitar]);
+  // Horário livre (15/12/2026): compromissos e horários a evitar na proporção do
+  // tempo dentro da grade; tocar num deles abre a edição
+  const faixasDaGrade = useMemo(
+    () => [
+      ...compromissos.map((c) => faixaDe(c, "compromisso", nomesComp[c.id])),
+      ...(prefHorario.evitar || []).map((c) => faixaDe(c, "evitar", nomesEvitar[c.id])),
+    ],
+    [compromissos, nomesComp, prefHorario.evitar, nomesEvitar]
+  );
+  const editarFaixa = (tipo, id) => (tipo === "compromisso" ? setFormComp({ id }) : setFormEvitar({ id }));
   const mudarPrefHorario = (mudanca) => {
     setPrefHorario((atual) => {
       const novo = { ...atual, ...mudanca };
@@ -1360,15 +1371,15 @@ export default function GradeHoraria({
           extra={<BotaoPreferencias ativas={quantasAtivas(prefHorario)} onAbrir={() => setJanelaPref(true)} />}
         />
       )}
-      <GradeSemana celulas={gradeCelulas} corDe={corDe} selecionada={selecionada} isMobile={isMobile} evitar={celulasDoEvitar} />
+      <GradeSemana celulas={gradeCelulas} corDe={corDe} selecionada={selecionada} isMobile={isMobile} evitar={celulasDoEvitar} faixas={faixasDaGrade} onEditarFaixa={editarFaixa} />
       {(prefHorario.evitar || []).length > 0 && (
         <p style={{ textAlign: "center", margin: "10px 0 0", fontSize: "0.75rem", color: "#4b5563" }}>
-          Contorno tracejado = horário que você prefere evitar. Ao contrário do compromisso, uma turma pode cair nele.
+          Contorno tracejado = horário que você prefere evitar. Ao contrário do compromisso, uma turma pode cair nele. Toque nele para editar.
         </p>
       )}
       {compromissos.length > 0 && (
         <p style={{ textAlign: "center", margin: "10px 0 0", fontSize: "0.75rem", color: "#4b5563" }}>
-          Listrado = seu compromisso. Nenhuma turma entra nesse horário.
+          Listrado = seu compromisso. Nenhuma turma entra nesse horário. Toque nele para editar.
         </p>
       )}
       {analise && (

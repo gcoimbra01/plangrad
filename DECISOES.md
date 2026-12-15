@@ -2,6 +2,15 @@
 
 Uma ou duas linhas por decisão, com data. As mais novas ficam no topo. O detalhe técnico fica no PR ou na issue citada.
 
+## 2026-12-15 — Feedback dos amigos: horário livre na Grade e caixa da importação enxuta
+
+- **Problema (3 dos 8 amigos responderam; todos acharam fluido):** (1) compromisso e "horário que prefiro evitar" só aceitavam horários de aula da UFSC; "Reunião de Área 12:00–13:00" não cabia. (2) Um amigo se assustou com a caixa da importação: "fora do seu currículo" e "1 reprovada" ele já sabia, e não entendeu o aviso das horas nem o que fazer.
+- Rascunho: https://claude.ai/artifact/95PoSoRNtoAaFMF9NQACga.
+- **Horário livre, escolhas do Gabriel:** seletor de rolagem em 24 h (opção A; o de relógio ficou de fora), minutos de 5 em 5 (com 15 não dá para marcar 08:20 ou 11:50), arrastar com animação. **Qualquer sobreposição bloqueia a turma**, mesmo de poucos minutos. A grade continua uma tabela, mas ganha as linhas 11:50–13:30 e 18:00–18:30, e o compromisso ocupa a célula na proporção do tempo; antes das 07:30 e depois das 22:00, só a ponta com "↑ 06:00" / "↓ 23:00" (ideia do Claude, aceita para testar); tocar no compromisso ou no horário a evitar na grade abre a edição. (A grade toda proporcional ao tempo foi descartada: mudaria demais a grade e arriscaria bugs.)
+- Decidido pelo Claude: o seletor abre embaixo dos campos, dentro do formulário (no rascunho flutuava; dentro da folha do celular ele seria cortado); Esc fecha só o seletor; intervalos de 10 e 20 min entre aulas (10:00–10:10, 16:00–16:20) não têm linha: viram um filete no pé da aula de antes. A grade do Relatório continua só com os horários de aula (o Gabriel quer refazer o Relatório).
+- **Importação (caminho B):** o que não pede ação fica em "Detalhes da leitura", fechado; o aviso de horas só aparece quando a diferença não tem explicação e diz o que fazer ("passe pelo Histórico…", "Avisar o PlanGrad"). Diferença igual às horas das de "Confira" ((V), (R), (S)) conta como explicada. **Correção do Claude:** a conta de horas do site já soma as matérias fora do currículo; a diferença do amigo não vinha delas.
+- **Matéria aprovada fora do currículo entra como optativa de outro curso** (pergunta 3, ideias do Claude aceitas): com a regra da gaveta (não entra onde o currículo proíbe; conta até o limite; onde a regra não é informada, "confirme com a coordenação"). Produção 2023.1 continua dependendo da resposta do coordenador sobre as 108h livres.
+
 ## 2026-12-14 — Automação 1991.1 no site (quem entrou até 2023.2)
 
 - O Gabriel conseguiu o PDF do currículo 1991.1 de Automação (impresso pelo CAGR em 04/02/2022). Entra como `automacao_antigo`; a página inicial passa a perguntar "Até 2023.2" / "Em 2024.1 ou depois" (antes: "Antes de 2024.1", sem currículo).

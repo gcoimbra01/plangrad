@@ -15,7 +15,11 @@
 // evitar (12/12/2026): { "dia-slot": nome } dos horários que o aluno prefere
 // evitar (preferências de horário). Vazio: contorno tracejado cinza com o
 // nome; com aula: a aula ganha um contorno tracejado por dentro.
+// Horário livre (15/12/2026): duas linhas de intervalo (11:50–13:30 e
+// 18:00–18:30) e os compromissos e horários a evitar desenhados na proporção do
+// tempo dentro da célula (src/faixasGrade.js). Tocar num deles abre a edição.
 import { PADRAO_CODIGO, rotulosDaColuna, letrasDe, numeroDe } from "./celulaCodigo";
+import { LINHAS, pedacosNaGrade } from "./faixasGrade";
 import s from "./GradeSemana.module.css";
 
 const SLOTS = [
@@ -46,8 +50,41 @@ function ConteudoCelula({ codigo, rotulo }) {
   return codigo;
 }
 
-export default function GradeSemana({ celulas, corDe, selecionada, isMobile, evitar = {} }) {
+// Um compromisso ou horário a evitar dentro da célula, na proporção do tempo
+function Pedaco({ p, isMobile, onEditar }) {
+  const comp = p.tipo === "compromisso";
+  const nome = p.altura >= 0.5 ? p.nome : "";
+  const texto = [p.cima ? `↑ ${p.cima}` : "", nome, p.baixo ? `↓ ${p.baixo}` : ""].filter(Boolean).join(" ");
+  const quando = comp ? "seu compromisso" : "horário que você prefere evitar";
+  return (
+    <button
+      type="button"
+      className={`${s.pedaco} ${comp ? s.pedacoComp : s.pedacoEvitar} ${isMobile ? s.pedacoCompacto : ""}`}
+      style={{ top: `${p.topo * 100}%`, height: `${p.altura * 100}%` }}
+      title={`${p.nome} (${quando}). Toque para editar.`}
+      aria-label={`${p.nome} (${quando}). Editar`}
+      data-pedaco={p.tipo}
+      data-pedaco-nome={p.nome}
+      onClick={onEditar ? () => onEditar(p.tipo, p.id) : undefined}
+    >
+      {texto}
+    </button>
+  );
+}
+
+// faixas: compromissos e horários a evitar ({ id, tipo, nome, dias, ini, fim },
+// de faixaDe); onEditarFaixa(tipo, id): tocar num deles na grade
+export default function GradeSemana({ celulas, corDe, selecionada, isMobile, evitar = {}, faixas = [], onEditarFaixa }) {
   const cod = (c) => curto(c, isMobile);
+  const pedacos = pedacosNaGrade(faixas);
+  const pedacosDe = (k, tipo) => (pedacos[k] || []).filter((p) => !tipo || p.tipo === tipo);
+  const comPedacos = (k, lista, extraClasse = "", attrs = {}) => (
+    <td key={k} className={`${s.celula} ${s.comPedacos} ${extraClasse}`} {...attrs}>
+      {lista.map((p, i) => (
+        <Pedaco key={`${p.tipo}-${p.id}-${i}`} p={p} isMobile={isMobile} onEditar={onEditarFaixa} />
+      ))}
+    </td>
+  );
   // Rótulo de cada célula de matéria no celular, por coluna (dia)
   const rotulo = {};
   if (isMobile)
@@ -75,7 +112,18 @@ export default function GradeSemana({ celulas, corDe, selecionada, isMobile, evi
           </tr>
         </thead>
         <tbody>
-          {SLOTS.map((sl) => (
+          {LINHAS.map(({ id: sl, intervalo }) =>
+            intervalo ? (
+              <tr key={sl} className={sl === "1800" ? s.linhaCurta : s.linhaIntervalo} data-linha-intervalo={sl}>
+                <td className={`${s.hora} ${s.horaIntervalo}`} data-hora>
+                  {fmtHora(sl)}
+                </td>
+                {DIAS.map((d) => {
+                  const k = `${d}-${sl}`;
+                  return comPedacos(k, pedacosDe(k), s.intervalo);
+                })}
+              </tr>
+            ) : (
             <tr key={sl}>
               <td className={s.hora} data-hora>
                 {fmtHora(sl)}
@@ -83,7 +131,10 @@ export default function GradeSemana({ celulas, corDe, selecionada, isMobile, evi
               {DIAS.map((d) => {
                 const k = `${d}-${sl}`;
                 const c = celulas[k];
-                if (!c)
+                if (!c) {
+                  const lista = pedacosDe(k);
+                  if (lista.length > 0)
+                    return comPedacos(k, lista, "", evitar[k] ? { "data-evitar": evitar[k] } : {});
                   return evitar[k] ? (
                     <td key={d} className={`${s.celula} ${s.evitar}`} title={`${evitar[k]} (horário que você prefere evitar)`} data-evitar={evitar[k]}>
                       {evitar[k]}
@@ -91,6 +142,7 @@ export default function GradeSemana({ celulas, corDe, selecionada, isMobile, evi
                   ) : (
                     <td key={d} className={s.celula} />
                   );
+                }
                 const cor = corDe[c.codigo] || { bg: "#f3f4f6", fg: "#374151" };
                 const titulo = `${c.codigo}${c.conflito ? ` × ${c.conflito}` : ""}${c.sala ? " — " + c.sala : ""}`;
                 const apagada = c.apagada ? s.apagada : "";
@@ -107,12 +159,15 @@ export default function GradeSemana({ celulas, corDe, selecionada, isMobile, evi
                       <span className={s.choque}>{cod(c.conflito)}</span>
                     </td>
                   );
-                if (c.compromisso)
+                if (c.compromisso) {
+                  const lista = pedacosDe(k);
+                  if (lista.length > 0) return comPedacos(k, lista, apagada, { "data-compromisso": c.codigo, title: `${c.codigo} (seu compromisso)` });
                   return (
                     <td key={d} className={`${s.celula} ${s.compromisso} ${apagada}`} title={`${c.codigo} (seu compromisso)`} data-compromisso={c.codigo}>
                       {c.codigo}
                     </td>
                   );
+                }
                 const rot = rotulo[k];
                 const classe = [s.celula, s.ocupada, rot === "duas" && s.duasLinhas, (c.preview || c.sugerida) && s.preview, !c.preview && !c.sugerida && selecionada === c.codigo && s.focada, evitar[k] && s.evitarSobre, apagada]
                   .filter(Boolean)
@@ -124,7 +179,8 @@ export default function GradeSemana({ celulas, corDe, selecionada, isMobile, evi
                 );
               })}
             </tr>
-          ))}
+            )
+          )}
         </tbody>
       </table>
     </div>

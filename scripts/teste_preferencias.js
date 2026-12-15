@@ -137,6 +137,21 @@ const escolher = (w, sel, v) => {
   Object.getOwnPropertyDescriptor(w.HTMLSelectElement.prototype, "value").set.call(sel, v);
   sel.dispatchEvent(new w.Event("change", { bubbles: true }));
 };
+// Horário livre (15/12/2026): o seletor de rolagem, pelo teclado (↑ ↓) e ✓
+const tecla = (w, el, key) => el.dispatchEvent(new w.KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }));
+const escolherHora = async (w, f, campo, hhmm) => {
+  clique(w, f.querySelector(`[data-campo-hora="${campo}"]`));
+  await espera(30);
+  const [ch, cm] = f.querySelectorAll("[data-coluna-hora]");
+  const passos = (el, alvo, n, div) => (((alvo - Number(el.getAttribute("aria-valuenow")) / div) % n) + n) % n;
+  const ph = passos(ch, Number(hhmm.slice(0, 2)), 24, 1);
+  for (let i = 0; i < ph; i++) tecla(w, ch, "ArrowDown");
+  const pm = passos(cm, Number(hhmm.slice(2)) / 5, 12, 5);
+  for (let i = 0; i < pm; i++) tecla(w, cm, "ArrowDown");
+  await espera(30);
+  clique(w, f.querySelector("[data-confirmar-hora]"));
+  await espera(30);
+};
 const linha = (doc) => doc.querySelector("[data-linha-preferencias]");
 const janela = (doc) => doc.querySelector("[data-janela-preferencias]");
 
@@ -197,10 +212,12 @@ const janela = (doc) => doc.querySelector("[data-janela-preferencias]");
     digitar(w, f.querySelector("input[type=text]"), "Academia");
     clique(w, botao(f, "Sex"));
     await espera(10);
-    const [ini, fim] = f.querySelectorAll("select");
-    escolher(w, ini, "1010");
-    escolher(w, fim, "1150");
-    await espera(20);
+    await escolherHora(w, f, "inicio", "1010");
+    await escolherHora(w, f, "fim", "1150");
+    ok(f.querySelector('[data-campo-hora="inicio"]').textContent.includes("10:10") && f.querySelector('[data-campo-hora="fim"]').textContent.includes("11:50"),
+      `${lado}: o seletor de rolagem escolhe 10:10 e 11:50`);
+    ok(f.querySelector("[data-aulas-pegas]") && f.querySelector("[data-aulas-pegas]").textContent === "Pega 2 aulas da UFSC (das 10:10 às 11:50).",
+      `${lado}: "Pega 2 aulas da UFSC (das 10:10 às 11:50)."`);
     clique(w, botao(f, "Adicionar"));
     await espera(60);
     j = janela(doc);

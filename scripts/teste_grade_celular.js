@@ -120,7 +120,8 @@ const folha = (doc) => doc.querySelector("[data-folha-turmas]");
     // --- Semana inteira -------------------------------------------------------
     const ths = [...doc.querySelectorAll("[data-grade-semana] thead th")].map((th) => th.textContent).filter(Boolean);
     ok(JSON.stringify(ths) === '["Seg","Ter","Qua","Qui","Sex","Sáb"]', `semana de segunda a sábado (${ths})`);
-    ok(doc.querySelectorAll("[data-grade-semana] td[data-hora]").length === 14, "os 14 horários (escolha do Gabriel)");
+    ok(doc.querySelectorAll("[data-grade-semana] td[data-hora]").length === 16 && doc.querySelectorAll("[data-grade-semana] [data-linha-intervalo]").length === 2,
+      "os 14 horários (escolha do Gabriel) e as 2 linhas de intervalo (15/12)");
     // Desde 14/12 (regra do Gabriel): letras na 1ª aula do bloco, número na 2ª
     // (o resto em scripts/teste_celula_codigo.js)
     const c5202 = [...doc.querySelectorAll("td[data-celula='EMC5202']")].map((td) => td.textContent);

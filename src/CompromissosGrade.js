@@ -12,11 +12,19 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import s from "./CompromissosGrade.module.css";
-import { INICIOS, FINS, fmtHora, validarCompromisso } from "./compromissos";
+import { fmtHora, validarCompromisso, textoAulasPegas } from "./compromissos";
+import SeletorHora from "./SeletorHora";
 
 const DIAS = [
   [2, "Seg"], [3, "Ter"], [4, "Qua"], [5, "Qui"], [6, "Sex"], [7, "Sáb"],
 ];
+
+const Relogio = () => (
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+    <circle cx="12" cy="12" r="9" />
+    <path d="M12 7v5l3 2" />
+  </svg>
+);
 
 const Lapis = () => (
   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -76,6 +84,10 @@ export function FormCompromisso({ inicial, nomeAtual, compacta, onSalvar, onRemo
   const editando = Boolean(inicial);
   const [c, setC] = useState(() => ({ ...VAZIO, ...(inicial || {}) }));
   const [erro, setErro] = useState(null);
+  // Horário livre (15/12/2026): qual campo está com o seletor aberto ("inicio" | "fim" | null)
+  const [seletor, setSeletor] = useState(null);
+  const seletorRef = useRef(null);
+  seletorRef.current = seletor;
   const caixa = useRef(null);
   const nomeRef = useRef(null);
   const fechar = useRef(onFechar);
@@ -85,8 +97,11 @@ export function FormCompromisso({ inicial, nomeAtual, compacta, onSalvar, onRemo
   useEffect(() => {
     const anterior = document.activeElement;
     if (nomeRef.current) nomeRef.current.focus();
+    // Esc com o seletor de horário aberto fecha só o seletor
     const tecla = (e) => {
-      if (e.key === "Escape") fechar.current();
+      if (e.key !== "Escape") return;
+      if (seletorRef.current) setSeletor(null);
+      else fechar.current();
     };
     document.addEventListener("keydown", tecla);
     return () => {
@@ -105,6 +120,7 @@ export function FormCompromisso({ inicial, nomeAtual, compacta, onSalvar, onRemo
     setC((x) => ({ ...x, dias: x.dias.includes(d) ? x.dias.filter((y) => y !== d) : [...x.dias, d].sort((p, q) => p - q) }));
   };
   const salvar = () => {
+    setSeletor(null);
     const e = validarCompromisso(c);
     if (e) {
       setErro(e);
@@ -115,7 +131,7 @@ export function FormCompromisso({ inicial, nomeAtual, compacta, onSalvar, onRemo
   const titulo = editando ? nomeAtual || t.padrao : t.novo;
 
   return createPortal(
-    <div className={`${s.fundo} ${compacta ? s.fundoCompacto : ""}`} onMouseDown={(e) => e.target === e.currentTarget && onFechar()}>
+    <div className={`${s.fundo} ${compacta ? s.fundoCompacto : s.fundoTopo}`} onMouseDown={(e) => e.target === e.currentTarget && onFechar()}>
       <div ref={caixa} className={`${s.janela} ${compacta ? s.folha : ""}`} role="dialog" aria-modal="true" aria-labelledby="titulo-compromisso" data-form-compromisso={variante === "compromisso" ? true : undefined} data-form-evitar={variante === "evitar" ? true : undefined}>
         <h2 id="titulo-compromisso" className={s.titulo}>
           {titulo}
@@ -141,35 +157,54 @@ export function FormCompromisso({ inicial, nomeAtual, compacta, onSalvar, onRemo
         <div className={s.campo}>
           <span className={s.rotulo}>Horário</span>
           <div className={s.horario}>
-            <label className={s.hora}>
-              das
-              <select value={c.inicio} disabled={c.diaTodo} onChange={(e) => mudar("inicio")(e.target.value)}>
-                {INICIOS.map((h) => (
-                  <option key={h} value={h}>
-                    {fmtHora(h)}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className={s.hora}>
-              às
-              <select value={c.fim} disabled={c.diaTodo} onChange={(e) => mudar("fim")(e.target.value)}>
-                {FINS.map((h) => (
-                  <option key={h} value={h}>
-                    {fmtHora(h)}
-                  </option>
-                ))}
-              </select>
-            </label>
+            {[
+              ["inicio", "das", "Início"],
+              ["fim", "às", "Fim"],
+            ].map(([campo, palavra, rotulo]) => (
+              <div key={campo} className={s.hora}>
+                {palavra}
+                <button
+                  type="button"
+                  className={`${s.campoHora} ${seletor === campo ? s.campoHoraAberto : ""}`}
+                  disabled={c.diaTodo}
+                  aria-expanded={seletor === campo}
+                  aria-label={`${rotulo}: ${fmtHora(c[campo])}. Escolher o horário`}
+                  data-campo-hora={campo}
+                  onClick={() => setSeletor(seletor === campo ? null : campo)}
+                >
+                  <span>{fmtHora(c[campo])}</span>
+                  <Relogio />
+                </button>
+              </div>
+            ))}
           </div>
+          {seletor && !c.diaTodo && (
+            <div className={`${s.lugarSeletor} ${seletor === "fim" ? s.lugarSeletorFim : ""}`}>
+              <SeletorHora
+                key={seletor}
+                rotulo={seletor === "inicio" ? "Início" : "Fim"}
+                valor={c[seletor]}
+                onConfirmar={(h) => {
+                  mudar(seletor)(h);
+                  setSeletor(null);
+                }}
+                onCancelar={() => setSeletor(null)}
+              />
+            </div>
+          )}
           <label className={s.diaTodo}>
             <input type="checkbox" checked={c.diaTodo} onChange={(e) => mudar("diaTodo")(e.target.checked)} />O dia todo
           </label>
         </div>
+        {!c.diaTodo && textoAulasPegas(c, variante) && (
+          <p className={s.pega} data-aulas-pegas>
+            {textoAulasPegas(c, variante)}
+          </p>
+        )}
         <p className={s.dica}>
           {variante === "evitar"
             ? "Não tira nenhuma turma: as combinações sem aula nesse horário vêm primeiro. Na grade, ele fica com contorno tracejado."
-            : `Nesse horário nenhuma turma entra nas combinações. Turma que bater aparece como “Conflito com ${c.nome.trim() || "Compromisso"}”.`}
+            : `Nesse horário nenhuma turma entra nas combinações, mesmo que encoste só alguns minutos. Turma que bater aparece como “Conflito com ${c.nome.trim() || "Compromisso"}”.`}
         </p>
         {erro && (
           <p className={s.erro} role="alert">

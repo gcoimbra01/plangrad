@@ -16,8 +16,8 @@ function carregar(arquivo, nomes) {
   return ctx.__exports;
 }
 const K = carregar("compromissos.js", ["AULAS", "INICIOS", "FINS", "aulasDoCompromisso", "textoCompromisso", "validarCompromisso",
-  "nomesDosCompromissos", "compromissoComoMateria", "novoId"]);
-const C = carregar("conflitos.js", ["analisarConflitos", "situacaoDosHorarios", "combinacaoParcial", "cabemJuntas", "assinatura", "turmaAtiva"]);
+  "nomesDosCompromissos", "compromissoComoMateria", "novoId", "textoAulasPegas", "paraMinutos", "deMinutos"]);
+const C = carregar("conflitos.js", ["analisarConflitos", "situacaoDosHorarios", "combinacaoParcial", "cabemJuntas", "assinatura", "turmaAtiva", "gerarCombinacoes"]);
 
 let falhas = 0;
 let total = 0;
@@ -78,6 +78,30 @@ igual(h[C.assinatura(EMC5361.gruposTodos[0])], { cabe: true, com: "" }, "turma A
 const p = C.combinacaoParcial([comp, EMC5361, EMC5202, EPS5229], ["Estágio", ...ordemTextos.slice(0, 3)]);
 igual(p.fora, ["EPS5229"], "no Relatório, quem sai é a matéria, nunca o compromisso");
 ok(C.cabemJuntas([comp, EMC5361, EMC5202]), "sem a EPS5229, tudo cabe");
+
+console.log("\n# Horário livre (15/12/2026)");
+const REUNIAO = { id: "c2", nome: "Reunião de Área", dias: [2, 4], inicio: "1200", fim: "1300", diaTodo: false };
+igual(K.aulasDoCompromisso(REUNIAO), [], "12:00–13:00 (almoço) não pega nenhuma aula");
+igual(K.aulasDoCompromisso({ ...REUNIAO, inicio: "1130", fim: "1230" }), ["1100"], "11:30–12:30 encosta na aula das 11:00 e bloqueia ela");
+igual(K.aulasDoCompromisso({ ...REUNIAO, inicio: "1740", fim: "1900" }), ["1710", "1830"], "17:40–19:00 pega o fim da das 17:10 e o começo da das 18:30");
+igual(K.aulasDoCompromisso({ ...REUNIAO, inicio: "1150", fim: "1330" }), [], "11:50–13:30 encosta nas pontas, mas não pega aula");
+igual(K.aulasDoCompromisso({ ...REUNIAO, inicio: "0600", fim: "0700" }), [], "06:00–07:00, antes da primeira aula: nada");
+igual(K.validarCompromisso(REUNIAO), null, "12:00–13:00 vale (antes, só horários de aula)");
+igual(K.validarCompromisso({ ...REUNIAO, inicio: "1300", fim: "1300" }), "O fim precisa ser depois do início.", "início igual ao fim: avisa");
+igual(K.textoCompromisso(REUNIAO), "seg e qua, 12:00–13:00", "texto com horário livre");
+igual(K.textoAulasPegas(REUNIAO), "Não bate com nenhuma aula da UFSC: só aparece na grade.", "linha do formulário sem aula");
+igual(K.textoAulasPegas({ ...REUNIAO, inicio: "1130", fim: "1230" }), "Bloqueia 1 aula da UFSC (das 11:00 às 11:50).", "linha do formulário com uma aula");
+igual(K.textoAulasPegas(ESTAGIO), "Bloqueia 5 aulas da UFSC (das 13:30 às 18:00).", "linha do formulário do estágio");
+igual(K.textoAulasPegas({ ...ESTAGIO, inicio: "1420", fim: "1600" }, "evitar"), "Pega 2 aulas da UFSC (das 14:20 às 16:00).", "linha do horário a evitar");
+igual(K.textoAulasPegas({ ...ESTAGIO, diaTodo: true }), "", "o dia todo: sem a linha");
+igual([K.paraMinutos("1150"), K.deMinutos(710)], [710, "1150"], "HHMM <-> minutos");
+const almoco = K.compromissoComoMateria(REUNIAO, "Reunião de Área");
+ok(almoco.grupos[0].celulas.length === 0, "compromisso do almoço: nenhuma célula no motor");
+ok(C.gerarCombinacoes([almoco, EMC5361, EMC5202]).length > 0 && C.cabemJuntas([almoco, EMC5361, EMC5202, EPS5229]), "ele não atrapalha as combinações");
+ok(!C.analisarConflitos([almoco, EMC5361, EMC5202], ["EMC5361", "EMC5202", "Reunião de Área"]), "e não gera conflito");
+const meia = K.compromissoComoMateria({ ...REUNIAO, dias: [2], inicio: "1400", fim: "1440" }, "Monitoria");
+const a2 = C.analisarConflitos([meia, EPS5229], ["EPS5229", "Monitoria"]);
+ok(a2 && a2.total === 1 && a2.porMateria.EPS5229 === "Monitoria (seg 13:30)", `14:00–14:40 pega o fim da aula das 13:30 e o começo da das 14:20 da EPS5229: conflito (${a2 && a2.porMateria.EPS5229})`);
 
 console.log(`\n${total - falhas}/${total} asserções ok`);
 process.exit(falhas ? 1 : 0);

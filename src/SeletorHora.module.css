@@ -1,0 +1,145 @@
+/* Seletor de horário de rolagem (15/12/2026). A faixa azul marca o número
+   escolhido; o trilho desliza por baixo dela. */
+.seletor {
+  width: 220px;
+  max-width: 100%;
+  background: #ffffff;
+  border: 1px solid #d1d5db;
+  border-radius: 10px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+  overflow: hidden;
+}
+
+.colunas {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.coluna + .coluna {
+  border-left: 1px solid #e5e7eb;
+}
+
+.seta {
+  display: block;
+  width: 100%;
+  height: 32px;
+  border: 0;
+  background: none;
+  color: #6b7280;
+  font: inherit;
+  cursor: pointer;
+}
+
+.seta:hover {
+  color: #1e3a8a;
+}
+
+.janela {
+  position: relative;
+  height: 280px;
+  overflow: hidden;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  outline: none;
+}
+
+.janela:active {
+  cursor: grabbing;
+}
+
+.janela:focus-visible {
+  box-shadow: inset 0 0 0 2px #93c5fd;
+}
+
+.faixa {
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  top: 120px;
+  height: 40px;
+  border-radius: 6px;
+  background: #1e3a8a;
+}
+
+.trilho {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 280px;
+  will-change: transform;
+}
+
+.item {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+  color: #111827;
+}
+
+.itemMeio {
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.itemLonge {
+  color: #9ca3af;
+}
+
+.esmaeceCima,
+.esmaeceBaixo {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 70px;
+  pointer-events: none;
+}
+
+.esmaeceCima {
+  top: 0;
+  background: linear-gradient(#ffffff, rgba(255, 255, 255, 0));
+}
+
+.esmaeceBaixo {
+  bottom: 0;
+  background: linear-gradient(rgba(255, 255, 255, 0), #ffffff);
+}
+
+.acoes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-top: 1px solid #e5e7eb;
+}
+
+.confirmar,
+.cancelar {
+  height: 44px;
+  border: 0;
+  background: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.confirmar {
+  color: #1e3a8a;
+  border-right: 1px solid #e5e7eb;
+}
+
+.cancelar {
+  color: #4b5563;
+}
+
+.confirmar:hover,
+.cancelar:hover {
+  background: #f1f5f9;
+}

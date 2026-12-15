@@ -96,9 +96,16 @@ const ok = (cond, msg) => { console.log((cond ? "PASS" : "FAIL") + " - " + msg);
         `1ª visita (${lado}): conferência com o curso e o currículo do PDF`);
       ok(texto(doc).includes("5 matérias") && texto(doc).includes("3 aprovadas, com o mesmo código") && texto(doc).includes("2 por equivalência"),
         `1ª visita (${lado}): 5 a marcar (3 direto, 2 por equivalência)`);
-      ok(texto(doc).includes("1 fora do seu currículo:") && texto(doc).includes("CAD8008") && texto(doc).includes("Fica no seu histórico do CAGR, mas não conta aqui.") && texto(doc).includes("1 reprovada"),
-        `1ª visita (${lado}): mostra o que não vai ser marcado`);
-      ok(texto(doc).includes("As horas aprovadas batem"), `1ª visita (${lado}): horas batem com o documento`);
+      // 15/12/2026: o que não pede ação fica recolhido em "Detalhes da leitura"
+      ok(texto(doc).includes("+ 1 de outros cursos, que entra como optativa"), `1ª visita (${lado}): a CAD8008 entra como optativa de outro curso`);
+      ok(!texto(doc).includes("reprovada") && !texto(doc).includes("As horas aprovadas batem") && !doc.querySelector("[data-aviso-horas]"),
+        `1ª visita (${lado}): reprovada, fora do currículo e horas ficam recolhidas`);
+      clique(w, doc.querySelector("[data-detalhes-leitura]"));
+      await espera(20);
+      ok(texto(doc).includes("Entram como optativas de outros cursos (1):") && texto(doc).includes("CAD8008 Gestão Ambiental. Contam até 108h.") &&
+        texto(doc).includes("1 reprovada: não marcada, você ainda vai cursar."),
+        `1ª visita (${lado}): "Detalhes da leitura" mostra o que não vai ser marcado`);
+      ok(texto(doc).includes("As horas aprovadas batem"), `1ª visita (${lado}): horas batem com o documento (nos detalhes)`);
       const caixa = doc.querySelector("input[type=checkbox]");
       ok(caixa && !caixa.checked && texto(doc).includes("Confira esta") && texto(doc).includes("atividade complementar"),
         `1ª visita (${lado}): (V) em 'Confira', desmarcada`);
@@ -115,6 +122,8 @@ const ok = (cond, msg) => { console.log((cond ? "PASS" : "FAIL") + " - " + msg);
       // (EPS2330, EPS2302) ficam cumpridas por equivalência, com a etiqueta em negrito
       ok([...feitas(w, "prod_plena")].sort().join() === "EGR5213,EPS5120,EPS5222,EPS7029,FSC5101,MTM3110,MTM3121",
         `1ª visita (${lado}): as 6 matérias ficaram marcadas`);
+      const livres = JSON.parse(w.localStorage.getItem("ufsc_prod_plena_livres") || "[]");
+      ok(livres.length === 1 && livres[0].id === "CAD8008" && livres[0].cred === 4, `1ª visita (${lado}): CAD8008 guardada como optativa de outro curso, 4 créditos (${JSON.stringify(livres)})`);
       ok(!texto(doc).includes("marcadas a partir do seu histórico"), `1ª visita (${lado}): sem aviso verde de pronto (as matérias já aparecem cinza)`);
       if (mobile) ok(texto(doc).includes("5 de 7 marcadas"), `1ª visita (${lado}): 1ª fase com 5 de 7 feitas`);
     }
@@ -219,8 +228,13 @@ const ok = (cond, msg) => { console.log((cond ? "PASS" : "FAIL") + " - " + msg);
       // Horas que não batem com o total do CAGR: avisa para conferir
       lerPdf.atual = async () => PROD.map((i) => (i.texto === "396" ? { ...i, texto: "450" } : i));
       await escolherArquivo(w, pdf(w));
-      ok(texto(doc).includes("não batem com as do CAGR (450") && !texto(doc).includes("As horas aprovadas batem"),
-        `erros (${lado}): horas que não batem com o CAGR geram aviso`);
+      const aviso = doc.querySelector("[data-aviso-horas]");
+      ok(aviso && aviso.textContent.includes("Pode ter faltado alguma matéria") && aviso.textContent.includes("Depois de marcar, passe pelo Histórico") && aviso.querySelector('a[href^="mailto:"]'),
+        `erros (${lado}): horas sem explicação geram aviso com o que fazer`);
+      clique(w, doc.querySelector("[data-detalhes-leitura]"));
+      await espera(20);
+      ok(texto(doc).includes("o site somou 396 h, e o CAGR imprime 450 h.") && !texto(doc).includes("As horas aprovadas batem"),
+        `erros (${lado}): nos detalhes, as horas de cada um`);
       clique(w, botao(doc, "Cancelar"));
       await espera(20);
       lerPdf.atual = async () => { throw new Error("PDF quebrado"); };

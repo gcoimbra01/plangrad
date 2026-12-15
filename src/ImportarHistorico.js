@@ -12,6 +12,7 @@ import s from "./ImportarHistorico.module.css";
 import { CURSOS } from "./database";
 import { lerItensDoPdf } from "./lerPdf";
 import { prepararImportacao, idsParaMarcar } from "./importacao";
+import { lerLivres } from "./optativas";
 import { mailtoCurriculo, itemDaChave, EMAIL_CONTATO, LINK_CAGR } from "./cursos";
 import { EVENTOS, rastreio } from "./rastreio";
 import { useIsTouch } from "./useMedia";
@@ -21,7 +22,7 @@ export const LINK_HISTORICO_CAGR = "https://cagr.sistemas.ufsc.br/modules/aluno/
 
 const ehPdf = (arquivo) => /pdf/i.test(arquivo.type || "") || /\.pdf$/i.test(arquivo.name || "");
 
-export function useImportacao({ cursoAtual = null, feitasDe = () => [], onAplicar }) {
+export function useImportacao({ cursoAtual = null, feitasDe = () => [], livresDe = (key) => lerLivres(key), onAplicar }) {
   const [estado, setEstado] = useState({ fase: "parado" });
 
   const falhar = (erro, extra = {}) => {
@@ -39,7 +40,7 @@ export function useImportacao({ cursoAtual = null, feitasDe = () => [], onAplica
     } catch (e) {
       return falhar("falha_leitura");
     }
-    const prep = prepararImportacao(itens, CURSOS, { cursoAtual, feitasDe });
+    const prep = prepararImportacao(itens, CURSOS, { cursoAtual, feitasDe, livresDe });
     if (prep.erro) return falhar(prep.erro, { nomeCurso: prep.nomeCurso });
     setEstado({ fase: "conferir", prep, escolhidas: [] });
   };
@@ -63,10 +64,12 @@ export function useImportacao({ cursoAtual = null, feitasDe = () => [], onAplica
       conferir_marcadas: escolhidas.length,
       fora: prep.foraDoCurriculo.length,
       horas_batem: prep.bate,
+      horas_explicadas: prep.horasExplicadas,
+      livres: (prep.livresNovas || []).length,
       trocou_curso: !!prep.cursoAtual && !prep.mesmoCurso,
     });
     setEstado({ fase: "parado" });
-    onAplicar({ escolha: prep.escolha, marcar });
+    onAplicar({ escolha: prep.escolha, marcar, livres: prep.livresNovas || [] });
   };
 
   const cancelar = () => setEstado({ fase: "parado" });
@@ -210,8 +213,62 @@ function Erro({ imp, extra = "" }) {
   );
 }
 
+// "Detalhes da leitura" (15/12/2026, feedback dos amigos do Gabriel): o que não
+// pede ação fica recolhido. Antes, "fora do seu currículo", "reprovada" e o aviso
+// das horas apareciam abertos e assustavam.
+function linhasDosDetalhes(prep) {
+  const linhas = [];
+  const lista = (ms) =>
+    ms
+      .slice(0, 4)
+      .map((m) => `${m.codigo || m.id}${m.nome ? " " + m.nome : ""}`)
+      .join(", ") + (ms.length > 4 ? ` e mais ${ms.length - 4}` : "");
+  const livres = prep.livres || [];
+  if (livres.length > 0) {
+    const r = prep.regraLivre || {};
+    const regra = r.livreMax != null ? ` Contam até ${r.livreMax}h.` : r.confirmar ? " Confirme com a coordenação se elas contam." : "";
+    linhas.push({
+      chave: "livres",
+      titulo: `Entram como optativas de outros cursos (${livres.length}):`,
+      texto: `${lista(livres)}.${regra}`,
+    });
+  }
+  const fora = prep.foraDoCurriculo.filter((m) => !m.livre);
+  if (fora.length > 0)
+    linhas.push({
+      chave: "fora",
+      titulo: `Ficaram de fora porque não estão no seu currículo (${fora.length}):`,
+      texto: `${lista(fora)}. ${fora.length === 1 ? "Continua" : "Continuam"} no seu histórico do CAGR.${
+        prep.regraLivre && prep.regraLivre.livre === "proibido" ? " Seu currículo não aceita optativa de outro curso." : ""
+      }`,
+    });
+  if (prep.reprovadas > 0)
+    linhas.push({
+      chave: "reprovadas",
+      titulo: `${prep.reprovadas === 1 ? "1 reprovada" : `${prep.reprovadas} reprovadas`}:`,
+      texto: prep.reprovadas === 1 ? "não marcada, você ainda vai cursar." : "não marcadas, você ainda vai cursar.",
+    });
+  if (prep.pendentes > 0)
+    linhas.push({
+      chave: "pendentes",
+      titulo: `${prep.pendentes === 1 ? "1 incompleta" : `${prep.pendentes} incompletas`} no CAGR:`,
+      texto: "ainda sem nota final.",
+    });
+  if (prep.bate === true) linhas.push({ chave: "horas", ok: true, texto: "As horas aprovadas batem com o total que o CAGR imprime no histórico." });
+  else if (prep.bate === false)
+    linhas.push({
+      chave: "horas",
+      titulo: "Horas:",
+      texto: `o site somou ${prep.horasAprovadas} h, e o CAGR imprime ${prep.horasDocumento} h.${
+        prep.horasExplicadas ? " A diferença são as matérias em “Confira”." : ""
+      }`,
+    });
+  return linhas;
+}
+
 function Conferir({ imp, nomeCursoAtual, extra = "" }) {
   const [verLista, setVerLista] = useState(false);
+  const [verDetalhes, setVerDetalhes] = useState(false);
   const { prep, escolhidas } = imp;
   // Matérias do currículo que ficam cumpridas (o que é salvo pode ser o código
   // de fora que vale por elas, e duas de fora podem valer por uma só)
@@ -221,6 +278,8 @@ function Conferir({ imp, nomeCursoAtual, extra = "" }) {
   const exEq = prep.porEquivalencia[0];
   const itemCurso = itemDaChave(prep.escolha.key);
   const curriculoTexto = `${prep.nomeCurso} · currículo ${prep.curriculoUsado}`;
+  const detalhes = linhasDosDetalhes(prep);
+  const nLivres = (prep.livresNovas || []).length;
 
   return (
     <section className={`${s.painel} ${extra}`} aria-labelledby="importar-titulo">
@@ -302,6 +361,11 @@ function Conferir({ imp, nomeCursoAtual, extra = "" }) {
               </li>
             )}
             {prep.jaMarcadas > 0 && <li>{prep.jaMarcadas} você já tinha marcado</li>}
+            {nLivres > 0 && (
+              <li data-item-livres>
+                + {nLivres} de outros cursos, que {nLivres === 1 ? "entra" : "entram"} como optativa
+              </li>
+            )}
           </ul>
           <button type="button" className={s.linkSolto} aria-expanded={verLista} onClick={() => setVerLista(!verLista)}>
             {verLista ? "Esconder a lista" : "Ver quais são"}
@@ -316,39 +380,6 @@ function Conferir({ imp, nomeCursoAtual, extra = "" }) {
             </ul>
           )}
         </>
-      )}
-
-      {(prep.foraDoCurriculo.length > 0 || prep.reprovadas > 0 || prep.pendentes > 0) && (
-        <div className={s.naoMarcadas}>
-          <strong className={s.subtitulo}>Não vão ser marcadas</strong>
-          {prep.foraDoCurriculo.length > 0 && (
-            <span>
-              <strong>
-                {prep.foraDoCurriculo.length} fora do seu currículo:
-              </strong>{" "}
-              {prep.foraDoCurriculo
-                .slice(0, 4)
-                .map((m) => `${m.codigo}${m.nome ? " " + m.nome : ""}`)
-                .join(", ")}
-              {prep.foraDoCurriculo.length > 4 ? ` e mais ${prep.foraDoCurriculo.length - 4}` : ""}.{" "}
-              {prep.foraDoCurriculo.length === 1
-                ? "Fica no seu histórico do CAGR, mas não conta aqui."
-                : "Ficam no seu histórico do CAGR, mas não contam aqui."}
-            </span>
-          )}
-          {prep.reprovadas > 0 && (
-            <span>
-              <strong>{prep.reprovadas} {prep.reprovadas === 1 ? "reprovada" : "reprovadas"}</strong> (nota abaixo de 6 ou
-              frequência insuficiente). Você ainda precisa cursar.
-            </span>
-          )}
-          {prep.pendentes > 0 && (
-            <span>
-              <strong>{prep.pendentes} {prep.pendentes === 1 ? "incompleta" : "incompletas"}</strong> no CAGR, ainda sem
-              nota final.
-            </span>
-          )}
-        </div>
       )}
 
       {prep.conferir.length > 0 && (
@@ -366,30 +397,51 @@ function Conferir({ imp, nomeCursoAtual, extra = "" }) {
         </div>
       )}
 
-      {prep.bate === true && (
-        <p className={s.confere}>
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="M5 12l5 5L20 7" />
-          </svg>
-          <span>As horas aprovadas batem com o total que o CAGR imprime no histórico.</span>
-        </p>
-      )}
-      {prep.bate === false && (
-        <p className={s.caixaAviso}>
-          As horas aprovadas que o site encontrou ({prep.horasAprovadas} h) não batem com as do CAGR ({prep.horasDocumento}{" "}
-          h). Alguma matéria pode ter ficado de fora: confira a lista antes de marcar.
-        </p>
+      {prep.bate === false && !prep.horasExplicadas && (
+        <div className={s.caixaAviso} data-aviso-horas>
+          <strong>Pode ter faltado alguma matéria</strong>
+          <span>Depois de marcar, passe pelo Histórico: se alguma que você já fez estiver desmarcada, é só marcar à mão.</span>
+          <a href={`mailto:${EMAIL_CONTATO}?subject=${encodeURIComponent("PlanGrad - importação do histórico")}`}>Avisar o PlanGrad sobre isso</a>
+        </div>
       )}
 
-      <p className={s.nota}>
-        Nada do que você já marcou é desmarcado, e depois dá para desmarcar qualquer uma. O PDF foi lido no seu aparelho e
-        não foi enviado para lugar nenhum.
-      </p>
+      {detalhes.length > 0 && (
+        <div className={s.detalhes}>
+          <button type="button" className={s.linkDetalhes} aria-expanded={verDetalhes} onClick={() => setVerDetalhes(!verDetalhes)} data-detalhes-leitura>
+            <span className={`${s.seta} ${verDetalhes ? s.setaAberta : ""}`} aria-hidden="true">
+              ›
+            </span>
+            Detalhes da leitura
+          </button>
+          {verDetalhes && (
+            <div className={s.caixaDetalhes}>
+              {detalhes.map((l) =>
+                l.ok ? (
+                  <p key={l.chave} className={s.confere}>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="M5 12l5 5L20 7" />
+                    </svg>
+                    <span>{l.texto}</span>
+                  </p>
+                ) : (
+                  <p key={l.chave} className={s.linhaDetalhe} data-detalhe={l.chave}>
+                    <strong>{l.titulo}</strong> {l.texto}
+                  </p>
+                )
+              )}
+            </div>
+          )}
+        </div>
+      )}
+
+      <p className={s.nota}>Nada do que você já marcou é desmarcado. O PDF é lido só no seu aparelho.</p>
 
       <div className={s.botoes}>
-        <button type="button" className={s.principal} disabled={novas <= 0 && !trocar} onClick={imp.aplicar}>
-          {novas <= 0 && !trocar
+        <button type="button" className={s.principal} disabled={novas <= 0 && !trocar && nLivres === 0} onClick={imp.aplicar}>
+          {novas <= 0 && !trocar && nLivres === 0
             ? "Tudo já está marcado"
+            : novas <= 0 && !trocar
+            ? `Marcar ${nLivres === 1 ? "a optativa de outro curso" : `as ${nLivres} optativas de outros cursos`}`
             : trocar
             ? total > 0
               ? `Trocar de curso e marcar ${total}`

@@ -363,3 +363,53 @@
   text-decoration: underline;
   text-underline-offset: 2px;
 }
+
+/* "Detalhes da leitura" (15/12/2026): recolhido, o que não pede ação */
+.detalhes {
+  border-top: 1px solid #e5e7eb;
+  padding-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.linkDetalhes {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #1e3a8a;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.seta {
+  display: inline-block;
+  font-size: 1.15rem;
+  line-height: 1;
+  transition: transform 0.15s;
+}
+
+.setaAberta {
+  transform: rotate(90deg);
+}
+
+.caixaDetalhes {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  background: #f8fafc;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  font-size: 0.85rem;
+}
+
+.linhaDetalhe {
+  margin: 0;
+}

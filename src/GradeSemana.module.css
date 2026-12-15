@@ -206,7 +206,7 @@
 }
 
 .linhaIntervalo .celula {
-  height: 26px;
+  height: 36px;
 }
 
 .linhaCurta .celula {
@@ -272,7 +272,7 @@
 }
 
 .compacta .linhaIntervalo .celula {
-  height: 22px;
+  height: 32px;
 }
 
 .compacta .linhaCurta .celula {

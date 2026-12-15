@@ -114,6 +114,17 @@
   padding: 16px;
 }
 
+/* PC: o formulário fica preso no alto, para não pular quando o seletor de
+   horário abre e fecha (15/12/2026) */
+.fundoTopo {
+  align-items: flex-start;
+  padding-top: max(16px, 6vh);
+}
+
+.fundoTopo .janela {
+  max-height: calc(100vh - max(16px, 6vh) - 16px);
+}
+
 .fundoCompacto {
   align-items: flex-end;
   padding: 0;

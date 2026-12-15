@@ -131,7 +131,7 @@ export function FormCompromisso({ inicial, nomeAtual, compacta, onSalvar, onRemo
   const titulo = editando ? nomeAtual || t.padrao : t.novo;
 
   return createPortal(
-    <div className={`${s.fundo} ${compacta ? s.fundoCompacto : ""}`} onMouseDown={(e) => e.target === e.currentTarget && onFechar()}>
+    <div className={`${s.fundo} ${compacta ? s.fundoCompacto : s.fundoTopo}`} onMouseDown={(e) => e.target === e.currentTarget && onFechar()}>
       <div ref={caixa} className={`${s.janela} ${compacta ? s.folha : ""}`} role="dialog" aria-modal="true" aria-labelledby="titulo-compromisso" data-form-compromisso={variante === "compromisso" ? true : undefined} data-form-evitar={variante === "evitar" ? true : undefined}>
         <h2 id="titulo-compromisso" className={s.titulo}>
           {titulo}
